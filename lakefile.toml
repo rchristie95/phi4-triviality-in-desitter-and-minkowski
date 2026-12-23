@@ -1,0 +1,12 @@
+name = "DSTriviality"
+defaultTargets = ["DSTriviality"]
+# without this Lake repeats a warning about non-module imports so often that it runs out of stack
+allowNonModules = true
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4"
+rev = "v4.37.0"
+
+[[lean_lib]]
+name = "DSTriviality"

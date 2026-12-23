@@ -1,0 +1,327 @@
+# What the Lean files prove
+
+Lean 4.37.0, Mathlib v4.37.0. The overview is in [README.md](README.md). Theorem numbers are those of a draft, `ds_triviality.tex`;
+a second table covers another draft, `sphere_paper.tex`. Neither draft is in this repository. The files were written with AI and no human expert has reviewed them.
+A clean `lake build` succeeds. There is no `sorry` and no added axiom: `CheckAxioms.lean` lists only `propext`,
+`Classical.choice` and `Quot.sound` for every main statement.
+
+**No numbered theorem of the note about the sphere is proved in full.** Lean checks the arguments below. What is not in Lean
+appears as an explicit hypothesis or in the last column.
+
+| Statement | Proved in Lean | Hypothesis in Lean, or missing |
+|---|---|---|
+| Theorem 1 (heavy fields) | Final step from the bounds to Gaussian moments (`heavy_moments_gaussian`); derivatives of Ω and the identity behind ∂²Ω = −2H²Ω³; sign of V; monotone block coupling | Hypotheses: property (G) as κ₄ → 0, Camia–Jiang–Newman monotonicity (published proof corrected in arXiv:2611.09151), Aizenman's moment inequality, bounded moments. The radial form of the Laplacian is used, not derived. The Griffiths–Simon limit is proved for the lattice φ⁴ models on the sphere (second table), but not connected to this theorem |
+| Lemma 1 (comparison) | Both bounds, for φ⁴ on any finite set of sites with ferromagnetic couplings (`comparison`, `comparison_diagonal`) | Hypothesis, second bound only: Shlosman's U₆ ≥ 0. The spectral condition is stated as summability of the powers of G₀v; this is derived from ‖v^½G₀v^½‖ < 1 for diagonal v |
+| Inequalities used in Lemma 1 and Theorem 2 | Griffiths' first (`griffiths`) and second (`griffiths_two`) and Lebowitz' (`lebowitz`), directly for finite lattice φ⁴; the bound on \|U₄\| used for the tail (`U4_abs_le`) | None |
+| Theorem 2 (all positive masses) | First inequality of step (iii), on a finite lattice (`cumulant_bound`) | Hypothesis: U₆ ≥ 0. Missing: infrared bound, spectral gap on the sphere, step (ii), infinite volume, the limit a → 0, conclusion |
+| Corollary 1 | Nothing | All |
+| Lemma 2 (sandwich) | Both parts, pointwise and averaged (`action_lower`, `action_upper`, `excess_mean`) | The field's properties in `FreeField` (measurable, integrable, zero mean, Gaussian second and fourth moments) |
+| Theorem 3 (light fields) | Error bound (`expect_bound`), law of y (`constant_mode_limit`), factorisation from ψ (`joint_limit`), convergence of all even moments of y (`moments_limit`) | Hypothesis: the structure `FreeField`. For the truncated harmonics on S⁴ it follows from `Harmonics` (`Harmonics.modes`, `Modes.wickField`). Missing: that P_L converges to the free field |
+| Corollary after Theorem 3 (kurtosis) | Kurtosis of the average field tends to Γ(1/4)²/(4Γ(3/4)²) (`kurtosis_limit`), which is below 3 (`kurtosis_lt_three`) | Same `FreeField` hypothesis. The digits 2.1884 are not proved, only "less than 3". Convergence of the whole field to a random constant is missing |
+| Mode sum | Σ dₙ/(n(n+3)) ≤ (5/4)L² (`mode_sum_le`) | The multiplicities dₙ are taken as given |
+| Theorem 4 (one loop) | The law of y converges to the quartic law, for the field built from the harmonics of degree 1 to L, with the counterterm and in the window 3λG_L + κ₋√λ ≤ 4(1−η) (`sphere_law`). All of steps (i) to (v) that this needs is proved: the splitting, the convexity (`strong_convex`), the cascade of Wick powers (`lev1` to `lev4`), the three variance bounds (`variance_bounds`), the Gaussian moments (`wickField`), \|log r(y) − log r(0)\| ≤ C λ^¼ I₂ (1 + y⁴) (`log_rfun_bound`), I₂ = O(log L) (`sumI_le`). Separately: the last estimate of step (vi) | Hypotheses: `BrascampLieb`, the published inequality for strongly convex potentials on ℝⁿ; `Harmonics`, the standard facts about harmonics on S⁴: orthonormal, zero mean, multiplicities dₙ, rotations act orthogonally. Missing: the total-variation rate, and convergence of ψ with independence |
+| Lemma 3 (criterion) | Its two ingredients (`tilted_law`, `stein_gaussian`) | Missing: the combined statement, with independence |
+| Theorem 5 (Lee–Yang) | The Lee–Yang property for finite lattice φ⁴, in the form of Newman's inequalities (`newman`) | The theorem itself |
+| Random-walk representation of Brydges, Fröhlich and Spencer | For φ⁴ on any finite set of sites with symmetric ferromagnetic couplings: the general formula (`walk_rep`), the two-point function (`rep2`) and \|U₄\| (`repU`). Proved by integration by parts, with convergence of the sum over walks | None |
+| Theorem 6 (quartic law on the lattice) | The four inequalities, on a finite lattice: G ≤ G₀ + G₀vG (`walk_SL`), its error (`walk_D`), the bound for one leg of U₄ (`walk_L`), the tree bound and its error (`walk_tree`, `walk_S`) | Hypothesis, `walk_L` only: \|U₄\| does not increase when masses are raised, a case of Camia–Jiang–Newman (`CJN`; the published proof is corrected in the erratum, arXiv:2611.09151) |
+| Theorem 6 (i), (ii), (iii), for sequences of finite lattices | `flat_quartic_law`: for every s > 0 an offset with ⟨Y²⟩ = s exists; Var X → 0; the law of Y converges to the density ∝ exp(−V y⁴/4 − c y²/2) with second moment s; if κ is raised by any real θ, then c is replaced by c + θV; under the extra conditions of (iii) the bare κ tends to c/V. `flat_quartic_law_bare`: at a fixed bare κ the law converges to ∝ exp(−V(y⁴/4 + κy²/2)). Convergence holds for all continuous observables of exponential growth, so for all moments and the kurtosis | Hypotheses, collected in `Flat`: (a) (P) in the form G₀ ≤ (1 + Kλ₀)C, and ∑∑ m m \|G₀ − C\| ≤ dV with d → 0, which leaves room for the boundary of the box; (b) facts on the **free** lattice propagator C only: symmetry, row sums at most (1 + e)/2 and close to ½ on average, a bounded threefold product, a spectral gap of 2C in L¹, and λ₀∑∑C² → 0, λ₀²∑(C²(w,w))² → 0 (for (iii): √λ₀∑∑C² → 0 and e/√λ₀, d/√λ₀ → 0); (c) the monotonicity of \|U₄\| (`CJN`). Missing: the proof of (P); the facts (b) for the actual lattice; the infinite-volume limit at fixed a; Lemma 4 (boundary conditions) |
+| Theorem 6, steps (1) to (3) | (1), (2): `steps_one_two`. (3): Cov(X, Y²) ≥ −o(1) (`step_three_a`), the oscillation of ⟨X⟩ against a model with small s (`step_three_b`), and Var X → 0 (`step_three`) | Used in the row above; stated for `Model` |
+| Theorem 6, steps (4) and (5) | Lee–Yang property and Newman's inequalities for finite lattice φ⁴ (`newman`), proved by approximating the φ⁴ weight by polynomials times Gaussians. Tilting (`tilt_lim`). Selection of the quartic law, as a statement on one probability measure on ℝ (`Sel.quartic`). Together: `quartic_limit` | None beyond the first row. The proof of the selection differs from the paper's: it uses Newman's sixth-order inequality in place of the theorems of Hadamard and Lindelöf |
+| Theorem 6, step (6) | Existence of the offset (`offset`), the bare mass (`bare`), all assembled for a reference model with an abstract propagator (`quartic_law`, `quartic_law_bare`) | As in the first row |
+| Theorem 7 and Corollary 3 (the other modes on the lattice) | Nothing | All |
+
+### Statements of `sphere_paper.tex`
+
+The first rows are lemmas that the paper proves itself. The later rows lead to the main theorems, `thm:main` and `thm:bond`. All statements of these two theorems are proved **conditionally**:
+on (R), on the cited facts (C1) to (C6), on the first half of `prop:flat`, and for the bond models on t a² ≤ 2 for small a. The lists of hypotheses follow the table. `thm:tune` is not in Lean.
+
+| Statement | Proved in Lean | Hypothesis in Lean, or missing |
+|---|---|---|
+| Tree bound with a coupling constant (`lem:tree`) | 0 ≤ −U₄ ≤ 24 λ₀ ∑ G G G G in the paper's normalisation, for any real μ_x that may depend on the site (`tree24`), and the bound summed over the four points (`tree24_sum`) | None. The infinite-volume form for the two φ⁴ models on the sphere is `Phi4.phU_tree` |
+| The response falls along each axis (`lem:mono`) | For every even single-site law with Gaussian moments of all orders, which includes φ⁴ (`phi4_law`) and Ising spins (`ising_law`): moments of ψ± are non-negative (`fold_pos`); the response in a symmetric finite set falls across the plane (`fold_le`, `resp_fold_finite`); in infinite volume, for both models, R does not increase if \|x_i\| increases strictly (`resp_axis`, `resp_sphere`). For the models of the paper also with equality allowed, in all coordinates at once: R(y) ≤ R(x) if \|x_i\| ≤ \|y_i\| for all i, so R is the same at x_i and −x_i (`Phi4.bond_mono`, `Current.bond_mono`) | None |
+| Comparison after Wells (`lem:wells`) | ⟨s_x s_y⟩ ≥ (1−η)⟨σ_x σ_y⟩ for all couplings K ≥ 0 on a finite set, 0 < η < 1/4 and B ≥ 6/η² (`wells`). The paper has some B(η); the proof in Lean gives the explicit value 6/η² | None |
+| Switching with a surgery (`lem:switch`) | Both identities, and the first for sourceless pairs, on every finite graph with couplings K ≥ 0 (`switch_surgery`, `switch_surgery_zero`, `switch_connected`). E and F may be functions with values in [0, 1]. Also the version with one depleted graph (`switch_depleted`) | None. The positions of X, U, Y relative to the boxes are not needed for the identity |
+| Coarse connections (`lem:coarse`) | The bound with 8J², for H ⊂ H' ⊂ the full graph (`coarse_sites`; for single spins `coarse`) | None. That A and B have no common neighbour is not needed. Couplings between different sites are only assumed to be at most 2JQ² for neighbours and zero otherwise |
+| Backbone (`lem:back`) | (a) The bounds with 2J and 4J², with the far source averaged over a finite set with any weights (`back_sites_one`, `back_sites_two`). The chain rule, which the paper cites, is proved, as an inequality (`chain`). (b) For given sources X, Y: the backbone ends at Y (`back_end`), given its final state the rest is a sourceless current on the unexplored edges (`back_rest`), and every explored edge touches it (`back_touch`). All for any rule that picks the next unexplored edge | None |
+| Two connections at once, (A.11) of Aizenman and Duminil-Copin, which the paper cites | ⟨XY⟩ P[U, V ↔ X] ≤ ⟨XU⟩⟨UV⟩⟨VY⟩ + ⟨XV⟩⟨VU⟩⟨UY⟩ on every finite graph (`two_conn`), by splitting off the cluster of V (`cluster_split`, `conn_le`) | None |
+| Weighted number of connected sites (`lem:N`) | The mean: E[I_u] = G(x,u)h(u)/h(x) (`mean_I`) and E[N] = 1 (`mean_N`). The first inequality of the second moment, `eq. (second)`: E[I_u I_v] ≤ (G(x,u)G(u,v)h(v) + G(x,v)G(v,u)h(u))/h(x) (`second_I`), also for u = v. **Conditionally**, the variance: E[(N−1)²] ≤ C(1/log N + η), with an explicit C (`var_N`, constant `cVar`) | Exchangeability of the spins in a block, as in the paper (`Exch`). For the variance also: (H1) with η ≤ ½ (`Close`); V contains the box of radius L/2; `lem:far` in the paper's form, h(u)/h(v) ≤ 1 + C₃(\|u−v\|/N + η); (P1) to (P4) at every scale of 𝒦 (`Reg`); scales of 𝒦 that differ by at least 2 and with P·2^k < 2^l for k < l; \|𝒦\| ≥ c₅ log N. That such a 𝒦 exists is (C5), which is cited in the paper and not proved in Lean |
+| Mixing proposition (`prop:one`), Step 1 of its proof | For any finite number of pairs, sourced and sourceless, and events E, F that depend on all currents jointly: E[N 1_E 1_F] and ∑_u δ(u) P^{x,u}[E] P^{u,h}[F] differ by at most ∑_u δ(u) (P^{x,u} ⊗ P^{u,h})[𝒢ᶜ] (`step_one_le`, `step_one_ge`). N = ∏_i ∑_u c_i(u) I_u with any weights c_i ≥ 0; δ(u) = ∏ c_i(u_i) a_i(u_i) sums to 1 if N has mean 1 (`del_sum`). The averaged law is normalised (`EJ_one`) | Exchangeability (`Exch`). As in the paper: x_i in the inner box, c_i supported between the boxes, far sources outside the outer box. The other steps are in the next row |
+| Mixing proposition (`prop:one`), **proved conditionally** | On a finite graph: the event 𝒢 occurs outside two rare events (`cut_of_good`), and P[𝒢ᶜ] is at most a sum of backbone and coarse-connection bounds (`err_le`); the pairs are independent, so the variance bound passes to the product N (`EJ_prod`, `var_joint`); the replacement of 1 by N (`mixing_finite`). In boxes of ℤ⁴: P[𝒢ᶜ] ≤ C q^(−1/2) with q = ⌊N^(1/128)⌋, which is the paper's C N^(−1/256) (`step_two`). Together `mixing_conditional`: for n ≥ 2 and n^768 ≤ N ≤ L/8 the weights δ sum to 1 and the difference in `eq. (one)` is at most C((log N)^(−1/2) + η^(1/2)). C is explicit (`cstMix`) and depends only on the constants in the hypotheses and the number of currents. `mixing_regular` is the same theorem with the variance bound no longer assumed, but derived from regular scales | Hypotheses, in the order of the theorem: exchangeable blocks, and couplings at most 2JQ² between neighbours and zero otherwise (`Exch`, `Near`); V contains the box of radius L/2; (H1) with η ≤ ½, (C1) and (C2) for v ≠ 0 (`Prop4`; J G₀(0) is not used); far sources outside Λ_N with h(x_i) ≠ 0; scales 𝒦 with N^(1/64) ≤ 2^k and 2^(k+1) ≤ N^(1/16); `lem:far` as h(u) ≤ C₃ h(v) on Λ_2M, which for the averaged source follows from (H2) with C₃ = 3/2 (`far_of_H2`); the variance bound of `lem:N`, E[(N_i−1)²] ≤ C₄(1/log N + η). In `mixing_regular` the last one is replaced by the hypotheses on 𝒦 in the row on `lem:N`, and `lem:far` has the form given there; for the averaged source it follows from (H2) with C₃ = 1 (`far_of_H2'`). Not proved in Lean: (C1), (C2) and the existence of enough regular scales (C5) |
+| Comparison of the far weights (`lem:far`) for a single far site z, **proved conditionally** | h(u) ≤ (1 + C(\|u−v\|/N + η)) h(v) with C = 6P + 4, for h = G(·,z), 0 < N ≤ \|z\| ≤ L/4, z at a regular scale k and 4\|u\|, 4\|v\| ≤ 2^k (`far_site`) | (H1) with η ≤ ½ (`Close`) and (P2) at the scale of z (`Reg`) |
+| Moving the far source (`lem:move`), **proved conditionally** | For two choices of far sources and an event E inside Λ_n the probabilities differ by at most C((log N)^(−1/2) + η^(1/2)), with C explicit (`move`, constant `cMove`) | Those of `mixing_regular` (collected in `Sys`, `Sca`, `Src`), for both choices. Single sites at distance more than N are allowed; the paper asks for N² |
+| Mixing theorem (`thm:mix`), **proved conditionally** | For n ≥ 2 and n^α ≤ N ≤ L/8 with α = 768·128, any finite number of currents with averaged far sources and of sourceless currents, E inside Λ_n and F outside Λ_N: \|P[E∩F] − P[E]P[F]\| ≤ C((log N)^(−1/2) + η^(1/2)) (`mixing_theorem`). C is explicit (`cThm`) and depends only on the constants of the hypotheses and the numbers of currents. The set 𝒦 of scales is constructed from (C5) (`scales_exist`) | Listed below the table |
+| Intersections (`lem:inter`), **proved conditionally** | For ℓ large, ℓ^256 ≤ ℓ′ ≤ L/8 and B_{ℓ′} ≥ Δ B_ℓ with Δ large: with probability at least 2c₀ each of n₁+n₃, n₂+n₄ has exactly one cluster that crosses ℓ ≤ \|v\| ≤ ℓ′, and some site there is met by both. c₀ = `cInt c₆` depends only on the constant of (C6) (`inter_lower`; deterministic part `crossing`, rare events `exB_le`, moments `moment_one`, `moment_two`) | (H1), (H2), (C1), (C2), (C6) |
+| Scales ℓ_k | ℓ_{k+1} = min{ℓ : B_ℓ ≥ Δ B_{ℓ_k}}, T the last k with ℓ_k ≤ L/8: existence (`scales_ex`), ℓ_{k+1} ≥ ℓ_k^α (`Scales.pow`), log ℓ_{k+1} ≥ α^k log 2 (`Scales.log`), B_L ≤ ((1+8c₆)Δ)^(T+1) B₀ (`Scales.count`) | (C6), (C1) with J G₀(0) ≥ 1/8 |
+| Clustering (`prop:clust`), **proved conditionally** | There are Δ and δ > 0, which depend only on the constants in (C1), (C2), (C5), (C6), with P[𝒯′ meets fewer than δT of the annuli ℓ_k ≤ \|v\| ≤ ℓ_{k+1}, 1 ≤ k < T] ≤ 2·2^(−δT) (`clustering`; for a fixed set of annuli `miss_le'`) | The same as for `mixing_theorem`, and (C6), J G₀(0) ≥ 1/8, η ≤ 1/log L; the far sources lie outside Λ_L |
+| Covering lemma | If every u ∈ 𝒯 ⊂ ℤ⁴ sees points of 𝒯 in at least m of the annuli ℓ_k ≤ \|v−u\| ≤ ℓ_{k+1} with k even, then 𝒯 has at least 2^m points (`cover`). This replaces Lemma 4.2 of Aizenman and Duminil-Copin | ℓ_k ≥ 2^k ℓ_{k−1}, which `Scales.pow` gives |
+| Four-point function through currents | −U₄ = 2⟨XY⟩⟨ZT⟩ P[X ↔ Z] (`u4_eq`), and two sourceless currents may be added (`four_le`): (3.11) and (A.4) of Aizenman and Duminil-Copin. Coarse switching (`csw`) with 4JQ² in place of 2JQ². Removal of sources (`drop_sources`, `drop_two`): their Lemma A.1 for the event that is needed | None; `csw` needs couplings of at most 2JQ² between neighbours and zero otherwise |
+| Improved tree bound (`thm:tree`), **proved conditionally** | For block spins with any b, in lattice units: W ≤ C(J² ∑_{U^c} S̄⁴ + [(B₀/B_L)^c + η] J² ∑_U S̄⁴ + J ∑ w S̄³ + ∑ w² S²) (`tree_bound`). C and c > 0 depend only on the constants in (C1), (C2), (C5), (C6), not on b, V, L, w or U | Those of `clustering` for every origin u ∈ U, the bound on the near sources, and L ≥ 32; see below |
+| W/S² → 0 (final section), **proved conditionally** | Along spacings a_n → 0 with (R), in infinite volume: W/S² → 0 (`w_tendsto`, `w_small`), from the explicit bound `final_bound`. Derived on the way: (H1), (H2) and the bound on the near sources (`good_at`), the slow variation of the response (`slow_card`, `lem:slow`), S₀ ≤ C and the growth of the bubble (`S0_le`, `S0_bub`, from `lem:crit`), S(x) ≥ c_R a (`resp_low`), the sums of Ω⁴, Ω⁶, Ω⁸ (`sum_Om`, `tail_Om`), the scaling to physical units, and the limits b → ∞ and V → ℤ⁴ of the bound (`one_spacing`) | Listed below under "Hypotheses of `w_tendsto`" |
+| W/S² → 0 for the Ising bond model, **proved conditionally** | For spins ±1 on ℤ⁴ with couplings J(1 + (t/8)a²Ω(x)Ω(y)) between neighbours and free boundary, in infinite volume: W/S² → 0 (`ising_w`). For this model the approximation (`bond_approx`, with one spin per block), G ≥ G₀ (`bond_griff`) and the monotonicity of the response (`bond_mono`, `lem:mono`) are proved | (R), (C1) to (C6), prop:flat and t a² ≤ 2 for small a. Listed below under "Hypotheses for the Ising bond model" |
+| Consequence (a) for the Ising bond model, **proved conditionally** | Let h_1, …, h_k be bounded test functions of any sign. The laws of (Φ(h_1), …, Φ(h_k))/√S are tight (`ising_tight`), and every limit in law along a subsequence is a centred Gaussian vector, possibly degenerate (`ising_vec`). For h = 1 the characteristic function tends to that of the standard normal law (`ising_total`). The expectation is that of any infinite-volume state, that is any limit in law of the finite-volume laws along boxes; states exist (`exists_state`) | The same as for `ising_w`. Newman's inequalities for Ising spins are proved (`ising_newman`), as a limit of the φ⁴ case |
+| Consequence (b) for the Ising bond model, **proved conditionally** | Let 0 ≤ h ≤ H, and h ≥ δ > 0 on a fixed cube in the chart. Then Φ(h) divided by its standard deviation converges in law to a standard Gaussian (`ising_b`). On the way: Var Φ(h) ≥ c S, with c independent of the spacing (`var_low`), from (R), (C3), (C4) and G ≥ G₀. For h = 1 this is `ising_total_law` | The same as for `ising_w` |
+| First half of `prop:flat` for the Ising bond model at a fixed coupling J, **proved conditionally** | G/G₀ → 1, uniformly at each fixed distance (`flat_conv`), because G₀ ≤ G ≤ the flat two-point function with coupling J(1 + t a²/2) | t a² → 0, and continuity of the flat two-point function from the right in the coupling, at J (`RightCont`) |
+| W/S² → 0 for the φ⁴ site model and the φ⁴ bond model, **proved conditionally** | For real spins with single-site law ∝ exp(−l φ⁴ − ½ μ φ²), l > 0, μ ∈ ℝ, on ℤ⁴ with free boundary, in infinite volume: W/S² → 0 (`phi_w`). The offset is a pair t = (t₁, t₂) (`GS.cp`): couplings J(1 + (t₁/8)a²Ω(x)Ω(y)) between neighbours, and the site term ½ t₂ J a²Ω(x)²φ_x² in the exponent. The site model of the paper is t = (0, t) (`cp_site`), the bond model is t = (t, 0) (`cp_bond`). The site term enters as a diagonal coupling; in the approximation by block spins it is added to the coupling inside each block, as in the paper. l, μ, J, t may change with the spacing in any way that keeps the hypotheses. For this model the approximation by block spins (`mgf_lim`, `phi_block`, `phi_approx`: the construction of Simon and Griffiths), G ≥ G₀ and `lem:mono` are proved | (R), (C1) to (C6), prop:flat and t₁ a² ≤ 2 for small a, the same list as for Ising spins. For the site model the last condition is empty. Listed below under "Hypotheses for the φ⁴ models" |
+| Consequences (a) and (b) for the φ⁴ site and bond models, **proved conditionally** | The statements of the three Ising rows above, with l, μ and J allowed to depend on n: `phi_total`, `phi_total_law`, `phi_vec`, `phi_tight`, `phi_b`, `Phi4.var_low`. Infinite-volume states exist (`Phi4.exists_state`), with ⟨exp(hφ_x)⟩ ≤ exp(h²M/2) for a constant M that depends on l, μ, J, t, a but not on x or on the volume (`state_sub`). The sum Φ(h) converges absolutely for almost every configuration (`good_ae`) | The same as for `phi_w` |
+| First half of `prop:flat` for the φ⁴ bond model at fixed l, μ, J, **proved conditionally** | `Phi4.flat_conv`, with the proof used for Ising spins | t a² → 0 and `Phi4.RightCont l mu J`. It does not cover laws that change with a, which `prop:flat` does |
+| First half of `prop:flat` for the φ⁴ site model at fixed l, μ, J, **proved conditionally** | `Phi4.site_flat`, because G₀ ≤ G ≤ the flat two-point function with mass parameter μ − 4tJa² (`site_upper`) | t a² → 0 and `Phi4.MassCont l mu J`. It does not cover laws that change with a |
+| The supremum statement for the Ising bond model, **proved conditionally** | For fixed Σ and every ε > 0 there is a₀ > 0 with W/S² ≤ ε for all a ≤ a₀ and all t ≥ 0 that satisfy (R) (`Current.ising_sup`) | (C1) to (C6) at the critical coupling; `prop:flat` uniformly in the admissible t. Listed below under "Hypotheses for the supremum statements" |
+| The supremum statement for the φ⁴ site and bond models, **proved conditionally** | The same, over all l > 0, J > 0 and all t ≥ 0 that satisfy (R), that is over all bare couplings κ = l/J² > 0 (`Phi4.site_sup_all`, `Phi4.bond_sup_all`). For κ ≥ κ₀ it is `site_sup` and `bond_sup`, from `phi_w`; for small κ it is the next row | (C1) to (C6) for all critical models, with common constants; `prop:flat` uniformly on κ ≥ κ₀, for each κ₀ > 0 |
+| W/S² → 0, (a) and (b) for any sequence of bare couplings, φ⁴ site and bond models, **proved conditionally** | For a_n → 0 and any l_n, J_n > 0, t_n ≥ 0 that satisfy (R) with one Σ, also if κ_n → 0 or κ_n does not converge (`Phi4.site_triv_all`, `Phi4.bond_triv_all`). They give `Triv` and `PhiInp0`, from which (a) and (b) follow by `phi_total_law`, `phi_vec`, `phi_tight` and `phi_b` | The same as in the previous row |
+| Weak bare coupling, equation `weak`, for the φ⁴ site and bond models, **proved conditionally** | W/S² ≤ C κ Σ⁴ for a ≤ 1, with C depending only on the constant in (C1) (`Phi4.weak`). It uses the tree bound of `lem:tree` in infinite volume (`Phi4.phU_tree`), which has no hypotheses | (R), (C1) and G₀ > 0. No condition on t, and no `prop:flat` |
+| Random currents and the Ising model | The random-current formula for spin correlations on a finite graph (`ising_eq`) and the inequality for depleted graphs (`depleted_le`) | None |
+| Griffiths' second inequality for any even law | Monotonicity of the two-point function in the couplings, in the site term (`Spin.griffiths2`) and in the volume (`gV_mono`) | None |
+
+**Hypotheses of `mixing_theorem`.** Its proof uses no others. "Cited" means that `sphere_paper.tex` takes the statement from the literature.
+
+| In Lean | Statement | Place in `sphere_paper.tex` | Status in the paper |
+|---|---|---|---|
+| `hK : Exch K` | Permuting the spins of a block does not change the couplings | Section on blocks, "exchangeability" | Holds by construction of the blocks |
+| `hN : Near …` | Couplings between different sites are at most 2JQ² for neighbours in ℤ⁴ and zero otherwise | Section on blocks; J ≤ J_xy ≤ 2J in the theorem on the tree bound | Hypothesis there, verified for the sphere later in the paper. In the bond model it needs t a² ≤ 2 |
+| `hp`, `hV` | V is a finite subset of ℤ⁴ and contains the box Λ_{L/2} around the origin | Section on far sources, "Hypotheses at the origin" | Set-up |
+| `A.H1`, `A.η0`, `A.η1` | (H1): \|G(x,y)/G₀(x−y) − 1\| ≤ η on Λ_{L/2}, 0 ≤ η ≤ ½ | "Hypotheses at the origin" | Hypothesis, verified in the paper for good origins |
+| `H2` | (H2): \|h(x)/h(y) − 1\| ≤ η on Λ_{L/2} | The same | Hypothesis, verified in the paper for good origins |
+| `A.C1` | (C1): J G₀(v) ≤ C₁/\|v\|² for v ≠ 0. J G₀(0) is not used | List (C1) to (C6) | Cited: Fröhlich, Simon and Spencer; Aizenman and Duminil-Copin (5.37) |
+| `A.C2` | (C2): J G₀(v) ≥ c₂/\|v\|³ for v ≠ 0 | The same | Cited: Aizenman and Duminil-Copin, Cor. 5.8 |
+| `C5 : Many …` | (C5): for a ≥ 2 and B ≥ a³ at least c₅ log(B/a) scales k with a ≤ 2^k ≤ B satisfy (P1) to (P4) | The same | Cited: Aizenman and Duminil-Copin, Def. 5.11 and Thm. 5.12 |
+| `hw` | The far sources lie outside Λ_N | D is the complement of Λ_L, which is stronger | Set-up |
+
+`mixing_theorem` does not use (C3), (C4) and (C6). In Lean \|·\| is the maximum norm on ℤ⁴; another norm changes only constants. G₀ is any function on ℤ⁴ with these properties; for the critical Ising model and each critical φ⁴ model they are proved in `Flat.facts_ising` and `Flat.facts_phi`, see the section on flat space.
+
+**Further hypotheses of `clustering`.** `Crit.C6 : Grow …` is (C6), B_{ℓ′} ≤ (1 + c₆ log(ℓ′/ℓ)/log ℓ) B_ℓ for 2 ≤ ℓ ≤ ℓ′; `Crit.C10` is J G₀(0) ≥ 1/8,
+which is part of (C1). Both are cited in the paper. The far sources lie outside Λ_L, as in the paper. The condition on η is η ≤ 1/log L, so the exponent
+C₁ of `prop:clust` can be taken as 1: the exponent α of the growth ℓ_{k+1} ≥ ℓ_k^α is free, and a large α makes the error of the mixing theorem small
+at every scale.
+
+**Hypotheses of `tree_bound`.** `Exch`, `Near`, `Crit` and η ≤ 1/log L are as above. `GoodAt` collects what is assumed for each good origin u ∈ U,
+with u as the origin: `box` (V contains Λ_{L/2}), `prop4` ((H1), (C1), (C2) and 0 ≤ η ≤ ½), `H2` ((H2) for the sources in the complement of Λ_L),
+and `near`, that the sources within L of u contribute at most η S(u) to S(u) = ∑_y G(u,y) w(y). The paper assumes `near` with the radius 2L in the
+Euclidean norm, which is stronger. The paper does not state L ≥ 32; L tends to infinity there. The weight w ≥ 0 is arbitrary. S̄(u) is the maximum of S
+over u and its neighbours in V. The paper's version in physical units follows by scaling, which is not done in Lean. The three statements that the
+paper cites from Aizenman and Duminil-Copin for this proof, namely the covering lemma, (3.11) with (A.4), and Lemma A.1, are proved here in the form in
+which they are used.
+
+**Hypotheses of `w_tendsto`.** Its proof uses no others. For each n, `Inp` holds at the spacing a_n with constants that do not depend on n, a_n → 0, and
+`flt` holds. In lattice units G is the two-point function on the sphere, U = −U₄, and G₀ is the critical two-point function of the flat model.
+
+| In Lean | Statement | Place in `sphere_paper.tex` | Status in the paper |
+|---|---|---|---|
+| `R` | (R): ⟨Φ(x)X⟩ ≤ Σ S₀ for all x, with one Σ for all n | Theorem `thm:main` | Hypothesis of the main theorems |
+| `C1`, `C1'`, `crit.C10` | (C1): J G₀(v) ≤ C₁/\|v\|², J G₀(0) ≤ C₁, J G₀(0) ≥ 1/8 | List (C1) to (C6) | Cited |
+| `C2` | (C2): J G₀(v) ≥ c₂/\|v\|³ | The same | Cited |
+| `C3 : Mono4` | (C3): G₀(w) ≤ G₀(v) if \|w\| ≥ 4\|v\| | The same | Cited |
+| `C4 : Slide` | (C4): χ_ℓ′/ℓ′² ≤ c₄ χ_ℓ/ℓ² for 1 ≤ ℓ ≤ ℓ′ | The same | Cited |
+| `crit.C5`, `crit.C6` | (C5), (C6), as above | The same | Cited |
+| `G0` | G₀ > 0 | Used without comment | Follows from (C2) for v ≠ 0 and from (C1) for v = 0 |
+| `flt` | G(x,y)/G₀(x−y) → 1 as n → ∞, uniformly in \|x−y\| ≤ ℓ, for each fixed ℓ | Proposition `prop:flat` | Proved there, from cited uniqueness results. Not in Lean |
+| `griff` | G ≥ G₀ | Griffiths' inequality for t ≥ 0 | Cited. `Spin.griffiths2` proves it in Lean for finite systems |
+| `mono` | The response ∑_y G(x,y) Ω(y)³ does not increase if some \|x_i\| increase | Lemma `lem:mono` | Proved there. `Spin.resp_sphere` proves it in Lean for one coordinate and a strict increase; `Current.bond_mono` proves `mono` for the Ising bond model and `Phi4.bond_mono` for the φ⁴ bond and site models |
+| `approx : Approx` | G and U are limits of the correlations in finite sets V with free boundary, which are at most G; those are limits of block spins with couplings of at most 2JQ² between neighbours and zero otherwise | Section on blocks, and the final section | Griffiths and Simon, cited; convergence as V grows. In the bond model the bound 2JQ² also needs t a² ≤ 2, which holds for small a by the second half of `prop:flat` (t a² → 0) |
+
+So prop:flat, (R), the cited facts (C1) to (C6), and the approximation by block spins are what is assumed. `lem:slow` and `lem:crit` are used in a weaker form:
+the variation of the response is controlled up to a factor 1 + θ for fixed θ > 0, at a fixed number L of lattice steps, and `lem:crit` without the bound rs₀ ≤ C S₀ Ω,
+which only the existence of t with (R) needs. L does not have to grow with n: it is enough to let a → 0 at fixed R and L and then L, R → ∞. For the critical
+models with fixed parameters (C1) to (C6) are proved in Lean, see `CritThm.lean`; prop:flat and (R) are not.
+
+**Hypotheses for the Ising bond model** (`ising_w`, and through `ising_triv` or `ising_triv'` also `ising_gauss`, `ising_total_law`, `ising_vec`, `ising_tight` and `ising_b`). The proofs use no
+others. G₀ is now the two-point function of the flat Ising model with coupling J_n, a supremum over finite sets with free boundary, and G that of the bond
+model. For all large n, `IsingInp` holds at the spacing a_n with constants that do not depend on n, a_n → 0, and `flt` holds.
+
+| In Lean | Statement | Status in the paper |
+|---|---|---|
+| `R` | (R), in the form ⟨Φ(x)X⟩ ≤ Σ S₀ Ω(x) for all x, with one Σ for all n | Hypothesis of the main theorems |
+| `C1`, `C1'`, `C2`, `C3`, `C4`, `crit` | (C1) to (C6) for the flat Ising model, as above. They hold only at or near the critical coupling | Cited |
+| `flt` | First half of `prop:flat`: G/G₀ → 1, uniformly at each fixed distance | Proved there, from cited uniqueness results. For a coupling J that does not depend on n, `ising_triv'` replaces it by the next two rows |
+| `rc : RightCont J` | The two-point function G₀(v) of the flat Ising model is continuous from the right in the coupling, at J, for each v. It concerns the flat model only | Not stated separately. At the critical coupling it follows from the uniqueness of the Gibbs state, which the paper cites |
+| `ta` | t a² → 0 | Second half of `prop:flat` |
+| `t2` | t a² ≤ 2 | Follows for small a from t a² → 0 |
+| `pos`, `t0` | a > 0, t ≥ 0 | Set-up |
+
+`griff`, `mono`, `approx` and `G0` of the previous table are proved for this model. All hypotheses are now statements about one concrete model. That they can be
+satisfied together is still not checked in Lean. (C1) to (C6) are proved at the critical coupling and inserted in `CritSphere.lean`, see the next table.
+
+**Hypotheses for the φ⁴ models** (namespace `Phi4`; `phi_w`, and through `phi_triv`, `phi_triv'` or `site_triv'` also `phi_gauss`, `phi_total_law`, `phi_vec`, `phi_tight` and
+`phi_b`). `PhiInp` has the same fields as `IsingInp`, for the φ⁴ model with parameters l_n, μ_n, J_n, and `lpos : 0 < l`. `PhiInp0` is the same without `t2`; it is enough for `phi_b`. The constants in (R) and (C1) to (C6) do not depend on n.
+
+| In Lean | Difference from the Ising table |
+|---|---|
+| `R`, `C1`, `C1'`, `C2`, `C3`, `C4`, `crit` | The same statements for the φ⁴ model. (C1) to (C6) are cited in the paper for φ⁴ too, with universal constants |
+| `flt` | First half of `prop:flat` for the sequence l_n, μ_n, J_n, for the model in question. The paper proves it for all sequences, by compactness and with Ising limits at strong coupling. This is not in Lean |
+| `rc : RightCont l mu J` (bond model) | Replaces `flt`, with t a² → 0, only if l, μ and J do not depend on n (`phi_triv'`). Not stated separately in the paper. At the critical coupling it follows from the uniqueness of the tempered Gibbs state, (G2) in the paper, with a uniform bound on fourth moments. This argument was worked out and checked in the project outside Lean; it is not in Lean |
+| `mc : MassCont l mu J` (site model) | The two-point function G₀(v) of the flat model is continuous from the left in μ, at μ, for each v. Replaces `flt`, with t a² → 0, only if l, μ and J do not depend on n (`site_triv'`). Same status as `RightCont` |
+| `t2` | t₁ a² ≤ 2. Empty for the site model |
+| `ta` | The same statement, with a different status. For φ⁴ the paper derives it from (R) with the theorem (G1) on supercritical boxes, arXiv 2501.05353, which is known to us only as a preprint, and for the site model also with its own `lem:strict` and `prop:growth`. For Ising spins it rests on published results. None of this is in Lean |
+| `pos`, `t0` | None |
+
+**Hypotheses for the supremum statements** (`ising_sup`, `site_sup`, `bond_sup`, `site_sup_all`, `bond_sup_all`, `site_triv_all`, `bond_triv_all`). `IsingAdm`, `SiteAdm` and `BondAdm` say which parameters are admissible: a > 0, t ≥ 0, (R)
+with the given Σ, and for φ⁴ also l > 0, J > 0 and l/J² ≥ κ₀. The mass parameter is a function `m l J`, which stands for μ_c.
+
+| In Lean | Statement | Status in the paper |
+|---|---|---|
+| `C1`, `C1'`, `C2`, `C3`, `C4`, `crit` | (C1) to (C6) for each flat model in the class, with the same constants for all. They do not involve a or t | Cited, with universal constants |
+| `flt` | For each ℓ and δ > 0 there is a₁ > 0 with \|G/G₀ − 1\| ≤ δ at all distances up to ℓ, for all admissible parameters with a ≤ a₁ | `prop:flat` is stated for sequences along which l/J² converges to a limit in (0, ∞]. The uniform form follows by passing to subsequences; this step is not in Lean |
+| `t2` (bond models only) | There is a₁ > 0 with t a² ≤ 2 for all admissible parameters with a ≤ a₁ | Follows in the same way from t a² → 0, so for φ⁴ it rests on (G1) too |
+
+`site_sup_all`, `bond_sup_all`, `site_triv_all` and `bond_triv_all` assume (C1) to (C6) for all l, J > 0, and `flt` and `t2` on l/J² ≥ κ₀ for each κ₀ > 0, with a₁ depending on κ₀. Nothing is assumed about `prop:flat` as
+l/J² → 0, which it does not cover: there `weak` is used, as in the paper.
+
+No new cited result is used: the Simon–Griffiths construction, the bound on the moments that does not depend on the volume, and the infinite-volume states are proved.
+That the hypotheses can be satisfied together is not checked in Lean for φ⁴ either.
+
+*Differences from the paper in consequence (a).* The test functions are bounded functions on the lattice, which may depend on n; restrictions of continuous
+functions on S⁴ are a special case. For test functions of both signs the paper uses that joint moments are polynomials in the coefficients. The Lean proof
+(`diff_gauss`) instead continues the moment generating function analytically. In (b) the paper takes h continuous and not
+identically zero; then h ≥ δ on some ball, so the condition here is met. (C1) to (C6) are proved at the critical coupling for fixed l and μ (`Flat.facts_ising`, `Flat.facts_phi`), with constants that depend on l and μ. Not in Lean: `RightCont` and t a² → 0 for the critical model; and that some t satisfies (R) (Theorem `thm:tune`).
+
+**The same theorems at the critical coupling, with (C1) to (C6) proved** (`CritSphere.lean`). Here J = J_c, and l > 0 and μ are fixed. The conclusions are W/S² → 0 and with it the
+consequences (a) (`ising_vec`, `ising_tight`, `phi_vec`, `phi_tight`) and (b). They are still **proved conditionally**; the table lists all that is assumed about the models.
+
+| Model | W/S² → 0 | (b) | Still assumed |
+|---|---|---|---|
+| Ising, bond | `Flat.ising_sphere_triv` | `Flat.ising_sphere_b` | (R) (`IsingR`), t a² → 0, `RightCont` at J_c |
+| φ⁴, bond | `Flat.bond_sphere_triv` | `Flat.phi_sphere_b` | (R) (`PhiR`), t a² → 0, `RightCont` at J_c |
+| φ⁴, site | `Flat.site_sphere_triv` | `Flat.phi_sphere_b` | (R) (`PhiR`), t a² → 0, `MassCont` at J_c |
+
+## The theorem of Aizenman and Duminil-Copin on flat space
+
+`FlatResp.lean`, `FlatTest.lean`, `FlatIsing.lean` and `FlatPhi.lean` contain Theorem 1.2 of M. Aizenman and H. Duminil-Copin, *Marginal triviality of the
+scaling limits of critical 4D Ising and φ⁴₄ models* (arXiv 1912.07973), at and below the critical coupling. At the critical coupling it is first proved conditionally on cited facts about the
+two-point function; `CritPoint.lean`, `CritFin.lean` and `CritThm.lean` then prove these facts, so that **nothing about the models is assumed**.
+`NearThm.lean` extends the result to every sequence of couplings 0 < J_n ≤ J_c, again with nothing assumed about the models.
+The setting is the Euclidean lattice ℤ⁴, as in the original.
+
+**Theorems without hypotheses on the models.** `Flat.Jc ρ` is the critical coupling: the supremum of all J with ∑_x ⟨φ_0 φ_x⟩ < ∞, for free boundary
+conditions. It is positive and finite (`Jc_pos`, `bdd_ising`, `bdd_phi`).
+
+| Statement | Ising | φ⁴, density ∝ exp(−l φ⁴ − ½ μ φ²), any fixed l > 0 and μ ∈ ℝ |
+|---|---|---|
+| At J = J_c every limit in law of (T_{f_1,L_n}, …, T_{f_k,L_n}), L_n → ∞, is a centred Gaussian vector | `Flat.ising_crit_gaussian` | `Flat.phi_crit_gaussian` |
+| Such limits exist along every subsequence | `Flat.ising_crit_limits` | `Flat.phi_crit_limits` |
+| For **every** sequence 0 < J_n ≤ J_c and every L_n → ∞, each limit in law of (T_{f_1,L_n}, …, T_{f_k,L_n}) is a centred Gaussian vector | `Flat.ising_near_gaussian` | `Flat.phi_near_gaussian` |
+| Such limits exist along every subsequence | `Flat.ising_near_limits` | `Flat.phi_near_limits` |
+| (C1) to (C6) hold at J = J_c | `Flat.facts_ising` | `Flat.facts_phi` |
+
+The remaining hypotheses are those of the statement itself: f_i continuous with compact support, and the expectation is that of an infinite-volume state
+with free boundary conditions, which exists (`Current.exists_state`, `Phi4.exists_state`).
+
+**How couplings below J_c are treated.** W/S² ≤ ε for all spacings a ≤ a₀, with one a₀ for all couplings 0 < J ≤ J_c (`Flat.w_unif`). Fix ε. For J near J_c the
+lower bound (C2) holds up to a distance m that depends only on ε. G₀(v) + (c₂/J)(m + 1 + ∑\|v_i\|)⁻³ then satisfies (C1), (C2), (C5), (C6) at all distances with
+uniform constants and is close to G₀ at distances much smaller than m (`NearExt.lean`), which is all that the improved tree bound uses (`Flat.near_w`). For J away
+from J_c the susceptibility is bounded, S is at most of order a², and the tree bound without improvement is enough (`Flat.far_w`).
+
+**The conditional theorems.**
+
+| Statement | In Lean | Hypotheses |
+|---|---|---|
+| Let L_n → ∞ and T_{f,L} = Σ_L^{−1/2} ∑_x f(x/L) σ_x, where Σ_L is the variance of the sum of the spins in the box Λ_L. If for continuous f_1, …, f_k of compact support the vectors (T_{f_i,L_n}) converge in law along a subsequence, then the limit is a centred Gaussian vector | `Flat.ising_gaussian` for Ising, `Flat.phi_gaussian` for φ⁴ with l > 0 and μ ∈ ℝ | `Facts`: (C1) to (C6) below, with common constants for all n |
+| Such limits exist along every subsequence | `Flat.ising_limits`, `Flat.phi_limits` | The same |
+| The response of the flat critical model: a² J ∑_y G₀(x−y) Ω(y)³ ≤ C S₀ Ω(x). So hypothesis (R) of the theorem on the sphere is not needed at t = 0 | `resp_flat` | (C3), (C4) and G₀ > 0 |
+
+`Facts` is the list (C1) to (C6) of the table above, for the flat model: the infrared bound, the lower bound of order \|v\|⁻³, monotonicity up to a factor 4,
+the sliding-scale infrared bound, the number of regular scales, and the growth of the bubble. In the original these are results of Section 5 and Lemma 6.3,
+or cited there.
+
+**Cited facts that are now proved.** These replace items of `Facts` by theorems.
+
+| Statement | In Lean | Holds for |
+|---|---|---|
+| (C3), monotonicity (Messager and Miracle-Solé): G₀(w) ≤ G₀(v) if \|w\| ≥ 4\|v\| | `Flat.mono4_ising`, `Flat.mono4_phi` | Every coupling J |
+| Reflection positivity of the two-point function for planes through sites, planes between sites, and diagonal planes | `Spin.rp_inf`, `Flat.fld_of` | Every even single-site law of the class used here |
+| The Fourier transform of G₀ is nonnegative and decreasing in every \|p_i\|, and Ĝ₀(q/m) ≤ 32π² m² Ĝ₀(q) for \|q_i\| ≤ π/4 | `Flat.Fh_anti`, `Flat.Fh_scale` | Couplings with ∑_x G₀(x) < ∞ |
+| (C4), the sliding-scale infrared bound, with an absolute constant (Theorem 5.6 of the original) | `Flat.Fld.slide`, `Flat.slide_of` | Couplings with ∑_x G₀(x) < ∞; at the critical coupling `Flat.slide_crit` |
+| The inequality of Simon and Lieb in finite volume | `lieb_ising`, `lieb_phi` | Ising and φ⁴, all finite graphs |
+| If ∑_{u ∈ Λ_r, v ∉ Λ_r} ⟨φ_0 φ_u⟩_{Λ_r} J_{uv} < 1 for some r, then ∑_x G₀(x) < ∞ | `Flat.sum_of_Y` | Laws with the inequality of Simon and Lieb |
+| (C1), (C2) and J G₀(0) ≥ 1/8 at the critical coupling | `Flat.facts_crit`, `Flat.low_crit` | Ising and φ⁴ |
+| The gradient estimate | `Flat.Mon.grad` | Every coupling with G₀ finite |
+| (C5), the number of regular scales | `Flat.many_unif` | Every function with reflection positivity, (C1) to (C4); so at the critical coupling |
+| (C6), the growth of the bubble (Lemma 6.3) | `Flat.grow_unif` | Every function with (C3) to (C5); so at the critical coupling |
+| G₀(x) > 0 | `Flat.ising_pos`, `Flat.phi_pos` | Every coupling J > 0 |
+| The critical coupling is finite: for Ising from (C4) and convexity, for φ⁴ by comparison with Ising spins ±T for small T | `Flat.bdd_ising`, `Flat.bdd_phi` | Ising and φ⁴ |
+
+The proof of (C4) differs from the original in two points. The Fejér kernel replaces the Gaussian function, and the correction C/β in (5.24) is not needed,
+because the Fourier transform at p + π(1,1,0,0) is at most that at p.
+
+*Differences from the original.* The original gives a rate, a power of log L, for L up to the correlation length; the theorems here are about limits only and give
+no rate, but need no relation between L_n and J_n. The parameters l and μ are fixed along the sequence in the theorems without hypotheses. In the mixing theorem
+the far sources are averaged, as in the proof on the sphere; the original treats fixed sources. *Not in Lean:* the rate, limits in which l or μ varies along the
+sequence (they are covered only by the conditional `Flat.phi_gaussian`), and the passage from the Euclidean limit to a theory on Minkowski space.
+
+## How (S) avoids the monotonicity of |U₄|
+
+The bound (S) needs W_rt ≤ 6λ ∑ G G G G, where W = |U₄| and the index rt means that local times r·t are switched on.
+
+1. The tree bound W ≤ 6λ ∑ G G G G holds in every ferromagnetic model (`walk_tree`). It follows from the walk formula for W (`repU`), from
+   0 ≤ G − G_t ≤ 2λ ∑ t_w G(k,w) G(l,w) (`dE_le`), and from cutting the walk at w (`cut_le`). It uses Griffiths and Lebowitz only.
+2. The measure with local times rt is again such a model, with larger masses. So W_rt ≤ 6λ ∑ G_rt G_rt G_rt G_rt.
+3. G_rt ≤ G by Griffiths' second inequality (`S2_time_le`).
+
+So W_rt ≤ W is never needed; see `second_order`. In (L) it is needed, because there W_t itself has to be compared with W.
+
+## Files
+
+- `LightFields.lean`, `LightMoments.lean`: Lemma 2, Theorem 3 and its corollary.
+- `OneLoop.lean`: separate steps of Theorem 4.
+- `Tilt.lean`, `WickField.lean`, `OneLoopLaw.lean`: the law of y in Theorem 4, assembled.
+- `Window.lean`: the coupling window and the growth of I₂.
+- `Modes.lean`: the cut-off field as a finite Gaussian sum of modes, and its moments.
+- `Cascade.lean`: variances of the Wick powers from a Poincaré inequality, with sums over modes in place of kernels.
+- `BrascampLieb.lean`: convexity from the window, rotation invariance, and the three variance bounds.
+- `SphereLaw.lean`: the harmonics on the sphere, and the law of y in Theorem 4.
+- `HeavyFields.lean`: steps of Theorem 1, and the mode sum.
+- `Comparison.lean`: the differential inequalities and the resolvent behind Lemma 1.
+- `PhiFour.lean`: finite lattice φ⁴. Integrability, and the derivatives of G and U₄ in the pair coupling.
+- `Correlation.lean`: Griffiths' first and Lebowitz' inequalities, Lemma 1, the cumulant bound.
+- `Walk.lean`: sums over walks with local times; cutting a walk, and splitting it at its first v-step.
+- `WalkRep.lean`, `WalkFacts.lean`: the random-walk representation, and the formulas for G and U₄.
+- `WalkTree.lean`, `WalkPerturb.lean`: the four inequalities behind Theorem 6.
+- `Propagator.lean`, `QuarticSteps.lean`: steps (1) and (2) of Theorem 6.
+- `PropagatorIter.lean`, `QuarticFluct.lean`, `QuarticCov.lean`: first half of step (3) of Theorem 6.
+- `PropagatorPair.lean`, `QuarticOsc.lean`, `QuarticVar.lean`: the rest of step (3).
+- `LeeYang.lean`, `LeeYangPhi.lean`: the Lee–Yang property and Newman's inequalities for lattice φ⁴.
+- `QuarticLaw.lean`: selection of the quartic law. `QuarticTilt.lean`: tilting. `QuarticLimit.lean`: the limit law of Y.
+- `QuarticBare.lean`: the bare mass, and the theorem for reference models. `QuarticFlat.lean`: the reference models from (P).
+- `Spin.lean`: spin models with any even single-site law; comparison of two laws; Griffiths' second inequality.
+- `Folding.lean`, `SphereFold.lean`: the reflection argument, on finite sets and on ℤ^d in infinite volume.
+- `Wells.lean`: comparison of φ⁴ spins with Ising spins.
+- `SphereTree.lean`: the tree bound in the normalisation of `sphere_paper.tex`.
+- `Currents.lean`: random currents on finite graphs, the switching lemma with a surgery or a depleted graph, exploring one edge.
+- `CurrentGraph.lean`: connections in a current, and the coarse bound for spins.
+- `Backbone.lean`: the backbone as an exploration, the chain rule, and the current off the backbone.
+- `CurrentBlocks.lean`: the same statements for blocks of spins, with the factors 2J, 4J² and 8J².
+- `CurrentCluster.lean`: the current off a cluster, and the bound for two connections.
+- `CurrentCount.lean`: exchangeable blocks; mean and second moment of the weighted number of connected sites.
+- `CurrentJoint.lean`: families of independent currents, joint switching, and Step 1 of the mixing proposition.
+- `CurrentStepTwo.lean`: Step 2 for one current: the surgery from clusters, and connections off the backbone.
+- `CurrentMixing.lean`: independence of the pairs, the bound on P[𝒢ᶜ], and the mixing proposition on a finite graph.
+- `MixingBox.lean`: boxes in ℤ⁴, their boundary edges, and the bounds with (H1), (C1), (C2) inserted.
+- `Mixing.lean`: the mixing proposition, conditional on the four-dimensional estimates.
+- `MixingVar.lean`: the variance of N from (H1), `lem:far` and (P1) to (P4), and the mixing proposition with it.
+- `MixingThm.lean`: choice of the scales from (C5), `lem:far` for a single site, `lem:move`, and the mixing theorem.
+- `InterGeom.lean`, `InterProb.lean`, `Inter.lean`, `InterBox.lean`, `InterThm.lean`: `lem:inter` (deterministic part, rare events, moments on a finite
+  graph, estimates in boxes, lower bound).
+- `Scales.lean`: the scales ℓ_k and the sum over sets of annuli.
+- `Clust.lean`: `prop:clust` and the choice of Δ.
+- `Cover.lean`: the covering lemma.
+- `FourPoint.lean`, `CoarseSwitch.lean`: the four-point function through currents, removal of sources, coarse switching.
+- `FewAnnuli.lean`, `TreeSums.lean`, `TreePoint.lean`, `TreeBound.lean`: the proof of `thm:tree`.
+- `SphereSums.lean`, `Slow.lean`, `SphereGood.lean`, `SphereLimit.lean`, `SphereCrit.lean`, `SphereFinal.lean`: from `tree_bound` to W/S² → 0 on the sphere.
+- `Griffiths4.lean`, `IsingCur.lean`, `IsingBond.lean`: Griffiths' inequality for four spins, Ising correlations as ratios of current sums, and W/S² → 0 for the Ising
+  bond model.
+- `IsingNewman.lean`, `GaussLimit.lean`, `IsingState.lean`, `IsingGauss.lean`: Newman's inequalities for Ising spins, a criterion for Gaussian limits,
+  infinite-volume states, and consequence (a).
+- `IsingVar.lean`: the lower bound for the variance, consequence (b), and the convergence to the flat model.
+- `GriffithsSimon.lean`, `BlockPhi.lean`, `PhiBlock.lean`: the φ⁴ law as a limit of blocks of Ising spins, by the Hubbard–Stratonovich formula, and finite φ⁴ systems as limits
+  of block-spin systems.
+- `PhiMoments.lean`, `PhiBond.lean`: a bound on the moments that does not depend on the volume, and W/S² → 0 for the φ⁴ site and bond models.
+- `Uniform.lean`, `Weak.lean`: the supremum statements, uniform in the bare parameters; the bound at weak bare coupling.
+- `PhiState.lean`, `PhiField.lean`, `PhiGauss.lean`, `PhiVar.lean`: infinite-volume states with unbounded spins, averages of the field, and consequences (a) and (b) for φ⁴.
+- `Griffiths2.lean`: Griffiths' second inequality, the norm condition, the diagonal form of Lemma 1.
+
+- `FlatResp.lean`, `FlatTest.lean`, `FlatIsing.lean`, `FlatPhi.lean`: the theorem of Aizenman and Duminil-Copin on flat space, from (C1) to (C6).
+- `FoldFix.lean`, `FlatMMS.lean`: (C3). `Lieb.lean`: the inequality of Simon and Lieb.
+- `ReflPos.lean`, `Hankel.lean`, `Waves.lean`, `Fourier4.lean`: reflection positivity and the monotonicity of the Fourier transform.
+- `Torus.lean`, `SlideBound.lean`, `FldGibbs.lean`: the Fejér kernel, (C4), and its application to lattice models.
+- `GradEst.lean`, `RegScale.lean`, `ManyReg.lean`, `BubGrow.lean`: the gradient estimate, (C5) and (C6).
+- `CritPoint.lean`, `CritFin.lean`, `CritThm.lean`: the critical coupling, (C1) to (C6) there, and the theorems without hypotheses on the models.
+- `CritSphere.lean`: the theorems on the sphere at the critical coupling, with (C1) to (C6) proved.
+- `NearExt.lean`, `NearBound.lean`, `PosTwo.lean`, `NearThm.lean`: the same for every sequence of couplings 0 < J_n ≤ J_c.

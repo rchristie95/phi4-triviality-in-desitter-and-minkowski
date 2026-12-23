@@ -1,6 +1,6 @@
 # φ⁴ triviality in de Sitter and Minkowski
 
-A Lean 4 formalisation of the triviality of four-dimensional lattice φ⁴ and Ising models: on flat Euclidean space, and, under stated assumptions, on the four-sphere, which is Euclidean de Sitter space.
+A Lean 4 formalisation of the triviality of four-dimensional lattice φ⁴ and Ising models: on flat Euclidean space, and, in a restricted range, on the four-sphere, which is Euclidean de Sitter space.
 
 "Trivial" means that every scaling limit is a Gaussian field, so there is no interaction left in the continuum.
 
@@ -11,7 +11,8 @@ A Lean 4 formalisation of the triviality of four-dimensional lattice φ⁴ and I
 | Setting | Result in Lean | Assumed |
 |---|---|---|
 | Flat space ℤ⁴, Euclidean | Scaling limits are Gaussian at and below the critical coupling, for Ising spins and for φ⁴ with fixed parameters | Nothing about the models |
-| Four-sphere (Euclidean de Sitter) | Scaling limits are Gaussian at the critical coupling | **Three assumptions, listed below** |
+| Four-sphere (Euclidean de Sitter) | Scaling limits are Gaussian at the critical coupling, for a small bare offset 0 ≤ t ≤ t₀ | Nothing about the models |
+| The same, for larger t | The normalised fourth cumulant tends to zero and scaling limits are Gaussian | **Bounded response (R), and t a → 0** |
 | Minkowski space | **Not formalised** | |
 
 ### Flat space
@@ -27,12 +28,15 @@ in the infinite-volume state, where Σ_n is the variance of the sum of the spins
 | | Ising | φ⁴ |
 |---|---|---|
 | Limits are Gaussian, J_n ≤ J_c | `Flat.ising_near_gaussian` | `Flat.phi_near_gaussian` |
+| Limits are not zero | `Flat.ising_near_nonzero` | `Flat.phi_near_nonzero` |
 | Limits exist along subsequences | `Flat.ising_near_limits` | `Flat.phi_near_limits` |
 | The case J_n = J_c | `Flat.ising_crit_gaussian` | `Flat.phi_crit_gaussian` |
 
-These are statements about the joint law of finitely many averages. A random field on ℝ⁴ is not constructed. "Gaussian" allows variance zero: Lean states it as "every linear combination of the components has a centred normal law, possibly with variance zero", and does not say that a limit is nonzero.
+These are statements about the joint law of finitely many averages. A random field on ℝ⁴ is not constructed. "Gaussian" allows variance zero: Lean states it as "every linear combination of the components has a centred normal law, possibly with variance zero". That the limits are not zero is a separate theorem: if g = ∑ c_i f_i ≥ 0 and g ≥ 1 on [−1,1]⁴, then the limit of T_g has variance at least 1.
 
-The theorems are in [NearThm.lean](DSTriviality/NearThm.lean) and [CritThm.lean](DSTriviality/CritThm.lean), in the namespace `DSTriviality`.
+The theorems are in [NearThm.lean](DSTriviality/NearThm.lean), [NonZero.lean](DSTriviality/NonZero.lean) and [CritThm.lean](DSTriviality/CritThm.lean), in the namespace `DSTriviality`.
+
+**To check the claim, read [Statement.lean](DSTriviality/Statement.lean).** It states the theorem on one page with Mathlib only, without the project's own definitions. [Bridge.lean](DSTriviality/Bridge.lean) derives it from the theorems above.
 
 **Differences from the original theorem:**
 - *Order of limits.* The original lets the size of the box and L go to infinity together. Here the infinite-volume state comes first, and then L_n → ∞.
@@ -45,15 +49,18 @@ The step to a quantum field theory on Minkowski space is not formalised.
 
 ### The four-sphere
 
-The sphere is put on the lattice in stereographic coordinates, and the mass is lowered from its conformally coupled value by a local term of strength t ≥ 0, with lattice spacing a → 0. At the critical coupling, with l and μ fixed, the normalised fourth cumulant tends to zero and the scaling limits are Gaussian, **if** the following hold:
+The sphere is put on the lattice in stereographic coordinates, with lattice spacing a → 0. A local term of bare strength t ≥ 0 lowers the mass from its conformally coupled value, M² = 2H². The results here are at the critical coupling J_c, with l and μ fixed.
 
-1. **(R)** The response of the field to a uniform source stays bounded, in units of the variance of the critical model.
-2. t a² → 0.
-3. The two-point function of the flat model is continuous from the right in the coupling at J_c (or, when the mass is changed by a site term, from the left in μ).
+**Small t: nothing is assumed about the models.** There is a t₀ > 0 such that for 0 ≤ t ≤ t₀ the normalised fourth cumulant tends to zero and the scaling limits are Gaussian (`Flat.ising_small`, `Flat.phi_small`, `Flat.ising_small_b`, `Flat.phi_small_b`). The number t₀ depends on l and μ and is not computed. It is not shown that a fixed bare t changes the mass of the limit. So this result may cover only the conformally coupled field, M² = 2H².
 
-None of the three is proved in this repository, and neither is it proved here that they can hold together. Condition (R) excludes light fields and the symmetry-broken phase.
+**Larger t: two assumptions.** The same holds (`Flat.ising_loc_triv`, `Flat.phi_loc_triv`) if
 
-The theorems are `Flat.ising_sphere_triv`, `Flat.bond_sphere_triv` and `Flat.site_sphere_triv`, with the Gaussian limit laws in `Flat.ising_sphere_b` and `Flat.phi_sphere_b`, all in [CritSphere.lean](DSTriviality/CritSphere.lean). Versions for bare couplings that change with the spacing need more assumptions.
+1. **(R)** the response of the field to a uniform source stays bounded, in units of the variance of the critical model, and
+2. t a → 0.
+
+Neither is proved here for larger t. Condition (R) excludes light fields and the symmetry-broken phase, so **nothing is said about those**.
+
+These theorems are in [CritSmall.lean](DSTriviality/CritSmall.lean). [CritSphere.lean](DSTriviality/CritSphere.lean) has a version with the weaker condition t a² → 0, which needs a continuity assumption on the flat model instead. Versions for bare couplings that change with the spacing need more assumptions.
 
 These results are about the Euclidean sphere. Nothing is proved about real time in de Sitter space.
 
@@ -73,9 +80,9 @@ lake env lean CheckAxioms.lean
 
 There is no `sorry` and no added axiom. The last command should list only `propext`, `Classical.choice` and `Quot.sound`, the standard axioms of Lean. This shows that the proofs are complete.
 
-A second AI session, which had not written the code, did the following on 23 December 2026. It rebuilt all 120 files from source and found that every constant of the project uses only these three axioms. It passed the 13 main theorems through a separate checker, [nanoda](https://github.com/ammkrn/nanoda_lib), without errors. It also wrote the flat theorem again from scratch, with Mathlib only, and derived that version from the theorems here. It found no error and no hidden assumption. It read the main statements and definitions, but not all of the proofs, which only the machine has checked.
+A second AI session, which had not written the code, did the following on 23 December 2026. It rebuilt all 126 files from source and found that every constant of the project uses only these three axioms. It passed all 1051 theorems listed in `CheckAxioms.lean` through a separate checker, [nanoda](https://github.com/ammkrn/nanoda_lib), without errors. It also wrote the flat theorem again from scratch, with Mathlib only, and derived that version from the theorems here (`Statement.lean` and `Bridge.lean`; the author later added the part on nonzero limits, which that session checked). It found no error and no hidden assumption. It read the main statements and definitions, but not all of the proofs, which only the machine has checked.
 
-No human expert has reviewed the statements or the proofs. Whether the definitions and statements say what is claimed above has to be read by a person. Good places to start are the theorems named above, `Flat.Jc` in [CritPoint.lean](DSTriviality/CritPoint.lean), and `IsState` in [IsingState.lean](DSTriviality/IsingState.lean) and [PhiState.lean](DSTriviality/PhiState.lean).
+No human expert has reviewed the statements or the proofs. Whether the definitions and statements say what is claimed above has to be read by a person. Good places to start are `Statement.lean`, the theorems named above, `Flat.Jc` in [CritPoint.lean](DSTriviality/CritPoint.lean), and `IsState` in [IsingState.lean](DSTriviality/IsingState.lean) and [PhiState.lean](DSTriviality/PhiState.lean).
 
 ## Reference
 

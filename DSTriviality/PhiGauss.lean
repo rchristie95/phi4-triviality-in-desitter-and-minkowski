@@ -420,13 +420,12 @@ variable {k : ℕ} {h : Fin k → ℕ → Z4 → ℝ} {H : ℝ}
 noncomputable def vec (l mu a : ℕ → ℝ) (t : ℕ → ℝ × ℝ) (J : ℕ → ℝ≥0) (h : Fin k → ℕ → Z4 → ℝ) (n : ℕ) (σ : Cfg) (i : Fin k) : ℝ :=
   Phi (J n) (a n) (h i n) σ / √(Sr (l n) (mu n) (J n) (t n) (a n))
 
-/-- **Consequence (a)**: let `h_1, …, h_k` be bounded test functions of any sign (they may depend on `n`).  If the vectors
-`(Phi(h_1), …, Phi(h_k))/√S` converge in law along a subsequence `ns`, then the limit `ρ` is a centred Gaussian vector, possibly degenerate: every
-linear combination of the coordinates has a centred normal law. -/
-theorem phi_vec (T : Triv l mu a t J) (hμ : ∀ᶠ n in atTop, IsState (l n) (mu n) (J n) (t n) (a n) (μ n)) (hh : ∀ i n x, |h i n x| ≤ H)
+/-- `phi_vec`, with a lower bound for the variance: a bound that holds along the sequence for all large `n` holds in the limit. -/
+theorem phi_vec' (T : Triv l mu a t J) (hμ : ∀ᶠ n in atTop, IsState (l n) (mu n) (J n) (t n) (a n) (μ n)) (hh : ∀ i n x, |h i n x| ≤ H)
     {ns : ℕ → ℕ} (hn : Tendsto ns atTop atTop) {ρ : ProbabilityMeasure (Fin k → ℝ)}
     (L : ∀ F : BoundedContinuousFunction (Fin k → ℝ) ℂ, Tendsto (fun m => ∫ σ, F (vec l mu a t J h (ns m) σ) ∂(μ (ns m) : Measure Cfg)) atTop (𝓝 (∫ x, F x ∂(ρ : Measure (Fin k → ℝ)))))
-    (c : Fin k → ℝ) : ∃ v : ℝ≥0, (ρ : Measure (Fin k → ℝ)).map (fun x => ∑ i, c i * x i) = gaussianReal 0 v := by
+    (c : Fin k → ℝ) : ∃ v : ℝ≥0, (∀ b : ℝ, (∀ᶠ m in atTop, b ≤ ∫ σ, (∑ i, c i * vec l mu a t J h (ns m) σ i) ^ 2 ∂(μ (ns m) : Measure Cfg)) → b ≤ v) ∧
+      (ρ : Measure (Fin k → ℝ)).map (fun x => ∑ i, c i * x i) = gaussianReal 0 v := by
   set g : ℕ → Z4 → ℝ := fun n x => ∑ i, c i * h i n x with hg
   set K := ∑ i, |c i| * H with hK
   have gK : ∀ n x, |g n x| ≤ K := fun n x => (abs_sum_le_sum_abs _ _).trans (sum_le_sum fun i _ => by
@@ -452,7 +451,13 @@ theorem phi_vec (T : Triv l mu a t J) (hμ : ∀ᶠ n in atTop, IsState (l n) (m
   have Vb : ∀ᶠ m in atTop, V m ∈ Set.Icc 0 (K ^ 2) := hn.eventually (var_ratio T hμ gK)
   -- a convergent subsequence of the variances
   obtain ⟨v, hv, φ, hφ, Lv⟩ := isCompact_Icc.tendsto_subseq' Vb.frequently
-  refine ⟨v.toNNReal, ?_⟩
+  refine ⟨v.toNNReal, fun b hb => ?_, ?_⟩
+  · rw [Real.coe_toNNReal v hv.1]
+    refine ge_of_tendsto Lv ?_
+    filter_upwards [hφ.tendsto_atTop.eventually (hb.and lin)] with m ⟨h1, h2⟩
+    refine h1.trans_eq ?_
+    simp only [h2, div_pow, Function.comp_apply, hV]
+    rw [integral_div, Real.sq_sqrt (show 0 ≤ Sr _ _ _ _ _ from ENNReal.toReal_nonneg)]
   have mc : Measurable fun x : Fin k → ℝ => ∑ i, c i * x i := by fun_prop
   have : IsProbabilityMeasure ((ρ : Measure (Fin k → ℝ)).map fun x => ∑ i, c i * x i) := (Measure.isProbabilityMeasure_map_iff mc.aemeasurable).2 inferInstance
   refine Measure.ext_of_charFun ?_
@@ -481,6 +486,16 @@ theorem phi_vec (T : Triv l mu a t J) (hμ : ∀ᶠ n in atTop, IsState (l n) (m
     refine integral_congr_ae (ae_of_all _ fun σ => ?_)
     change _ = Complex.exp ((u * ∑ i, c i * vec l mu a t J h (ns (φ m)) σ i : ℝ) * Complex.I)
     rw [hm]
+
+/-- **Consequence (a)**: let `h_1, …, h_k` be bounded test functions of any sign (they may depend on `n`).  If the vectors
+`(Phi(h_1), …, Phi(h_k))/√S` converge in law along a subsequence `ns`, then the limit `ρ` is a centred Gaussian vector, possibly degenerate: every
+linear combination of the coordinates has a centred normal law. -/
+theorem phi_vec (T : Triv l mu a t J) (hμ : ∀ᶠ n in atTop, IsState (l n) (mu n) (J n) (t n) (a n) (μ n)) (hh : ∀ i n x, |h i n x| ≤ H)
+    {ns : ℕ → ℕ} (hn : Tendsto ns atTop atTop) {ρ : ProbabilityMeasure (Fin k → ℝ)}
+    (L : ∀ F : BoundedContinuousFunction (Fin k → ℝ) ℂ, Tendsto (fun m => ∫ σ, F (vec l mu a t J h (ns m) σ) ∂(μ (ns m) : Measure Cfg)) atTop (𝓝 (∫ x, F x ∂(ρ : Measure (Fin k → ℝ)))))
+    (c : Fin k → ℝ) : ∃ v : ℝ≥0, (ρ : Measure (Fin k → ℝ)).map (fun x => ∑ i, c i * x i) = gaussianReal 0 v := by
+  obtain ⟨v, -, h⟩ := phi_vec' T hμ hh hn L c
+  exact ⟨v, h⟩
 
 /-- **Tightness**: along every subsequence the vectors have a further subsequence that converges in law. -/
 theorem phi_tight (T : Triv l mu a t J) (hμ : ∀ᶠ n in atTop, IsState (l n) (mu n) (J n) (t n) (a n) (μ n)) (hh : ∀ i n x, |h i n x| ≤ H)

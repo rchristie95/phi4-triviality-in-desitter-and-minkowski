@@ -159,6 +159,25 @@ lemma phi_to_vec (hL : Tendsto L atTop atTop) (hl : ∀ n, 0 < l n) (hJ : ∀ n,
     set b := 1 / (L n : ℝ)
     field_simp
 
+/-- `phi_gauss_of`, with a lower bound for the variance. -/
+theorem phi_gauss_of' (hL : Tendsto L atTop atTop) (hl : ∀ n, 0 < l n) (T : Phi4.Triv l mu (fun n => 1 / (L n : ℝ)) (fun _ => 0) J) (hJ : ∀ n, 0 < J n) {b : ℝ} (b0 : 0 < b)
+    (low : ∀ n, 8 ≤ L n → b * Phi4.Sr (l n) (mu n) (J n) 0 (1 / L n) ≤ ((1 / (L n : ℝ)) ^ 3 * √(J n)) ^ 2 * phSig (μ n) (L n)) (hμ : ∀ n, Phi4.IsState (l n) (mu n) (J n) 0 1 (μ n))
+    {f : Fin k → (Fin 4 → ℝ) → ℝ} (hc : ∀ i, Continuous (f i)) (hs : ∀ i, HasCompactSupport (f i))
+    {ns : ℕ → ℕ} (hn : Tendsto ns atTop atTop) {ρ : ProbabilityMeasure (Fin k → ℝ)}
+    (lim : ∀ F : BoundedContinuousFunction (Fin k → ℝ) ℂ,
+      Tendsto (fun m => ∫ σ, F (fun i => phT (μ (ns m)) (L (ns m)) (f i) σ) ∂(μ (ns m) : Measure Cfg)) atTop (𝓝 (∫ x, F x ∂(ρ : Measure (Fin k → ℝ)))))
+    (c : Fin k → ℝ) : ∃ v : ℝ≥0, (∀ b : ℝ, (∀ᶠ m in atTop, b ≤ ∫ σ, (∑ i, c i * phT (μ (ns m)) (L (ns m)) (f i) σ) ^ 2 ∂(μ (ns m) : Measure Cfg)) → b ≤ v) ∧
+      (ρ : Measure (Fin k → ℝ)).map (fun x => ∑ i, c i * x i) = gaussianReal 0 v := by
+  obtain ⟨H, g, gb, ge⟩ := phi_to_vec hL hl hJ b0 low hμ hc hs
+  obtain ⟨v, h1, h2⟩ := phi_vec' T (Eventually.of_forall fun n => ph_state _ (hμ n)) gb hn (fun F => (lim F).congr' (by
+    filter_upwards [hn.eventually ge] with m hm
+    exact integral_congr_ae (hm.mono fun σ e => by exact congrArg F e))) c
+  refine ⟨v, fun b hb => h1 b ?_, h2⟩
+  filter_upwards [hn.eventually ge, hb] with m hm h
+  refine h.trans_eq (integral_congr_ae (hm.mono fun σ e => ?_))
+  have : ∀ i, phT (μ (ns m)) (L (ns m)) (f i) σ = _ := congrFun e
+  simp only [this]
+
 /-- The scaling limits are Gaussian if `W/S² → 0` and `Σ_L` is of the order of `S`. -/
 theorem phi_gauss_of (hL : Tendsto L atTop atTop) (hl : ∀ n, 0 < l n) (T : Phi4.Triv l mu (fun n => 1 / (L n : ℝ)) (fun _ => 0) J) (hJ : ∀ n, 0 < J n) {b : ℝ} (b0 : 0 < b)
     (low : ∀ n, 8 ≤ L n → b * Phi4.Sr (l n) (mu n) (J n) 0 (1 / L n) ≤ ((1 / (L n : ℝ)) ^ 3 * √(J n)) ^ 2 * phSig (μ n) (L n)) (hμ : ∀ n, Phi4.IsState (l n) (mu n) (J n) 0 1 (μ n))
@@ -167,10 +186,8 @@ theorem phi_gauss_of (hL : Tendsto L atTop atTop) (hl : ∀ n, 0 < l n) (T : Phi
     (lim : ∀ F : BoundedContinuousFunction (Fin k → ℝ) ℂ,
       Tendsto (fun m => ∫ σ, F (fun i => phT (μ (ns m)) (L (ns m)) (f i) σ) ∂(μ (ns m) : Measure Cfg)) atTop (𝓝 (∫ x, F x ∂(ρ : Measure (Fin k → ℝ)))))
     (c : Fin k → ℝ) : ∃ v : ℝ≥0, (ρ : Measure (Fin k → ℝ)).map (fun x => ∑ i, c i * x i) = gaussianReal 0 v := by
-  obtain ⟨H, g, gb, ge⟩ := phi_to_vec hL hl hJ b0 low hμ hc hs
-  refine phi_vec T (Eventually.of_forall fun n => ph_state _ (hμ n)) gb hn (fun F => (lim F).congr' ?_) c
-  filter_upwards [hn.eventually ge] with m hm
-  exact integral_congr_ae (hm.mono fun σ e => by exact congrArg F e)
+  obtain ⟨v, -, h⟩ := phi_gauss_of' hL hl T hJ b0 low hμ hc hs hn lim c
+  exact ⟨v, h⟩
 
 /-- The scaling limits exist along subsequences if `W/S² → 0` and `Σ_L` is of the order of `S`. -/
 theorem phi_limits_of (hL : Tendsto L atTop atTop) (hl : ∀ n, 0 < l n) (T : Phi4.Triv l mu (fun n => 1 / (L n : ℝ)) (fun _ => 0) J) (hJ : ∀ n, 0 < J n) {b : ℝ} (b0 : 0 < b)

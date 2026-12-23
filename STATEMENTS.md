@@ -4,7 +4,9 @@ Lean 4.37.0, Mathlib v4.37.0. The overview is in [README.md](README.md). Theorem
 a second table covers another draft, `sphere_paper.tex`. Neither draft is in this repository. The files were written with AI.
 A clean `lake build` succeeds. There is no `sorry` and no added axiom: `CheckAxioms.lean` lists only `propext`,
 `Classical.choice` and `Quot.sound` for every main statement.
-A second AI session, which had not written the code, rebuilt all 120 files from source on 23 December 2026, found only these three axioms in every constant of the project, and passed the 13 main theorems through the separate checker nanoda. No human expert has reviewed the files.
+A second AI session, which had not written the code, checked these files on 23 December 2026: it rebuilt all 126 files from source, found only these three axioms in every constant of the project, and passed all 1051 theorems listed in `CheckAxioms.lean` through the separate checker nanoda. Since then only comments have changed. No human expert has reviewed the files.
+
+**To check the claim on flat space, read `DSTriviality/Statement.lean`.** It states the theorem on one page with Mathlib only (`Check.ADC`), and that session wrote it without using the project's definitions. `Bridge.lean` derives it from the project's theorems, for Ising spins (`Check.adc_ising`) and for every φ⁴ model with l > 0 (`Check.adc_phi`).
 
 **No numbered theorem of the note about the sphere is proved in full.** Lean checks the arguments below. What is not in Lean
 appears as an explicit hypothesis or in the last column.
@@ -34,7 +36,7 @@ appears as an explicit hypothesis or in the last column.
 ### Statements of `sphere_paper.tex`
 
 The first rows are lemmas that the paper proves itself. The later rows lead to the main theorems, `thm:main` and `thm:bond`. All statements of these two theorems are proved **conditionally**:
-on (R), on the cited facts (C1) to (C6), on the first half of `prop:flat`, and for the bond models on t a² ≤ 2 for small a. The lists of hypotheses follow the table. `thm:tune` is not in Lean.
+on (R), on the cited facts (C1) to (C6), on the first half of `prop:flat`, and for the bond models on t a² ≤ 2 for small a. The lists of hypotheses follow the table. `thm:tune` is not in Lean. At the critical coupling, for fixed bare parameters and a small offset t, they are proved without these assumptions (`CritSmall.lean`).
 
 | Statement | Proved in Lean | Hypothesis in Lean, or missing |
 |---|---|---|
@@ -122,7 +124,7 @@ which they are used.
 So prop:flat, (R), the cited facts (C1) to (C6), and the approximation by block spins are what is assumed. `lem:slow` and `lem:crit` are used in a weaker form:
 the variation of the response is controlled up to a factor 1 + θ for fixed θ > 0, at a fixed number L of lattice steps, and `lem:crit` without the bound rs₀ ≤ C S₀ Ω,
 which only the existence of t with (R) needs. L does not have to grow with n: it is enough to let a → 0 at fixed R and L and then L, R → ∞. For the critical
-models with fixed parameters (C1) to (C6) are proved in Lean, see `CritThm.lean`; prop:flat and (R) are not.
+models with fixed parameters (C1) to (C6) are proved in Lean, see `CritThm.lean`; prop:flat and (R) are not, except for small t (`CritSmall.lean`).
 
 **Hypotheses for the Ising bond model** (`ising_w`, and through `ising_triv` or `ising_triv'` also `ising_gauss`, `ising_total_law`, `ising_vec`, `ising_tight` and `ising_b`). The proofs use no
 others. G₀ is now the two-point function of the flat Ising model with coupling J_n, a supremum over finite sets with free boundary, and G that of the bond
@@ -139,7 +141,7 @@ model. For all large n, `IsingInp` holds at the spacing a_n with constants that 
 | `pos`, `t0` | a > 0, t ≥ 0 | Set-up |
 
 `griff`, `mono`, `approx` and `G0` of the previous table are proved for this model. All hypotheses are now statements about one concrete model. That they can be
-satisfied together is still not checked in Lean. (C1) to (C6) are proved at the critical coupling and inserted in `CritSphere.lean`, see the next table.
+satisfied together is now checked in Lean: at the critical coupling, for a small offset t, all of them are proved (`CritSmall.lean`, see the last tables of this section).
 
 **Hypotheses for the φ⁴ models** (namespace `Phi4`; `phi_w`, and through `phi_triv`, `phi_triv'` or `site_triv'` also `phi_gauss`, `phi_total_law`, `phi_vec`, `phi_tight` and
 `phi_b`). `PhiInp` has the same fields as `IsingInp`, for the φ⁴ model with parameters l_n, μ_n, J_n, and `lpos : 0 < l`. `PhiInp0` is the same without `t2`; it is enough for `phi_b`. The constants in (R) and (C1) to (C6) do not depend on n.
@@ -167,21 +169,37 @@ with the given Σ, and for φ⁴ also l > 0, J > 0 and l/J² ≥ κ₀. The mass
 l/J² → 0, which it does not cover: there `weak` is used, as in the paper.
 
 No new cited result is used: the Simon–Griffiths construction, the bound on the moments that does not depend on the volume, and the infinite-volume states are proved.
-That the hypotheses can be satisfied together is not checked in Lean for φ⁴ either.
+For fixed l, μ at the critical coupling and a small offset t, the hypotheses of the φ⁴ table are proved too (`CritSmall.lean`). For the supremum statements this is not checked in Lean.
 
 *Differences from the paper in consequence (a).* The test functions are bounded functions on the lattice, which may depend on n; restrictions of continuous
 functions on S⁴ are a special case. For test functions of both signs the paper uses that joint moments are polynomials in the coefficients. The Lean proof
 (`diff_gauss`) instead continues the moment generating function analytically. In (b) the paper takes h continuous and not
-identically zero; then h ≥ δ on some ball, so the condition here is met. (C1) to (C6) are proved at the critical coupling for fixed l and μ (`Flat.facts_ising`, `Flat.facts_phi`), with constants that depend on l and μ. Not in Lean: `RightCont` and t a² → 0 for the critical model; and that some t satisfies (R) (Theorem `thm:tune`).
+identically zero; then h ≥ δ on some ball, so the condition here is met. (C1) to (C6) are proved at the critical coupling for fixed l and μ (`Flat.facts_ising`, `Flat.facts_phi`), with constants that depend on l and μ. Not in Lean: `RightCont` for the critical model; t a² → 0 for large t; and the choice of t for a prescribed response (Theorem `thm:tune`). For small t all three are avoided, see below.
 
 **The same theorems at the critical coupling, with (C1) to (C6) proved** (`CritSphere.lean`). Here J = J_c, and l > 0 and μ are fixed. The conclusions are W/S² → 0 and with it the
-consequences (a) (`ising_vec`, `ising_tight`, `phi_vec`, `phi_tight`) and (b). They are still **proved conditionally**; the table lists all that is assumed about the models.
+consequences (a) (`ising_vec`, `ising_tight`, `phi_vec`, `phi_tight`) and (b). These are **proved conditionally**; the table lists all that is assumed about the models.
 
 | Model | W/S² → 0 | (b) | Still assumed |
 |---|---|---|---|
 | Ising, bond | `Flat.ising_sphere_triv` | `Flat.ising_sphere_b` | (R) (`IsingR`), t a² → 0, `RightCont` at J_c |
 | φ⁴, bond | `Flat.bond_sphere_triv` | `Flat.phi_sphere_b` | (R) (`PhiR`), t a² → 0, `RightCont` at J_c |
 | φ⁴, site | `Flat.site_sphere_triv` | `Flat.phi_sphere_b` | (R) (`PhiR`), t a² → 0, `MassCont` at J_c |
+
+**Small offsets, and no continuity assumption** (`CritSmall.lean`). The setting is the same: J = J_c, with l > 0 and μ fixed.
+
+| Statement | Ising, bond | φ⁴, bond t = (t, 0) and site t = (0, t) | Assumed about the models |
+|---|---|---|---|
+| There is t₀ > 0 such that for 0 ≤ t ≤ t₀ and a → 0, (R) holds with one Σ, and W/S² → 0 | `Flat.ising_small` | `Flat.phi_small` | Nothing |
+| Consequence (b) for 0 ≤ t ≤ t₀ | `Flat.ising_small_b` | `Flat.phi_small_b` | Nothing |
+| The same as in the first row for t S₀ ≤ τ, with some τ > 0 | `Flat.ising_small'` | `Flat.phi_small'` | Nothing |
+| W/S² → 0 for larger t | `Flat.ising_loc_triv` | `Flat.phi_loc_triv` | (R) and t a → 0. This condition is stronger than t a² → 0, but `RightCont` and `MassCont` are not needed |
+
+*What the first two rows mean on the sphere.* At the critical coupling with fixed bare parameters, and for a fixed bare offset 0 ≤ t ≤ t₀, all scaling limits of averages of the field on the sphere are Gaussian, with no
+assumption on the response. This covers the conformally coupled field, M² = 2H², and at most a small, unspecified range of masses just below it. It is not shown that a fixed bare t changes the mass of the limit, so the result
+without assumptions may cover only M² = 2H². It says nothing about light fields or the broken phase. The numbers t₀ and τ
+depend on l and μ and are not computed. That (R) holds for small t is implicit in the proof of `thm:tune` in the paper, where τ is universal.
+
+The proof uses G ≤ G₀ + G₀ v G for the added couplings v (`add_ising`, `add_phi`, `add_inf`), the inequality of Simon and Lieb with old and new bonds, from the switching lemma.
 
 ## The theorem of Aizenman and Duminil-Copin on flat space
 
@@ -199,6 +217,7 @@ conditions. It is positive and finite (`Jc_pos`, `bdd_ising`, `bdd_phi`).
 | At J = J_c every limit in law of (T_{f_1,L_n}, …, T_{f_k,L_n}), L_n → ∞, is a centred Gaussian vector | `Flat.ising_crit_gaussian` | `Flat.phi_crit_gaussian` |
 | Such limits exist along every subsequence | `Flat.ising_crit_limits` | `Flat.phi_crit_limits` |
 | For **every** sequence 0 < J_n ≤ J_c and every L_n → ∞, each limit in law of (T_{f_1,L_n}, …, T_{f_k,L_n}) is a centred Gaussian vector | `Flat.ising_near_gaussian` | `Flat.phi_near_gaussian` |
+| The limits are not zero: for g = ∑ c_i f_i with g ≥ 0, and g ≥ 1 on [−1,1]⁴, the limit of T_g has variance at least 1 | `Flat.ising_near_nonzero`, `Check.adc_ising_nonzero` | `Flat.phi_near_nonzero`, `Check.adc_phi_nonzero` |
 | Such limits exist along every subsequence | `Flat.ising_near_limits` | `Flat.phi_near_limits` |
 | (C1) to (C6) hold at J = J_c | `Flat.facts_ising` | `Flat.facts_phi` |
 
@@ -245,7 +264,7 @@ because the Fourier transform at p + π(1,1,0,0) is at most that at p.
 *Differences from the original.* The original lets the size of the box and L go to infinity together; here the infinite-volume state is taken first, and then L_n → ∞.
 The original lets the parameters of the model change along the sequence; in the theorems without hypotheses J_n may change, up to J_c, but l and μ are fixed. The original defines
 the critical coupling by the correlation length; here J_c is the supremum of all J with ∑_x ⟨φ_0 φ_x⟩ < ∞. The two agree by standard arguments that are not in Lean.
-"Gaussian" allows variance zero, and Lean does not say that a limit is nonzero. The limits are joint laws of finitely many averages; a random field on ℝ⁴ is not constructed.
+"Gaussian" allows variance zero in `Flat.ising_near_gaussian` and `Flat.phi_near_gaussian`; `Flat.ising_near_nonzero` and `Flat.phi_near_nonzero` show that the limits are not zero. The limits are joint laws of finitely many averages; a random field on ℝ⁴ is not constructed.
 The original gives a rate, a power of log L, for L up to the correlation length; the theorems here are about limits only and give
 no rate, but need no relation between L_n and J_n. In the mixing theorem
 the far sources are averaged, as in the proof on the sphere; the original treats fixed sources. *Not in Lean:* the rate, limits in which l or μ varies along the
@@ -329,4 +348,9 @@ So W_rt ≤ W is never needed; see `second_order`. In (L) it is needed, because 
 - `GradEst.lean`, `RegScale.lean`, `ManyReg.lean`, `BubGrow.lean`: the gradient estimate, (C5) and (C6).
 - `CritPoint.lean`, `CritFin.lean`, `CritThm.lean`: the critical coupling, (C1) to (C6) there, and the theorems without hypotheses on the models.
 - `CritSphere.lean`: the theorems on the sphere at the critical coupling, with (C1) to (C6) proved.
+- `AddBonds.lean`: the inequality of Simon and Lieb with old and new bonds, for Ising spins, for φ⁴, and in infinite volume.
+- `SmallShift.lean`: (R) for a small offset, and the local flat limit from (R).
+- `CritSmall.lean`: the theorems on the sphere at the critical coupling for small offsets, and for larger ones without a continuity assumption.
 - `NearExt.lean`, `NearBound.lean`, `PosTwo.lean`, `NearThm.lean`: the same for every sequence of couplings 0 < J_n ≤ J_c.
+- `NonZero.lean`: the scaling limits on flat space are not zero.
+- `Statement.lean`, `Bridge.lean`: the theorem on flat space on one page with Mathlib only, and its derivation.

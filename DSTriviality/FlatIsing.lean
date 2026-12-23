@@ -158,6 +158,25 @@ lemma to_vec (hL : Tendsto L atTop atTop) (hJ : ∀ n, 0 < J n) {c : ℝ} (hc0 :
     set b := 1 / (L n : ℝ)
     field_simp
 
+/-- `gauss_of`, with a lower bound for the variance. -/
+theorem gauss_of' (hL : Tendsto L atTop atTop) (T : Triv (fun n => 1 / (L n : ℝ)) (fun _ => 0) J) (hJ : ∀ n, 0 < J n) {b : ℝ} (b0 : 0 < b)
+    (low : ∀ n, 8 ≤ L n → b * Sr (J n) 0 (1 / L n) ≤ ((1 / (L n : ℝ)) ^ 3 * √(J n)) ^ 2 * isSig (μ n) (L n)) (hμ : ∀ n, IsState (J n) 0 1 (μ n))
+    {f : Fin k → (Fin 4 → ℝ) → ℝ} (hc : ∀ i, Continuous (f i)) (hs : ∀ i, HasCompactSupport (f i))
+    {ns : ℕ → ℕ} (hn : Tendsto ns atTop atTop) {ρ : ProbabilityMeasure (Fin k → ℝ)}
+    (lim : ∀ F : BoundedContinuousFunction (Fin k → ℝ) ℂ,
+      Tendsto (fun m => ∫ σ, F (fun i => isT (μ (ns m)) (L (ns m)) (f i) σ) ∂(μ (ns m) : Measure Conf)) atTop (𝓝 (∫ x, F x ∂(ρ : Measure (Fin k → ℝ)))))
+    (c : Fin k → ℝ) : ∃ v : ℝ≥0, (∀ b : ℝ, (∀ᶠ m in atTop, b ≤ ∫ σ, (∑ i, c i * isT (μ (ns m)) (L (ns m)) (f i) σ) ^ 2 ∂(μ (ns m) : Measure Conf)) → b ≤ v) ∧
+      (ρ : Measure (Fin k → ℝ)).map (fun x => ∑ i, c i * x i) = gaussianReal 0 v := by
+  obtain ⟨H, g, gb, ge⟩ := to_vec hL hJ b0 low hc hs
+  obtain ⟨v, h1, h2⟩ := ising_vec' T (Eventually.of_forall fun n => is_state _ (hμ n)) gb hn (fun F => (lim F).congr' (by
+    filter_upwards [hn.eventually ge] with m hm
+    simp only [hm])) c
+  refine ⟨v, fun b hb => h1 b ?_, h2⟩
+  filter_upwards [hn.eventually ge, hb] with m hm h
+  refine h.trans_eq (integral_congr_ae (ae_of_all _ fun σ => ?_))
+  have : ∀ i, isT (μ (ns m)) (L (ns m)) (f i) σ = _ := congrFun (hm σ)
+  simp only [this]
+
 /-- The scaling limits are Gaussian if `W/S² → 0` and `Σ_L` is of the order of `S`. -/
 theorem gauss_of (hL : Tendsto L atTop atTop) (T : Triv (fun n => 1 / (L n : ℝ)) (fun _ => 0) J) (hJ : ∀ n, 0 < J n) {b : ℝ} (b0 : 0 < b)
     (low : ∀ n, 8 ≤ L n → b * Sr (J n) 0 (1 / L n) ≤ ((1 / (L n : ℝ)) ^ 3 * √(J n)) ^ 2 * isSig (μ n) (L n)) (hμ : ∀ n, IsState (J n) 0 1 (μ n))
@@ -166,10 +185,8 @@ theorem gauss_of (hL : Tendsto L atTop atTop) (T : Triv (fun n => 1 / (L n : ℝ
     (lim : ∀ F : BoundedContinuousFunction (Fin k → ℝ) ℂ,
       Tendsto (fun m => ∫ σ, F (fun i => isT (μ (ns m)) (L (ns m)) (f i) σ) ∂(μ (ns m) : Measure Conf)) atTop (𝓝 (∫ x, F x ∂(ρ : Measure (Fin k → ℝ)))))
     (c : Fin k → ℝ) : ∃ v : ℝ≥0, (ρ : Measure (Fin k → ℝ)).map (fun x => ∑ i, c i * x i) = gaussianReal 0 v := by
-  obtain ⟨H, g, gb, ge⟩ := to_vec hL hJ b0 low hc hs
-  refine ising_vec T (Eventually.of_forall fun n => is_state _ (hμ n)) gb hn (fun F => (lim F).congr' ?_) c
-  filter_upwards [hn.eventually ge] with m hm
-  simp only [hm]
+  obtain ⟨v, -, h⟩ := gauss_of' hL T hJ b0 low hμ hc hs hn lim c
+  exact ⟨v, h⟩
 
 /-- The scaling limits exist along subsequences if `W/S² → 0` and `Σ_L` is of the order of `S`. -/
 theorem limits_of (hL : Tendsto L atTop atTop) (T : Triv (fun n => 1 / (L n : ℝ)) (fun _ => 0) J) (hJ : ∀ n, 0 < J n) {b : ℝ} (b0 : 0 < b)

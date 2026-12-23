@@ -117,3 +117,9 @@ import DSTriviality.NearBound
 import DSTriviality.PosTwo
 import DSTriviality.NearThm
 import DSTriviality.CritSphere
+import DSTriviality.AddBonds
+import DSTriviality.SmallShift
+import DSTriviality.CritSmall
+import DSTriviality.NonZero
+import DSTriviality.Statement
+import DSTriviality.Bridge

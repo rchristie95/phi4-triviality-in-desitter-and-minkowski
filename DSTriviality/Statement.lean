@@ -118,7 +118,7 @@ def HasCriticalCoupling (ρ : Measure ℝ) : Prop := ∃ Jc : ℝ, 0 < Jc ∧ �
 This part states what is proved about the step from Euclidean space to real (Minkowski) time.
 
 * `EuclidCov C`: `C` is the covariance of a Gaussian field on Euclidean `ℝ⁴` that is invariant under translations and under the symmetries of the cube, and
-  reflection positive.  **Invariance under all rotations is not part of it and is not proved.**
+  reflection positive.  **Invariance under all rotations is not part of it and is not proved in this part**; at the critical coupling see the next part.
 * `RealTime C`: the quantum theory in real time that the reconstruction of Osterwalder and Schrader gives for such a covariance: a Hilbert space with a vacuum,
   a unitary time evolution with positive energy, unitary space translations, and no interaction (the last clause: coherent states over a one-particle space).
   Lorentz invariance would need the rotations.  **The Hilbert space may contain only the vacuum**: white noise satisfies `EuclidCov` too.

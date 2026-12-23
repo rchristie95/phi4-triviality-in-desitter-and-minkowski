@@ -119,8 +119,10 @@ review:
     An AI session that had not written the proofs rebuilt the project before its conversion to Lean's module system, checked the
     axioms, read the statements and definitions, but not every proof, and passed the listed theorems through the independent checker
     nanoda. It found a mismatch in an earlier form of the statement about Minkowski space, and supplied three short lemmas for the
-    correction (fockI, evolI, timeI); for these the only independent check is the one by machine. The check of the converted version
-    and of ChallengeMinkowski.lean is pending. No human expert has reviewed the statements or the proofs.
+    correction (fockI, evolI, timeI); for these the only independent check is the one by machine. The same session later checked the converted version (commit 3b7a0fa): it rebuilt it, compared every
+    statement with the earlier version, read ChallengeMinkowski.lean, found only the three standard axioms, and passed the 1774
+    theorems then listed in CheckAxioms.lean and the 16 in the two solution files through nanoda. It read the statements and
+    definitions, not every proof. No human expert has reviewed the statements or the proofs.
 
 alignment:
   namespace: "FlatTriviality"

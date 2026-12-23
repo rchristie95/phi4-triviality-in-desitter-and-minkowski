@@ -442,13 +442,15 @@ every φ⁴ model with l > 0 (`FlatTriviality.conf_phi`); `FlatTriviality.Greens
 | (b) In the same model (φ_x + φ_{θx})/√2 and (φ_x − φ_{θx})/√2, with θ: x₃ ↦ −x₃, converge jointly to independent free fields with Δ = 1 and Δ = 2 | second part |
 | (c) In the model on the half-space with zero field at the boundary and M² = −2, ⟨T_f T_h⟩ for f, h ≥ 0 lies between the values for G₂ and for ½(G₁ + G₂), up to errors that tend to zero | third part |
 
+As before, the fields are divided by the size of the field on ℤ⁴. This multiplies all covariances in (a), (b) and (c) by the same constant, 1/`unit`.
+
 **The argument.** (a) and (b) are the flat theorem `CritFree` for the test functions z⁻³f and for combinations of them with their images, and the identity zz′/|x − y|² ± zz′/|x − θy|² = 4π² G₁ or 4π² G₂. (c) is the
 reflection inequality of the section above and Griffiths' second inequality, with the limit of the covariances on ℤ⁴.
 
 **What is not proved here.** (a) and (b) are not models of one field with a local action on anti-de Sitter space: the two sides of the plane are coupled. The model in (c) is one. **That its limit is the free field with
 Δ = 2 is not proved**, only the two bounds; nor is it proved that its limits are invariant under the symmetries of AdS. For (a) and (b) the invariance is not a separate statement in Lean; it follows because the
 covariances depend only on the distance. Nothing is said about other bare masses, or about scales in the exceptional set.
-The files of this section and of the previous one were checked, before their conversion to the module system, by a second AI session, which had not written them. It rebuilt the project, read the statements and definitions, and followed the main proof steps by hand. It did not read every proof, and no human expert has read any of it. The converted files have not been checked independently yet.
+The files of this section and of the previous one were checked, before their conversion to the module system, by a second AI session, which had not written them. It rebuilt the project, passed the new statement files and the proofs of the main theorems through leanchecker and the 1968 theorems then listed in `CheckAxioms.lean` through nanoda, read the statements and definitions, and followed the main proof steps by hand. It did not read every proof, and no human expert has read any of it. The same session also checked the converted files (commit 1ad62c2): it rebuilt the project, compared every statement and definition with the earlier version, found only the three standard axioms, passed the new files and the two changed ones through leanchecker and the 1979 theorems then listed in `CheckAxioms.lean` through nanoda, and found no error.
 
 ## How (S) avoids the monotonicity of |U₄|
 

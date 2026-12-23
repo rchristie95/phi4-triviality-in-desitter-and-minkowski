@@ -174,3 +174,12 @@ public import DSTriviality.DomState
 public import DSTriviality.DomGauss
 public import DSTriviality.StatementAdS
 public import DSTriviality.BridgeAdS
+public import DSTriviality.HalfSum
+public import DSTriviality.ReflLow
+public import DSTriviality.DomLow
+public import DSTriviality.LowEst
+public import DSTriviality.StatementAdS2
+public import DSTriviality.BridgeAdS2
+public import DSTriviality.StatementAdS3
+public import DSTriviality.AdSGreen
+public import DSTriviality.BridgeAdS3

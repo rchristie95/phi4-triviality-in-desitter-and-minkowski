@@ -4,7 +4,7 @@ Lean 4.37.0, Mathlib v4.37.0. The overview is in [README.md](README.md). Theorem
 a second table covers another draft, `sphere_paper.tex`. Neither draft is in this repository. The files were written with AI.
 A clean `lake build` succeeds. Apart from the placeholders in `Challenge.lean` (ten) and `ChallengeMinkowski.lean` (six), which `Solution.lean` and `SolutionMinkowski.lean` prove, there is no `sorry`, and there is no added axiom: `CheckAxioms.lean` lists only `propext`,
 `Classical.choice` and `Quot.sound` for every main statement.
-A second AI session, which had not written the code, checked the files of the first version on 23 December 2026: it rebuilt all 126 files from source, found only these three axioms in every constant of the project, and passed all 1051 theorems listed in `CheckAxioms.lean` through the separate checker nanoda. After that the files were converted to the module system of Lean (headers, a few added Mathlib imports, one namespace renamed) and `Exist.lean` was added. The same session later checked the converted version (commit a31ff8f): it rebuilt it, compared every old statement with the earlier version, read `Challenge.lean`, and passed the 1062 theorems then listed in `CheckAxioms.lean` and the ten in `Solution.lean` through nanoda. It found no error. The files on real time, the critical coupling, Minkowski space and the sphere at the critical coupling (sections below) were added later; that session checked them before their conversion to the module system. The same session checked the converted version (commit 3b7a0fa): it rebuilt it, compared every statement with the earlier version, read `ChallengeMinkowski.lean`, found only the three standard axioms, and passed the 1774 theorems then listed in `CheckAxioms.lean` and the 16 in the two solution files through nanoda. It read the statements and definitions, not every proof. The files on anti-de Sitter space are newer; what was checked is said in their section. No human expert has reviewed the files.
+A second AI session, which had not written the code, checked the files of the first version on 23 December 2026: it rebuilt all 126 files from source, found only these three axioms in every constant of the project, and passed all 1051 theorems listed in `CheckAxioms.lean` through the separate checker nanoda. After that the files were converted to the module system of Lean (headers, a few added Mathlib imports, one namespace renamed) and `Exist.lean` was added. The same session later checked the converted version (commit a31ff8f): it rebuilt it, compared every old statement with the earlier version, read `Challenge.lean`, and passed the 1062 theorems then listed in `CheckAxioms.lean` and the ten in `Solution.lean` through nanoda. It found no error. The files on real time, the critical coupling, Minkowski space and the sphere at the critical coupling (sections below) were added later; that session checked them before their conversion to the module system. The same session checked the converted version (commit 3b7a0fa): it rebuilt it, compared every statement with the earlier version, read `ChallengeMinkowski.lean`, found only the three standard axioms, and passed the 1774 theorems then listed in `CheckAxioms.lean` and the 16 in the two solution files through nanoda. It read the statements and definitions, not every proof. The files on anti-de Sitter space are newer; what was checked is said in their sections. No human expert has reviewed the files.
 
 **To check the claim on flat space, read `DSTriviality/Statement.lean`.** Its first part states the theorem on one page with Mathlib only (`FlatTriviality.LimitsGaussian`), and that session wrote it without using the project's definitions. `Bridge.lean` derives it from the project's theorems, for Ising spins (`FlatTriviality.adc_ising`) and for every φ⁴ model with l > 0 (`FlatTriviality.adc_phi`).
 
@@ -378,7 +378,7 @@ The sphere files were checked, before their conversion, by a second AI session, 
 ## Euclidean anti-de Sitter space
 
 Put lattice φ⁴ with fixed parameters l > 0 and b, or Ising spins with the mass in the couplings, on the half-space model of Euclidean AdS₄, with zero field at the boundary. Take any couplings 0 < J_n ≤ J_c, the critical
-coupling of flat ℤ⁴, and any bare masses M_n² ≥ −2, which may change with the spacing. Then every scaling limit of the field smeared inside AdS, divided by the size of the field on ℤ⁴, is Gaussian. It may be zero.
+coupling of flat ℤ⁴, and any bare masses M_n² ≥ −2, which may change with the spacing. Then every scaling limit of the field smeared inside AdS, divided by the size of the field on ℤ⁴, is Gaussian. The limits are not zero if the bare masses are bounded; see the next section.
 
 **To check this claim, read `DSTriviality/StatementAdS.lean`**, two pages that use only Mathlib and `Statement.lean`. `FlatTriviality.Ads` is proved for Ising spins (`FlatTriviality.ads_ising`) and for every
 φ⁴ model with l > 0 (`FlatTriviality.ads_phi`); `FlatTriviality.UrsellMono` is `FlatTriviality.ursell_mono_ising`.
@@ -397,12 +397,58 @@ the variance is at most the one on ℤ⁴ by Griffiths' second inequality. The m
 one switching of random currents, followed by the inequalities of Griffiths and Lebowitz off a cluster (`UrsellCur.lean`), shows that it is not negative. This is the four-point case of the proof in the erratum of
 Camia, Jiang and Newman (arXiv:2611.09151), written out with double currents; for four points, the Lebowitz and Griffiths inequalities replace the induction. It is not a new argument. For φ⁴ it follows by the approximation of Griffiths and Simon.
 
-**What is not proved here.** That a limit is not zero. The parameters l and b of the φ⁴ measure are fixed. The spacing is 1/L in the coordinates of the half-space, so
+**What is not proved here.** A limit may be zero; the next section excludes this for bounded bare masses. The parameters l and b of the φ⁴ measure are fixed. The spacing is 1/L in the coordinates of the half-space, so
 a/z in the metric of AdS, and L is an integer. M² is the bare mass in the action; the mass of a limit is not identified. For Ising the mass is in the couplings, J·max(0, 1 − (M²+2)/(8x₃y₃)).
 Nothing is said about M² < −2, the other boundary condition, the broken phase, correlations at the boundary, invariance under the symmetries of AdS, or real time.
 
 The files of this section were checked, before their conversion to the module system, by a second AI session, which had not written them. It rebuilt the project, passed the files through leanchecker and the 1871 theorems then listed
-in `CheckAxioms.lean` through nanoda. It read the statements and definitions, and checked `Current.six_le` and `Current.six_nonneg` by hand. It did not read every proof, and no human expert has read any of it. The same session also checked the converted files (commit fceb1a4): it rebuilt the project, compared every statement and definition with the earlier version, found only the three standard axioms, passed the new files through leanchecker and the 1882 theorems then listed in `CheckAxioms.lean` through nanoda, and found no error. The hypothesis `CJN` in the first table has not been replaced by the inequality proved here.
+in `CheckAxioms.lean` through nanoda. It read the statements and definitions, and checked `Current.six_le` and `Current.six_nonneg` by hand. It did not read every proof, and no human expert has read any of it. The same session also checked the converted files (commit fceb1a4): it rebuilt the project, compared every statement and definition with the earlier version, found only the three standard axioms, passed the new files through leanchecker and the 1882 theorems then listed in `CheckAxioms.lean` through nanoda, and found no error. Since then, in `BridgeAdS.lean`, the proof of `ads_gauss` goes through `gauss_var`, which also gives lower bounds for the variance of the limit. The hypothesis `CJN` in the first table has not been replaced by the inequality proved here.
+
+## Euclidean anti-de Sitter space: the limits are not zero
+
+In the same setting let the bare masses be bounded, −2 ≤ M² ≤ B, and let f ≥ 0 be a continuous function with compact support in z > 0 that is not zero everywhere. Then the variance of T_f stays above a positive constant,
+so the scaling limits are Gaussian fields that are not zero. Nothing is assumed about the models.
+
+**To check this claim, read `DSTriviality/StatementAdS2.lean`**, one page that uses only the definitions of `StatementAdS.lean`. `FlatTriviality.Ads2` is proved for Ising spins (`FlatTriviality.ads2_ising`) and for every φ⁴ model with
+l > 0 (`FlatTriviality.ads2_phi`).
+
+| Statement | In Lean |
+|---|---|
+| ⟨φ_x φ_y⟩_V ≤ ⟨φ_x φ_y⟩_{V₊} + ⟨φ_x φ_{θy}⟩_V for a finite set V of sites that is symmetric under θ: x₃ ↦ −x₃, and x, y in the part V₊ with x₃ > 0. It holds for reflections in every lattice plane through sites (`Flat.ReflLaw`), for φ⁴ only on such sets of lattice sites, and for Ising models also on finite graphs (`Current.refl_low`) | `FlatTriviality.ReflIneq` |
+| Var T_f ≥ c > 0 for all L ≥ L₀, all couplings 0 < J ≤ J_c and all bare masses −2 ≤ M² ≤ B; c and L₀ depend on the single-spin law, f and B only | `FlatTriviality.AdsLow` |
+| T_f divided by its own standard deviation converges to a standard normal variable | `FlatTriviality.AdsNormal` |
+| In every scaling limit the variance of T_f is positive | `FlatTriviality.AdsNonzero` |
+
+**The argument.** The reflection inequality is not new; it is contained in Section 2.2 of Duminil-Copin and Panis (arXiv:2404.05700). The proof here is theirs, with folded random currents: ⟨σ_x σ_y⟩ − ⟨σ_x σ_{θy}⟩ is an average of
+⟨σ_x σ_y⟩ in random subsets of V₊.
+The mass is treated with the inequality for added bonds (`AddBonds.lean`). Together, for x, y above a lattice plane at height h,
+G(x, y) ≥ S(x − y) − S(x − θy) − ∑ S(x − u) (J_uv − K_uv) S(v − y), where S is the two-point function on ℤ⁴ and u, v run over the sites above the plane (`Dom.low_state`). Summed over a small cube, the second and the third term are small
+by the sliding-scale infrared bound and the monotonicity of S (`Flat.est`).
+
+**What is not proved here.** Unbounded bare masses, functions f that change sign, the covariance of the limits (the next section has bounds at M² = −2), and their mass. The parameters l and b of the φ⁴ measure are fixed.
+
+## Euclidean anti-de Sitter space at bare mass² −2: which free fields
+
+For free fields M² = −2 is the conformally coupled mass, and there are two free fields with it, with Δ = 1 and Δ = 2 (Δ(Δ − 3) = M²). Their covariances are G₁ = cosh d/(4π² sinh² d) and G₂ = 1/(4π² sinh² d), with d the
+hyperbolic distance. Take the critical coupling, and scales L outside a set of density zero in log₂ L, as in the part "The critical coupling" of `Statement.lean`. Nothing is assumed about the models.
+
+**To check this claim, read `DSTriviality/StatementAdS3.lean`**, one page that uses the definitions of `StatementAdS.lean` and `Statement.lean`. `FlatTriviality.AdsConf` is proved for Ising spins (`FlatTriviality.conf_ising`) and for
+every φ⁴ model with l > 0 (`FlatTriviality.conf_phi`); `FlatTriviality.Greens` is `FlatTriviality.greens`.
+
+| Statement | In Lean |
+|---|---|
+| G₁ and G₂ solve G″ + 3 coth(d) G′ = −2G for d > 0, behave like 1/(4π²d²) at short distance, and fall off like exp(−Δd), with no part that falls off like exp(−(3 − Δ)d). For each Δ it is the only function of d > 0 with these properties | `FlatTriviality.IsGreen` in `FlatTriviality.Greens` |
+| (a) The critical model on the whole lattice ℤ⁴, observed in x₃ > 0 only, becomes the Gaussian field with covariance ½(G₁ + G₂) | first part of `FlatTriviality.AdsConf` |
+| (b) In the same model (φ_x + φ_{θx})/√2 and (φ_x − φ_{θx})/√2, with θ: x₃ ↦ −x₃, converge jointly to independent free fields with Δ = 1 and Δ = 2 | second part |
+| (c) In the model on the half-space with zero field at the boundary and M² = −2, ⟨T_f T_h⟩ for f, h ≥ 0 lies between the values for G₂ and for ½(G₁ + G₂), up to errors that tend to zero | third part |
+
+**The argument.** (a) and (b) are the flat theorem `CritFree` for the test functions z⁻³f and for combinations of them with their images, and the identity zz′/|x − y|² ± zz′/|x − θy|² = 4π² G₁ or 4π² G₂. (c) is the
+reflection inequality of the section above and Griffiths' second inequality, with the limit of the covariances on ℤ⁴.
+
+**What is not proved here.** (a) and (b) are not models of one field with a local action on anti-de Sitter space: the two sides of the plane are coupled. The model in (c) is one. **That its limit is the free field with
+Δ = 2 is not proved**, only the two bounds; nor is it proved that its limits are invariant under the symmetries of AdS. For (a) and (b) the invariance is not a separate statement in Lean; it follows because the
+covariances depend only on the distance. Nothing is said about other bare masses, or about scales in the exceptional set.
+The files of this section and of the previous one were checked, before their conversion to the module system, by a second AI session, which had not written them. It rebuilt the project, read the statements and definitions, and followed the main proof steps by hand. It did not read every proof, and no human expert has read any of it. The converted files have not been checked independently yet.
 
 ## How (S) avoids the monotonicity of |U₄|
 
@@ -509,5 +555,10 @@ So W_rt ≤ W is never needed; see `second_order`. In (L) it is needed, because 
 - `StatementAdS.lean`, `BridgeAdS.lean`: Gaussian scaling limits in Euclidean anti-de Sitter space, on two pages, and the derivation.
 - `UrsellCur.lean`, `UrsellMono.lean`, `UrsellPhi.lean`: the monotonicity of −U₄ in the couplings, for Ising spins and for φ⁴.
 - `DomState.lean`, `DomGauss.lean`: states on a part of ℤ⁴ with smaller couplings and larger masses, and their Gaussian limits by comparison with ℤ⁴.
+- `StatementAdS2.lean`, `BridgeAdS2.lean`: the limits in anti-de Sitter space are not zero, on one page, and the derivation.
+- `ReflLow.lean`, `DomLow.lean`: the reflection inequality, and the lower bound for the two-point function on a part of ℤ⁴.
+- `HalfSum.lean`, `LowEst.lean`: a sum over the half-space, and the estimate of the three terms.
+- `StatementAdS3.lean`, `BridgeAdS3.lean`: the free fields at bare mass² −2 in anti-de Sitter space, on one page, and the derivation.
+- `AdSGreen.lean`: the covariances of these free fields, by the method of images.
 - `Challenge.lean`, `Solution.lean` (root folder): the statements on flat space with Mathlib only, and their proofs, for `lake comparator`.
 - `ChallengeMinkowski.lean`, `SolutionMinkowski.lean` (root folder): the same for the massless free field at the critical coupling and on Minkowski space.

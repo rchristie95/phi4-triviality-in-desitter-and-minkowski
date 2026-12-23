@@ -280,8 +280,10 @@ theorem ads_near : AdsNear ρ K := by
     rw [one_mul, mul_comm]
   · rw [one_pow, mul_one]
 
-theorem ads_gauss : AdsGauss ρ K := by
-  intro J M2 L μ σ s k f hf ν lim c
+/-- Limits are Gaussian, and lower bounds for the variances hold for the limit. -/
+theorem gauss_var {J M2 : ℕ → ℝ} {L : ℕ → ℕ} {μ σ : ℕ → ProbabilityMeasure (Site → ℝ)} (s : Seq ρ K J M2 L μ σ) {k : ℕ} {f : Fin k → (Fin 4 → ℝ) → ℝ} (hf : ∀ i, Inside (f i))
+    {ν : ProbabilityMeasure (Fin k → ℝ)} (lim : ToLaw L μ σ f ν) (c : Fin k → ℝ) : ∃ v : ℝ≥0, (ν : Measure (Fin k → ℝ)).map (fun x => ∑ i, c i * x i) = gaussianReal 0 v ∧
+      ∀ c₀ : ℝ, (∀ᶠ n in atTop, c₀ ≤ ∫ φ, TT (Sig (μ n) (L n)) (L n) (fun y => ∑ i, c i * ww (f i) y) φ ^ 2 ∂(σ n : Measure Cfg)) → c₀ ≤ v := by
   set F : (Fin 4 → ℝ) → ℝ := fun y => ∑ i, c i * ww (f i) y with hF
   have Fn : ∀ {y}, F y ≠ 0 → ∃ i, ww (f i) y ≠ 0 := fun {y} hy => by
     obtain ⟨i, -, hi⟩ := Finset.exists_ne_zero_of_sum_ne_zero hy
@@ -297,7 +299,7 @@ theorem ads_gauss : AdsGauss ρ K := by
   set V : ℕ → ℝ := fun n => ∫ φ, TT (Sig (μ n) (L n)) (L n) F φ ^ 2 ∂(σ n : Measure Cfg) with hV
   have Vb : ∀ᶠ n in atTop, V n ∈ Set.Icc 0 C := hC.mono fun n h => ⟨integral_nonneg fun _ => sq_nonneg _, h⟩
   obtain ⟨v, hv, φ, hφ, Lv⟩ := isCompact_Icc.tendsto_subseq' Vb.frequently
-  refine ⟨v.toNNReal, ?_⟩
+  refine ⟨v.toNNReal, ?_, fun c₀ h => by rw [Real.coe_toNNReal v hv.1]; exact ge_of_tendsto Lv (hφ.tendsto_atTop.eventually h)⟩
   have mc : Measurable fun x : Fin k → ℝ => ∑ i, c i * x i := by fun_prop
   have : IsProbabilityMeasure ((ν : Measure (Fin k → ℝ)).map fun x => ∑ i, c i * x i) := (Measure.isProbabilityMeasure_map_iff mc.aemeasurable).2 inferInstance
   refine Measure.ext_of_charFun ?_
@@ -327,6 +329,8 @@ theorem ads_gauss : AdsGauss ρ K := by
     change _ = Complex.exp ((u * ∑ i, c i * TA (Sig (μ (φ m)) (L (φ m))) (L (φ m)) (f i) τ : ℝ) * Complex.I)
     simp only [fun i => TA_TT (hf i)]
     rw [← TT_sum (fun i => ww_supp (hf i)) hm]
+
+theorem ads_gauss : AdsGauss ρ K := fun _ _ _ _ _ s _ _ hf _ lim c => (gauss_var g hK s hf lim c).imp fun _ h => h.1
 
 omit g hK in
 lemma TT_meas {F : (Fin 4 → ℝ) → ℝ} (hs : HasCompactSupport F) {L : ℕ} (hL : 0 < L) (S : ℝ) : ∃ (s : Finset Z4) (w : Z4 → ℝ), TT S L F = lin s w := by

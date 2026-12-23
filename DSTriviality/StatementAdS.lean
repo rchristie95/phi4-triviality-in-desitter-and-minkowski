@@ -17,7 +17,7 @@ This file states, with Mathlib and `Statement.lean` only, what is proved in `Bri
   change along the sequence.  The parameters of the single-spin measure are fixed.
 * `UrsellMono`: for finite Ising models `-U₄` increases with the couplings.  This is the inequality of Camia, Jiang and Newman for four points, on which the proof rests.
 
-**What is not said.**  The fields are divided by the size `√(Sig μ L)` of the field on `ℤ⁴`, and a limit may be zero: nothing here excludes this.
+**What is not said.**  The fields are divided by the size `√(Sig μ L)` of the field on `ℤ⁴`, and a limit may be zero: nothing here excludes this.  `StatementAdS2.lean` excludes it for bounded bare masses.
 Nothing is said about `M² < -2`, about other boundary conditions, about correlations at the boundary `z = 0`, about the symmetries of the limits, or about their mass.
 `M²` is the parameter in the lattice action, not the mass of a limit.
 -/

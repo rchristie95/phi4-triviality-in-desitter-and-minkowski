@@ -67,7 +67,9 @@ automation:
       prompting_notes: "The human set the goals in natural language; the agents chose the route, wrote the Lean code and the text."
   notes: >-
     The mathematics as adapted here, all Lean code and the documentation were written by AI agents under human direction. A
-    separate AI session wrote the definitions, the Gaussian statement and its derivation from the project's theorems.
+    separate AI session wrote the definitions of the models and averages, the Gaussian statement (LimitsGaussian) and its
+    derivation from the project's theorems. LimitsNonzero, LimitsExist, StatesExist, HasCriticalCoupling and their proofs were
+    written by other sessions.
 
 fidelity:
   divergences: >-
@@ -84,9 +86,10 @@ review:
     - "A separate Claude session"
   notes: >-
     An AI session that had not written the proofs rebuilt an earlier version of the project, checked the axioms, read the main
-    statements and definitions, and passed the proofs through the independent checker nanoda. The conversion to Lean's module
-    system and the theorems on the existence of states and limits and on the critical coupling were added after that. No human
-    expert has reviewed the statements or the proofs.
+    statements and definitions, and passed the proofs through the independent checker nanoda. After the conversion to Lean's module system, and
+    with the theorems on the existence of states and limits and on the critical coupling added, the same session checked the
+    project again (commit a31ff8f): it rebuilt it, compared every old statement with the earlier version, read Challenge.lean,
+    and passed the proofs through nanoda. No human expert has reviewed the statements or the proofs.
 
 alignment:
   namespace: "FlatTriviality"

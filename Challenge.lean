@@ -5,7 +5,8 @@ public import Mathlib
 /-!
 # Triviality of the critical Ising and φ⁴ models on ℤ⁴
 
-This file states the results; the proofs are in `Solution.lean`.  It uses Mathlib only.
+This file only states the results, with Mathlib only.  **Each `sorry` below is a placeholder, not a gap in a proof**: the format of the Palomar registry asks for
+a file of statements without proofs.  `Solution.lean` proves all ten theorems, without `sorry`, and `lake comparator` checks that its statements are the same as here.
 
 **The result.**  Take the nearest-neighbour model on `ℤ⁴` with free boundary conditions and either Ising spins `±1`, or real spins with single-spin density
 `exp(-l s⁴ - b s²)`, `l > 0`, `b` real.  Take couplings `J_n` at or below the critical coupling, scales `L_n → ∞`, and the averages

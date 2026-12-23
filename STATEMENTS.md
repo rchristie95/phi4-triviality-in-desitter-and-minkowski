@@ -2,7 +2,7 @@
 
 Lean 4.37.0, Mathlib v4.37.0. The overview is in [README.md](README.md). Theorem numbers are those of a draft, `ds_triviality.tex`;
 a second table covers another draft, `sphere_paper.tex`. Neither draft is in this repository. The files were written with AI.
-A clean `lake build` succeeds. There is no `sorry` and no added axiom: `CheckAxioms.lean` lists only `propext`,
+A clean `lake build` succeeds. Apart from the ten placeholders in `Challenge.lean`, which `Solution.lean` proves, there is no `sorry`, and there is no added axiom: `CheckAxioms.lean` lists only `propext`,
 `Classical.choice` and `Quot.sound` for every main statement.
 A second AI session, which had not written the code, checked these files on 23 December 2026: it rebuilt all 126 files from source, found only these three axioms in every constant of the project, and passed all 1051 theorems listed in `CheckAxioms.lean` through the separate checker nanoda. After that the files were converted to the module system of Lean (headers, a few added Mathlib imports, one namespace renamed) and `Exist.lean` was added. No human expert has reviewed the files.
 

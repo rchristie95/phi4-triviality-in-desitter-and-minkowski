@@ -128,7 +128,6 @@ public import DSTriviality.Bridge
 public import DSTriviality.Exist
 public import DSTriviality.OSSemigroup
 public import DSTriviality.OSKernel
-public import DSTriviality.StatementMink
 public import DSTriviality.OSGauss
 public import DSTriviality.FlatCov
 public import DSTriviality.FlatLim
@@ -149,7 +148,6 @@ public import DSTriviality.Theta
 public import DSTriviality.BadScale
 public import DSTriviality.ScaleLim
 public import DSTriviality.CritScale
-public import DSTriviality.StatementCrit
 public import DSTriviality.BridgeCrit
 public import DSTriviality.StatementSphere
 public import DSTriviality.Stereo
@@ -168,5 +166,4 @@ public import DSTriviality.ConeField
 public import DSTriviality.ConeDense
 public import DSTriviality.Fock
 public import DSTriviality.FockRec
-public import DSTriviality.StatementLorentz
 public import DSTriviality.BridgeLorentz

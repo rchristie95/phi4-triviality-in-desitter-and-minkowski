@@ -6,7 +6,7 @@ public import DSTriviality.FlatLim
 /-!
 # Scaling limits in real time
 
-`real_time_ising`, `real_time_phi`: the statement `RealTimeLimits` of `StatementMink.lean` holds for the Ising model and for all `φ⁴` models with `l > 0`.
+`real_time_ising`, `real_time_phi`: the statement `RealTimeLimits` of `Statement.lean` holds for the Ising model and for all `φ⁴` models with `l > 0`.
 Three parts are combined: the characteristic functions of the smeared fields are Gaussian up to an error that tends to zero (`ising_char`, `phi_char`), their
 covariances converge along a subsequence to a covariance with `EuclidCov` (`cov_lim`), and such a covariance has a theory in real time (`real_time`).
 -/

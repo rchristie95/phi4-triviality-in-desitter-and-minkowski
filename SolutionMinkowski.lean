@@ -7,7 +7,7 @@ public import DSTriviality.BridgeLorentz
 /-!
 # The theorems of `ChallengeMinkowski.lean`
 
-The definitions are in `DSTriviality/Statement.lean`, `StatementMink.lean`, `StatementCrit.lean` and `StatementLorentz.lean`, word for word as in `ChallengeMinkowski.lean`.
+The definitions are in `DSTriviality/Statement.lean`, word for word as in `ChallengeMinkowski.lean`.
 The proofs are in `DSTriviality/BridgeCrit.lean`, `BridgeLorentz.lean` and `Exist.lean`.
 -/
 

@@ -1,13 +1,13 @@
 module
 
-public import DSTriviality.StatementCrit
+public import DSTriviality.Statement
 public import DSTriviality.CritScale
 public import DSTriviality.BridgeMink
 
 /-!
 # The massless free field at the critical coupling
 
-`crit_free_ising`, `crit_free_phi`: the statement `CritFree` of `StatementCrit.lean` holds for the Ising model and for all `φ⁴` models with `l > 0`;
+`crit_free_ising`, `crit_free_phi`: the statement `CritFree` of `Statement.lean` holds for the Ising model and for all `φ⁴` models with `l > 0`;
 `massless_free`: the statement `MasslessFree`.
 -/
 

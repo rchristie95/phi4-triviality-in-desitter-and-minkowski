@@ -1,7 +1,7 @@
 module
 
 public import DSTriviality.OSKernel
-public import DSTriviality.StatementMink
+public import DSTriviality.Statement
 
 /-!
 # From a reflection-positive Gaussian field to real time

@@ -6,7 +6,7 @@ A clean `lake build` succeeds. Apart from the placeholders in `Challenge.lean` (
 `Classical.choice` and `Quot.sound` for every main statement.
 A second AI session, which had not written the code, checked the files of the first version on 23 December 2026: it rebuilt all 126 files from source, found only these three axioms in every constant of the project, and passed all 1051 theorems listed in `CheckAxioms.lean` through the separate checker nanoda. After that the files were converted to the module system of Lean (headers, a few added Mathlib imports, one namespace renamed) and `Exist.lean` was added. The same session later checked the converted version (commit a31ff8f): it rebuilt it, compared every old statement with the earlier version, read `Challenge.lean`, and passed the 1062 theorems then listed in `CheckAxioms.lean` and the ten in `Solution.lean` through nanoda. It found no error. The files on real time, the critical coupling, Minkowski space and the sphere at the critical coupling (sections below) were added later; that session checked them before their conversion to the module system. No human expert has reviewed the files.
 
-**To check the claim on flat space, read `DSTriviality/Statement.lean`.** It states the theorem on one page with Mathlib only (`FlatTriviality.LimitsGaussian`), and that session wrote it without using the project's definitions. `Bridge.lean` derives it from the project's theorems, for Ising spins (`FlatTriviality.adc_ising`) and for every φ⁴ model with l > 0 (`FlatTriviality.adc_phi`).
+**To check the claim on flat space, read `DSTriviality/Statement.lean`.** Its first part states the theorem on one page with Mathlib only (`FlatTriviality.LimitsGaussian`), and that session wrote it without using the project's definitions. `Bridge.lean` derives it from the project's theorems, for Ising spins (`FlatTriviality.adc_ising`) and for every φ⁴ model with l > 0 (`FlatTriviality.adc_phi`).
 
 **No numbered theorem of the note about the sphere is proved in full.** Lean checks the arguments below. What is not in Lean
 appears as an explicit hypothesis or in the last column.
@@ -272,7 +272,7 @@ sequence (they are covered only by the conditional `Flat.phi_gaussian`), and Lor
 
 ## Real time on flat space
 
-**To check this claim, read `DSTriviality/StatementMink.lean`**, two pages that use only Mathlib and `Statement.lean`. `FlatTriviality.RealTimeLimits` is proved for Ising spins
+**To check this claim, read the part "Real time" of `DSTriviality/Statement.lean`**, which uses only Mathlib. `FlatTriviality.RealTimeLimits` is proved for Ising spins
 (`FlatTriviality.real_time_ising`) and for every φ⁴ model with l > 0 (`FlatTriviality.real_time_phi`), under the same assumptions as `FlatTriviality.LimitsGaussian`: fixed single-spin law, any
 0 < J_n ≤ J_c, any L_n → ∞. There is no further hypothesis. This is the step of Osterwalder and Schrader from Euclidean to real time, for these limits.
 
@@ -299,7 +299,7 @@ in every constant of the project, and passed all 1184 theorems then listed in `C
 
 ## The critical coupling: the massless free field
 
-**To check this claim, read `DSTriviality/StatementCrit.lean`**, two pages that use only Mathlib, `Statement.lean` and `StatementMink.lean`. `FlatTriviality.CritFree` is proved for
+**To check this claim, read `ChallengeMinkowski.lean`** or the part "The critical coupling" of `DSTriviality/Statement.lean`, which use only Mathlib. `FlatTriviality.CritFree` is proved for
 Ising spins (`FlatTriviality.crit_free_ising`) and for every φ⁴ model with l > 0 (`FlatTriviality.crit_free_phi`), and `FlatTriviality.MasslessFree` is `FlatTriviality.massless_free`. Nothing is assumed about the models.
 
 | Statement | In Lean |
@@ -321,7 +321,7 @@ the project, and passed all 1435 theorems then listed in `CheckAxioms.lean` thro
 
 ## The massless free field on Minkowski space
 
-**To check this claim, read `DSTriviality/StatementLorentz.lean`**, three pages that use only Mathlib and the earlier statement files. `FlatTriviality.MinkowskiFree` is `FlatTriviality.minkowski_free`, without
+**To check this claim, read `ChallengeMinkowski.lean`** or the part "Minkowski space" of `DSTriviality/Statement.lean`, which use only Mathlib. `FlatTriviality.MinkowskiFree` is `FlatTriviality.minkowski_free`, without
 hypotheses. It says that the theory in real time which belongs to the covariance C(x,y) = c/|x − y|² of the previous section is the free massless scalar field on Minkowski space. With `FlatTriviality.CritFree`
 this is the limit at J = J_c, for most scales, counted logarithmically.
 
@@ -351,7 +351,7 @@ with a short proof that it had supplied (`Mink.fockI`, `Mink.evolI`, `Mink.timeI
 On Euclidean de Sitter space (the four-sphere), one lattice version of φ⁴ and of the Ising model, at critical coupling and with the conformal mass M² = 2H², has the free field as its
 continuum limit on most length scales, counted logarithmically. This is the flat result carried to the sphere; it says nothing about other masses, light fields, the broken phase or real time in de Sitter space.
 
-**To check this claim, read `DSTriviality/StatementSphere.lean`**, two pages that use only Mathlib and the other `Statement*.lean` files. `FlatTriviality.SphereFree` is proved for
+**To check this claim, read `DSTriviality/StatementSphere.lean`**, two pages that use only Mathlib and `Statement.lean`. `FlatTriviality.SphereFree` is proved for
 Ising spins (`FlatTriviality.sphere_free_ising`) and for every φ⁴ model with l > 0 (`FlatTriviality.sphere_free_phi`), and `FlatTriviality.ConformalField` is `FlatTriviality.conformal_field`. Nothing is assumed about the models.
 
 | Statement | In Lean |
@@ -458,13 +458,14 @@ So W_rt ≤ W is never needed; see `second_order`. In (L) it is needed, because 
 - `CritSmall.lean`: the theorems on the sphere at the critical coupling for small offsets, and for larger ones without a continuity assumption.
 - `NearExt.lean`, `NearBound.lean`, `PosTwo.lean`, `NearThm.lean`: the same for every sequence of couplings 0 < J_n ≤ J_c.
 - `NonZero.lean`: the scaling limits on flat space are not zero.
-- `Statement.lean`, `Bridge.lean`: the theorem on flat space on one page with Mathlib only, and its derivation.
+- `Statement.lean`: the results on flat space with Mathlib only, in four parts: the theorem on one page, real time, the critical coupling, and Minkowski space.
+- `Bridge.lean`: the derivation of the first part.
 - `Exist.lean`: states and scaling limits exist, and the critical coupling is positive and finite, in the terms of `Statement.lean`.
-- `StatementMink.lean`, `BridgeMink.lean`: the scaling limits on flat space in real time, on two pages, and the derivation.
+- `BridgeMink.lean`: the derivation of the part on real time.
 - `OSSemigroup.lean`, `OSKernel.lean`, `OSGauss.lean`: from Euclidean to real time for a reflection-positive Gaussian field.
 - `FlatCov.lean`, `FlatLim.lean`: the covariances of the smeared fields, and their limit along a subsequence.
-- `StatementCrit.lean`, `BridgeCrit.lean`: the massless free field at the critical coupling, on two pages, and the derivation.
-- `StatementLorentz.lean`, `BridgeLorentz.lean`: the massless free field on Minkowski space, on three pages, and the derivation.
+- `BridgeCrit.lean`: the derivation of the part on the critical coupling.
+- `BridgeLorentz.lean`: the derivation of the part on Minkowski space.
 - `ConeKernel.lean`, `ConeSpace.lean`, `ConeOps.lean`, `ConeEvol.lean`: the invariant measure on the light cone, and the one-particle space reconstructed from the covariance 1/|x − y|².
 - `ConeLorentz.lean`, `ConePoinc.lean`: Lorentz invariance of the measure, and the representation of the Poincaré group.
 - `ConeField.lean`, `ConeDense.lean`: the field in real time on the one-particle space.

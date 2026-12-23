@@ -1,12 +1,12 @@
 module
 
-public import DSTriviality.StatementLorentz
+public import DSTriviality.Statement
 public import DSTriviality.FockRec
 
 /-!
 # The massless free field on Minkowski space
 
-`minkowski_free`: the statement `MinkowskiFree` of `StatementLorentz.lean`.
+`minkowski_free`: the statement `MinkowskiFree` of `Statement.lean`.
 -/
 
 @[expose] public section

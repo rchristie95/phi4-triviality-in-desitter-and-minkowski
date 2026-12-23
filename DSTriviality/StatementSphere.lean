@@ -1,11 +1,11 @@
 module
 
-public import DSTriviality.StatementCrit
+public import DSTriviality.Statement
 
 /-!
 # The sphere at the critical coupling, on two pages
 
-This file states, with Mathlib and the files `Statement*.lean` only, what is proved on the sphere `S⁴` of radius one at zero offset.
+This file states, with Mathlib and `Statement.lean` only, what is proved on the sphere `S⁴` of radius one at zero offset.
 
 * **The lattice model.**  The point with stereographic coordinates `y ∈ ℝ⁴` is `stereo y`, the metric of the sphere is `conf(y)² dy²`, and the lattice is `aℤ⁴` in
   these coordinates.  At offset zero the conformal coupling to the curvature is the whole mass term, and it is absorbed by the change of variables
@@ -17,7 +17,7 @@ This file states, with Mathlib and the files `Statement*.lean` only, what is pro
   For `φ⁴` the sum in `sphField` converges for almost every `φ` (`Phi4.good_ae` in `PhiField.lean`); for Ising spins it converges for every `φ`.
 * `SphereFree ρ`: at the critical coupling these averages, divided by the standard deviation of the average of the field over the whole sphere, converge in law
   to a Gaussian field with covariance `sphCov`, along every sequence of spacings `a_n → 0` such that `⌊log₂ ⌊1/a_n⌋⌋` avoids a fixed set of density zero.
-  The set may depend on `ρ`, and density refers to the scales `j = ⌊log₂(1/a)⌋`, so scales are counted logarithmically, as in `StatementCrit.lean`.
+  The set may depend on `ρ`, and density refers to the scales `j = ⌊log₂(1/a)⌋`, so scales are counted logarithmically, as in `Statement.lean`.
   **Nothing is said about the scales in this set**, nor about offsets other than zero.
 * `ConformalField`: `sphCov` has, up to its normalisation, the kernel `green` of the inverse `G` of `-Δ + 2` on the unit sphere (`M² = 2H²` for the sphere of
   radius `1/H`).  What is proved is `G(-Δ + 2)F = F` for all functions `F` of class `C²`.  The covariance is invariant under all rotations and reflections of the sphere.

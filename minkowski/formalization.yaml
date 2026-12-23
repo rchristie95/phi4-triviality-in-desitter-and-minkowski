@@ -10,7 +10,7 @@ project:
     scales L_n → ∞ whose exponents ⌊log₂ L_n⌋ avoid E, every smeared field converges in law to the massless Gaussian free field
     with covariance c/|x - y|². These are most scales, counted logarithmically. It is also proved that the theory in real time
     that belongs to this covariance is the free massless scalar field on Minkowski space: a Fock space with a unitary
-    representation of the Poincaré group, a unique vacuum, and a covariant and local field, given by the operators exp(i φ(h)).
+    representation of the Poincaré group (transformations that preserve the direction of time), a unique vacuum, and a covariant and local field, given by the operators exp(i φ(h)).
     Nothing about the models is assumed. Not covered: the scales in E, couplings below the critical one, parameters that change
     along the sequence, a rate of convergence, unbounded field operators and Wightman functions of order above two.
   authors:

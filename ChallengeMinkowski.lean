@@ -15,7 +15,7 @@ single-spin density `exp(-l s⁴ - b s²)`, where `l > 0` and `b` are fixed.
   smeared fields converge in law to the massless Gaussian free field on Euclidean `ℝ⁴`, with covariance `c/|x - y|²`.
 * `massless_free_field`: this covariance is invariant under all rotations and translations and is reflection positive.
 * `minkowski_free_field`: the quantum theory in real time that belongs to this covariance is the free massless scalar field on Minkowski space: a Fock space with a unitary
-  representation of the Poincaré group, a unique vacuum, and a field that is covariant and local.
+  representation of the Poincaré group (transformations that preserve the direction of time), a unique vacuum, and a field that is covariant and local.
 * `ising_states_exist`, `phi_states_exist`: infinite-volume states exist, so the first two theorems are about something.
 
 **What is not covered.**

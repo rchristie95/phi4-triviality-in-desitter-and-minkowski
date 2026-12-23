@@ -14,10 +14,10 @@ project:
     Nothing about the models is assumed. Not covered: the scales in E, couplings below the critical one, parameters that change
     along the sequence, a rate of convergence, unbounded field operators and Wightman functions of order above two.
   authors:
-    - "TEMPLATE: full name of the responsible human author"
+    - "Robson Christie"
   license: "Apache-2.0"
   responsible_maintainers:
-    - "TEMPLATE: full name of the responsible human maintainer"
+    - "Robson Christie"
 
 classification:
   arxiv: ["math-ph", "math.PR"]

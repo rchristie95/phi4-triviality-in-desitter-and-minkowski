@@ -42,13 +42,13 @@ lemma crit_of {ρ : Measure ℝ} (hρ : Spin.Law ρ) (hL : GS.LiebLaw ρ) (fin :
 
 theorem crit_ising : HasCriticalCoupling isingSpin := crit_of (Spin.ising_law 1) GS.lieb_ising fin_ising bdd_ising
 
-lemma crit_iff {l : ℝ} (hl : 0 < l) (b J : ℝ) : AtMostCritical (GS.nphi l (2 * b)) J ↔ AtMostCritical (phiSpin l b) J := by
+lemma crit_phi_iff {l : ℝ} (hl : 0 < l) (b J : ℝ) : AtMostCritical (GS.nphi l (2 * b)) J ↔ AtMostCritical (phiSpin l b) J := by
   unfold AtMostCritical Subcrit
   simp only [gibbs_phi hl b]
 
 theorem crit_phi {l : ℝ} (hl : 0 < l) (b : ℝ) : HasCriticalCoupling (phiSpin l b) := by
   obtain ⟨c, c0, h⟩ := crit_of (GS.nphi_law (mu := 2 * b) hl) (GS.lieb_phi hl _) (fin_phi hl _) (bdd_phi hl _)
-  exact ⟨c, c0, fun J => (crit_iff hl b J).symm.trans (h J)⟩
+  exact ⟨c, c0, fun J => (crit_phi_iff hl b J).symm.trans (h J)⟩
 
 /-! ### States -/
 
@@ -83,7 +83,7 @@ theorem states_ising : StatesExist isingSpin := fun J hJ => by
 theorem limits_phi {l : ℝ} (hl : 0 < l) (b : ℝ) : LimitsExist (phiSpin l b) := by
   intro J hJ L hL μ hμ k f hc hs
   obtain ⟨s, h1, ν, h2⟩ := phi_near_limits (J := fun n => (J n).toNNReal) (L := L) (μ := μ) (f := f) (ns := id) hl (2 * b) hL (fun n => Real.toNNReal_pos.2 (hJ n).1)
-    (fun n => le_Jc (GS.nphi_law hl) (bdd_phi hl _) ((crit_iff hl b _).2 (hJ n)))
+    (fun n => le_Jc (GS.nphi_law hl) (bdd_phi hl _) ((crit_phi_iff hl b _).2 (hJ n)))
     (fun n => (phi_state hl b).1 (by rw [Real.coe_toNNReal _ (hJ n).1.le]; exact hμ n)) hc hs tendsto_id
   refine ⟨s, h1, ν, fun F => (h2 F).congr fun n => integral_congr_ae (ae_of_all _ fun σ => ?_)⟩
   simp only [id]

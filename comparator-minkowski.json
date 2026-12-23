@@ -1,0 +1,14 @@
+{
+  "challenge_module": "ChallengeMinkowski",
+  "solution_module": "SolutionMinkowski",
+  "theorem_names": [
+    "FlatTriviality.ising_crit_free",
+    "FlatTriviality.phi_crit_free",
+    "FlatTriviality.massless_free_field",
+    "FlatTriviality.minkowski_free_field",
+    "FlatTriviality.ising_states_exist",
+    "FlatTriviality.phi_states_exist"
+  ],
+  "definition_names": [],
+  "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"]
+}

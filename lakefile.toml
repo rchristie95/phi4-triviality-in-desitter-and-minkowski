@@ -1,5 +1,5 @@
 name = "DSTriviality"
-defaultTargets = ["DSTriviality", "Challenge", "Solution"]
+defaultTargets = ["DSTriviality", "Challenge", "Solution", "ChallengeMinkowski", "SolutionMinkowski"]
 
 [[require]]
 name = "mathlib"
@@ -16,3 +16,11 @@ roots = ["Challenge"]
 [[lean_lib]]
 name = "Solution"
 roots = ["Solution"]
+
+[[lean_lib]]
+name = "ChallengeMinkowski"
+roots = ["ChallengeMinkowski"]
+
+[[lean_lib]]
+name = "SolutionMinkowski"
+roots = ["SolutionMinkowski"]

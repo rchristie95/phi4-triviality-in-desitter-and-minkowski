@@ -12,9 +12,9 @@ project:
     infinite-volume states exist, and that the critical coupling is positive and finite. Nothing about the models is assumed.
     The theorem is known; the formalization is what is new here. Compared with the original, the infinite-volume limit is
     taken before the scaling limit, l and b are fixed along the sequence, the critical coupling is defined by the
-    susceptibility, and there is no rate of convergence. The repository also contains partial results, some of them
-    conditional, on the same models on the four-sphere (Euclidean de Sitter space); they are not part of the compared
-    statements.
+    susceptibility, and there is no rate of convergence. The repository also contains results on the limit at the critical
+    coupling in real time (a separate entry, ChallengeMinkowski.lean) and partial results, some of them conditional, on the same
+    models on the four-sphere (Euclidean de Sitter space); they are not part of the statements compared here.
   authors:
     - "TEMPLATE: full name of the responsible human author"
   license: "Apache-2.0"
@@ -52,8 +52,9 @@ related_formalizations:
 status:
   scope: >-
     The compared statements are the ten theorems of Challenge.lean, five for each model. They concern the joint laws of finitely
-    many averages; a random field on ℝ⁴ is not constructed. Everything is Euclidean, and nothing is proved about Minkowski space.
-    Results on the four-sphere in the same repository are listed with their hypotheses in STATEMENTS.md and are not compared.
+    many averages; a random field on ℝ⁴ is not constructed. They are Euclidean and say nothing about Minkowski space.
+    Results on real time and on the four-sphere in the same repository are listed with their hypotheses in STATEMENTS.md and are
+    not part of this comparison.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: []

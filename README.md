@@ -1,6 +1,6 @@
 # φ⁴ triviality in de Sitter and Minkowski
 
-A Lean 4 formalisation of the triviality of four-dimensional lattice φ⁴ and Ising models: on flat Euclidean space, and, in a restricted range, on the four-sphere, which is Euclidean de Sitter space.
+A Lean 4 formalisation of the triviality of four-dimensional lattice φ⁴ and Ising models: on flat Euclidean space, at the critical coupling also in real time on Minkowski space, and, in a restricted range, on the four-sphere, which is Euclidean de Sitter space.
 
 "Trivial" means that every scaling limit is a Gaussian field, so there is no interaction left in the continuum.
 
@@ -11,9 +11,11 @@ A Lean 4 formalisation of the triviality of four-dimensional lattice φ⁴ and I
 | Setting | Result in Lean | Assumed |
 |---|---|---|
 | Flat space ℤ⁴, Euclidean | Scaling limits are Gaussian at and below the critical coupling, for Ising spins and for φ⁴ with fixed parameters | Nothing about the models |
-| Four-sphere (Euclidean de Sitter) | Scaling limits are Gaussian at the critical coupling, for a small bare offset 0 ≤ t ≤ t₀ | Nothing about the models |
+| Flat space, at the critical coupling | The scaling limit is the massless free field, with covariance c/\|x − y\|², on most scales, counted logarithmically | Nothing about the models |
+| Minkowski space, at the critical coupling | The theory in real time that belongs to this limit is the free massless scalar field, with its Poincaré symmetry and locality | Nothing about the models |
+| Four-sphere (Euclidean de Sitter), at the critical coupling, offset t = 0 | The scaling limit is the free field with M² = 2H², on most scales, counted logarithmically | Nothing about the models |
+| Four-sphere | Scaling limits are Gaussian at the critical coupling, for a small bare offset 0 ≤ t ≤ t₀ | Nothing about the models |
 | The same, for larger t | The normalised fourth cumulant tends to zero and scaling limits are Gaussian | **Bounded response (R), and t a → 0** |
-| Minkowski space | **Not formalised** | |
 
 ### Flat space
 
@@ -45,13 +47,37 @@ The theorems are in [NearThm.lean](DSTriviality/NearThm.lean), [NonZero.lean](DS
 - *Rate.* The original bounds the fourth cumulant with a power of log L. The theorems here are about limits only.
 - *Correlation length.* No relation between L_n and the correlation length is needed here.
 
-The step to a quantum field theory on Minkowski space is not formalised.
+### The critical coupling: the massless free field
+
+The theorem above says that the limits are Gaussian, but not which Gaussian field they are. At J_n = J_c this is settled for most scales. There is a set E of natural numbers of density zero, which depends on the model, such that along all scales L_n → ∞ with ⌊log₂ L_n⌋ outside E every T_f converges in law to a centred Gaussian variable with variance
+
+    c ∬ f(x) f(y) / |x − y|² dx dy.
+
+This is the massless free field. It is invariant under all rotations. No subsequence is taken. "Most scales" is meant logarithmically: one exponent j in E removes all L with 2^j ≤ L < 2^(j+1).
+
+The theorems are `FlatTriviality.crit_free_ising` and `FlatTriviality.crit_free_phi` in [BridgeCrit.lean](DSTriviality/BridgeCrit.lean). The form of the covariance comes from reflection positivity in coordinate and diagonal planes, a mechanism due to Qiu [Q], who treats three dimensions, together with an averaged form of a lower bound of Duminil-Copin and Panis [DP]. We have not established whether the four-dimensional result is in the literature.
+
+### Real time and Minkowski space
+
+**At the critical coupling.** The quantum theory in real time that belongs to the covariance c/|x − y|² is the free massless scalar field on Minkowski space (`FlatTriviality.minkowski_free` in [BridgeLorentz.lean](DSTriviality/BridgeLorentz.lean)). Lean constructs the Fock space and shows that it is the space reconstructed from the Euclidean field, with a unitary representation of the Poincaré group, a unique vacuum, and a field that is covariant and commutes at spacelike separation. So for most scales, counted logarithmically, the critical models have no interaction in real time either.
+
+**To check this, read [ChallengeMinkowski.lean](ChallengeMinkowski.lean).** It states six theorems with Mathlib only: the convergence to the massless free field and the existence of infinite-volume states, each for Ising and for φ⁴, the properties of the covariance, and the free field on Minkowski space. Its six `sorry` are placeholders too, and [SolutionMinkowski.lean](SolutionMinkowski.lean) proves all six.
+
+**At and below the critical coupling, less is known.** For 0 < J_n ≤ J_c the limits along subsequences have a Hilbert space with a vacuum and a unitary time evolution with positive energy, without interaction (`FlatTriviality.real_time_ising`, `FlatTriviality.real_time_phi` in [BridgeMink.lean](DSTriviality/BridgeMink.lean)). Lorentz invariance is not proved there, nor that the theory contains more than the vacuum.
+
+**What is not covered:**
+- *The exceptional scales.* Nothing is proved about the scales in E beyond the limits being Gaussian, and E is not computed.
+- *Couplings that approach J_c from below.* The massless free field is identified only at J_n = J_c.
+- *A rate of convergence*, and parameters l, μ that change along the sequence.
+- *Field operators.* The field on Minkowski space is given by the unitary operators exp(iφ(h)). The unbounded operators φ(h), Wightman functions of order above two, and the joint spectrum of energy and momentum on the Fock space are not treated.
 
 ### The four-sphere
 
 The sphere is put on the lattice in stereographic coordinates, with lattice spacing a → 0. A local term of bare strength t ≥ 0 lowers the mass from its conformally coupled value, M² = 2H². The results here are at the critical coupling J_c, with l and μ fixed.
 
-**Small t: nothing is assumed about the models.** There is a t₀ > 0 such that for 0 ≤ t ≤ t₀ the normalised fourth cumulant tends to zero and the scaling limits are Gaussian (`Flat.ising_small`, `Flat.phi_small`, `Flat.ising_small_b`, `Flat.phi_small_b`). The number t₀ depends on l and μ and is not computed. It is not shown that a fixed bare t changes the mass of the limit. So this result may cover only the conformally coupled field, M² = 2H².
+**t = 0: the limit is identified.** On most scales, counted logarithmically, the averages converge to the free field with M² = 2H², which is invariant under all rotations of the sphere (`FlatTriviality.sphere_free_ising`, `FlatTriviality.sphere_free_phi`, `FlatTriviality.conformal_field` in [BridgeSphere.lean](DSTriviality/BridgeSphere.lean)). This lattice model is a definition: it is the flat critical model written in stereographic coordinates, so its spacing on the sphere varies from point to point, and the result is the flat one carried over to the sphere.
+
+**Small t: nothing is assumed about the models.** There is a t₀ > 0 such that for 0 ≤ t ≤ t₀ the normalised fourth cumulant tends to zero and the scaling limits are Gaussian (`Flat.ising_small`, `Flat.phi_small`, `Flat.ising_small_b`, `Flat.phi_small_b`). The number t₀ depends on l and μ and is not computed. It is not shown that a fixed bare t changes the mass of the limit. So the result for small t may cover only the conformally coupled field, M² = 2H².
 
 **Larger t: two assumptions.** The same holds (`Flat.ising_loc_triv`, `Flat.phi_loc_triv`) if
 
@@ -62,7 +88,7 @@ Neither is proved here for larger t. Condition (R) excludes light fields and the
 
 These theorems are in [CritSmall.lean](DSTriviality/CritSmall.lean). [CritSphere.lean](DSTriviality/CritSphere.lean) has a version with the weaker condition t a² → 0, which needs a continuity assumption on the flat model instead. Versions for bare couplings that change with the spacing need more assumptions.
 
-These results are about the Euclidean sphere. Nothing is proved about real time in de Sitter space.
+**What is not covered:** other masses without assumptions, light fields, the broken phase, the exceptional scales, and other lattices on the sphere. These results are about the Euclidean sphere. Nothing is proved about real time in de Sitter space.
 
 ### Other files
 
@@ -77,20 +103,29 @@ lake exe cache get
 lake build
 lake env lean CheckAxioms.lean
 lake comparator --config comparator.json
+lake comparator --config comparator-minkowski.json
 ```
 
-Apart from the ten placeholders in `Challenge.lean` there is no `sorry`, and there is no added axiom. `CheckAxioms.lean` should list only `propext`, `Classical.choice` and `Quot.sound`, the standard axioms of Lean. This shows that the proofs are complete. `lake comparator` (Linux, needs `bwrap`) checks that `Solution.lean` proves exactly the statements in `Challenge.lean`.
+Apart from the placeholders in `Challenge.lean` (ten) and `ChallengeMinkowski.lean` (six) there is no `sorry`, and there is no added axiom. `CheckAxioms.lean` should list only `propext`, `Classical.choice` and `Quot.sound`, the standard axioms of Lean. This shows that the proofs are complete. `lake comparator` (Linux, needs `bwrap`) checks that `Solution.lean` and `SolutionMinkowski.lean` prove exactly the statements in `Challenge.lean` and `ChallengeMinkowski.lean`.
 
-A second AI session, which had not written the code, did the following on 23 December 2026, for the version before the conversion described below. It rebuilt all 126 files from source and found that every constant of the project uses only these three axioms. It passed all 1051 theorems listed in `CheckAxioms.lean` through a separate checker, [nanoda](https://github.com/ammkrn/nanoda_lib), without errors. It also wrote the flat theorem again from scratch, with Mathlib only, and derived that version from the theorems here (`Statement.lean` and `Bridge.lean`; the author later added the part on nonzero limits, which that session checked). It found no error and no hidden assumption. It read the main statements and definitions, but not all of the proofs, which only the machine has checked.
+A second AI session, which had not written the code, did the following on 23 December 2026, for the first version of the project, before the conversion described below. It rebuilt all 126 files from source and found that every constant of the project uses only these three axioms. It passed all 1051 theorems listed in `CheckAxioms.lean` through a separate checker, [nanoda](https://github.com/ammkrn/nanoda_lib), without errors. It also wrote the flat theorem again from scratch, with Mathlib only, and derived that version from the theorems here (`Statement.lean` and `Bridge.lean`; the author later added the part on nonzero limits, which that session checked). It found no error and no hidden assumption. It read the main statements and definitions, but not all of the proofs, which only the machine has checked.
 
-After that check the files were converted to the module system of Lean. This changed headers and a few imports; the namespace of the one-page statement was renamed from `Check` to `FlatTriviality`. [Exist.lean](DSTriviality/Exist.lean), with the theorems that states and limits exist and that the critical coupling is positive and finite, was added too. The same session later checked the converted version (commit a31ff8f): it rebuilt it, compared every old statement with the earlier version, read `Challenge.lean`, and passed the 1062 theorems now listed in `CheckAxioms.lean` and the ten in `Solution.lean` through nanoda. It found no error.
+After that check the files were converted to the module system of Lean. This changed headers and a few imports; the namespace of the one-page statement was renamed from `Check` to `FlatTriviality`. [Exist.lean](DSTriviality/Exist.lean), with the theorems that states and limits exist and that the critical coupling is positive and finite, was added too. The same session later checked the converted version (commit a31ff8f): it rebuilt it, compared every old statement with the earlier version, read `Challenge.lean`, and passed the 1062 theorems then listed in `CheckAxioms.lean` and the ten in `Solution.lean` through nanoda. It found no error.
 
-No human expert has reviewed the statements or the proofs. Whether the definitions and statements say what is claimed above has to be read by a person. Good places to start are `Challenge.lean`, the theorems named above, `Flat.Jc` in [CritPoint.lean](DSTriviality/CritPoint.lean), and `IsState` in [IsingState.lean](DSTriviality/IsingState.lean) and [PhiState.lean](DSTriviality/PhiState.lean).
+The results on the critical coupling, on real time and Minkowski space, and on the sphere at t = 0 were added later. The same session checked them before their conversion: it rebuilt the project, found only the three standard axioms, passed all 1763 theorems then listed in `CheckAxioms.lean` through nanoda, and read the statements and definitions, but not every proof. It found a mismatch in an earlier form of the statement about Minkowski space, which was corrected with three short lemmas that it supplied; for these the only independent check is the one by machine. The converted files and `ChallengeMinkowski.lean` have not been checked independently yet.
+
+No human expert has reviewed the statements or the proofs. Whether the definitions and statements say what is claimed above has to be read by a person. Good places to start are `Challenge.lean`, `ChallengeMinkowski.lean`, the theorems named above, `Flat.Jc` in [CritPoint.lean](DSTriviality/CritPoint.lean), and `IsState` in [IsingState.lean](DSTriviality/IsingState.lean) and [PhiState.lean](DSTriviality/PhiState.lean).
 
 ## Licence and metadata
 
-The repository is under the [Apache License 2.0](LICENSE). [formalization.yaml](formalization.yaml) records the sources, the use of AI, the differences from the original theorem and the state of the review.
+The repository is under the [Apache License 2.0](LICENSE). [formalization.yaml](formalization.yaml), for `Challenge.lean`, and [minkowski/formalization.yaml](minkowski/formalization.yaml), for `ChallengeMinkowski.lean`, record the sources, the use of AI, the differences from the original theorems and the state of the review.
 
-## Reference
+## References
 
-[ADC] M. Aizenman and H. Duminil-Copin, *Marginal triviality of the scaling limits of critical 4D Ising and φ⁴₄ models*, Annals of Mathematics 194 (2021), 163–235, [arXiv:1912.07973](https://arxiv.org/abs/1912.07973). The authors are not involved in this project.
+[ADC] M. Aizenman and H. Duminil-Copin, *Marginal triviality of the scaling limits of critical 4D Ising and φ⁴₄ models*, Annals of Mathematics 194 (2021), 163–235, [arXiv:1912.07973](https://arxiv.org/abs/1912.07973).
+
+[Q] Z. Qiu, *Universal rotational invariance of two-point functions in cubic lattice models: Ising, Potts and O(N)*, [arXiv:2611.35889](https://arxiv.org/abs/2611.35889).
+
+[DP] H. Duminil-Copin and R. Panis, *New lower bounds for the (near) critical Ising and φ⁴ models' two-point functions*, [arXiv:2404.05700](https://arxiv.org/abs/2404.05700).
+
+None of these authors is involved in this project.

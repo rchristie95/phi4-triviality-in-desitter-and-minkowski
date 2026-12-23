@@ -2,9 +2,9 @@
 
 Lean 4.37.0, Mathlib v4.37.0. The overview is in [README.md](README.md). Theorem numbers are those of a draft, `ds_triviality.tex`;
 a second table covers another draft, `sphere_paper.tex`. Neither draft is in this repository. The files were written with AI.
-A clean `lake build` succeeds. Apart from the ten placeholders in `Challenge.lean`, which `Solution.lean` proves, there is no `sorry`, and there is no added axiom: `CheckAxioms.lean` lists only `propext`,
+A clean `lake build` succeeds. Apart from the placeholders in `Challenge.lean` (ten) and `ChallengeMinkowski.lean` (six), which `Solution.lean` and `SolutionMinkowski.lean` prove, there is no `sorry`, and there is no added axiom: `CheckAxioms.lean` lists only `propext`,
 `Classical.choice` and `Quot.sound` for every main statement.
-A second AI session, which had not written the code, checked these files on 23 December 2026: it rebuilt all 126 files from source, found only these three axioms in every constant of the project, and passed all 1051 theorems listed in `CheckAxioms.lean` through the separate checker nanoda. After that the files were converted to the module system of Lean (headers, a few added Mathlib imports, one namespace renamed) and `Exist.lean` was added. The same session later checked the converted version (commit a31ff8f): it rebuilt it, compared every old statement with the earlier version, read `Challenge.lean`, and passed the 1062 theorems now listed in `CheckAxioms.lean` and the ten in `Solution.lean` through nanoda. It found no error. No human expert has reviewed the files.
+A second AI session, which had not written the code, checked the files of the first version on 23 December 2026: it rebuilt all 126 files from source, found only these three axioms in every constant of the project, and passed all 1051 theorems listed in `CheckAxioms.lean` through the separate checker nanoda. After that the files were converted to the module system of Lean (headers, a few added Mathlib imports, one namespace renamed) and `Exist.lean` was added. The same session later checked the converted version (commit a31ff8f): it rebuilt it, compared every old statement with the earlier version, read `Challenge.lean`, and passed the 1062 theorems then listed in `CheckAxioms.lean` and the ten in `Solution.lean` through nanoda. It found no error. The files on real time, the critical coupling, Minkowski space and the sphere at the critical coupling (sections below) were added later; that session checked them before their conversion to the module system. No human expert has reviewed the files.
 
 **To check the claim on flat space, read `DSTriviality/Statement.lean`.** It states the theorem on one page with Mathlib only (`FlatTriviality.LimitsGaussian`), and that session wrote it without using the project's definitions. `Bridge.lean` derives it from the project's theorems, for Ising spins (`FlatTriviality.adc_ising`) and for every φ⁴ model with l > 0 (`FlatTriviality.adc_phi`).
 
@@ -196,7 +196,7 @@ consequences (a) (`ising_vec`, `ising_tight`, `phi_vec`, `phi_tight`) and (b). T
 
 *What the first two rows mean on the sphere.* At the critical coupling with fixed bare parameters, and for a fixed bare offset 0 ≤ t ≤ t₀, all scaling limits of averages of the field on the sphere are Gaussian, with no
 assumption on the response. This covers the conformally coupled field, M² = 2H², and at most a small, unspecified range of masses just below it. It is not shown that a fixed bare t changes the mass of the limit, so the result
-without assumptions may cover only M² = 2H². It says nothing about light fields or the broken phase. The numbers t₀ and τ
+without assumptions may cover only M² = 2H². For t = 0 the limit is identified for most scales, see the section on the free field with M² = 2H². It says nothing about light fields or the broken phase. The numbers t₀ and τ
 depend on l and μ and are not computed. That (R) holds for small t is implicit in the proof of `thm:tune` in the paper, where τ is universal.
 
 The proof uses G ≤ G₀ + G₀ v G for the added couplings v (`add_ising`, `add_phi`, `add_inf`), the inequality of Simon and Lieb with old and new bonds, from the switching lemma.
@@ -268,7 +268,112 @@ the critical coupling by the correlation length; here J_c is the supremum of all
 The original gives a rate, a power of log L, for L up to the correlation length; the theorems here are about limits only and give
 no rate, but need no relation between L_n and J_n. In the mixing theorem
 the far sources are averaged, as in the proof on the sphere; the original treats fixed sources. *Not in Lean:* the rate, limits in which l or μ varies along the
-sequence (they are covered only by the conditional `Flat.phi_gaussian`), and the passage from the Euclidean limit to a theory on Minkowski space.
+sequence (they are covered only by the conditional `Flat.phi_gaussian`), and Lorentz invariance of the theory in real time for couplings below J_c (sections below).
+
+## Real time on flat space
+
+**To check this claim, read `DSTriviality/StatementMink.lean`**, two pages that use only Mathlib and `Statement.lean`. `FlatTriviality.RealTimeLimits` is proved for Ising spins
+(`FlatTriviality.real_time_ising`) and for every φ⁴ model with l > 0 (`FlatTriviality.real_time_phi`), under the same assumptions as `FlatTriviality.LimitsGaussian`: fixed single-spin law, any
+0 < J_n ≤ J_c, any L_n → ∞. There is no further hypothesis. This is the step of Osterwalder and Schrader from Euclidean to real time, for these limits.
+
+| Statement | In Lean |
+|---|---|
+| Along a subsequence, the same for all test functions, the characteristic function of every smeared field T_{f,L} converges to exp(−C(f,f)/2) | `combine`, from `ising_char`, `phi_char` and `cov_lim` |
+| C is invariant under **all translations** of ℝ⁴ and under the symmetries of the cube, reflection positive, and C(f,f) ≥ 1 if f ≥ 0 and f ≥ 1 on [−1,1]⁴ (`FlatTriviality.EuclidCov`) | `cov_lim` |
+| For every such C there is a Hilbert space with a vacuum vector and a family E(z), Re z ≥ 0, of contractions, holomorphic for Re z > 0, unitary for z = it, which fixes the vacuum. It plays the role of exp(−zH) with H ≥ 0; the operator H itself is not constructed. Translations of space are unitary and commute with it (`FlatTriviality.RealTime`) | `OS.real_time` |
+| No interaction: matrix elements of E(z) between the vectors of exp(iφ(f)) are those of coherent states over a one-particle space with its own positive-energy evolution | `OS.real_time` |
+| The abstract step: a strongly continuous semigroup of symmetric contractions is exp(−tH) with H ≥ 0, and extends to complex time | `CSemi`, `CSemi.E_diff`, `CSemi.U_inner`, `half_unique` in `OSSemigroup.lean` |
+
+**What is not proved here.** (At J = J_c, for most scales, counted logarithmically, the next two sections settle these points, except the joint spectrum on the full Hilbert space, unbounded field operators and higher Wightman functions.)
+
+- Invariance of C under rotations, so also Lorentz invariance. Without it C need not be the covariance of a (generalised) free field, and the theorem of Osterwalder
+  and Schrader in its usual form cannot be applied.
+- That the theory in real time contains more than the vacuum. C is not zero, but C(θf, f) for f at positive times may be. For J_n = J fixed below J_c we expect
+  white noise in the limit, and then the Hilbert space is one-dimensional.
+- That the joint spectrum of energy and momentum lies in the forward light cone (only positive energy is shown), and locality, that fields at spacelike separation commute.
+- That the vacuum is the only invariant vector, that the limit does not depend on the subsequence, and the existence of field operators or Wightman functions.
+  The field enters through the vectors of exp(iφ(f)) with f continuous, of compact support and at positive times.
+
+The seven files on real time were checked, before their conversion to the module system, by a second AI session, which had not written them: it built them, found only the three standard axioms
+in every constant of the project, and passed all 1184 theorems then listed in `CheckAxioms.lean` through nanoda. It read the statements and definitions, not every proof.
+
+## The critical coupling: the massless free field
+
+**To check this claim, read `DSTriviality/StatementCrit.lean`**, two pages that use only Mathlib, `Statement.lean` and `StatementMink.lean`. `FlatTriviality.CritFree` is proved for
+Ising spins (`FlatTriviality.crit_free_ising`) and for every φ⁴ model with l > 0 (`FlatTriviality.crit_free_phi`), and `FlatTriviality.MasslessFree` is `FlatTriviality.massless_free`. Nothing is assumed about the models.
+
+| Statement | In Lean |
+|---|---|
+| At J = J_c there is a set E of natural numbers of density zero, depending on the model, such that for every L_n → ∞ with ⌊log₂ L_n⌋ ∉ E the characteristic functions of all smeared fields T_{f,L_n} converge to exp(−C(f,f)/2), with C(f,g) = c∬ f(x) g(y)/\|x − y\|² dx dy and c fixed by the normalisation. No subsequence is taken. These are most scales counted logarithmically: one j ∈ E removes all L with 2^j ≤ L < 2^(j+1), so the density of the excluded integers L themselves need not be zero | `Flat.crit_free`, `FlatTriviality.CritFree` |
+| C is invariant under **all rotations** and translations and reflection positive, and has the theory in real time of the previous section | `Flat.free_rot`, `Flat.free_euclid`, `FlatTriviality.massless_free` |
+| C(f,g) > 0 for f, g ≥ 0 that are not zero. So C(θf, f) > 0 for such f at positive times, and the Hilbert space contains more than the vacuum | `Flat.free_pos` |
+| For all large R, the lower bound J_c ∑_{\|x\| ≤ 4R} G₀(x) ≥ c R²/(1 + log R) at the critical coupling, an averaged form of the theorem of Duminil-Copin and Panis (arXiv:2404.05700). The infrared bound (C1) is an input of this theorem; it is supplied by `Flat.facts_crit` in `Flat.crit_free` | `Flat.low_log`, from `Flat.dcp_ising`, `Flat.dcp_phi` |
+
+**The argument** uses a mechanism due to Qiu (arXiv:2611.35889, d = 3). For J < J_c let Ĝ be the Fourier transform of the two-point function and
+θ(k) = 2(1 − cos k) Ĝ(k,0,0,0), which increases in k. By reflection positivity for the coordinate and the diagonal planes, 1/Ĝ is concave in suitable
+variables (`Conc.lean`). At scales where θ varies slowly this forces Ĝ(p) ≈ θ/\|p\|² (`Profile.lean`, `ProfLim.lean`). Since θ(2^{-j}) is bounded, decreasing in j and at least c/(1 + j), it varies
+slowly for all j outside a set of density zero (`BadScale.lean`, `CritScale.lean`).
+
+**What is not proved here.** Anything about the scales in E, or about the size of c in terms of the lattice; the same for J_n < J_c; a rate. No random field (a measure on distributions on ℝ⁴) is constructed, and the infinite volume is taken before L_n → ∞. Lorentz invariance and the field in real time are in the next section.
+
+The files on the critical coupling were checked, before their conversion, by a second AI session, which had not written them: it built them, found only the three standard axioms in every constant of
+the project, and passed all 1435 theorems then listed in `CheckAxioms.lean` through nanoda. It read the statements and definitions, not every proof.
+
+## The massless free field on Minkowski space
+
+**To check this claim, read `DSTriviality/StatementLorentz.lean`**, three pages that use only Mathlib and the earlier statement files. `FlatTriviality.MinkowskiFree` is `FlatTriviality.minkowski_free`, without
+hypotheses. It says that the theory in real time which belongs to the covariance C(x,y) = c/|x − y|² of the previous section is the free massless scalar field on Minkowski space. With `FlatTriviality.CritFree`
+this is the limit at J = J_c, for most scales, counted logarithmically.
+
+| Statement | In Lean |
+|---|---|
+| ∫ e^{−τ\|p\| + i x·p} d³p/2\|p\| = 2π/(τ² + \|x\|²) for Re τ > 0 | `Mink.cone_kern'` |
+| The one-particle space reconstructed from C is L²(d³p/2\|p\|), with evolution exp(−z\|p\|); a test function f at positive times is the vector ∫ f(y) e^{−y₀\|p\| − i y·p} dy, up to a constant | `Mink.nk_inner`, `Mink.nk_dense`, `Mink.one_evolution` |
+| d³p/2\|p\| is invariant under Lorentz transformations, and (U(a,Λ)ψ)(p) = e^{i(a₀\|p\| − a·p)} ψ(Λ⁻¹p) is a strongly continuous unitary representation of the Poincaré group (transformations that preserve the direction of time) | `Mink.cone_inv`, `Mink.U_mul`, `Mink.U_cont` |
+| The vector of the field smeared with a real Schwartz function h on Minkowski space is ∫ h(x) e^{i(x₀\|p\| − x·p)} dx, up to the same constant; the two-point function is the limit ε → 0 of c/(\|x − y\|² − (x₀ − y₀ − iε)²) | `Mink.wv_cov`, `Mink.two_point` |
+| The Hilbert space reconstructed from the Euclidean expectations of exp(iφ(f)), for real continuous f with compact support at positive times, is the Fock space over the one-particle space, with the same time evolution. The vector of exp(iφ(f)) is e^{−C(f,f)/2} e(i k_f), where k_f is the one-particle vector of f, in agreement with the field Φ below | `Mink.vf_rep`, `Mink.evolI`, `Mink.timeI` |
+| The vacuum is invariant under the Poincaré group, is the only vector invariant under translations of space (up to factors), and is cyclic for the field | `Mink.vac_unique`, `Mink.Wey_cyclic`, `Mink.wv_dense` |
+| The operators Φ(h) = exp(iφ(h)) are unitary, satisfy the commutation relations in the form of Weyl, transform covariantly under the Poincaré group, and commute for functions h, g with compact supports at spacelike separation | `Mink.Wey_mul`, `Mink.Gam_Wey`, `Mink.spacelike`, collected in `Mink.free_field` |
+
+**The argument** is direct and does not use the general theorem of Osterwalder and Schrader. The Laplace transform of d³p/2|p| is 2π/(τ² − |w|²), a function of a Lorentz square; since it determines the
+measure, the measure is invariant. The rest is the usual construction of a free field.
+
+**What is not proved here.** The unbounded field operators φ(h) and their products are not constructed (by Stone's theorem φ(h) generates t ↦ Φ(t h)), so there are no Wightman functions of order higher than two;
+they are fixed by the Gaussian vacuum expectations of Φ. That the joint spectrum of energy and momentum lies in the forward light cone is visible for one particle, where energy and momentum are |p| and p;
+for the Fock space only positive energy is stated. The limitations of the previous section remain: nothing is said about the scales in E or about J_n < J_c.
+
+The files on Lorentz invariance were checked, before their conversion, by a second AI session, which had not written them. It rebuilt the project, found only the three standard axioms in every constant, and passed all
+1763 theorems then listed in `CheckAxioms.lean` through nanoda. It read the statements, the definitions and the final derivation, not every proof. It found one mismatch in an earlier form of the statement, corrected
+with a short proof that it had supplied (`Mink.fockI`, `Mink.evolI`, `Mink.timeI`); for these three lemmas the only independent check is the one by machine.
+
+## The sphere at the critical coupling: the free field with M² = 2H²
+
+On Euclidean de Sitter space (the four-sphere), one lattice version of φ⁴ and of the Ising model, at critical coupling and with the conformal mass M² = 2H², has the free field as its
+continuum limit on most length scales, counted logarithmically. This is the flat result carried to the sphere; it says nothing about other masses, light fields, the broken phase or real time in de Sitter space.
+
+**To check this claim, read `DSTriviality/StatementSphere.lean`**, two pages that use only Mathlib and the other `Statement*.lean` files. `FlatTriviality.SphereFree` is proved for
+Ising spins (`FlatTriviality.sphere_free_ising`) and for every φ⁴ model with l > 0 (`FlatTriviality.sphere_free_phi`), and `FlatTriviality.ConformalField` is `FlatTriviality.conformal_field`. Nothing is assumed about the models.
+
+| Statement | In Lean |
+|---|---|
+| Zero offset, J = J_c, fixed parameters. There is a set E of density zero, depending on the model, such that for all real spacings a_n → 0 with ⌊log₂⌊1/a_n⌋⌋ ∉ E and every continuous h on S⁴, the average of the sphere's field against h, divided by the standard deviation of the average over the whole sphere, converges in law to a centred Gaussian with variance C(h,h). No subsequence is taken | `S4.ising_sph`, `S4.phi_sph`, `FlatTriviality.SphereFree` |
+| C(f,g) = c∬ f(p) g(q) 𝒢(p,q) over S⁴ × S⁴ with 𝒢(p,q) = 1/(4π²\|p − q\|²) and the distance in ℝ⁵; c is fixed by C(1,1) = 1 | `S4.sph_lim`, `S4.chart_cov` |
+| 𝒢 inverts −Δ + 2 on the unit sphere, in the sense G(−Δ + 2)F = F: ∫ 𝒢(p,q) (−ΔF + 2F)(p) dp = F(q) for F of class C². So C is the covariance of the free field with M² = 2H², up to the normalisation | `S4.green_all` |
+| C is invariant under all rotations and reflections of the sphere | `S4.sphCov_turn` |
+
+**The lattice model is a definition.** Its spacing on the sphere is a·Ω(y), which varies from point to point, and the bare mass is critical in these local units. The lattice model itself is the flat
+critical model, and the sphere enters through the change of variables φ_sphere = φ/Ω. For Ising the spins ±1 are φ, not φ_sphere. Other lattices on the sphere are not covered.
+
+**The argument.** In stereographic coordinates y the averages are sums ∑ Ω³ h φ over aℤ⁴ with Ω = 2/(1 + \|y\|²). They are Gaussian in the limit by the theorems of the previous sections at t = 0.
+For their variances the region \|y\| ≤ R is the flat theorem `Flat.crit_free`, and the rest is small uniformly in a by (R) for the flat model (`Flat.resp_flat`). The identities
+Ω(x)Ω(y)\|x − y\|² = \|p − q\|² and dp = Ω⁴dy carry the limit to the sphere (`S4.st_dist`, `S4.st_map`). The equation for 𝒢 follows from Δ(ΩF) = Ω³(Δ_S F − 2F) (`S4.lap_chart`) and an
+integration by parts in the chart whose origin is opposite to q.
+
+**What is not proved here.** Anything about the scales in E. Anything about offsets t ≠ 0, so also about other masses. The normalisation is the variance of the total average, and its size is not identified:
+before this normalisation the two-point function may carry a factor that tends to zero. A theory in de Sitter space in real time is not constructed.
+For φ⁴ the sum over the lattice in `sphField` converges for almost every field (`Phi4.good_ae`); this is not part of `SphereFree`.
+
+The sphere files were checked, before their conversion, by a second AI session, which had not written them; it also passed all 1568 theorems then listed in `CheckAxioms.lean` through nanoda.
 
 ## How (S) avoids the monotonicity of |U₄|
 
@@ -355,4 +460,21 @@ So W_rt ≤ W is never needed; see `second_order`. In (L) it is needed, because 
 - `NonZero.lean`: the scaling limits on flat space are not zero.
 - `Statement.lean`, `Bridge.lean`: the theorem on flat space on one page with Mathlib only, and its derivation.
 - `Exist.lean`: states and scaling limits exist, and the critical coupling is positive and finite, in the terms of `Statement.lean`.
+- `StatementMink.lean`, `BridgeMink.lean`: the scaling limits on flat space in real time, on two pages, and the derivation.
+- `OSSemigroup.lean`, `OSKernel.lean`, `OSGauss.lean`: from Euclidean to real time for a reflection-positive Gaussian field.
+- `FlatCov.lean`, `FlatLim.lean`: the covariances of the smeared fields, and their limit along a subsequence.
+- `StatementCrit.lean`, `BridgeCrit.lean`: the massless free field at the critical coupling, on two pages, and the derivation.
+- `StatementLorentz.lean`, `BridgeLorentz.lean`: the massless free field on Minkowski space, on three pages, and the derivation.
+- `ConeKernel.lean`, `ConeSpace.lean`, `ConeOps.lean`, `ConeEvol.lean`: the invariant measure on the light cone, and the one-particle space reconstructed from the covariance 1/|x − y|².
+- `ConeLorentz.lean`, `ConePoinc.lean`: Lorentz invariance of the measure, and the representation of the Poincaré group.
+- `ConeField.lean`, `ConeDense.lean`: the field in real time on the one-particle space.
+- `Fock.lean`, `FockRec.lean`: Fock space, Weyl operators, and the identification with the reconstructed space.
+- `ReflCur.lean`, `DCPSet.lean`, `DCPCrit.lean`, `DCPLow.lean`: random currents with reflections, the inequality of Duminil-Copin and Panis, and the lower bound at the critical coupling.
+- `Conc.lean`, `Profile.lean`, `ProfLim.lean`: concavity of 1/Ĝ, and the profile 1/\|p\|² at small momenta.
+- `Kern.lean`, `BoxLim.lean`, `Cells.lean`, `PosLim.lean`, `CovFree.lean`: from momentum space back to smeared fields.
+- `Theta.lean`, `BadScale.lean`, `ScaleLim.lean`, `CritScale.lean`: the function θ, and the scales where it varies slowly.
+- `StatementSphere.lean`, `BridgeSphere.lean`: the free field with M² = 2H² on the sphere, on two pages, and the derivation.
+- `Stereo.lean`, `SphLap.lean`, `SphGreen.lean`, `SphRot.lean`: S⁴ in the stereographic chart, its surface measure and Laplace operator, the Green function of −Δ + 2, and rotations.
+- `SphCov.lean`: the covariances of the averages on the sphere from the flat theorem.
 - `Challenge.lean`, `Solution.lean` (root folder): the statements on flat space with Mathlib only, and their proofs, for `lake comparator`.
+- `ChallengeMinkowski.lean`, `SolutionMinkowski.lean` (root folder): the same for the massless free field at the critical coupling and on Minkowski space.

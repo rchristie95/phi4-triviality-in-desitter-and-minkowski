@@ -1,0 +1,139 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "The critical four-dimensional Ising and φ⁴ models and the massless free field on Minkowski space"
+  description: >-
+    A Lean 4 formalization of the scaling limit of the four-dimensional nearest-neighbour Ising and lattice φ⁴ models at the
+    critical coupling, for most scales. For Ising spins, and for real spins with density exp(-l s⁴ - b s²) with fixed l > 0 and
+    real b, on ℤ⁴ with free boundary conditions: there is a set E of natural numbers of density zero such that, along all
+    scales L_n → ∞ whose exponents ⌊log₂ L_n⌋ avoid E, every smeared field converges in law to the massless Gaussian free field
+    with covariance c/|x - y|². These are most scales, counted logarithmically. It is also proved that the theory in real time
+    that belongs to this covariance is the free massless scalar field on Minkowski space: a Fock space with a unitary
+    representation of the Poincaré group, a unique vacuum, and a covariant and local field, given by the operators exp(i φ(h)).
+    Nothing about the models is assumed. Not covered: the scales in E, couplings below the critical one, parameters that change
+    along the sequence, a rate of convergence, unbounded field operators and Wightman functions of order above two.
+  authors:
+    - "TEMPLATE: full name of the responsible human author"
+  license: "Apache-2.0"
+  responsible_maintainers:
+    - "TEMPLATE: full name of the responsible human maintainer"
+
+classification:
+  arxiv: ["math-ph", "math.PR"]
+  msc2020: ["82B20", "82B27", "81T08", "81T05", "60K35", "68V20"]
+
+sources:
+  - title: "Marginal triviality of the scaling limits of critical 4D Ising and φ⁴₄ models"
+    authors:
+      - "Michael Aizenman"
+      - "Hugo Duminil-Copin"
+    id: "arXiv:1912.07973"
+    type: "paper"
+    location: "Annals of Mathematics 194 (2021), 163–235, https://arxiv.org/abs/1912.07973"
+    relationship: "adapts"
+    note: "Used for the limits being Gaussian: a version of Theorem 1.2, with the changes listed under fidelity."
+    author_endorsement: "not-contacted"
+  - title: "Universal rotational invariance of two-point functions in cubic lattice models: Ising, Potts and O(N)"
+    authors:
+      - "Zhongpu Qiu"
+    id: "arXiv:2611.35889"
+    type: "paper"
+    location: "https://arxiv.org/abs/2611.35889"
+    relationship: "adapts"
+    note: >-
+      The mechanism that fixes the form of the two-point function: reflection positivity for the coordinate and the diagonal
+      planes makes the inverse of its Fourier transform concave in suitable variables. The source treats three dimensions; here
+      the mechanism is used on ℤ⁴, at scales where one function varies slowly.
+    author_endorsement: "not-contacted"
+  - title: "New lower bounds for the (near) critical Ising and φ⁴ models' two-point functions"
+    authors:
+      - "Hugo Duminil-Copin"
+      - "Romain Panis"
+    id: "arXiv:2404.05700"
+    type: "paper"
+    location: "https://arxiv.org/abs/2404.05700"
+    relationship: "adapts"
+    note: "An averaged form of the lower bound at the critical coupling in four dimensions is proved and used."
+    author_endorsement: "not-contacted"
+  - title: "Axioms for Euclidean Green's functions"
+    authors:
+      - "Konrad Osterwalder"
+      - "Robert Schrader"
+    type: "paper"
+    location: "Communications in Mathematical Physics 31 (1973), 83–112"
+    relationship: "background"
+    note: >-
+      The step from a Euclidean to a real-time theory. It is done here directly for one covariance, and the general theorem is
+      not used or proved.
+
+related_formalizations:
+  - id: "https://github.com/phasetr/ising-model"
+    relationship: "independent"
+    note: >-
+      Lean 4 formalization of finite-volume and infinite-volume results on the Ising model, including correlation inequalities
+      and the switching lemma for random currents. No code is shared.
+  - id: "https://github.com/mrdouglasny/OSforGFF"
+    relationship: "independent"
+    note: "Lean 4 construction of the free (Gaussian) field in four dimensions and its Osterwalder–Schrader axioms. No code is shared."
+  - id: "https://github.com/xiyin137/OSreconstruction"
+    relationship: "independent"
+    note: "Lean 4 formalization of the general reconstruction theorem of Osterwalder and Schrader. No code is shared."
+
+status:
+  scope: >-
+    The compared statements are the six theorems of ChallengeMinkowski.lean: convergence to the massless free field at the critical
+    coupling, for each model; the properties of its covariance; the identification of the theory in real time; and the existence of
+    infinite-volume states, for each model. The convergence is that of the characteristic function of each smeared field; a random
+    distribution on ℝ⁴ is not constructed. Nothing is proved about the scales in the exceptional set.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+
+automation:
+  methods:
+    - method: "agent"
+      models: ["Claude (Anthropic)"]
+      framework: "Claude Code"
+      tool_setup: "AI agents with a shell, Lean and Mathlib; no other prover"
+      prompting_notes: "The human set the goals in natural language; the agents chose the route, wrote the Lean code and the text."
+  notes: >-
+    The mathematics as adapted here, all Lean code and the documentation were written by AI agents under human direction.
+
+fidelity:
+  divergences: >-
+    (1) Aizenman and Duminil-Copin let the size of the box and the scale L go to infinity together; here the infinite-volume state
+    is taken first and then L → ∞. (2) The parameters l and b and the coupling J = J_c are fixed. (3) The critical coupling is
+    defined by finiteness of the susceptibility, not by the correlation length. (4) There is no rate of convergence. (5) The form
+    c/|x - y|² of the covariance is proved only for scales L with ⌊log₂ L⌋ outside a set of density zero, which is not computed;
+    one exponent j in the set removes all L with 2^j ≤ L < 2^(j+1). (6) The lower bound of Duminil-Copin and Panis is used in an
+    averaged form, not pointwise. (7) The field on Minkowski space is given by the unitary operators exp(i φ(h)); the unbounded
+    operators φ(h), Wightman functions of order above two and the joint spectrum of energy and momentum on the Fock space are not
+    treated. Whether the result on the form of the covariance in four dimensions is in the literature has not been established.
+
+review:
+  status: "agent-reviewed"
+  reviewers:
+    - "A separate Claude session"
+  notes: >-
+    An AI session that had not written the proofs rebuilt the project before its conversion to Lean's module system, checked the
+    axioms, read the statements and definitions, but not every proof, and passed the listed theorems through the independent checker
+    nanoda. It found a mismatch in an earlier form of the statement about Minkowski space, and supplied three short lemmas for the
+    correction (fockI, evolI, timeI); for these the only independent check is the one by machine. The check of the converted version
+    and of ChallengeMinkowski.lean is pending. No human expert has reviewed the statements or the proofs.
+
+alignment:
+  namespace: "FlatTriviality"
+  statements:
+    - source: "arXiv:1912.07973, Theorem 1.2, Ising model, at the critical coupling"
+      lean: "FlatTriviality.ising_crit_free"
+      module: "ChallengeMinkowski"
+      status: "adapted"
+      note: "The limit is Gaussian, and its covariance is identified for most scales, counted logarithmically."
+    - source: "arXiv:1912.07973, Theorem 1.2, φ⁴ model, at the critical coupling"
+      lean: "FlatTriviality.phi_crit_free"
+      module: "ChallengeMinkowski"
+      status: "adapted"
+      note: "The same for the single-spin density exp(-l s⁴ - b s²), any fixed l > 0 and real b."
+
+acknowledgements: "Lean 4 and Mathlib. The authors of the sources are not involved in this project."

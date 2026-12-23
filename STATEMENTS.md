@@ -4,7 +4,7 @@ Lean 4.37.0, Mathlib v4.37.0. The overview is in [README.md](README.md). Theorem
 a second table covers another draft, `sphere_paper.tex`. Neither draft is in this repository. The files were written with AI.
 A clean `lake build` succeeds. Apart from the placeholders in `Challenge.lean` (ten) and `ChallengeMinkowski.lean` (six), which `Solution.lean` and `SolutionMinkowski.lean` prove, there is no `sorry`, and there is no added axiom: `CheckAxioms.lean` lists only `propext`,
 `Classical.choice` and `Quot.sound` for every main statement.
-A second AI session, which had not written the code, checked the files of the first version on 23 December 2026: it rebuilt all 126 files from source, found only these three axioms in every constant of the project, and passed all 1051 theorems listed in `CheckAxioms.lean` through the separate checker nanoda. After that the files were converted to the module system of Lean (headers, a few added Mathlib imports, one namespace renamed) and `Exist.lean` was added. The same session later checked the converted version (commit a31ff8f): it rebuilt it, compared every old statement with the earlier version, read `Challenge.lean`, and passed the 1062 theorems then listed in `CheckAxioms.lean` and the ten in `Solution.lean` through nanoda. It found no error. The files on real time, the critical coupling, Minkowski space and the sphere at the critical coupling (sections below) were added later; that session checked them before their conversion to the module system. The same session checked the converted version (commit 3b7a0fa): it rebuilt it, compared every statement with the earlier version, read `ChallengeMinkowski.lean`, found only the three standard axioms, and passed the 1774 theorems then listed in `CheckAxioms.lean` and the 16 in the two solution files through nanoda. It read the statements and definitions, not every proof. No human expert has reviewed the files.
+A second AI session, which had not written the code, checked the files of the first version on 23 December 2026: it rebuilt all 126 files from source, found only these three axioms in every constant of the project, and passed all 1051 theorems listed in `CheckAxioms.lean` through the separate checker nanoda. After that the files were converted to the module system of Lean (headers, a few added Mathlib imports, one namespace renamed) and `Exist.lean` was added. The same session later checked the converted version (commit a31ff8f): it rebuilt it, compared every old statement with the earlier version, read `Challenge.lean`, and passed the 1062 theorems then listed in `CheckAxioms.lean` and the ten in `Solution.lean` through nanoda. It found no error. The files on real time, the critical coupling, Minkowski space and the sphere at the critical coupling (sections below) were added later; that session checked them before their conversion to the module system. The same session checked the converted version (commit 3b7a0fa): it rebuilt it, compared every statement with the earlier version, read `ChallengeMinkowski.lean`, found only the three standard axioms, and passed the 1774 theorems then listed in `CheckAxioms.lean` and the 16 in the two solution files through nanoda. It read the statements and definitions, not every proof. The files on anti-de Sitter space are newer; what was checked is said in their section. No human expert has reviewed the files.
 
 **To check the claim on flat space, read `DSTriviality/Statement.lean`.** Its first part states the theorem on one page with Mathlib only (`FlatTriviality.LimitsGaussian`), and that session wrote it without using the project's definitions. `Bridge.lean` derives it from the project's theorems, for Ising spins (`FlatTriviality.adc_ising`) and for every φ⁴ model with l > 0 (`FlatTriviality.adc_phi`).
 
@@ -375,6 +375,35 @@ For φ⁴ the sum over the lattice in `sphField` converges for almost every fiel
 
 The sphere files were checked, before their conversion, by a second AI session, which had not written them; it also passed all 1568 theorems then listed in `CheckAxioms.lean` through nanoda.
 
+## Euclidean anti-de Sitter space
+
+Put lattice φ⁴ with fixed parameters l > 0 and b, or Ising spins with the mass in the couplings, on the half-space model of Euclidean AdS₄, with zero field at the boundary. Take any couplings 0 < J_n ≤ J_c, the critical
+coupling of flat ℤ⁴, and any bare masses M_n² ≥ −2, which may change with the spacing. Then every scaling limit of the field smeared inside AdS, divided by the size of the field on ℤ⁴, is Gaussian. It may be zero.
+
+**To check this claim, read `DSTriviality/StatementAdS.lean`**, two pages that use only Mathlib and `Statement.lean`. `FlatTriviality.Ads` is proved for Ising spins (`FlatTriviality.ads_ising`) and for every
+φ⁴ model with l > 0 (`FlatTriviality.ads_phi`); `FlatTriviality.UrsellMono` is `FlatTriviality.ursell_mono_ising`.
+
+| Statement | In Lean |
+|---|---|
+| Every limit in law of (T_f₁, …, T_f_k) is a centred Gaussian vector, possibly degenerate, for continuous f_i with compact support in z > 0. T_f is the field smeared with the volume of AdS and divided by the size of the field on ℤ⁴ | `FlatTriviality.AdsGauss` |
+| Without passing to a limit: the variances of T_f are bounded, and ⟨exp(iT_f)⟩ − exp(−½⟨T_f²⟩) → 0 | `FlatTriviality.AdsNear` |
+| States on the half-space exist, and scaling limits exist along subsequences | `FlatTriviality.AdsExist` |
+| −U₄ increases with the couplings, for Ising spins on a finite set; the four spins may coincide (Camia, Jiang and Newman, arXiv:2207.12247, erratum arXiv:2611.09151) | `Current.ursell_mono`, `FlatTriviality.UrsellMono` |
+| The same for finite φ⁴ systems with symmetric couplings A ≥ 0, diagonal ones included, so also for a mass that depends on the site | `Dom.mon_phi` |
+| The general form, for one test function: any part of ℤ⁴ (it may change with n), couplings 0 ≤ J_xy ≤ J between neighbours, any extra masses ≥ 0, free boundary. It takes the result on flat space as a hypothesis (`FlatIn`, with `Nice` and `Bdd`); `BridgeAdS.lean` supplies it (`FlatTriviality.flat_phi_ok`, `FlatTriviality.flat_ising_ok`) | `Dom.dom_gauss` |
+
+**The argument.** Newman's inequalities bound the distance to a Gaussian by −U₄, summed over the test function. By the monotonicity this sum is at most the one on ℤ⁴, which tends to zero by the theorem on flat space;
+the variance is at most the one on ℤ⁴ by Griffiths' second inequality. The monotonicity is proved here for four points only. The derivative of −U₄ in one coupling is a combination of six-spin correlations, and
+one switching of random currents, followed by the inequalities of Griffiths and Lebowitz off a cluster (`UrsellCur.lean`), shows that it is not negative. This is the four-point case of the proof in the erratum of
+Camia, Jiang and Newman (arXiv:2611.09151), written out with double currents; for four points, the Lebowitz and Griffiths inequalities replace the induction. It is not a new argument. For φ⁴ it follows by the approximation of Griffiths and Simon.
+
+**What is not proved here.** That a limit is not zero. The parameters l and b of the φ⁴ measure are fixed. The spacing is 1/L in the coordinates of the half-space, so
+a/z in the metric of AdS, and L is an integer. M² is the bare mass in the action; the mass of a limit is not identified. For Ising the mass is in the couplings, J·max(0, 1 − (M²+2)/(8x₃y₃)).
+Nothing is said about M² < −2, the other boundary condition, the broken phase, correlations at the boundary, invariance under the symmetries of AdS, or real time.
+
+The files of this section were checked, before their conversion to the module system, by a second AI session, which had not written them. It rebuilt the project, passed the files through leanchecker and the 1871 theorems then listed
+in `CheckAxioms.lean` through nanoda. It read the statements and definitions, and checked `Current.six_le` and `Current.six_nonneg` by hand. It did not read every proof, and no human expert has read any of it. The converted files have not been checked independently yet. The hypothesis `CJN` in the first table has not been replaced by the inequality proved here.
+
 ## How (S) avoids the monotonicity of |U₄|
 
 The bound (S) needs W_rt ≤ 6λ ∑ G G G G, where W = |U₄| and the index rt means that local times r·t are switched on.
@@ -477,5 +506,8 @@ So W_rt ≤ W is never needed; see `second_order`. In (L) it is needed, because 
 - `StatementSphere.lean`, `BridgeSphere.lean`: the free field with M² = 2H² on the sphere, on two pages, and the derivation.
 - `Stereo.lean`, `SphLap.lean`, `SphGreen.lean`, `SphRot.lean`: S⁴ in the stereographic chart, its surface measure and Laplace operator, the Green function of −Δ + 2, and rotations.
 - `SphCov.lean`: the covariances of the averages on the sphere from the flat theorem.
+- `StatementAdS.lean`, `BridgeAdS.lean`: Gaussian scaling limits in Euclidean anti-de Sitter space, on two pages, and the derivation.
+- `UrsellCur.lean`, `UrsellMono.lean`, `UrsellPhi.lean`: the monotonicity of −U₄ in the couplings, for Ising spins and for φ⁴.
+- `DomState.lean`, `DomGauss.lean`: states on a part of ℤ⁴ with smaller couplings and larger masses, and their Gaussian limits by comparison with ℤ⁴.
 - `Challenge.lean`, `Solution.lean` (root folder): the statements on flat space with Mathlib only, and their proofs, for `lake comparator`.
 - `ChallengeMinkowski.lean`, `SolutionMinkowski.lean` (root folder): the same for the massless free field at the critical coupling and on Minkowski space.

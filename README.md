@@ -1,6 +1,6 @@
 # φ⁴ triviality in de Sitter and Minkowski
 
-A Lean 4 formalisation of the triviality of four-dimensional lattice φ⁴ and Ising models: on flat Euclidean space, at the critical coupling also in real time on Minkowski space, and, in a restricted range, on the four-sphere, which is Euclidean de Sitter space.
+A Lean 4 formalisation of the triviality of four-dimensional lattice φ⁴ and Ising models: on flat Euclidean space, at the critical coupling also in real time on Minkowski space, and, in a restricted range, on the four-sphere, which is Euclidean de Sitter space, and on the half-space model of Euclidean anti-de Sitter space.
 
 "Trivial" means that every scaling limit is a Gaussian field, so there is no interaction left in the continuum.
 
@@ -16,6 +16,7 @@ A Lean 4 formalisation of the triviality of four-dimensional lattice φ⁴ and I
 | Four-sphere (Euclidean de Sitter), at the critical coupling, offset t = 0 | The scaling limit is the free field with M² = 2H², on most scales, counted logarithmically | Nothing about the models |
 | Four-sphere | Scaling limits are Gaussian at the critical coupling, for a small bare offset 0 ≤ t ≤ t₀ | Nothing about the models |
 | The same, for larger t | The normalised fourth cumulant tends to zero and scaling limits are Gaussian | **Bounded response (R), and t a → 0** |
+| Euclidean anti-de Sitter space (half-space lattice), zero field at the boundary, couplings up to the flat critical one, bare M² ≥ −2 | Scaling limits of the field smeared inside the space are Gaussian, possibly zero, for φ⁴ with fixed parameters and for Ising spins with the mass in the couplings | Nothing about the models |
 
 ### Flat space
 
@@ -90,6 +91,18 @@ These theorems are in [CritSmall.lean](DSTriviality/CritSmall.lean). [CritSphere
 
 **What is not covered:** other masses without assumptions, light fields, the broken phase, the exceptional scales, and other lattices on the sphere. These results are about the Euclidean sphere. Nothing is proved about real time in de Sitter space.
 
+### Euclidean anti-de Sitter space
+
+Four-dimensional Euclidean anti-de Sitter space is the half-space z > 0 with the metric (dx² + dz²)/z². The lattice is the part x₃ > 0 of ℤ⁴, and the spins outside it are zero. In units of the curvature radius, a bare mass M² adds the term ½ J (M² + 2) φ_x²/x₃² to the flat nearest-neighbour action. For Ising spins such a term does nothing, so there the mass is put into the couplings, J·max(0, 1 − (M² + 2)/(8 x₃ y₃)).
+
+Take φ⁴ with fixed parameters l > 0 and μ, or Ising spins. Take couplings 0 < J_n ≤ J_c, where J_c is the critical coupling on flat ℤ⁴, and bare masses M_n² ≥ −2, which may both change with the spacing. Then every scaling limit of the field smeared with test functions supported inside the space, divided by the size of the field on ℤ⁴, is Gaussian, and such limits exist along subsequences (`FlatTriviality.ads_ising`, `FlatTriviality.ads_phi` in [BridgeAdS.lean](DSTriviality/BridgeAdS.lean)). **A limit may be zero:** nothing here excludes it.
+
+To check this, read [StatementAdS.lean](DSTriviality/StatementAdS.lean), two pages that use only Mathlib and `Statement.lean`.
+
+The proof compares the model with the one on ℤ⁴. It uses that minus the four-point Ursell function, −U₄, increases with the couplings (`FlatTriviality.ursell_mono_ising`). This is an inequality of Camia, Jiang and Newman [CJN]. The proof here is the four-point case of the one in their erratum, written out; it is not new.
+
+**What is not covered:** M² < −2, other boundary conditions, the broken phase, correlations at the boundary, real time, the symmetries and the mass of the limits, and whether they are different from zero. M² is the parameter in the lattice action, not the mass of a limit.
+
 ### Other files
 
 The library also contains partial results on heavy and light fields on the sphere. [STATEMENTS.md](STATEMENTS.md) lists every main statement with its hypotheses and with what is missing. It and some comments in the code use the numbering and labels of two drafts, `ds_triviality.tex` and `sphere_paper.tex`, which are not in this repository.
@@ -114,6 +127,8 @@ After that check the files were converted to the module system of Lean. This cha
 
 The results on the critical coupling, on real time and Minkowski space, and on the sphere at t = 0 were added later. The same session checked them before their conversion: it rebuilt the project, found only the three standard axioms, passed all 1763 theorems then listed in `CheckAxioms.lean` through nanoda, and read the statements and definitions, but not every proof. It found a mismatch in an earlier form of the statement about Minkowski space, which was corrected with three short lemmas that it supplied; for these the only independent check is the one by machine. The same session checked the converted version (commit 3b7a0fa): it rebuilt it, compared every statement with the earlier version, read `ChallengeMinkowski.lean`, found only the three standard axioms, and passed the 1774 theorems then listed in `CheckAxioms.lean` and the 16 in the two solution files through nanoda. It read the statements and definitions, not every proof.
 
+The result on anti-de Sitter space was added last. The same session checked it before its conversion: it rebuilt the project, passed the new files through leanchecker and the 1871 theorems then listed in `CheckAxioms.lean` through nanoda, read the statements and definitions, and checked two of the inequalities behind the monotonicity of −U₄ by hand. It did not read every proof. The converted files have not been checked independently yet.
+
 No human expert has reviewed the statements or the proofs. Whether the definitions and statements say what is claimed above has to be read by a person. Good places to start are `Challenge.lean`, `ChallengeMinkowski.lean`, the theorems named above, `Flat.Jc` in [CritPoint.lean](DSTriviality/CritPoint.lean), and `IsState` in [IsingState.lean](DSTriviality/IsingState.lean) and [PhiState.lean](DSTriviality/PhiState.lean).
 
 ## Licence and metadata
@@ -127,5 +142,7 @@ The repository is under the [Apache License 2.0](LICENSE). [formalization.yaml](
 [Q] Z. Qiu, *Universal rotational invariance of two-point functions in cubic lattice models: Ising, Potts and O(N)*, [arXiv:2611.35889](https://arxiv.org/abs/2611.35889).
 
 [DP] H. Duminil-Copin and R. Panis, *New lower bounds for the (near) critical Ising and φ⁴ models' two-point functions*, [arXiv:2404.05700](https://arxiv.org/abs/2404.05700).
+
+[CJN] F. Camia, J. Jiang and C. M. Newman, *Monotonicity of Ursell functions in the Ising model*, [arXiv:2207.12247](https://arxiv.org/abs/2207.12247), with an erratum, [arXiv:2611.09151](https://arxiv.org/abs/2611.09151).
 
 None of these authors is involved in this project.

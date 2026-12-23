@@ -167,3 +167,10 @@ public import DSTriviality.ConeDense
 public import DSTriviality.Fock
 public import DSTriviality.FockRec
 public import DSTriviality.BridgeLorentz
+public import DSTriviality.UrsellCur
+public import DSTriviality.UrsellMono
+public import DSTriviality.UrsellPhi
+public import DSTriviality.DomState
+public import DSTriviality.DomGauss
+public import DSTriviality.StatementAdS
+public import DSTriviality.BridgeAdS

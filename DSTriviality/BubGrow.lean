@@ -1,4 +1,6 @@
-import DSTriviality.ManyReg
+module
+
+public import DSTriviality.ManyReg
 
 /-!
 # The growth of the bubble (C6)
@@ -6,6 +8,8 @@ import DSTriviality.ManyReg
 `grow_unif`: `B_{ℓ'} ≤ (1 + c log(ℓ'/ℓ)/log ℓ) B_ℓ` for `2 ≤ ℓ ≤ ℓ'` (Aizenman and Duminil-Copin, Lemma 6.3, with constants that do not depend on the function `G`).  Between `ℓ` and `ℓ'` the
 bubble grows by at most `C X² log(ℓ'/ℓ)` with `X = χ_ℓ/ℓ²`, and every regular scale below `ℓ` contributes at least `c X²` to `B_ℓ`.
 -/
+
+@[expose] public section
 
 open Finset
 

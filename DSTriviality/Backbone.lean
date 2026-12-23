@@ -1,4 +1,6 @@
-import DSTriviality.CurrentGraph
+module
+
+public import DSTriviality.CurrentGraph
 
 /-!
 # The backbone of a random current
@@ -12,6 +14,8 @@ the backbone.
   on the unexplored edges.
 * `back_touch`: every explored edge touches the backbone.
 -/
+
+@[expose] public section
 
 open Finset
 open scoped ENNReal NNReal

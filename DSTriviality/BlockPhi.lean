@@ -1,5 +1,7 @@
-import DSTriviality.GriffithsSimon
-import DSTriviality.IsingBond
+module
+
+public import DSTriviality.GriffithsSimon
+public import DSTriviality.IsingBond
 
 /-!
 # Blocks of Ising spins converge to lattice `φ⁴`
@@ -8,6 +10,8 @@ import DSTriviality.IsingBond
 interaction inside the block.  `blk_lim`: `blk → nphi` in law, with bounded Gaussian moments.  `ev_blk`: in a finite volume, averages of continuous
 functions of Gaussian growth converge.  `phi_block`: hence finite `φ⁴` systems are limits of block-spin systems in the sense of `BlockLim`.
 -/
+
+@[expose] public section
 
 open MeasureTheory Filter Topology Finset
 open scoped ENNReal NNReal

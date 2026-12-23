@@ -1,4 +1,6 @@
-import DSTriviality.TreePoint
+module
+
+public import DSTriviality.TreePoint
 
 /-!
 # The improved tree bound (`thm:tree`), conditionally
@@ -6,6 +8,8 @@ import DSTriviality.TreePoint
 `tree_bound` bounds `W = ∑ w(x) w(y) w(z) w(t) |U₄(x, y, z, t)|` for block spins with any `b`, in lattice units.  The hypotheses are
 collected in `Crit` (properties of the free propagator) and, for every good origin `u ∈ U`, in `GoodAt`.
 -/
+
+@[expose] public section
 
 open Finset
 open scoped ENNReal NNReal

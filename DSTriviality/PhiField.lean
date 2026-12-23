@@ -1,4 +1,6 @@
-import DSTriviality.PhiState
+module
+
+public import DSTriviality.PhiState
 
 /-!
 # Averages of the `φ⁴` field
@@ -6,6 +8,8 @@ import DSTriviality.PhiState
 `Phi J a h φ = a³ √J ∑ Ω(x)³ h(x) φ_x`.  The sum converges absolutely for almost every configuration (`good_ae`), since `∑ Ω³ < ∞`; on the other configurations `Phi` is set
 to `0`, so that it is linear in `h` everywhere.  `NN a φ = ∑ Ω³ |φ_x|` has all exponential moments (`NN_exp`), and Newman's inequalities hold for `Phi` (`state_newman`).
 -/
+
+@[expose] public section
 
 open Finset Filter Topology MeasureTheory
 open scoped ENNReal NNReal

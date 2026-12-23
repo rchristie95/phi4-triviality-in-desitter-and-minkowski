@@ -1,4 +1,6 @@
-import DSTriviality.InterProb
+module
+
+public import DSTriviality.InterProb
 
 /-!
 # Intersections: `lem:inter` on a finite graph
@@ -8,6 +10,8 @@ source, the second has no sources.  The event `𝓘` says that in the annulus ea
 site is met by all of these.  `inter_le` bounds its probability from below by the first two moments of `𝓜 = ∑_v ∏_i I_v^{(i)}`
 and the bounds on the four exceptional events.
 -/
+
+@[expose] public section
 
 open Finset
 open scoped ENNReal NNReal

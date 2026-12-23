@@ -1,8 +1,10 @@
-import DSTriviality.Walk
-import DSTriviality.Griffiths2
-import Mathlib.Analysis.Calculus.LineDeriv.IntegrationByParts
-import Mathlib.MeasureTheory.Integral.IntegralEqImproper
-import Mathlib.MeasureTheory.Integral.ExpDecay
+module
+
+public import DSTriviality.Walk
+public import DSTriviality.Griffiths2
+public import Mathlib.Analysis.Calculus.LineDeriv.IntegrationByParts
+public import Mathlib.MeasureTheory.Integral.IntegralEqImproper
+public import Mathlib.MeasureTheory.Integral.ExpDecay
 
 /-!
 # The random-walk representation of Brydges, Fröhlich and Spencer, for finite lattice `φ⁴`
@@ -11,6 +13,8 @@ One integration by parts in the field at `x`, together with an integral over a t
 `∫ φ_x p(φ) weight`.  Iterating it gives the sum over walks, and the remainder tends to zero because of the quartic decay in the
 local times.  Nothing is assumed beyond ferromagnetic symmetric couplings and positive couplings `lam`.
 -/
+
+@[expose] public section
 
 open MeasureTheory Filter Topology Real Set
 open scoped ENNReal

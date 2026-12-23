@@ -1,4 +1,6 @@
-import DSTriviality.Griffiths4
+module
+
+public import DSTriviality.Griffiths4
 
 /-!
 # Reflection positivity
@@ -6,6 +8,8 @@ import DSTriviality.Griffiths4
 `∑ c_a c_b ⟨φ_{x_a} φ_{θ x_b}⟩ ≥ 0` for a reflection `θ` and points `x_a` on one side of the plane or on it, when the only couplings across the plane are
 `K(x, θx) ≥ 0`.  `rp_finite` is the statement in a finite system, `rp_inf` in infinite volume.  The single-site law is arbitrary.
 -/
+
+@[expose] public section
 
 open MeasureTheory Filter Topology Real Finset
 

@@ -1,4 +1,6 @@
-import DSTriviality.IsingCur
+module
+
+public import DSTriviality.IsingCur
 
 /-!
 # The Ising bond model on the sphere
@@ -7,6 +9,8 @@ Spins `±1` on `ℤ⁴` with couplings `J (1 + (t/8) a² Ω(x) Ω(y))` between n
 `w_tendsto` are proved: the approximation by finite systems (`bond_approx`), Griffiths' inequality `G ≥ G₀` (`bond_griff`), and the
 monotonicity of the response (`bond_mono`).  What remains is (R), (C1) to (C6), the convergence to the flat model, and `t a² ≤ 2`.
 -/
+
+@[expose] public section
 
 open Finset Filter Topology MeasureTheory
 open scoped ENNReal NNReal

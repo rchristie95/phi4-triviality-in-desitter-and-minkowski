@@ -1,4 +1,6 @@
-import DSTriviality.WickField
+module
+
+public import DSTriviality.WickField
 
 /-!
 # Theorem 4: the law of the constant mode, assembled
@@ -7,6 +9,8 @@ Steps (i), (iv) and (v) of the proof are put together for the regularised action
 The variance bounds that the note derives from the Brascamp--Lieb inequality, rotation invariance and the covariance
 cascade enter as the hypothesis `VarianceBounds`.
 -/
+
+@[expose] public section
 
 open MeasureTheory Filter Topology Real
 

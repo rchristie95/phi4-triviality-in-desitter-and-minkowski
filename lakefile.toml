@@ -1,7 +1,5 @@
 name = "DSTriviality"
-defaultTargets = ["DSTriviality"]
-# without this Lake repeats a warning about non-module imports so often that it runs out of stack
-allowNonModules = true
+defaultTargets = ["DSTriviality", "Challenge", "Solution"]
 
 [[require]]
 name = "mathlib"
@@ -10,3 +8,11 @@ rev = "v4.37.0"
 
 [[lean_lib]]
 name = "DSTriviality"
+
+[[lean_lib]]
+name = "Challenge"
+roots = ["Challenge"]
+
+[[lean_lib]]
+name = "Solution"
+roots = ["Solution"]

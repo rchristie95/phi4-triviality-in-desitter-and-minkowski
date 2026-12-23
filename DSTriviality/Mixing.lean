@@ -1,4 +1,6 @@
-import DSTriviality.MixingBox
+module
+
+public import DSTriviality.MixingBox
 
 /-!
 # The mixing proposition, conditional on the four-dimensional estimates
@@ -11,6 +13,8 @@ import DSTriviality.MixingBox
 
 (C1), (C2) are theorems of the literature, and `far`, `var` are lemmas of the paper; none of these is proved in this file.
 -/
+
+@[expose] public section
 
 open Finset
 open scoped ENNReal NNReal

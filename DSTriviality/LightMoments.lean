@@ -1,9 +1,11 @@
-import DSTriviality.LightFields
-import Mathlib.Analysis.SpecialFunctions.Gamma.Beta
-import Mathlib.Analysis.SpecialFunctions.Gamma.BohrMollerup
-import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
-import Mathlib.MeasureTheory.Integral.Gamma
-import Mathlib.Analysis.Real.Pi.Bounds
+module
+
+public import DSTriviality.LightFields
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Beta
+public import Mathlib.Analysis.SpecialFunctions.Gamma.BohrMollerup
+public import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
+public import Mathlib.MeasureTheory.Integral.Gamma
+public import Mathlib.Analysis.Real.Pi.Bounds
 
 /-!
 # Light fields: convergence of moments and the kurtosis of the limit
@@ -11,6 +13,8 @@ import Mathlib.Analysis.Real.Pi.Bounds
 All moments of the constant mode converge.  For `κ = 0` its kurtosis tends to `Γ(1/4)² / (4 Γ(3/4)²)`, which is
 less than the Gaussian value `3`.
 -/
+
+@[expose] public section
 
 open MeasureTheory Filter Topology Real
 

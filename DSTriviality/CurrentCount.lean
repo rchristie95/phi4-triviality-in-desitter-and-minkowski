@@ -1,4 +1,6 @@
-import DSTriviality.CurrentCluster
+module
+
+public import DSTriviality.CurrentCluster
 
 /-!
 # The weighted number of connected sites: mean and second moment
@@ -9,6 +11,8 @@ Under the law `P^{x,h} ⊗ P^∅` with an averaged far source, let `I_u = ∑_j 
 * `mean_N`: a weighted average of the `I_u`, normalised as in `sphere_paper.tex`, has mean 1.
 * `second_I`: `E[I_u I_v] ≤ (G(x,u) G(u,v) h(v) + G(x,v) G(v,u) h(u)) / h(x)`.
 -/
+
+@[expose] public section
 
 open Finset
 open scoped ENNReal NNReal

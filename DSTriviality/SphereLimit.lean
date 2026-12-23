@@ -1,4 +1,6 @@
-import DSTriviality.SphereGood
+module
+
+public import DSTriviality.SphereGood
 
 /-!
 # The infinite system, and the bound on `W` for one spacing
@@ -7,6 +9,8 @@ import DSTriviality.SphereGood
 `one_spacing` is the improved tree bound for such a system, with (R), the convergence to the flat model at a few lattice steps, and the
 monotonicity of the response as hypotheses.
 -/
+
+@[expose] public section
 
 open Finset Filter Topology
 open scoped ENNReal NNReal

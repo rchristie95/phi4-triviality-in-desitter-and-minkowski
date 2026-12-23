@@ -1,4 +1,6 @@
-import DSTriviality.NearThm
+module
+
+public import DSTriviality.NearThm
 
 /-!
 # The scaling limits are not zero
@@ -6,6 +8,8 @@ import DSTriviality.NearThm
 `gaussianReal 0 v` allows `v = 0`.  Here: if `g = ∑ c_i f_i` is nonnegative, and at least `1` on `[-1,1]⁴`, then `v ≥ 1`.
 By Griffiths' first inequality `⟨(∑_x g(x/L) σ_x)²⟩ ≥ ⟨(∑_{x ∈ Λ_L} σ_x)²⟩`, so the variance of `T_g` is at least `1` for each `L`, and this passes to the limit.
 -/
+
+@[expose] public section
 
 open Finset Filter Topology MeasureTheory ProbabilityTheory
 open scoped ENNReal NNReal

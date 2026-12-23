@@ -1,4 +1,7 @@
-import DSTriviality.QuarticTilt
+module
+
+public import Mathlib.MeasureTheory.Measure.LevyProkhorovMetric
+public import DSTriviality.QuarticTilt
 
 /-!
 # The limit law of `Y` (claim B of Theorem 6)
@@ -7,6 +10,8 @@ import DSTriviality.QuarticTilt
 which this law has second moment `T`.  If the offset is lowered by `θ √λ`, then `c` is replaced by `c + θ V`.  The convergence holds for all
 continuous observables of exponential growth, so in particular for all moments.
 -/
+
+@[expose] public section
 
 open MeasureTheory Filter Topology Real Finset
 

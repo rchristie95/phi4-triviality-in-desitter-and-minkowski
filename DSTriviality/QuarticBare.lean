@@ -1,4 +1,6 @@
-import DSTriviality.QuarticLimit
+module
+
+public import DSTriviality.QuarticLimit
 
 /-!
 # The bare mass (claim C of Theorem 6), and the theorem for the reference models
@@ -6,6 +8,8 @@ import DSTriviality.QuarticLimit
 A `Ref` is a finite lattice `φ⁴` system in the variables `χ = φ/Ω`, with a critical reference propagator `G₀`.  Its offsets are `a = 2 - M²`,
 and `(2 - a)/√λ` is the bare `κ`.  `quartic_law` states the parts (i), (ii), (iii) of the theorem for a sequence of such systems.
 -/
+
+@[expose] public section
 
 open MeasureTheory Filter Topology Real Finset
 

@@ -1,6 +1,8 @@
-import DSTriviality.Folding
-import DSTriviality.SphereFold
-import DSTriviality.Griffiths4
+module
+
+public import DSTriviality.Folding
+public import DSTriviality.SphereFold
+public import DSTriviality.Griffiths4
 
 /-!
 # Reflections with fixed points
@@ -8,6 +10,8 @@ import DSTriviality.Griffiths4
 The inequality of Messager and Miracle-Solé for a reflection `θ` that may fix sites: planes through sites, and diagonal planes.  `Folding.lean` treats
 planes without sites.  `refl_finite` is the inequality in a finite symmetric set, `refl_le` in infinite volume.
 -/
+
+@[expose] public section
 
 open MeasureTheory Filter Topology Real
 

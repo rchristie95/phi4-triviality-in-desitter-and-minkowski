@@ -1,6 +1,8 @@
-import DSTriviality.QuarticLaw
-import Mathlib.MeasureTheory.Measure.Prokhorov
-import Mathlib.MeasureTheory.Measure.TightNormed
+module
+
+public import DSTriviality.QuarticLaw
+public import Mathlib.MeasureTheory.Measure.Prokhorov
+public import Mathlib.MeasureTheory.Measure.TightNormed
 
 /-!
 # Tilting (end of claim A of Theorem 6)
@@ -10,6 +12,8 @@ import Mathlib.MeasureTheory.Measure.TightNormed
 * `tilt_lim`: if the law of `Y` converges to `ρ` and `Var X → 0`, then the expectations at the offset `A - θ √λ` converge to those of the law
   `∝ exp(-θ V y²/2) ρ`.
 -/
+
+@[expose] public section
 
 open MeasureTheory Filter Topology Real Finset
 

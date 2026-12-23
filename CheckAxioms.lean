@@ -1,3 +1,5 @@
+module
+
 import DSTriviality
 
 -- Every line should list at most `propext`, `Classical.choice` and `Quot.sound`.
@@ -1032,23 +1034,34 @@ import DSTriviality
 #print axioms DSTriviality.Flat.phT_var
 #print axioms DSTriviality.Flat.ising_near_nonzero
 #print axioms DSTriviality.Flat.phi_near_nonzero
-#print axioms Check.nbr_iff
-#print axioms Check.cube_eq
-#print axioms Check.pair_eq
-#print axioms Check.gibbs_ev
-#print axioms Check.cp_flat
-#print axioms Check.bond_flat
-#print axioms Check.nphi_eq
-#print axioms Check.pi_smul'
-#print axioms Check.gibbs_smul
-#print axioms Check.gibbs_phi
-#print axioms Check.ising_eq
-#print axioms Check.sub_of
-#print axioms Check.le_Jc
-#print axioms Check.adc_phi
-#print axioms Check.adc_phi_nonzero
-#print axioms Check.inc_emb
-#print axioms Check.law_inc
-#print axioms Check.ising_state
-#print axioms Check.adc_ising
-#print axioms Check.adc_ising_nonzero
+#print axioms FlatTriviality.nbr_iff
+#print axioms FlatTriviality.cube_eq
+#print axioms FlatTriviality.pair_eq
+#print axioms FlatTriviality.gibbs_ev
+#print axioms FlatTriviality.cp_flat
+#print axioms FlatTriviality.bond_flat
+#print axioms FlatTriviality.nphi_eq
+#print axioms FlatTriviality.pi_smul'
+#print axioms FlatTriviality.gibbs_smul
+#print axioms FlatTriviality.gibbs_phi
+#print axioms FlatTriviality.ising_eq
+#print axioms FlatTriviality.sub_of
+#print axioms FlatTriviality.le_Jc
+#print axioms FlatTriviality.adc_phi
+#print axioms FlatTriviality.adc_phi_nonzero
+#print axioms FlatTriviality.inc_emb
+#print axioms FlatTriviality.law_inc
+#print axioms FlatTriviality.ising_state
+#print axioms FlatTriviality.adc_ising
+#print axioms FlatTriviality.adc_ising_nonzero
+#print axioms FlatTriviality.of_sub
+#print axioms FlatTriviality.crit_of
+#print axioms FlatTriviality.crit_ising
+#print axioms FlatTriviality.crit_iff
+#print axioms FlatTriviality.crit_phi
+#print axioms FlatTriviality.law_phi
+#print axioms FlatTriviality.phi_state
+#print axioms FlatTriviality.states_phi
+#print axioms FlatTriviality.states_ising
+#print axioms FlatTriviality.limits_phi
+#print axioms FlatTriviality.limits_ising

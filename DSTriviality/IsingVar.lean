@@ -1,4 +1,6 @@
-import DSTriviality.IsingGauss
+module
+
+public import DSTriviality.IsingGauss
 
 /-!
 # Consequence (b) for the Ising bond model
@@ -8,6 +10,8 @@ and `G ≥ G₀`.  `ising_b`: then `Phi(h)/⟨Phi(h)²⟩^{1/2}` converges in la
 `flat_conv` and `ising_triv'`: the convergence to the flat model follows from `t a² → 0` and the continuity from the right of the two-point
 function of the flat model at the coupling `J`.
 -/
+
+@[expose] public section
 
 open Finset Filter Topology MeasureTheory ProbabilityTheory
 open scoped ENNReal NNReal

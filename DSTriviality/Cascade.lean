@@ -1,4 +1,6 @@
-import DSTriviality.Modes
+module
+
+public import DSTriviality.Modes
 
 /-!
 # The variance cascade, steps (iii) and (iv) of Theorem 4
@@ -7,6 +9,8 @@ For a tilted measure that satisfies a Poincaré inequality in the coefficients (
 inequality) and in which the one-point functions do not depend on the point, we bound the variances of the space integrals
 of the Wick powers.  The kernels of the note are replaced by sums over modes, so no operator inequality is needed.
 -/
+
+@[expose] public section
 
 open MeasureTheory Filter Topology Real ProbabilityTheory
 

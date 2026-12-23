@@ -1,4 +1,6 @@
-import DSTriviality.GradEst
+module
+
+public import DSTriviality.GradEst
 
 /-!
 # Regular scales
@@ -6,6 +8,8 @@ import DSTriviality.GradEst
 `good_reg`: a scale `m = 2^k ≥ 64` with `χ_{2^ρ m} ≥ χ_{64m} + χ_m` is regular (Aizenman and Duminil-Copin, proof of Theorem 5.12).
 `small_reg`: scales below a fixed bound are regular with a constant that depends on the bound.
 -/
+
+@[expose] public section
 
 open Finset
 

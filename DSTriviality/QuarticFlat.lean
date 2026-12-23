@@ -1,4 +1,6 @@
-import DSTriviality.QuarticBare
+module
+
+public import DSTriviality.QuarticBare
 
 /-!
 # From hypothesis (P) to the reference models
@@ -9,6 +11,8 @@ everywhere, and `∑ m |G₀ - C| ≤ η` with `∑ m η ≤ d V`.  It contains 
 threefold product and the spectral gap.  `Flat.ref` derives from this all hypotheses on the interacting reference propagator.
 `flat_quartic_law` and `flat_quartic_law_bare` are the theorem under these hypotheses.
 -/
+
+@[expose] public section
 
 open Filter Topology Real Finset
 

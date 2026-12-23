@@ -1,9 +1,11 @@
-import Mathlib.MeasureTheory.Integral.Prod
-import Mathlib.MeasureTheory.Integral.DominatedConvergence
-import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.FieldSimp
+module
+
+public import Mathlib.MeasureTheory.Integral.Prod
+public import Mathlib.MeasureTheory.Integral.DominatedConvergence
+public import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.FieldSimp
 
 /-!
 # Light fields on a compact space: the non-Gaussian limit
@@ -12,6 +14,8 @@ import Mathlib.Tactic.FieldSimp
 free field without its constant mode, `ψ ω x` that field, `ℓ = λ^(1/4)`, and `y / ℓ` the constant mode.
 The interaction is `(λ/4) ∫ (y/ℓ + ψ)^4 dμ = (1/4) ∫ (y + ℓ ψ)^4 dμ`.
 -/
+
+@[expose] public section
 
 open MeasureTheory Filter Topology Real
 

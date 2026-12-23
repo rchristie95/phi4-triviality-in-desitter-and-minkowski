@@ -1,10 +1,14 @@
-import DSTriviality.Inter
+module
+
+public import DSTriviality.Inter
 
 /-!
 # Intersections: the estimates of `lem:inter` in boxes of `ℤ⁴`
 
 (H1), (H2), (C1) and (C2) are inserted in the bounds of `Inter.lean`.
 -/
+
+@[expose] public section
 
 open Finset
 open scoped ENNReal NNReal

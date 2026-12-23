@@ -1,4 +1,6 @@
-import DSTriviality.FlatMMS
+module
+
+public import DSTriviality.FlatMMS
 
 /-!
 # The gradient estimate
@@ -7,6 +9,8 @@ import DSTriviality.FlatMMS
 summability.  `Mon.grad` is the gradient estimate of Aizenman and Duminil-Copin, Proposition 5.9: neighbours `v`, `z` satisfy
 `|G z - G v| ≤ (16K/n) G v` if `n = ‖v‖_∞ ≥ 4` and `G(⌊n/2⌋ e_0) ≤ K G v`.  The original has a factor `log K` in place of `K`.
 -/
+
+@[expose] public section
 
 open Finset
 

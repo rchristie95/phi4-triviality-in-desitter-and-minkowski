@@ -1,6 +1,8 @@
-import DSTriviality.OneLoopLaw
-import DSTriviality.HeavyFields
-import Mathlib.NumberTheory.Harmonic.Bounds
+module
+
+public import DSTriviality.OneLoopLaw
+public import DSTriviality.HeavyFields
+public import Mathlib.NumberTheory.Harmonic.Bounds
 
 /-!
 # The coupling window of Theorem 4
@@ -9,6 +11,8 @@ With `V G_L = ∑ d_n / (n(n+3))` and `V I₂ = ∑ d_n / (n(n+3))²`, the windo
 `λ = O(L⁻²)`, `I₂ = O(log L)` and so `λ^{1/4} I₂ → 0`.  The multiplicities `d_n` are taken as given.
 Here `λ = ℓ⁴`.
 -/
+
+@[expose] public section
 
 open MeasureTheory Filter Topology Real
 

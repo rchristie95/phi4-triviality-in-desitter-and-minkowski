@@ -1,0 +1,18 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "FlatTriviality.ising_gaussian",
+    "FlatTriviality.phi_gaussian",
+    "FlatTriviality.ising_nonzero",
+    "FlatTriviality.phi_nonzero",
+    "FlatTriviality.ising_limits_exist",
+    "FlatTriviality.phi_limits_exist",
+    "FlatTriviality.ising_states_exist",
+    "FlatTriviality.phi_states_exist",
+    "FlatTriviality.ising_critical_coupling",
+    "FlatTriviality.phi_critical_coupling"
+  ],
+  "definition_names": [],
+  "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"]
+}

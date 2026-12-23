@@ -1,4 +1,6 @@
-import DSTriviality.PhiBlock
+module
+
+public import DSTriviality.PhiBlock
 
 /-!
 # Newman's inequalities and moment bounds for finite `φ⁴` systems
@@ -7,6 +9,8 @@ import DSTriviality.PhiBlock
 `⟨(15/16) l φ_x⁴ + (3/8) μ φ_x² - ½ ∑_y J_xy φ_x φ_y + ⅛ J_xx φ_x²⟩ ≤ 1`, from the change of variable `φ_x → φ_x / 2`.  `gV_bound`: hence the two-point function of the bond
 model is at most a constant `MB` that does not depend on the volume.
 -/
+
+@[expose] public section
 
 open MeasureTheory Filter Topology Finset
 open scoped ENNReal NNReal

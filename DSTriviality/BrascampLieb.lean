@@ -1,7 +1,9 @@
-import DSTriviality.Cascade
-import DSTriviality.Window
-import Mathlib.Analysis.Convex.Strong
-import Mathlib.Analysis.Convex.Deriv
+module
+
+public import DSTriviality.Cascade
+public import DSTriviality.Window
+public import Mathlib.Analysis.Convex.Strong
+public import Mathlib.Analysis.Convex.Deriv
 
 /-!
 # Theorem 4 from the Brascamp--Lieb inequality
@@ -9,6 +11,8 @@ import Mathlib.Analysis.Convex.Deriv
 The variance bounds are derived from (a) the Brascamp--Lieb inequality for uniformly convex potentials on `ℝⁿ`, stated as the
 proposition `BrascampLieb`, and (b) the standard facts about the harmonics on the sphere, collected in `Harmonics`.
 -/
+
+@[expose] public section
 
 open MeasureTheory Filter Topology Real ProbabilityTheory
 

@@ -1,10 +1,14 @@
-import DSTriviality.InterBox
+module
+
+public import DSTriviality.InterBox
 
 /-!
 # `lem:inter`: the lower bound on the probability of the event `𝓘`
 
 The scales are `n₀ = ℓ⁴`, `m₀ = ℓ¹⁶`, `M₀ = q`, `N₀ = q⁴` with `q = ⌊ℓ'^{1/16}⌋`.
 -/
+
+@[expose] public section
 
 open Finset
 open scoped ENNReal NNReal

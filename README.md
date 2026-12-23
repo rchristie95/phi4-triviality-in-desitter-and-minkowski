@@ -36,7 +36,7 @@ These are statements about the joint law of finitely many averages. A random fie
 
 The theorems are in [NearThm.lean](DSTriviality/NearThm.lean), [NonZero.lean](DSTriviality/NonZero.lean) and [CritThm.lean](DSTriviality/CritThm.lean), in the namespace `DSTriviality`.
 
-**To check the claim, read [Statement.lean](DSTriviality/Statement.lean).** It states the theorem on one page with Mathlib only, without the project's own definitions. [Bridge.lean](DSTriviality/Bridge.lean) derives it from the theorems above.
+**To check the claim, read [Challenge.lean](Challenge.lean).** It states ten theorems with Mathlib only, without the project's own definitions: for Ising and for φ⁴, that every scaling limit is Gaussian, that the limits are not zero, that they exist along subsequences, that infinite-volume states exist, and that the critical coupling is positive and finite. [Solution.lean](Solution.lean) proves the same statements. They are derived from the theorems above in [Bridge.lean](DSTriviality/Bridge.lean) and [Exist.lean](DSTriviality/Exist.lean).
 
 **Differences from the original theorem:**
 - *Order of limits.* The original lets the size of the box and L go to infinity together. Here the infinite-volume state comes first, and then L_n → ∞.
@@ -76,13 +76,20 @@ You need [elan](https://github.com/leanprover/elan). The project uses Lean 4.37.
 lake exe cache get
 lake build
 lake env lean CheckAxioms.lean
+lake comparator --config comparator.json
 ```
 
-There is no `sorry` and no added axiom. The last command should list only `propext`, `Classical.choice` and `Quot.sound`, the standard axioms of Lean. This shows that the proofs are complete.
+There is no `sorry` and no added axiom. `CheckAxioms.lean` should list only `propext`, `Classical.choice` and `Quot.sound`, the standard axioms of Lean. This shows that the proofs are complete. `lake comparator` (Linux, needs `bwrap`) checks that `Solution.lean` proves exactly the statements in `Challenge.lean`.
 
-A second AI session, which had not written the code, did the following on 23 December 2026. It rebuilt all 126 files from source and found that every constant of the project uses only these three axioms. It passed all 1051 theorems listed in `CheckAxioms.lean` through a separate checker, [nanoda](https://github.com/ammkrn/nanoda_lib), without errors. It also wrote the flat theorem again from scratch, with Mathlib only, and derived that version from the theorems here (`Statement.lean` and `Bridge.lean`; the author later added the part on nonzero limits, which that session checked). It found no error and no hidden assumption. It read the main statements and definitions, but not all of the proofs, which only the machine has checked.
+A second AI session, which had not written the code, did the following on 23 December 2026, for the version before the conversion described below. It rebuilt all 126 files from source and found that every constant of the project uses only these three axioms. It passed all 1051 theorems listed in `CheckAxioms.lean` through a separate checker, [nanoda](https://github.com/ammkrn/nanoda_lib), without errors. It also wrote the flat theorem again from scratch, with Mathlib only, and derived that version from the theorems here (`Statement.lean` and `Bridge.lean`; the author later added the part on nonzero limits, which that session checked). It found no error and no hidden assumption. It read the main statements and definitions, but not all of the proofs, which only the machine has checked.
 
-No human expert has reviewed the statements or the proofs. Whether the definitions and statements say what is claimed above has to be read by a person. Good places to start are `Statement.lean`, the theorems named above, `Flat.Jc` in [CritPoint.lean](DSTriviality/CritPoint.lean), and `IsState` in [IsingState.lean](DSTriviality/IsingState.lean) and [PhiState.lean](DSTriviality/PhiState.lean).
+After that check the files were converted to the module system of Lean. This changed headers and a few imports; the namespace of the one-page statement was renamed from `Check` to `FlatTriviality`. [Exist.lean](DSTriviality/Exist.lean), with the theorems that states and limits exist and that the critical coupling is positive and finite, was added too.
+
+No human expert has reviewed the statements or the proofs. Whether the definitions and statements say what is claimed above has to be read by a person. Good places to start are `Challenge.lean`, the theorems named above, `Flat.Jc` in [CritPoint.lean](DSTriviality/CritPoint.lean), and `IsState` in [IsingState.lean](DSTriviality/IsingState.lean) and [PhiState.lean](DSTriviality/PhiState.lean).
+
+## Licence and metadata
+
+The repository is under the [Apache License 2.0](LICENSE). [formalization.yaml](formalization.yaml) records the sources, the use of AI, the differences from the original theorem and the state of the review.
 
 ## Reference
 

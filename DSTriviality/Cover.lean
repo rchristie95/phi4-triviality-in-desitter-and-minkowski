@@ -1,4 +1,6 @@
-import DSTriviality.Clust
+module
+
+public import DSTriviality.Clust
 
 /-!
 # The covering lemma
@@ -7,6 +9,8 @@ If every point `u` of a finite set `𝒯 ⊂ ℤ⁴` sees other points of `𝒯`
 then `𝒯` has at least `2^m` points.  This replaces the covering lemma of Aizenman and Duminil-Copin (Lemma 4.2), which has `m / 5` in
 the exponent and counts all `k`.  The proof uses the fast growth of `ℓ_k`.
 -/
+
+@[expose] public section
 
 open Finset
 

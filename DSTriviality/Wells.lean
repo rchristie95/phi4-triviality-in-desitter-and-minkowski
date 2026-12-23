@@ -1,7 +1,9 @@
-import DSTriviality.Spin
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.IntegrationByParts
-import Mathlib.MeasureTheory.Function.JacobianOneDim
-import Mathlib.Analysis.SpecialFunctions.Pow.Real
+module
+
+public import DSTriviality.Spin
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.IntegrationByParts
+public import Mathlib.MeasureTheory.Function.JacobianOneDim
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 
 /-!
 # Comparison of `φ⁴` spins with Ising spins, after Wells
@@ -11,6 +13,8 @@ finite set, `⟨s_x s_y⟩_K ≥ (1-η) ⟨σ_x σ_y⟩` with `σ` the Ising mod
 
 `sphere_paper.tex` has some `B(η)`; the proof here gives `6/η²`.
 -/
+
+@[expose] public section
 
 open MeasureTheory Filter Topology Real Set
 

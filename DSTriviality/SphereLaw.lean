@@ -1,4 +1,6 @@
-import DSTriviality.BrascampLieb
+module
+
+public import DSTriviality.BrascampLieb
 
 /-!
 # The law of the average field in Theorem 4, for the harmonics on the sphere
@@ -7,6 +9,8 @@ import DSTriviality.BrascampLieb
 Given these for every `L`, the Brascamp--Lieb inequality and the coupling window, the law of the average field converges to
 the quartic law.
 -/
+
+@[expose] public section
 
 open MeasureTheory Filter Topology Real ProbabilityTheory
 

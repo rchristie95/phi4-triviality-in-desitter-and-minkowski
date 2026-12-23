@@ -1,4 +1,6 @@
-import DSTriviality.Spin
+module
+
+public import DSTriviality.Spin
 
 /-!
 # Folding along a reflection
@@ -10,6 +12,8 @@ Miracle-Solé, with an offset that decreases outwards), on a finite set `ι` wit
 `fold_pos`: all moments of `ψ⁺_y = φ_y + φ_θy` and `ψ⁻_y = φ_y - φ_θy`, `y ∈ A`, are non-negative.
 `fold_le`: `∑_y w(y) ⟨φ_θz φ_y⟩ ≤ ∑_y w(y) ⟨φ_z φ_y⟩` for `z ∈ A`, if `w(θy) ≤ w(y)` for `y ∈ A`.
 -/
+
+@[expose] public section
 
 open MeasureTheory Filter Topology Real
 

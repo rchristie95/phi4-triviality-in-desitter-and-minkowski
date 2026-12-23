@@ -1,4 +1,6 @@
-import Mathlib
+module
+
+public import Mathlib
 
 /-!
 # Sequences with positive Hankel forms
@@ -7,6 +9,8 @@ import Mathlib
 decreasing on `[0, π]`, and `(1 - cos p) f(p)` is increasing (`four_nonneg`, `four_anti`, `four_mono`; Aizenman and Duminil-Copin, Proposition 5.4).
 The paper uses the spectral representation `w_n = ∫ λ^n dμ(λ)`; here the measure is replaced by its Bernstein approximations.
 -/
+
+@[expose] public section
 
 open Finset Filter Topology
 

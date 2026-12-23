@@ -1,4 +1,6 @@
-import DSTriviality.Mixing
+module
+
+public import DSTriviality.Mixing
 
 /-!
 # The variance of the weighted number of connected sites
@@ -6,6 +8,8 @@ import DSTriviality.Mixing
 `var_N` is the second half of `lem:N` of `sphere_paper.tex`: `E[(N-1)²] ≤ C (1/log N + η)`, from (H1), `lem:far` and the properties
 (P1) to (P4) of the regular scales.  `mixing_regular` is the mixing proposition without the hypothesis on the variance.
 -/
+
+@[expose] public section
 
 open Finset
 open scoped ENNReal NNReal

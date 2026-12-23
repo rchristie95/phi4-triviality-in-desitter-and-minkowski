@@ -1,5 +1,7 @@
-import DSTriviality.FlatResp
-import DSTriviality.SphereGood
+module
+
+public import DSTriviality.FlatResp
+public import DSTriviality.SphereGood
 
 /-!
 # Test functions on flat space
@@ -7,6 +9,8 @@ import DSTriviality.SphereGood
 A continuous function `f` of compact support on `ℝ⁴` is written as `Ω³ h` with `h` bounded, uniformly in the spacing `a = 1/L`.  `Facts` lists the cited
 facts (C1) to (C6) on the two-point function `G₀` of a critical flat model.
 -/
+
+@[expose] public section
 
 open Finset Filter Topology
 open scoped ENNReal NNReal

@@ -1,4 +1,6 @@
-import DSTriviality.CurrentJoint
+module
+
+public import DSTriviality.CurrentJoint
 
 /-!
 # Step 2 of the mixing proposition, on finite graphs
@@ -9,6 +11,8 @@ import DSTriviality.CurrentJoint
   of coarse connections off `T`.
 * `err_le`: the error of Step 1 is at most the sum of these bounds.
 -/
+
+@[expose] public section
 
 open Finset
 open scoped ENNReal NNReal

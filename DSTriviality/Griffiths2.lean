@@ -1,10 +1,14 @@
-import DSTriviality.Correlation
-import Mathlib.Analysis.CStarAlgebra.Matrix
-import Mathlib.Analysis.SpecificLimits.Normed
+module
+
+public import DSTriviality.Correlation
+public import Mathlib.Analysis.CStarAlgebra.Matrix
+public import Mathlib.Analysis.SpecificLimits.Normed
 
 /-!
 # Griffiths' second inequality, and the summability condition of the comparison lemma
 -/
+
+@[expose] public section
 
 open MeasureTheory Filter Topology Real
 

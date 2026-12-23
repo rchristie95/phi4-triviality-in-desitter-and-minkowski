@@ -1,4 +1,6 @@
-import DSTriviality.MixingThm
+module
+
+public import DSTriviality.MixingThm
 
 /-!
 # Intersections: the deterministic part of `lem:inter`
@@ -7,6 +9,8 @@ The spins carry a radius `ρ`, and edges of the current change it by at most one
 from `X`.  Outside four events the crossing cluster of an annulus is unique, and it contains every spin in the middle of the annulus
 that is connected to `X`.
 -/
+
+@[expose] public section
 
 open Finset
 open scoped ENNReal NNReal

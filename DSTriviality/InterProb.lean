@@ -1,4 +1,6 @@
-import DSTriviality.InterGeom
+module
+
+public import DSTriviality.InterGeom
 
 /-!
 # Intersections: the probability of the four exceptional events of `lem:inter`
@@ -6,6 +8,8 @@ import DSTriviality.InterGeom
 * `rest_le`: `lem:coarse` for a pair of currents off the whole backbone of the first one.
 * `ret_le`: `lem:back` (a) for a backbone that leaves a set and later enters another.
 -/
+
+@[expose] public section
 
 open Finset
 open scoped ENNReal NNReal

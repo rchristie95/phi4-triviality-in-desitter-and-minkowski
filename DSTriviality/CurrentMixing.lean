@@ -1,4 +1,6 @@
-import DSTriviality.CurrentStepTwo
+module
+
+public import DSTriviality.CurrentStepTwo
 
 /-!
 # The mixing proposition on finite graphs
@@ -8,6 +10,8 @@ import DSTriviality.CurrentStepTwo
 * `var_joint`: the second moment of `N - 1` from those of the factors.
 * `mixing_finite`: `P^{x,h}[E ∩ F]` against `∑_u δ(u) P^{x,u}[E] P^{u,h}[F]`, on a finite graph.
 -/
+
+@[expose] public section
 
 open Finset
 open scoped ENNReal NNReal

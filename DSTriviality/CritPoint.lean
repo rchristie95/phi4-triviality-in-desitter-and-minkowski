@@ -1,6 +1,8 @@
-import DSTriviality.FldGibbs
-import DSTriviality.BubGrow
-import DSTriviality.Lieb
+module
+
+public import DSTriviality.FldGibbs
+public import DSTriviality.BubGrow
+public import DSTriviality.Lieb
 
 /-!
 # The critical coupling
@@ -8,6 +10,8 @@ import DSTriviality.Lieb
 `Jc ρ` is the supremum of the couplings `J` with `∑_x ⟨φ_0 φ_x⟩ < ∞`.  If it is finite then the two-point function at `Jc ρ` satisfies (C1) to (C6)
 (`facts_crit`).  The lower bound (C2) follows from the inequality of Simon and Lieb (Aizenman and Duminil-Copin, Corollary 5.8).
 -/
+
+@[expose] public section
 
 open Finset Filter Topology MeasureTheory
 open scoped ENNReal NNReal

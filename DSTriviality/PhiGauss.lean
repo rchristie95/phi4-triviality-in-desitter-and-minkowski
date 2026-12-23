@@ -1,4 +1,6 @@
-import DSTriviality.PhiField
+module
+
+public import DSTriviality.PhiField
 
 /-!
 # Gaussian limits for the `φ⁴` models on the sphere
@@ -6,6 +8,8 @@ import DSTriviality.PhiField
 The statements and proofs are those of `IsingGauss.lean`, with the `φ⁴` law `exp(-l φ⁴ - ½ μ φ²)` at each site; `l`, `μ` and `J` may depend on `n`.
 From `W/S² → 0`: Gaussian limits for bounded test functions of any sign (`phi_gauss`), for the total average (`phi_total`), and consequence (a) (`phi_vec`, `phi_tight`).
 -/
+
+@[expose] public section
 
 open Finset Filter Topology MeasureTheory ProbabilityTheory
 open scoped ENNReal NNReal

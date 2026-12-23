@@ -1,5 +1,7 @@
-import DSTriviality.FlatIsing
-import DSTriviality.PhiVar
+module
+
+public import DSTriviality.FlatIsing
+public import DSTriviality.PhiVar
 
 /-!
 # The scaling limits of the critical `φ⁴` models on `ℤ⁴` are Gaussian
@@ -8,6 +10,8 @@ This is the theorem of Aizenman and Duminil-Copin (Theorem 1.2) for the lattice 
 coupling, *conditionally* on the cited facts (C1) to (C6) on the critical two-point function (`Facts`).  The parameters `l`, `μ`, `J` may vary along
 the sequence.
 -/
+
+@[expose] public section
 
 open Finset Filter Topology MeasureTheory ProbabilityTheory
 open scoped ENNReal NNReal

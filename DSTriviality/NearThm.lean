@@ -1,6 +1,8 @@
-import DSTriviality.NearBound
-import DSTriviality.PosTwo
-import DSTriviality.CritThm
+module
+
+public import DSTriviality.NearBound
+public import DSTriviality.PosTwo
+public import DSTriviality.CritThm
 
 /-!
 # Gaussian scaling limits at and below the critical coupling, without hypotheses
@@ -9,6 +11,8 @@ The theorem of Aizenman and Duminil-Copin (arXiv:1912.07973) on `ℤ⁴` for *ev
 original assumes in addition that `L_n` is at most the correlation length; no relation between `J_n` and `L_n` is needed here.  The two cases, couplings near `J_c` and
 couplings away from it, are treated by `near_w` and `far_w`.
 -/
+
+@[expose] public section
 
 open Finset Filter Topology MeasureTheory ProbabilityTheory
 open scoped ENNReal NNReal

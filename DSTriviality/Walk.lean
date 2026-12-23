@@ -1,10 +1,13 @@
-import Mathlib.MeasureTheory.Integral.Lebesgue.Add
-import Mathlib.MeasureTheory.Measure.Prod
-import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
-import Mathlib.MeasureTheory.Constructions.BorelSpace.Basic
-import Mathlib.Algebra.BigOperators.NatAntidiagonal
-import Mathlib.Algebra.Order.Antidiag.Prod
-import Mathlib.Topology.Algebra.InfiniteSum.ENNReal
+module
+
+public import Mathlib.MeasureTheory.Group.LIntegral
+public import Mathlib.MeasureTheory.Integral.Lebesgue.Add
+public import Mathlib.MeasureTheory.Measure.Prod
+public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
+public import Mathlib.MeasureTheory.Constructions.BorelSpace.Basic
+public import Mathlib.Algebra.BigOperators.NatAntidiagonal
+public import Mathlib.Algebra.Order.Antidiag.Prod
+public import Mathlib.Topology.Algebra.InfiniteSum.ENNReal
 
 /-!
 # Sums over walks and their local times
@@ -15,6 +18,8 @@ recursion on the first step.  `wks` is the sum over all walks.  All values are i
 
 We prove the cutting lemma and the decomposition at the first `v`-step.
 -/
+
+@[expose] public section
 
 open MeasureTheory Set
 open scoped ENNReal

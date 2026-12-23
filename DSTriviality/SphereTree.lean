@@ -1,4 +1,6 @@
-import DSTriviality.WalkTree
+module
+
+public import DSTriviality.WalkTree
 
 /-!
 # The first-order tree bound in the normalisation of `sphere_paper.tex`
@@ -6,6 +8,8 @@ import DSTriviality.WalkTree
 Weight `exp(½ ∑ J_xy φ_x φ_y - ∑ (λ₀ φ_x⁴ + ½ μ_x φ_x²))` on a finite set, `λ₀ > 0`, `J ≥ 0` symmetric, and any real `μ_x`.
 Then `0 ≤ -U₄(x,y,z,z') ≤ 24 λ₀ ∑_u G(x,u) G(y,u) G(z,u) G(z',u)`.
 -/
+
+@[expose] public section
 
 open MeasureTheory Real
 

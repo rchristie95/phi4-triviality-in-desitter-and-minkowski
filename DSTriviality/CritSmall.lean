@@ -1,5 +1,7 @@
-import DSTriviality.CritSphere
-import DSTriviality.SmallShift
+module
+
+public import DSTriviality.CritSphere
+public import DSTriviality.SmallShift
 
 /-!
 # The sphere at the critical coupling: small offsets, and no continuity assumption
@@ -14,6 +16,8 @@ import DSTriviality.SmallShift
 The offset `t` is a bare parameter, `t₀` is small and is not computed.  Classically `M² = 2 - t` in units of the radius, so this covers the conformally coupled field `M² = 2`
 and at most a small, unspecified range of masses just below it.  It says nothing about light fields or the broken phase.
 -/
+
+@[expose] public section
 
 open Finset Filter Topology MeasureTheory ProbabilityTheory
 open scoped ENNReal NNReal

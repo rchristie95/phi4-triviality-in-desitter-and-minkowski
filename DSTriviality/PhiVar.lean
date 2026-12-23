@@ -1,4 +1,6 @@
-import DSTriviality.PhiGauss
+module
+
+public import DSTriviality.PhiGauss
 
 /-!
 # Consequence (b) for the `φ⁴` models
@@ -7,6 +9,8 @@ As in `IsingVar.lean`.  `var_low`: the variance of `Phi(h)` is of the order of `
 deviation converges in law to a standard Gaussian.  `flat_conv`, `phi_triv'` (bond model) and `site_flat`,
 `site_triv'` (site model): at fixed `l`, `μ`, `J`, the convergence to the flat model follows from `t a² → 0` and the continuity of the flat two-point function.
 -/
+
+@[expose] public section
 
 open Finset Filter Topology MeasureTheory ProbabilityTheory
 open scoped ENNReal NNReal

@@ -1,5 +1,7 @@
-import DSTriviality.MixingVar
-import Mathlib.Combinatorics.Pigeonhole
+module
+
+public import DSTriviality.MixingVar
+public import Mathlib.Combinatorics.Pigeonhole
 
 /-!
 # Moving the far source, and the mixing theorem
@@ -9,6 +11,8 @@ import Mathlib.Combinatorics.Pigeonhole
 * `move`: `lem:move`.
 * `mixing_theorem`: `thm:mix`, from (H1), (H2), (C1), (C2) and (C5).
 -/
+
+@[expose] public section
 
 open Finset
 open scoped ENNReal NNReal

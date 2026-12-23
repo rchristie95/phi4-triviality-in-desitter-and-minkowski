@@ -1,4 +1,6 @@
-import DSTriviality.SphereFold
+module
+
+public import DSTriviality.SphereFold
 
 /-!
 # Griffiths' second inequality for the four-point function
@@ -6,6 +8,8 @@ import DSTriviality.SphereFold
 The same argument as in `Spin.lean` and `SphereFold.lean`, for the product of four spins, and the limit of infinite volume (`g4V_mono`).
 Symmetries of the couplings are symmetries of the correlations in infinite volume (`gInf_equiv`).
 -/
+
+@[expose] public section
 
 open Real MeasureTheory Filter
 open scoped ENNReal

@@ -1,4 +1,6 @@
-import DSTriviality.QuarticSteps
+module
+
+public import DSTriviality.QuarticSteps
 
 /-!
 # Step (3) of Theorem 6, first half
@@ -6,6 +8,8 @@ import DSTriviality.QuarticSteps
 `U = √λ ∑ m χ²`, `X = U - V Y²`.  From (L), iterated three times in two arguments, `Cov(X, Y²) ≥ -o(1)`, and hence
 `Var X ≤ Cov(X, U) + o(1)`.  This is the only place where the monotonicity of `|U₄|` (`CJN`) is used.
 -/
+
+@[expose] public section
 
 open MeasureTheory Filter Topology Real Finset
 

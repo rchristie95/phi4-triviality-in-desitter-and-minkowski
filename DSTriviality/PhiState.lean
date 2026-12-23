@@ -1,5 +1,7 @@
-import DSTriviality.PhiBond
-import DSTriviality.IsingGauss
+module
+
+public import DSTriviality.PhiBond
+public import DSTriviality.IsingGauss
 
 /-!
 # Infinite-volume states of the `φ⁴` models
@@ -8,6 +10,8 @@ The spins are real numbers, so compactness is replaced by the bound `⟨exp(h φ
 A *state* is a limit in law of the finite-volume laws along boxes, with the spins outside set to `0` (`IsState`).  `exists_state`: states exist.  `state_two`, `state_four`: their two-
 and four-point functions are `phG` and the four-point function in infinite volume.
 -/
+
+@[expose] public section
 
 open Finset Filter Topology MeasureTheory
 open scoped ENNReal NNReal

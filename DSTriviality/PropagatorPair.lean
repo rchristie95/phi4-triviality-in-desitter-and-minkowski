@@ -1,4 +1,6 @@
-import DSTriviality.PropagatorIter
+module
+
+public import DSTriviality.PropagatorIter
 
 /-!
 # Two propagators with the same critical reference
@@ -6,6 +8,8 @@ import DSTriviality.PropagatorIter
 `G₁` and `G` belong to the offsets `A₁ ≤ A`, `v = A - A₁`.  The error of `G = G₁ + v G₁ G` is bounded, summed over both points
 (`dtot_le`) and on the diagonal (`dtr_le`).  Used for the second half of step (3) of Theorem 6.
 -/
+
+@[expose] public section
 
 open Finset
 

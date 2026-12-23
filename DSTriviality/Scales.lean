@@ -1,10 +1,14 @@
-import DSTriviality.InterThm
+module
+
+public import DSTriviality.InterThm
 
 /-!
 # The scales `ℓ_k` and the counting of annuli
 
 `ℓ_0 = 0` and `ℓ_{k+1} = min {ℓ : B_ℓ ≥ Δ B_{ℓ_k}}`; `T` is the largest `k` with `ℓ_k ≤ L/8`.
 -/
+
+@[expose] public section
 
 open Finset
 open scoped ENNReal NNReal

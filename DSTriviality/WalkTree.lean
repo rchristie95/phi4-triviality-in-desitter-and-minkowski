@@ -1,4 +1,6 @@
-import DSTriviality.WalkFacts
+module
+
+public import DSTriviality.WalkFacts
 
 /-!
 # The tree bound and its one-bubble error
@@ -8,6 +10,8 @@ import DSTriviality.WalkFacts
 
 Both hold for every finite lattice with symmetric ferromagnetic couplings, with no further hypothesis.
 -/
+
+@[expose] public section
 
 open MeasureTheory Filter Topology Real Set
 open scoped ENNReal

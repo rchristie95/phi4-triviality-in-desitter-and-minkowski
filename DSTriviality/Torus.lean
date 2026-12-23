@@ -1,4 +1,6 @@
-import DSTriviality.Fourier4
+module
+
+public import DSTriviality.Fourier4
 
 /-!
 # The Fejér kernel on the torus
@@ -6,6 +8,8 @@ import DSTriviality.Fourier4
 Integrals over `(-π, π]⁴` against the product of the kernels `|∑_{n < M} e^{int}|²`: the momenta `|p_i| ≤ π/(4M)` give a fixed part of the integral of a
 function that is decreasing in every `|p_i|` (`cheb4`).
 -/
+
+@[expose] public section
 
 open Finset Filter Topology MeasureTheory
 open scoped ENNReal

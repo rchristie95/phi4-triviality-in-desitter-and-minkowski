@@ -1,11 +1,15 @@
-import DSTriviality.SphereLimit
-import Mathlib.Algebra.Order.Chebyshev
+module
+
+public import DSTriviality.SphereLimit
+public import Mathlib.Algebra.Order.Chebyshev
 
 /-!
 # The critical response, and the growth of the bubble (`lem:crit`)
 
 `S₀ = a⁶ J ∑∑ Ω³ Ω³ G₀` is bounded, by (C1), and `J² B_L ≥ c S₀² log L` for `L a ≤ 1`, by (C3) and (C4).
 -/
+
+@[expose] public section
 
 open Finset Filter Topology
 open scoped ENNReal NNReal

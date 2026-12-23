@@ -1,0 +1,105 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Triviality of the critical four-dimensional Ising and φ⁴ models"
+  description: >-
+    A Lean 4 formalization of the triviality of the four-dimensional nearest-neighbour Ising and lattice φ⁴ models at and
+    below the critical coupling, a version of a theorem of Aizenman and Duminil-Copin (2021). For Ising spins, and for real
+    spins with density exp(-l s⁴ - b s²) with fixed l > 0 and real b, on ℤ⁴ with free boundary conditions: for couplings
+    0 < J_n ≤ J_c and scales L_n → ∞, every limit in law of finitely many rescaled averages of the infinite-volume field is a
+    centred Gaussian vector. It is also proved that such limits exist along subsequences and are not zero, that
+    infinite-volume states exist, and that the critical coupling is positive and finite. Nothing about the models is assumed.
+    The theorem is known; the formalization is what is new here. Compared with the original, the infinite-volume limit is
+    taken before the scaling limit, l and b are fixed along the sequence, the critical coupling is defined by the
+    susceptibility, and there is no rate of convergence. The repository also contains partial results, some of them
+    conditional, on the same models on the four-sphere (Euclidean de Sitter space); they are not part of the compared
+    statements.
+  authors:
+    - "TEMPLATE: full name of the responsible human author"
+  license: "Apache-2.0"
+  responsible_maintainers:
+    - "TEMPLATE: full name of the responsible human maintainer"
+
+classification:
+  arxiv: ["math-ph", "math.PR"]
+  msc2020: ["82B20", "82B27", "81T08", "60K35", "68V20"]
+
+sources:
+  - title: "Marginal triviality of the scaling limits of critical 4D Ising and φ⁴₄ models"
+    authors:
+      - "Michael Aizenman"
+      - "Hugo Duminil-Copin"
+    id: "arXiv:1912.07973"
+    type: "paper"
+    location: "Annals of Mathematics 194 (2021), 163–235, https://arxiv.org/abs/1912.07973"
+    relationship: "adapts"
+    note: >-
+      Theorem 1.2, with the changes listed under fidelity. The strategy of the proof is that of the paper: random currents and
+      the switching lemma, regular scales, mixing, and an improved tree bound for the fourth cumulant.
+    author_endorsement: "not-contacted"
+
+related_formalizations:
+  - id: "https://github.com/phasetr/ising-model"
+    relationship: "independent"
+    note: >-
+      Lean 4 formalization of finite-volume and infinite-volume results on the Ising model, including correlation inequalities
+      and the switching lemma for random currents. No code is shared.
+  - id: "https://github.com/mrdouglasny/OSforGFF"
+    relationship: "independent"
+    note: "Lean 4 construction of the free (Gaussian) field in four dimensions and its Osterwalder–Schrader axioms. No code is shared."
+
+status:
+  scope: >-
+    The compared statements are the ten theorems of Challenge.lean, five for each model. They concern the joint laws of finitely
+    many averages; a random field on ℝ⁴ is not constructed. Everything is Euclidean, and nothing is proved about Minkowski space.
+    Results on the four-sphere in the same repository are listed with their hypotheses in STATEMENTS.md and are not compared.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+
+automation:
+  methods:
+    - method: "agent"
+      models: ["Claude (Anthropic)"]
+      framework: "Claude Code"
+      tool_setup: "AI agents with a shell, Lean and Mathlib; no other prover"
+      prompting_notes: "The human set the goals in natural language; the agents chose the route, wrote the Lean code and the text."
+  notes: >-
+    The mathematics as adapted here, all Lean code and the documentation were written by AI agents under human direction. A
+    separate AI session wrote the definitions, the Gaussian statement and its derivation from the project's theorems.
+
+fidelity:
+  divergences: >-
+    (1) The source lets the size R of the box and the scale L go to infinity together, with R/L → ∞; here the infinite-volume
+    state is taken first and then L → ∞. (2) The source lets the parameters of the single-spin measure change along the
+    sequence; here only the coupling J_n changes, up to J_c. (3) The source defines the critical coupling by the correlation
+    length; here it is defined by finiteness of the susceptibility. The two agree by standard arguments that are not formalized
+    here. (4) The source bounds the deviation from a Gaussian law by a power of log L; here there is no rate. (5) No relation
+    between L_n and the correlation length is assumed here.
+
+review:
+  status: "agent-reviewed"
+  reviewers:
+    - "A separate Claude session"
+  notes: >-
+    An AI session that had not written the proofs rebuilt an earlier version of the project, checked the axioms, read the main
+    statements and definitions, and passed the proofs through the independent checker nanoda. The conversion to Lean's module
+    system and the theorems on the existence of states and limits and on the critical coupling were added after that. No human
+    expert has reviewed the statements or the proofs.
+
+alignment:
+  namespace: "FlatTriviality"
+  statements:
+    - source: "Theorem 1.2, Ising model"
+      lean: "FlatTriviality.ising_gaussian"
+      module: "Challenge"
+      status: "adapted"
+      note: "Every scaling limit is Gaussian, with the differences listed under fidelity."
+    - source: "Theorem 1.2, φ⁴ model"
+      lean: "FlatTriviality.phi_gaussian"
+      module: "Challenge"
+      status: "adapted"
+      note: "The same for the single-spin density exp(-l s⁴ - b s²), any fixed l > 0 and real b."
+
+acknowledgements: "Lean 4 and Mathlib. The theorem and the strategy of its proof are due to M. Aizenman and H. Duminil-Copin, who are not involved in this project."

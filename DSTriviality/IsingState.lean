@@ -1,6 +1,8 @@
-import DSTriviality.IsingBond
-import DSTriviality.GaussLimit
-import DSTriviality.IsingNewman
+module
+
+public import DSTriviality.IsingBond
+public import DSTriviality.GaussLimit
+public import DSTriviality.IsingNewman
 
 /-!
 # Infinite-volume states of the Ising bond model
@@ -9,6 +11,8 @@ The configuration space is `ℤ⁴ → [-1, 1]`; in a finite volume the spins ou
 along boxes (`IsState`).  States exist by compactness (`exists_state`), and their two- and four-point functions are those of
 `IsingBond.lean` (`state_two`, `state_four`).  For a summable weight `w`, `fld w σ = ∑ w_x σ_x`.
 -/
+
+@[expose] public section
 
 open Finset Filter Topology MeasureTheory
 open scoped ENNReal NNReal

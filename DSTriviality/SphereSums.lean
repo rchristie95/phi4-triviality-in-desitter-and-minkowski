@@ -1,5 +1,7 @@
-import DSTriviality.TreeBound
-import DSTriviality.SphereFold
+module
+
+public import DSTriviality.TreeBound
+public import DSTriviality.SphereFold
 
 /-!
 # Sums of powers of the conformal factor over the lattice
@@ -10,6 +12,8 @@ import DSTriviality.SphereFold
 * `tail_Om`: the sum over sites with `a |u| ≥ R` is at most `128000 / √R`.
 * `sum_inv`: `∑ |v|^{-2} ≤ 625 N²` over `0 < |v| ≤ N`.
 -/
+
+@[expose] public section
 
 open Finset
 

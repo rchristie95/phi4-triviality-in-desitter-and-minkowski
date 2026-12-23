@@ -1,5 +1,7 @@
-import DSTriviality.NearExt
-import DSTriviality.FlatResp
+module
+
+public import DSTriviality.NearExt
+public import DSTriviality.FlatResp
 
 /-!
 # `W/S²` is small near the critical coupling
@@ -8,6 +10,8 @@ import DSTriviality.FlatResp
 The scale of observation `1/a` may be smaller or larger than the correlation length.
 `far_w`: at every coupling `W ≤ C S⁴ + …`, the tree bound without improvement.
 -/
+
+@[expose] public section
 
 open Finset Filter Topology
 open scoped ENNReal NNReal

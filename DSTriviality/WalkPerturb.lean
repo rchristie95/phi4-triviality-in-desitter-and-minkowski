@@ -1,4 +1,6 @@
-import DSTriviality.WalkTree
+module
+
+public import DSTriviality.WalkTree
 
 /-!
 # Adding a coupling: three random-walk inequalities
@@ -10,6 +12,8 @@ import DSTriviality.WalkTree
 * `walk_L`: `W ≤ (G₀ v) W + 6 ∑ λ G₀ G G G`, assuming that `W` does not increase when local times are switched on
   (`CJN`, a case of the theorem of Camia, Jiang and Newman).  The other two have no such hypothesis.
 -/
+
+@[expose] public section
 
 open MeasureTheory Filter Topology Real Set
 open scoped ENNReal

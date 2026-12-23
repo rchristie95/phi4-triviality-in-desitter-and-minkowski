@@ -1,7 +1,9 @@
-import DSTriviality.QuarticVar
-import Mathlib.Algebra.MvPolynomial.PDeriv
-import Mathlib.Analysis.Complex.Polynomial.Basic
-import Mathlib.LinearAlgebra.Matrix.Gershgorin
+module
+
+public import DSTriviality.QuarticVar
+public import Mathlib.Algebra.MvPolynomial.PDeriv
+public import Mathlib.Analysis.Complex.Polynomial.Basic
+public import Mathlib.LinearAlgebra.Matrix.Gershgorin
 
 /-!
 # The Lee--Yang property for lattice `φ⁴`, Gaussian part
@@ -11,6 +13,8 @@ imaginary.  It equals `p(h) exp(½ hBh)`, where `p` is a polynomial without zero
 `1 + ε φ_i` acts as `1 + ε ∂_i`, and `∂_i log (p exp(½ hBh))` has positive real part there.  This is the argument of Lieb and Sokal.
 On a line `h = z c`, `c_i > 0`, all zeros are imaginary, which gives a finite product (`Good.line`).
 -/
+
+@[expose] public section
 
 open MeasureTheory Filter Topology Finset
 

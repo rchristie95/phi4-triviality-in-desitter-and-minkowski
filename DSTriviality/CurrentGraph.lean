@@ -1,5 +1,7 @@
-import DSTriviality.Currents
-import Mathlib.Data.Sym.Sym2
+module
+
+public import DSTriviality.Currents
+public import Mathlib.Data.Sym.Sym2
 
 /-!
 # Connections in a pair of random currents
@@ -9,6 +11,8 @@ The edges are all unordered pairs of spins; a missing edge has coupling zero.
 * `switch_con`: `⟨XY⟩ P^{XY,∅}[U ↔ X, H] = ⟨XU⟩⟨UY⟩ P^{XU,UY}[H]`, without the division.
 * `coarse`: the bound for a connection of two sets of spins `A`, `B` in `(n+n')|_H`, with `n` on a depleted graph.
 -/
+
+@[expose] public section
 
 open Finset
 open scoped ENNReal NNReal

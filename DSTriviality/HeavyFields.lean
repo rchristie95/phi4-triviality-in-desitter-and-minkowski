@@ -1,12 +1,15 @@
-import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
-import Mathlib.Analysis.SpecialFunctions.Log.Basic
-import Mathlib.Analysis.Calculus.Deriv.Inv
-import Mathlib.Analysis.Calculus.Deriv.Pow
-import Mathlib.Data.Nat.Factorial.DoubleFactorial
-import Mathlib.Algebra.BigOperators.Intervals
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.FieldSimp
+module
+
+public import Mathlib.Analysis.Calculus.Deriv.Mul
+public import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import Mathlib.Analysis.Calculus.Deriv.Inv
+public import Mathlib.Analysis.Calculus.Deriv.Pow
+public import Mathlib.Data.Nat.Factorial.DoubleFactorial
+public import Mathlib.Algebra.BigOperators.Intervals
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.FieldSimp
 
 /-!
 # Heavy fields: the steps around the cited theorems, and the mode sum on the four-sphere
@@ -14,6 +17,8 @@ import Mathlib.Tactic.FieldSimp
 The two deep inputs are hypotheses here, not theorems: Gaussianity of the flat critical limits, Aizenman--Duminil-Copin
 (`crit`) and the monotonicity theorem of Camia--Jiang--Newman (`mono`).
 -/
+
+@[expose] public section
 
 open Filter Topology Finset
 open scoped Nat

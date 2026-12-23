@@ -1,7 +1,9 @@
-import DSTriviality.LightFields
-import Mathlib.Analysis.Calculus.MeanValue
-import Mathlib.Analysis.Matrix.Order
-import Mathlib.Tactic.LinearCombination
+module
+
+public import DSTriviality.LightFields
+public import Mathlib.Analysis.Calculus.MeanValue
+public import Mathlib.Analysis.Matrix.Order
+public import Mathlib.Tactic.LinearCombination
 
 /-!
 # Light fields with a one-loop mass counterterm
@@ -12,6 +14,8 @@ the constant mode, `p` the value of the other modes at a point and `G` their fre
 Two inputs are not proved here and appear as hypotheses where they are used: the Brascamp-Lieb
 inequality and the rotation invariance of the regularised theory.
 -/
+
+@[expose] public section
 
 open MeasureTheory Filter Topology Real
 open scoped Matrix

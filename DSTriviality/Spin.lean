@@ -1,4 +1,6 @@
-import DSTriviality.Correlation
+module
+
+public import DSTriviality.Correlation
 
 /-!
 # Spin models with a general even single-site law
@@ -10,6 +12,8 @@ that is even and has all Gaussian moments.  The site term `½ f φ²` is the dia
   for `ν` with couplings `J' ≤ J`.
 * `griffiths2`: the case `ν = ρ`, monotonicity in all couplings and in the site term.
 -/
+
+@[expose] public section
 
 open MeasureTheory Filter Topology Real
 

@@ -1,9 +1,11 @@
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.Series
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
-import Mathlib.Topology.Algebra.InfiniteSum.ENNReal
-import Mathlib.Data.ZMod.Basic
-import Mathlib.Algebra.CharP.Two
-import Mathlib.Tactic
+module
+
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Series
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
+public import Mathlib.Topology.Algebra.InfiniteSum.ENNReal
+public import Mathlib.Data.ZMod.Basic
+public import Mathlib.Algebra.CharP.Two
+public import Mathlib.Tactic
 
 /-!
 # Random currents on a finite graph, and switching with a surgery
@@ -18,6 +20,8 @@ A current is a function `n : Ed → ℕ` on a finite set of edges, with weight `
 * `depleted_le`: correlations on a depleted graph are smaller.
 * `ising_eq`: `⟨σ_A⟩ = Z(A)/Z(∅)` for the Ising model.
 -/
+
+@[expose] public section
 
 open Finset
 open scoped ENNReal NNReal

@@ -1,4 +1,6 @@
-import DSTriviality.CurrentMixing
+module
+
+public import DSTriviality.CurrentMixing
 
 /-!
 # Boxes in `ℤ⁴`
@@ -6,6 +8,8 @@ import DSTriviality.CurrentMixing
 The sites are embedded in `ℤ⁴` by `p`, and the origin of the boxes is `0`.  Counting of boundary edges, and the bounds of
 `lem:back` and `lem:coarse` with (H1), (C1), (C2) inserted.
 -/
+
+@[expose] public section
 
 open Finset
 open scoped ENNReal NNReal

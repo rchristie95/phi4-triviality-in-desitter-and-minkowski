@@ -1,4 +1,7 @@
-import DSTriviality.SphereCrit
+module
+
+public import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
+public import DSTriviality.SphereCrit
 
 /-!
 # `W/S² → 0` (the final section)
@@ -7,6 +10,8 @@ import DSTriviality.SphereCrit
 not depend on `n`, convergence to the flat model at every fixed number of lattice steps, Griffiths' inequality, and the monotonicity of the
 response.
 -/
+
+@[expose] public section
 
 open Finset Filter Topology
 open scoped ENNReal NNReal

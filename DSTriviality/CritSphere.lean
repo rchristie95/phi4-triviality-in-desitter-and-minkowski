@@ -1,4 +1,6 @@
-import DSTriviality.CritThm
+module
+
+public import DSTriviality.CritThm
 
 /-!
 # The theorems on the sphere at the critical coupling
@@ -7,6 +9,8 @@ The facts (C1) to (C6) of `facts_ising` and `facts_phi` inserted into the theore
 (`IsingR`, `PhiR`), that `t a² → 0`, and that the two-point function of the flat model is continuous from the right in the coupling (bond models) or from the left in the mass
 parameter (site model) at the critical point.  From `Triv` the theorems `ising_vec`, `ising_tight`, `phi_vec`, `phi_tight` give the Gaussian limits.
 -/
+
+@[expose] public section
 
 open Finset Filter Topology MeasureTheory ProbabilityTheory
 open scoped ENNReal NNReal

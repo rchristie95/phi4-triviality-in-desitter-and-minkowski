@@ -1,5 +1,7 @@
-import DSTriviality.PhiBond
-import DSTriviality.Lieb
+module
+
+public import DSTriviality.PhiBond
+public import DSTriviality.Lieb
 
 /-!
 # The inequality of Simon and Lieb for added bonds
@@ -9,6 +11,8 @@ The old and the new couplings are carried by separate edges `(e, false)` and `(e
 connected by old edges, and the sources can be switched, or a new edge leaves the cluster of `x` in the old edges.
 `add_cur` is the statement for currents, `add_ising` for Ising spins, `add_phi` for `φ⁴` (the diagonal of `J₂` is a site term), and `add_inf` for infinite volume.
 -/
+
+@[expose] public section
 
 open Finset Filter Topology MeasureTheory
 open scoped ENNReal NNReal

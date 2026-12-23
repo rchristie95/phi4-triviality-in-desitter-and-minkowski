@@ -1,6 +1,8 @@
-import DSTriviality.FoldFix
-import DSTriviality.FlatTest
-import DSTriviality.PhiBond
+module
+
+public import DSTriviality.FoldFix
+public import DSTriviality.FlatTest
+public import DSTriviality.PhiBond
 
 /-!
 # Monotonicity of the flat two-point function (C3)
@@ -8,6 +10,8 @@ import DSTriviality.PhiBond
 For every even single-site law and every coupling `J` the two-point function `S(x) = ⟨φ_0 φ_x⟩` of the nearest-neighbour model on `ℤ⁴` satisfies
 `S(‖x‖₁ e_i) ≤ S(x) ≤ S(x_i e_i)` (`S_up`, `S_down`; Aizenman and Duminil-Copin, Proposition 5.1) and hence (C3) (`mono4_ising`, `mono4_phi`).
 -/
+
+@[expose] public section
 
 open Finset Filter Topology MeasureTheory
 open scoped ENNReal NNReal

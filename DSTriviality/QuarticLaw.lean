@@ -1,5 +1,7 @@
-import DSTriviality.LeeYangPhi
-import Mathlib.Probability.Moments.ComplexMGF
+module
+
+public import DSTriviality.LeeYangPhi
+public import Mathlib.Probability.Moments.ComplexMGF
 
 /-!
 # Selection of the quartic law (claim B of Theorem 6)
@@ -11,6 +13,8 @@ Then `ρ` has density `∝ exp(-V (y⁴/4) - c y²/2)` for some `c`  (`Sel.quart
 Newman's inequalities replace the factorisation theorems of Hadamard and Lindelöf: along a sequence `θ → ∞` the coefficient of the sixth
 order term, multiplied by `θ⁶`, tends to zero (`ode`), so the Gaussian regularisations of `ρ` converge to the quartic density.
 -/
+
+@[expose] public section
 
 open MeasureTheory Filter Topology Finset ProbabilityTheory
 

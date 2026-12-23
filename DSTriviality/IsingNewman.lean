@@ -1,5 +1,7 @@
-import DSTriviality.IsingCur
-import DSTriviality.LeeYangPhi
+module
+
+public import DSTriviality.IsingCur
+public import DSTriviality.LeeYangPhi
 
 /-!
 # Newman's inequalities for Ising spins
@@ -8,6 +10,8 @@ Ising spins are the limit `B → ∞` of the single-site density `exp(-B (s²-1)
 `φ⁴` hold for them too (`ising_newman`): for `S = ∑ c_x σ_x` with `c_x ≥ 0`,
 `½ ⟨S²⟩ z² - (3⟨S²⟩² - ⟨S⁴⟩) z⁴/24 ≤ log ⟨exp(z S)⟩ ≤ ½ ⟨S²⟩ z²`.
 -/
+
+@[expose] public section
 
 open MeasureTheory Filter Topology Finset
 

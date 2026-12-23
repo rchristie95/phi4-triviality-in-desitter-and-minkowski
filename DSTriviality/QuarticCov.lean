@@ -1,11 +1,15 @@
-import DSTriviality.QuarticFluct
-import DSTriviality.PropagatorIter
+module
+
+public import DSTriviality.QuarticFluct
+public import DSTriviality.PropagatorIter
 
 /-!
 # Step (3) of Theorem 6, first half: the covariances
 
 `step_three_a`: `Cov(X, Y²) ≥ -o(1)` and `Var X ≤ Cov(X, U) + o(1)`, assuming the monotonicity of `|U₄|` (`CJN`).
 -/
+
+@[expose] public section
 
 open MeasureTheory Filter Topology Real Finset
 

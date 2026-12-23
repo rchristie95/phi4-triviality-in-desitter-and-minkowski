@@ -1,4 +1,6 @@
-import DSTriviality.CurrentBlocks
+module
+
+public import DSTriviality.CurrentBlocks
 
 /-!
 # Two connections at once: the three-spin bound
@@ -8,6 +10,8 @@ import DSTriviality.CurrentBlocks
 * `conn_le`: `P^{A,B}[V ↔ U] ≤ P^{A,∅}[V ↔ U] + P^{∅,B}[V ↔ U]` for `A = {X,U}`, `B = {U,Y}`.
 * `two_conn`: `⟨XY⟩ P^{XY,∅}[U, V ↔ X] ≤ ⟨XU⟩⟨UV⟩⟨VY⟩ + ⟨XV⟩⟨VU⟩⟨UY⟩`, inequality (A.11) of Aizenman and Duminil-Copin.
 -/
+
+@[expose] public section
 
 open Finset
 open scoped ENNReal NNReal

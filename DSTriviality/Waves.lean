@@ -1,4 +1,6 @@
-import DSTriviality.Hankel
+module
+
+public import DSTriviality.Hankel
 
 /-!
 # Fourier transforms of reflection positive functions
@@ -7,6 +9,8 @@ import DSTriviality.Hankel
 fixed momentum `q` in the space directions is the cosine series of a sequence with positive Hankel forms (`Dir.hk`, `Dir.eq_four`).  Hence it is
 nonnegative and decreasing in the momentum `p ∈ [0, π]` of the time direction, and `(1 - cos p) · T̂(p, q)` is increasing.
 -/
+
+@[expose] public section
 
 open Finset Filter Topology
 

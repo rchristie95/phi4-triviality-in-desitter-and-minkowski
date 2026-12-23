@@ -1,10 +1,14 @@
-import DSTriviality.Propagator
+module
+
+public import DSTriviality.Propagator
 
 /-!
 # Iteration of (L) for the averaged four-point function
 
 Kernel estimates for step (3) of Theorem 6.
 -/
+
+@[expose] public section
 
 open Finset
 

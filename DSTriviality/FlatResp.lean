@@ -1,4 +1,6 @@
-import DSTriviality.SphereCrit
+module
+
+public import DSTriviality.SphereCrit
 
 /-!
 # The response of the flat critical model
@@ -6,6 +8,8 @@ import DSTriviality.SphereCrit
 At `t = 0` the hypothesis (R) is a consequence of (C3) and (C4): `a² J ∑_y G₀(x - y) Ω(y)³ ≤ M S₀ Ω(x)` for all `x`.  So the theorems for the sphere
 hold for the flat critical model without (R).
 -/
+
+@[expose] public section
 
 open Finset Filter Topology
 open scoped ENNReal NNReal

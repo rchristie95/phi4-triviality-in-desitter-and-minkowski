@@ -1,6 +1,8 @@
-import DSTriviality.WalkPerturb
-import DSTriviality.Propagator
-import Mathlib.Topology.Algebra.Order.LiminfLimsup
+module
+
+public import DSTriviality.WalkPerturb
+public import DSTriviality.Propagator
+public import Mathlib.Topology.Algebra.Order.LiminfLimsup
 
 /-!
 # Steps (1) and (2) of Theorem 6, for lattice `φ⁴`
@@ -15,6 +17,8 @@ critical reference model with propagator `G₀`.  The model has the extra factor
 
 No monotonicity of `U₄` is used.
 -/
+
+@[expose] public section
 
 open MeasureTheory Filter Topology Real Finset
 

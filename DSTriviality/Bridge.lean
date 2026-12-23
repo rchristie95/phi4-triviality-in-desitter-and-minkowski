@@ -1,17 +1,21 @@
-import DSTriviality.NonZero
-import DSTriviality.Statement
+module
+
+public import DSTriviality.NonZero
+public import DSTriviality.Statement
 
 /-!
 # The one-page statement follows from the theorems of the project
 
-`adc_ising`, `adc_phi`: the theorem `ADC` of `Statement.lean`, written by the same other AI session.  `adc_ising_nonzero`, `adc_phi_nonzero`: the limits are not zero.
+`adc_ising`, `adc_phi`: the theorem `LimitsGaussian` of `Statement.lean`, written by the same other AI session.  `adc_ising_nonzero`, `adc_phi_nonzero`: the limits are not zero.
 -/
+
+@[expose] public section
 
 open MeasureTheory ProbabilityTheory Filter Topology
 open scoped NNReal ENNReal
 open DSTriviality DSTriviality.Current DSTriviality.Flat
 
-namespace Check
+namespace FlatTriviality
 
 lemma nbr_iff (x y : Site) : nbr x y ↔ Spin.nn x y := by
   unfold nbr Spin.nn
@@ -115,7 +119,7 @@ lemma le_Jc {ρ : Measure ℝ} (hρ : Spin.Law ρ) (bd : BddAbove (Flat.Sub ρ))
   exact absurd (le_csSup bd (sub_of hρ J' (h.2 J' J'.2 this))) (not_le.2 h1)
 
 /-- **The restated theorem holds for φ⁴.** -/
-theorem adc_phi {l : ℝ} (hl : 0 < l) (b : ℝ) : ADC (phiSpin l b) := by
+theorem adc_phi {l : ℝ} (hl : 0 < l) (b : ℝ) : LimitsGaussian (phiSpin l b) := by
   intro J hJ L hL μ hμ k f hc hs ν lim c
   have g : ∀ J V F, gibbs (GS.nphi l (2 * b)) J V F = gibbs (phiSpin l b) J V F := gibbs_phi hl b
   have cr : ∀ n, AtMostCritical (GS.nphi l (2 * b)) (J n) := fun n => by
@@ -136,7 +140,7 @@ theorem adc_phi {l : ℝ} (hl : 0 < l) (b : ℝ) : ADC (phiSpin l b) := by
     rw [one_div, inv_mul_eq_div]; rfl
 
 /-- **The limits are not zero**, for φ⁴. -/
-theorem adc_phi_nonzero {l : ℝ} (hl : 0 < l) (b : ℝ) : ADCNonzero (phiSpin l b) := by
+theorem adc_phi_nonzero {l : ℝ} (hl : 0 < l) (b : ℝ) : LimitsNonzero (phiSpin l b) := by
   intro J hJ L hL μ hμ k f hc hs ν lim c h0 h1
   have g : ∀ J V F, gibbs (GS.nphi l (2 * b)) J V F = gibbs (phiSpin l b) J V F := gibbs_phi hl b
   have cr : ∀ n, AtMostCritical (GS.nphi l (2 * b)) (J n) := fun n => by
@@ -189,7 +193,7 @@ lemma ising_state {J : ℝ≥0} {μ : ProbabilityMeasure (Site → ℝ)} (h : St
   exact law_inc J _ F
 
 /-- **The restated theorem holds for Ising.** -/
-theorem adc_ising : ADC isingSpin := by
+theorem adc_ising : LimitsGaussian isingSpin := by
   intro J hJ L hL μ hμ k f hc hs ν lim c
   choose μ' s e using fun n => ising_state (J := (J n).toNNReal) (μ := μ n) (by rw [Real.coe_toNNReal _ (hJ n).1.le]; exact hμ n)
   refine ising_near_gaussian (J := fun n => (J n).toNNReal) (L := L) (μ := μ') (f := f) (ns := id) hL (fun n => Real.toNNReal_pos.2 (hJ n).1)
@@ -203,7 +207,7 @@ theorem adc_ising : ADC isingSpin := by
   rw [e n, inc_emb.measurableEmbedding.integral_map, one_div, inv_mul_eq_div]; rfl
 
 /-- **The limits are not zero**, for Ising. -/
-theorem adc_ising_nonzero : ADCNonzero isingSpin := by
+theorem adc_ising_nonzero : LimitsNonzero isingSpin := by
   intro J hJ L hL μ hμ k f hc hs ν lim c h0 h1
   choose μ' s e using fun n => ising_state (J := (J n).toNNReal) (μ := μ n) (by rw [Real.coe_toNNReal _ (hJ n).1.le]; exact hμ n)
   refine ising_near_nonzero (J := fun n => (J n).toNNReal) (L := L) (μ := μ') (f := f) (ns := id) hL (fun n => Real.toNNReal_pos.2 (hJ n).1)
@@ -216,4 +220,4 @@ theorem adc_ising_nonzero : ADCNonzero isingSpin := by
   unfold isT T isSig Sig Flat.pt
   rw [e n, inc_emb.measurableEmbedding.integral_map, one_div, inv_mul_eq_div]; rfl
 
-end Check
+end FlatTriviality

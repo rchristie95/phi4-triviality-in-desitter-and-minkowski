@@ -1,9 +1,11 @@
-import DSTriviality.PhiFour
-import Mathlib.Algebra.MvPolynomial.Eval
-import Mathlib.Basic.NNReal.Basic
-import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
-import Mathlib.MeasureTheory.Group.Integral
-import Mathlib.Analysis.Normed.Algebra.Exponential
+module
+
+public import DSTriviality.PhiFour
+public import Mathlib.Algebra.MvPolynomial.Eval
+public import Mathlib.Basic.NNReal.Basic
+public import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
+public import Mathlib.MeasureTheory.Group.Integral
+public import Mathlib.Analysis.Normed.Algebra.Exponential
 
 /-!
 # Correlation inequalities for lattice `φ⁴`, and the comparison lemma
@@ -11,6 +13,8 @@ import Mathlib.Analysis.Normed.Algebra.Exponential
 Griffiths' first inequality and Lebowitz' inequality are proved for the `φ⁴` weight itself, by the rotation of
 four replicas (Ellis and Monroe).  Shlosman's inequality `U₆ ≥ 0` is a hypothesis of the final theorem.
 -/
+
+@[expose] public section
 
 open MeasureTheory Filter Topology Real
 

@@ -1,4 +1,6 @@
-import Mathlib
+module
+
+public import Mathlib
 
 /-!
 # Gaussian limits from exponential moments in a quadrant
@@ -8,6 +10,8 @@ import Mathlib
 `E exp(i t (A_n - B_n)) - exp(-½ t² (α_n - 2 β_n + γ_n)) → 0` for all real `t`.
 This is how test functions of both signs are treated: `A` and `B` belong to the positive and the negative part.
 -/
+
+@[expose] public section
 
 open MeasureTheory Filter Topology ProbabilityTheory
 open scoped ENNReal NNReal

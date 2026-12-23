@@ -1,5 +1,7 @@
-import DSTriviality.QuarticCov
-import DSTriviality.PropagatorPair
+module
+
+public import DSTriviality.QuarticCov
+public import DSTriviality.PropagatorPair
 
 /-!
 # Step (3) of Theorem 6, second half: `⟨X⟩` does not depend on the bare mass in the limit
@@ -12,6 +14,8 @@ The reference is the model at the offset `A₁` where `s = σ`, with `σ` small.
 
 Besides the hypotheses of `steps_one_two` this uses `λ² ∑ m (G₀²(w,w))² → 0`.
 -/
+
+@[expose] public section
 
 open MeasureTheory Filter Topology Real Finset
 

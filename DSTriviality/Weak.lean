@@ -1,6 +1,8 @@
-import DSTriviality.Uniform
-import DSTriviality.SphereTree
-import DSTriviality.PhiVar
+module
+
+public import DSTriviality.Uniform
+public import DSTriviality.SphereTree
+public import DSTriviality.PhiVar
 
 /-!
 # Weak bare coupling, and the supremum over all bare couplings
@@ -10,6 +12,8 @@ import DSTriviality.PhiVar
 `site_sup_all`, `bond_sup_all`: the supremum statement for all bare couplings `λ₀/J² > 0`.  Small couplings are covered by `weak`, the others by `site_sup`, `bond_sup`.
 `site_triv_all`, `bond_triv_all`: `W/S² → 0` along any sequence of bare couplings, in the form from which (a) and (b) follow.
 -/
+
+@[expose] public section
 
 open Finset Filter Topology
 open scoped ENNReal NNReal

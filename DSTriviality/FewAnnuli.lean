@@ -1,5 +1,7 @@
-import DSTriviality.CoarseSwitch
-import DSTriviality.Cover
+module
+
+public import DSTriviality.CoarseSwitch
+public import DSTriviality.Cover
 
 /-!
 # Few annuli: the last part of the proof of `thm:tree`
@@ -7,6 +9,8 @@ import DSTriviality.Cover
 After coarse switching at `u` the far sources are averaged, the sources of the currents `n₃`, `n₄` are removed (`drop_two`), and
 `miss_le'` applies.
 -/
+
+@[expose] public section
 
 open Finset
 open scoped ENNReal NNReal

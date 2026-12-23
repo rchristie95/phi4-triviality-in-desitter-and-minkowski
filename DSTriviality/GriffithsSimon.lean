@@ -1,5 +1,7 @@
-import DSTriviality.IsingNewman
-import DSTriviality.GaussLimit
+module
+
+public import DSTriviality.IsingNewman
+public import DSTriviality.GaussLimit
 
 /-!
 # The Griffiths–Simon approximation for one site
@@ -8,6 +10,8 @@ import DSTriviality.GaussLimit
 `exp(-y⁴/12 - ν y²/2)`: the exponential moments converge (`mgf_lim`), and `E exp(c X²)` is bounded for every `c` (`sq_bound`).
 Both follow from the identity `∑_σ exp(θ S²/2 + h S) = (2πθ)^(-1/2) ∫ exp(-(z-h)²/(2θ)) (2 cosh z)^b dz` (`hs`).
 -/
+
+@[expose] public section
 
 open MeasureTheory Filter Topology Finset
 

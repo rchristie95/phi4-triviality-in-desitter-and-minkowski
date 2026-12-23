@@ -1,4 +1,6 @@
-import DSTriviality.Torus
+module
+
+public import DSTriviality.Torus
 
 /-!
 # The sliding-scale infrared bound (C4)
@@ -6,6 +8,8 @@ import DSTriviality.Torus
 `Fld.slide`: `χ_{ℓ'}/ℓ'² ≤ C χ_ℓ/ℓ²` for `1 ≤ ℓ ≤ ℓ'`, with an absolute constant (Aizenman and Duminil-Copin, Theorem 5.6), for a summable symmetric
 reflection positive function on `ℤ⁴`.  The paper smears `χ_L` with a Gaussian function; here the Fejér kernel is used.
 -/
+
+@[expose] public section
 
 open Finset Filter Topology MeasureTheory
 open scoped ENNReal Pointwise

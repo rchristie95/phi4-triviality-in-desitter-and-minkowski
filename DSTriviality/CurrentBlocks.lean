@@ -1,4 +1,6 @@
-import DSTriviality.Backbone
+module
+
+public import DSTriviality.Backbone
 
 /-!
 # From spins to sites: the factors `2J`, `4J²` and `8J²`
@@ -10,6 +12,8 @@ most `2 J Q²`, and none unless the sites are neighbours.  Couplings inside a bl
 * `coarse_sites`: the lemma "Coarse connections", with `8 J²`.
 * `back_sites_one`, `back_sites_two`: part (a) of the lemma "Backbone", with `2J` and `4J²`, for averaged far sources.
 -/
+
+@[expose] public section
 
 open Finset
 open scoped ENNReal NNReal

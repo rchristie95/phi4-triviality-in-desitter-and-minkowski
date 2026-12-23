@@ -1,5 +1,7 @@
-import DSTriviality.AddBonds
-import DSTriviality.FlatResp
+module
+
+public import DSTriviality.AddBonds
+public import DSTriviality.FlatResp
 
 /-!
 # A small offset, and the local flat limit
@@ -10,6 +12,8 @@ import DSTriviality.FlatResp
 * `loc_lim`: if (R) holds, `s a² → 0` and `s² a² S₀ → 0`, then `G(x,y)/G₀(x-y) → 1` uniformly for `|x-y| ≤ ℓ`.  No continuity in the coupling is used.
 * `S0_low`: `S₀ ≥ c a`, from (C2).
 -/
+
+@[expose] public section
 
 open Finset Filter Topology
 open scoped ENNReal NNReal

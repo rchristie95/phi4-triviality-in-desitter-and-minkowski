@@ -1,4 +1,6 @@
-import DSTriviality.Slow
+module
+
+public import DSTriviality.Slow
 
 /-!
 # Good origins on the sphere, and the tree bound with (R) inserted
@@ -6,6 +8,8 @@ import DSTriviality.Slow
 * `good_at`: (H1), (H2) and the bound on the near sources (`GoodAt`) at an origin near which the response is nearly constant.
 * `tree_R`: the improved tree bound if the response is at most `T Ω`.
 -/
+
+@[expose] public section
 
 open Finset
 open scoped ENNReal NNReal

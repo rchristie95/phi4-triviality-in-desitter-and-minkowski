@@ -4,9 +4,9 @@ Lean 4.37.0, Mathlib v4.37.0. The overview is in [README.md](README.md). Theorem
 a second table covers another draft, `sphere_paper.tex`. Neither draft is in this repository. The files were written with AI.
 A clean `lake build` succeeds. There is no `sorry` and no added axiom: `CheckAxioms.lean` lists only `propext`,
 `Classical.choice` and `Quot.sound` for every main statement.
-A second AI session, which had not written the code, checked these files on 23 December 2026: it rebuilt all 126 files from source, found only these three axioms in every constant of the project, and passed all 1051 theorems listed in `CheckAxioms.lean` through the separate checker nanoda. Since then only comments have changed. No human expert has reviewed the files.
+A second AI session, which had not written the code, checked these files on 23 December 2026: it rebuilt all 126 files from source, found only these three axioms in every constant of the project, and passed all 1051 theorems listed in `CheckAxioms.lean` through the separate checker nanoda. After that the files were converted to the module system of Lean (headers, a few added Mathlib imports, one namespace renamed) and `Exist.lean` was added. No human expert has reviewed the files.
 
-**To check the claim on flat space, read `DSTriviality/Statement.lean`.** It states the theorem on one page with Mathlib only (`Check.ADC`), and that session wrote it without using the project's definitions. `Bridge.lean` derives it from the project's theorems, for Ising spins (`Check.adc_ising`) and for every φ⁴ model with l > 0 (`Check.adc_phi`).
+**To check the claim on flat space, read `DSTriviality/Statement.lean`.** It states the theorem on one page with Mathlib only (`FlatTriviality.LimitsGaussian`), and that session wrote it without using the project's definitions. `Bridge.lean` derives it from the project's theorems, for Ising spins (`FlatTriviality.adc_ising`) and for every φ⁴ model with l > 0 (`FlatTriviality.adc_phi`).
 
 **No numbered theorem of the note about the sphere is proved in full.** Lean checks the arguments below. What is not in Lean
 appears as an explicit hypothesis or in the last column.
@@ -217,7 +217,7 @@ conditions. It is positive and finite (`Jc_pos`, `bdd_ising`, `bdd_phi`).
 | At J = J_c every limit in law of (T_{f_1,L_n}, …, T_{f_k,L_n}), L_n → ∞, is a centred Gaussian vector | `Flat.ising_crit_gaussian` | `Flat.phi_crit_gaussian` |
 | Such limits exist along every subsequence | `Flat.ising_crit_limits` | `Flat.phi_crit_limits` |
 | For **every** sequence 0 < J_n ≤ J_c and every L_n → ∞, each limit in law of (T_{f_1,L_n}, …, T_{f_k,L_n}) is a centred Gaussian vector | `Flat.ising_near_gaussian` | `Flat.phi_near_gaussian` |
-| The limits are not zero: for g = ∑ c_i f_i with g ≥ 0, and g ≥ 1 on [−1,1]⁴, the limit of T_g has variance at least 1 | `Flat.ising_near_nonzero`, `Check.adc_ising_nonzero` | `Flat.phi_near_nonzero`, `Check.adc_phi_nonzero` |
+| The limits are not zero: for g = ∑ c_i f_i with g ≥ 0, and g ≥ 1 on [−1,1]⁴, the limit of T_g has variance at least 1 | `Flat.ising_near_nonzero`, `FlatTriviality.adc_ising_nonzero` | `Flat.phi_near_nonzero`, `FlatTriviality.adc_phi_nonzero` |
 | Such limits exist along every subsequence | `Flat.ising_near_limits` | `Flat.phi_near_limits` |
 | (C1) to (C6) hold at J = J_c | `Flat.facts_ising` | `Flat.facts_phi` |
 
@@ -354,3 +354,5 @@ So W_rt ≤ W is never needed; see `second_order`. In (L) it is needed, because 
 - `NearExt.lean`, `NearBound.lean`, `PosTwo.lean`, `NearThm.lean`: the same for every sequence of couplings 0 < J_n ≤ J_c.
 - `NonZero.lean`: the scaling limits on flat space are not zero.
 - `Statement.lean`, `Bridge.lean`: the theorem on flat space on one page with Mathlib only, and its derivation.
+- `Exist.lean`: states and scaling limits exist, and the critical coupling is positive and finite, in the terms of `Statement.lean`.
+- `Challenge.lean`, `Solution.lean` (root folder): the statements on flat space with Mathlib only, and their proofs, for `lake comparator`.

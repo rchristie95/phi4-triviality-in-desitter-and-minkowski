@@ -1,4 +1,6 @@
-import DSTriviality.CurrentCount
+module
+
+public import DSTriviality.CurrentCount
 
 /-!
 # Several pairs of currents: Step 1 of the mixing proposition
@@ -10,6 +12,8 @@ A family of independent currents, indexed by `C`, is one current on `C` disjoint
 * `step_one_le`, `step_one_ge`: Step 1 in the proof of `prop:one` of `sphere_paper.tex`: with averaged far sources,
   `E[N 1_E 1_F] = ∑_u δ(u) (P^{x,u}[E] P^{u,h}[F] + err)`, `|err| ≤ P^{x,u} ⊗ P^{u,h}[𝒢ᶜ]`.
 -/
+
+@[expose] public section
 
 open Finset
 open scoped ENNReal NNReal

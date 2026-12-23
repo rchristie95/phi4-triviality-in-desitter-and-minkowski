@@ -1,10 +1,14 @@
-import DSTriviality.RegScale
+module
+
+public import DSTriviality.RegScale
 
 /-!
 # The number of regular scales (C5)
 
 `many_unif`: between `a` and `B ≥ a³` there are at least `c log(B/a)` regular scales (Aizenman and Duminil-Copin, Theorem 5.12, with constants that do not depend on the function `G`).
 -/
+
+@[expose] public section
 
 open Finset
 

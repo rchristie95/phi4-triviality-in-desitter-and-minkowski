@@ -1,12 +1,16 @@
-import DSTriviality.SphereFinal
-import DSTriviality.Griffiths4
-import DSTriviality.Wells
+module
+
+public import DSTriviality.SphereFinal
+public import DSTriviality.Griffiths4
+public import DSTriviality.Wells
 
 /-!
 # Ising correlations as ratios of current sums
 
 `cr_ising`: `⟨σ_A⟩` for Ising spins with couplings `J_xy` is the ratio `cr K A` of the random-current sums, `K s(x, y) = J_xy`.
 -/
+
+@[expose] public section
 
 open Finset MeasureTheory
 open scoped ENNReal NNReal

@@ -1,6 +1,8 @@
-import DSTriviality.Folding
-import Mathlib.Topology.Algebra.InfiniteSum.ENNReal
-import Mathlib.Data.Fintype.Lattice
+module
+
+public import DSTriviality.Folding
+public import Mathlib.Topology.Algebra.InfiniteSum.ENNReal
+public import Mathlib.Data.Fintype.Lattice
 
 /-!
 # The response on `ℤ^d` falls along each axis
@@ -13,6 +15,8 @@ boundary and in the limit of infinite volume.  This contains the site model and 
 * `resp_axis`: `R` does not increase if `|x_i|` increases strictly.
 * `resp_sphere`: the case `g = Ω`, `f = t j a² Ω²`, `w = Ω³`.
 -/
+
+@[expose] public section
 
 open MeasureTheory Filter Topology Real
 open scoped ENNReal

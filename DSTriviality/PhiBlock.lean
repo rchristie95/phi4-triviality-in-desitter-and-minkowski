@@ -1,4 +1,6 @@
-import DSTriviality.BlockPhi
+module
+
+public import DSTriviality.BlockPhi
 
 /-!
 # Finite `φ⁴` systems are limits of Ising systems with blocks of spins
@@ -7,6 +9,8 @@ import DSTriviality.BlockPhi
 are averages in an Ising system on `V × Fin b`.  `phi_block`: the statement `BlockLim` for the couplings `cp` and the law
 `nphi l mu`, for every `l > 0` and every real `mu`.
 -/
+
+@[expose] public section
 
 open MeasureTheory Filter Topology Finset
 open scoped ENNReal NNReal

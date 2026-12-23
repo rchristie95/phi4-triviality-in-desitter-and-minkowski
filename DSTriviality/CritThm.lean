@@ -1,4 +1,6 @@
-import DSTriviality.CritFin
+module
+
+public import DSTriviality.CritFin
 
 /-!
 # Gaussian scaling limits at the critical coupling, without hypotheses
@@ -8,6 +10,8 @@ models with single-spin weight `exp(-l s⁴ - ½ mu s²)` (`GS.nphi`).  The fact
 so nothing about the models is assumed.  States are infinite-volume limits with free boundary conditions; they exist (`Current.exists_state`,
 `Phi4.exists_state`).
 -/
+
+@[expose] public section
 
 open Filter Topology MeasureTheory ProbabilityTheory
 open scoped ENNReal NNReal

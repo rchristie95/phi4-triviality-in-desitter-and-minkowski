@@ -1,4 +1,6 @@
-import DSTriviality.CritFin
+module
+
+public import DSTriviality.CritFin
 
 /-!
 # The two-point function is positive
@@ -6,6 +8,8 @@ import DSTriviality.CritFin
 At every coupling `J > 0` the two-point functions of the Ising model and of the `φ⁴` models on `ℤ⁴` are positive (`ising_pos`, `phi_pos`): a path of edges
 is a current with the right sources.
 -/
+
+@[expose] public section
 
 open Finset
 open scoped ENNReal NNReal

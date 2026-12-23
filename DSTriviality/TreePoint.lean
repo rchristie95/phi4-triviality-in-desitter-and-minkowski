@@ -1,4 +1,6 @@
-import DSTriviality.TreeSums
+module
+
+public import DSTriviality.TreeSums
 
 /-!
 # The cases in the proof of `thm:tree`
@@ -8,6 +10,8 @@ import DSTriviality.TreeSums
 * `few_far`, `few_all`: few annuli around `u`.
 * `cases_le`: one of the cases occurs.
 -/
+
+@[expose] public section
 
 open Finset
 open scoped ENNReal NNReal

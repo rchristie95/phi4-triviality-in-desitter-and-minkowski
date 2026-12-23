@@ -1,4 +1,6 @@
-import DSTriviality.WalkRep
+module
+
+public import DSTriviality.WalkRep
 
 /-!
 # Two- and four-point functions as sums over walks
@@ -6,6 +8,8 @@ import DSTriviality.WalkRep
 Consequences of `walk_rep`, in a form that uses only sums and products in `[0, ∞]`, together with the two bounds on how the
 two-point function decreases when local times are switched on.
 -/
+
+@[expose] public section
 
 open MeasureTheory Filter Topology Real Set
 open scoped ENNReal

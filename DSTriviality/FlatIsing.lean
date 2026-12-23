@@ -1,5 +1,7 @@
-import DSTriviality.FlatTest
-import DSTriviality.IsingVar
+module
+
+public import DSTriviality.FlatTest
+public import DSTriviality.IsingVar
 
 /-!
 # The scaling limits of the critical Ising model on `ℤ⁴` are Gaussian
@@ -8,6 +10,8 @@ This is the theorem of Aizenman and Duminil-Copin (Theorem 1.2) for the nearest-
 cited facts (C1) to (C6) on the critical two-point function (`Facts`).  As in the original, `T_{f,L} = Σ_L^{-1/2} ∑_x f(x/L) σ_x` with
 `Σ_L = ⟨(∑_{x ∈ Λ_L} σ_x)²⟩`, for continuous `f` of compact support.
 -/
+
+@[expose] public section
 
 open Finset Filter Topology MeasureTheory ProbabilityTheory
 open scoped ENNReal NNReal

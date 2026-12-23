@@ -1,5 +1,7 @@
-import DSTriviality.CritPoint
-import DSTriviality.FlatPhi
+module
+
+public import DSTriviality.CritPoint
+public import DSTriviality.FlatPhi
 
 /-!
 # The critical coupling is finite
@@ -7,6 +9,8 @@ import DSTriviality.FlatPhi
 For Ising spins the sliding-scale infrared bound excludes that the two-point function is summable if `J` is large (`bdd_ising`).  A law without atom at zero
 dominates Ising spins `±T` for small `T` (`small_ising`, comparison of Wells), and so the critical coupling of `φ⁴` is finite too (`bdd_phi`).
 -/
+
+@[expose] public section
 
 open Finset Filter Topology MeasureTheory
 open scoped ENNReal NNReal

@@ -1,14 +1,16 @@
-import Mathlib.Analysis.Calculus.Deriv.Slope
-import Mathlib.Analysis.Calculus.Deriv.Mul
-import Mathlib.Analysis.Calculus.Deriv.Add
-import Mathlib.Analysis.SpecialFunctions.ExpDeriv
-import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
-import Mathlib.Topology.Instances.Matrix
-import Mathlib.Topology.Algebra.InfiniteSum.Real
-import Mathlib.Topology.Order.IntermediateValue
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.LinearCombination
+module
+
+public import Mathlib.Analysis.Calculus.Deriv.Slope
+public import Mathlib.Analysis.Calculus.Deriv.Mul
+public import Mathlib.Analysis.Calculus.Deriv.Add
+public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
+public import Mathlib.Topology.Instances.Matrix
+public import Mathlib.Topology.Algebra.InfiniteSum.Real
+public import Mathlib.Topology.Order.IntermediateValue
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.LinearCombination
 
 /-!
 # The comparison lemma for a lowered mass: the differential inequalities
@@ -17,6 +19,8 @@ This file is pure linear algebra and calculus.  `G s` and `W s` are the two-poin
 connected four-point function in the potential `-s v`.  The two differential inequalities they satisfy are
 hypotheses here; `DSTriviality.PhiFour` derives them for lattice `φ⁴`.
 -/
+
+@[expose] public section
 
 open Filter Topology Set Finset
 

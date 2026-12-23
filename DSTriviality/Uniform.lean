@@ -1,4 +1,6 @@
-import DSTriviality.PhiBond
+module
+
+public import DSTriviality.PhiBond
 
 /-!
 # `W/S² → 0` uniformly in the bare parameters
@@ -10,6 +12,8 @@ The hypotheses are (C1) to (C6) and the first half of `prop:flat`, uniformly in 
 `ising_sup`: the Ising bond model, all `t ≥ 0`.  `site_sup`, `bond_sup`: the two `φ⁴` models, for bare couplings `λ₀/J² ≥ κ₀` with a fixed `κ₀ > 0`.
 The paper treats `λ₀/J² → 0` by a different argument, because `prop:flat` does not cover it; that case is not included here.
 -/
+
+@[expose] public section
 
 open Finset Filter Topology
 open scoped ENNReal NNReal

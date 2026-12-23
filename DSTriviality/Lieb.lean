@@ -1,4 +1,6 @@
-import DSTriviality.PhiBlock
+module
+
+public import DSTriviality.PhiBlock
 
 /-!
 # The inequality of Simon and Lieb
@@ -7,6 +9,8 @@ For `x ∈ A`, `y ∉ A`: `⟨φ_x φ_y⟩ ≤ ∑_{u ∈ A, v ∉ A} ⟨φ_x φ
 (Aizenman and Duminil-Copin, Lemma 5.7, in the form of Lieb).  `lieb_cur` is the statement for currents, `lieb_ising` for Ising spins and
 `lieb_phi` for `φ⁴`, by the construction of Griffiths and Simon.
 -/
+
+@[expose] public section
 
 open Finset Filter Topology MeasureTheory
 open scoped ENNReal NNReal

@@ -1,4 +1,6 @@
-import DSTriviality.Clust
+module
+
+public import DSTriviality.Clust
 
 /-!
 # The four-point function through random currents
@@ -9,6 +11,8 @@ import DSTriviality.Clust
 
 The first two are (3.11) and (A.4) of Aizenman and Duminil-Copin, the third is their Lemma A.1.  All are proved here.
 -/
+
+@[expose] public section
 
 open Finset
 open scoped ENNReal NNReal

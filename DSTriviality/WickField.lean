@@ -1,11 +1,15 @@
-import DSTriviality.OneLoop
-import DSTriviality.Tilt
+module
+
+public import DSTriviality.OneLoop
+public import DSTriviality.Tilt
 
 /-!
 # The regularised action with the one-loop counterterm
 
 Step (i) of the proof of Theorem 4 for the action itself, and the integrability facts that the later steps need.
 -/
+
+@[expose] public section
 
 open MeasureTheory Filter Topology Real
 

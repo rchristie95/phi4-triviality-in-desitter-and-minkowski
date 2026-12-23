@@ -1,6 +1,9 @@
-import DSTriviality.WickField
-import Mathlib.Probability.Distributions.Gaussian.Multivariate
-import Mathlib.Probability.Moments.MGFAnalytic
+module
+
+public import Mathlib.Probability.Distributions.Gaussian.Fernique
+public import DSTriviality.WickField
+public import Mathlib.Probability.Distributions.Gaussian.Multivariate
+public import Mathlib.Probability.Moments.MGFAnalytic
 
 /-!
 # The cut-off field as a finite sum of modes
@@ -9,6 +12,8 @@ import Mathlib.Probability.Moments.MGFAnalytic
 `e i` the orthonormal harmonics of degree `1, …, L`.  We prove that such a field has every property listed in `WickField`,
 so the Gaussian moments are no longer an assumption.
 -/
+
+@[expose] public section
 
 open MeasureTheory Filter Topology Real ProbabilityTheory
 

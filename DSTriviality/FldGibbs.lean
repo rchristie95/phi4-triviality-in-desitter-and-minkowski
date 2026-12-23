@@ -1,5 +1,7 @@
-import DSTriviality.SlideBound
-import DSTriviality.ReflPos
+module
+
+public import DSTriviality.SlideBound
+public import DSTriviality.ReflPos
 
 /-!
 # The two-point function of a lattice model is reflection positive
@@ -7,6 +9,8 @@ import DSTriviality.ReflPos
 `fld_of`: for every even single-site law and every coupling `J` with `∑_x ⟨φ_0 φ_x⟩ < ∞` the two-point function satisfies the conditions `Fld`.  Hence the
 sliding-scale infrared bound holds (`slide_of`).
 -/
+
+@[expose] public section
 
 open Finset Filter Topology MeasureTheory
 open scoped ENNReal NNReal

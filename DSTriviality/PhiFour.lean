@@ -1,8 +1,10 @@
-import DSTriviality.Comparison
-import Mathlib.Analysis.Calculus.ParametricIntegral
-import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
-import Mathlib.MeasureTheory.Integral.Pi
-import Mathlib.Tactic.FieldSimp
+module
+
+public import DSTriviality.Comparison
+public import Mathlib.Analysis.Calculus.ParametricIntegral
+public import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
+public import Mathlib.MeasureTheory.Integral.Pi
+public import Mathlib.Tactic.FieldSimp
 
 /-!
 # Lattice `φ⁴` on a finite set of sites
@@ -11,6 +13,8 @@ The weight is `exp(-∑ (λ_i/4 φ_i⁴ + b_i/2 φ_i²) + ½ ∑ J_ij φ_i φ_j)
 This file proves integrability, differentiates correlations in the pair coupling, and identifies the derivatives of
 the two- and four-point functions.
 -/
+
+@[expose] public section
 
 open MeasureTheory Filter Topology Real
 

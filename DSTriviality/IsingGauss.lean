@@ -1,4 +1,6 @@
-import DSTriviality.IsingState
+module
+
+public import DSTriviality.IsingState
 
 /-!
 # Gaussian limits for the Ising bond model on the sphere
@@ -8,6 +10,8 @@ From `W/S² → 0` and Newman's inequalities (proved in `IsingNewman.lean`), for
 `⟨exp(i u Phi(h_n)/√S_n)⟩ - exp(-½ u² ⟨Phi(h_n)²⟩/S_n) → 0` (`gauss_core`, `ising_gauss`).  So the normalised total average converges in law to a standard
 Gaussian (`ising_total`), and every limit in law of `(Phi(h_1), …, Phi(h_k))/√S` is a centred Gaussian vector (`ising_vec`); such limits exist (`ising_tight`).
 -/
+
+@[expose] public section
 
 open Finset Filter Topology MeasureTheory ProbabilityTheory
 open scoped ENNReal NNReal

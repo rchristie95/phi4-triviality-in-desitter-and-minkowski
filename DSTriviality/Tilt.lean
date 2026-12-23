@@ -1,10 +1,12 @@
-import Mathlib.Analysis.Calculus.ParametricIntegral
-import Mathlib.Analysis.Calculus.MeanValue
-import Mathlib.Analysis.SpecialFunctions.ExpDeriv
-import Mathlib.Analysis.SpecialFunctions.Log.Deriv
-import Mathlib.MeasureTheory.Function.L2Space
-import Mathlib.Algebra.QuadraticDiscriminant
-import Mathlib.Tactic.FieldSimp
+module
+
+public import Mathlib.Analysis.Calculus.ParametricIntegral
+public import Mathlib.Analysis.Calculus.MeanValue
+public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
+public import Mathlib.MeasureTheory.Function.L2Space
+public import Mathlib.Algebra.QuadraticDiscriminant
+public import Mathlib.Tactic.FieldSimp
 
 /-!
 # Tilted probability measures
@@ -12,6 +14,8 @@ import Mathlib.Tactic.FieldSimp
 `tm W t f` is the mean of `f` in the measure proportional to `exp(-t W) P`.  The main result bounds a tilted mean by
 variances along the tilt, including the self-consistent step (iv) in the proof of Theorem 4.
 -/
+
+@[expose] public section
 
 open MeasureTheory Filter Topology Real
 

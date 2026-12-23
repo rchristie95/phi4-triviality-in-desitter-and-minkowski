@@ -1,4 +1,6 @@
-import DSTriviality.PhiMoments
+module
+
+public import DSTriviality.PhiMoments
 
 /-!
 # Lattice `φ⁴` on the sphere, with an offset in the bonds or in the site term
@@ -7,6 +9,8 @@ import DSTriviality.PhiMoments
 `phi_approx`: the approximation by blocks of Ising spins.  `bond_griff`, `bond_mono`: `G ≥ G₀` and `lem:mono`.  `phi_w`: `W/S² → 0`, from (R), (C1) to (C6) and the
 convergence to the flat model.  The proofs follow `IsingBond.lean`.
 -/
+
+@[expose] public section
 
 open Finset Filter Topology
 open scoped ENNReal NNReal

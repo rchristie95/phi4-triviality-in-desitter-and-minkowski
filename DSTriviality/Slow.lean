@@ -1,4 +1,6 @@
-import DSTriviality.SphereSums
+module
+
+public import DSTriviality.SphereSums
 
 /-!
 # The response varies slowly (`lem:slow`), at a fixed number of lattice steps
@@ -6,6 +8,8 @@ import DSTriviality.SphereSums
 A positive function `f` on `ℤ⁴` that does not increase when some `|x_i|` increases varies by a factor of more than `1 + θ` within
 distance `L` only near few points: `slow_card`.
 -/
+
+@[expose] public section
 
 open Finset
 

@@ -1,8 +1,12 @@
-import DSTriviality.Scales
+module
+
+public import DSTriviality.Scales
 
 /-!
 # `prop:clust`: the clusters of the sources meet in many annuli
 -/
+
+@[expose] public section
 
 open Finset
 open scoped ENNReal NNReal

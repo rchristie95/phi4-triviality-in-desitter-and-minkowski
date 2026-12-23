@@ -1,6 +1,8 @@
-import DSTriviality.LeeYang
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.Series
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
+module
+
+public import DSTriviality.LeeYang
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Series
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 
 /-!
 # Newman's inequalities for lattice `φ⁴`
@@ -12,6 +14,8 @@ For `S = ∑ c_i φ_i`, `c_i > 0`, in a ferromagnetic lattice `φ⁴` model with
 
 The weight `exp(-λt⁴/4 - bt²/2)` is the limit of `(1 + t²/x)^N exp(-(N/x + b/2) t²)`, `x² = 2N/λ`, for which `Good.line` gives a finite product.
 -/
+
+@[expose] public section
 
 open MeasureTheory Filter Topology Finset Asymptotics
 

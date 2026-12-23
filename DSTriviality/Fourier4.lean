@@ -1,5 +1,7 @@
-import DSTriviality.Waves
-import DSTriviality.FlatMMS
+module
+
+public import DSTriviality.Waves
+public import DSTriviality.FlatMMS
 
 /-!
 # The Fourier transform of the two-point function
@@ -9,6 +11,8 @@ the Fourier transform `Fh S` is nonnegative and decreasing in every `|p_i|` (`Fh
 `Fh(2a, 0, r, s) ≤ 2 Fh(a, a, r, s)` (`Fh_half`); this is Proposition 5.4 of Aizenman and Duminil-Copin.  Hence `Fh(q/m) ≤ 32 π² m² Fh(q)` (`Fh_scale`),
 the form of (5.33) used here.
 -/
+
+@[expose] public section
 
 open Finset Filter Topology
 

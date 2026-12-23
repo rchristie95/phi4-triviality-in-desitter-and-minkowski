@@ -1,6 +1,8 @@
-import Mathlib.Analysis.SpecialFunctions.Pow.Real
-import Mathlib.Algebra.Order.BigOperators.Ring.Finset
-import Mathlib.Algebra.BigOperators.Field
+module
+
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import Mathlib.Algebra.Order.BigOperators.Ring.Finset
+public import Mathlib.Algebra.BigOperators.Field
 
 /-!
 # Step (1) of Theorem 6: the propagator is nearly constant
@@ -15,6 +17,8 @@ Kernels on a finite set with weights `m`.  `G₀` is the reference propagator, `
 
 All bounds are explicit.  `Q = ∑ m G₀²` is the quantity of order `log(1/a)`.
 -/
+
+@[expose] public section
 
 open Finset
 

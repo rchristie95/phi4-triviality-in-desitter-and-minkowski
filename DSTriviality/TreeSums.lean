@@ -1,4 +1,6 @@
-import DSTriviality.FewAnnuli
+module
+
+public import DSTriviality.FewAnnuli
 
 /-!
 # The sums over the four points in the proof of `thm:tree`
@@ -10,6 +12,8 @@ import DSTriviality.FewAnnuli
 * `end_one`: a point of the tree at one of the four points.
 * `coin`: coinciding points.
 -/
+
+@[expose] public section
 
 open Finset
 open scoped ENNReal NNReal

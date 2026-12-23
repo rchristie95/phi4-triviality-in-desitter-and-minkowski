@@ -1,4 +1,6 @@
-import DSTriviality.QuarticOsc
+module
+
+public import DSTriviality.QuarticOsc
 
 /-!
 # Claim A of Theorem 6: `Var X → 0`
@@ -8,6 +10,8 @@ import DSTriviality.QuarticOsc
 By the mean value theorem there is a nearby offset at which `Cov(X, U)` is small (`step_three_b`), hence `Var X` is (`step_three_a`).
 `Var X` is Lipschitz in the offset, because the fourth moments of `X` and `U` about their means are bounded.
 -/
+
+@[expose] public section
 
 open MeasureTheory Filter Topology Real Finset
 

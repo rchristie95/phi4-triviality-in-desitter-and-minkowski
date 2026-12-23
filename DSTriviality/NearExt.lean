@@ -1,4 +1,6 @@
-import DSTriviality.BubGrow
+module
+
+public import DSTriviality.BubGrow
 
 /-!
 # Extending the two-point function beyond the correlation length
@@ -7,6 +9,8 @@ Below the critical coupling the lower bound (C2) holds only up to a distance `M`
 that satisfies (C1), (C2), (C5) and (C6) at all distances and differs little from the two-point function at distances much smaller than `M` (`ext_crit`,
 `ext_close`).
 -/
+
+@[expose] public section
 
 open Finset
 

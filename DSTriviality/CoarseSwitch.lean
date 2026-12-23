@@ -1,4 +1,6 @@
-import DSTriviality.FourPoint
+module
+
+public import DSTriviality.FourPoint
 
 /-!
 # Coarse switching
@@ -6,6 +8,8 @@ import DSTriviality.FourPoint
 `csw`: if the cluster of `X` in `m = n + n'` meets the block of `u`, one unit on an edge between this block and a neighbouring block is
 removed and the sources are switched (Lemma A.7 of Aizenman and Duminil-Copin).  The constant is `4 J Q²` instead of `2 J Q²`.
 -/
+
+@[expose] public section
 
 open Finset
 open scoped ENNReal NNReal

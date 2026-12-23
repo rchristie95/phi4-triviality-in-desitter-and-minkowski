@@ -402,7 +402,7 @@ a/z in the metric of AdS, and L is an integer. M² is the bare mass in the actio
 Nothing is said about M² < −2, the other boundary condition, the broken phase, correlations at the boundary, invariance under the symmetries of AdS, or real time.
 
 The files of this section were checked, before their conversion to the module system, by a second AI session, which had not written them. It rebuilt the project, passed the files through leanchecker and the 1871 theorems then listed
-in `CheckAxioms.lean` through nanoda. It read the statements and definitions, and checked `Current.six_le` and `Current.six_nonneg` by hand. It did not read every proof, and no human expert has read any of it. The converted files have not been checked independently yet. The hypothesis `CJN` in the first table has not been replaced by the inequality proved here.
+in `CheckAxioms.lean` through nanoda. It read the statements and definitions, and checked `Current.six_le` and `Current.six_nonneg` by hand. It did not read every proof, and no human expert has read any of it. The same session also checked the converted files (commit fceb1a4): it rebuilt the project, compared every statement and definition with the earlier version, found only the three standard axioms, passed the new files through leanchecker and the 1882 theorems then listed in `CheckAxioms.lean` through nanoda, and found no error. The hypothesis `CJN` in the first table has not been replaced by the inequality proved here.
 
 ## How (S) avoids the monotonicity of |U₄|
 

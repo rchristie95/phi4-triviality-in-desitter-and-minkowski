@@ -1,9 +1,10 @@
 # What the Lean files prove
 
 Lean 4.37.0, Mathlib v4.37.0. The overview is in [README.md](README.md). Theorem numbers are those of a draft, `ds_triviality.tex`;
-a second table covers another draft, `sphere_paper.tex`. Neither draft is in this repository. The files were written with AI and no human expert has reviewed them.
+a second table covers another draft, `sphere_paper.tex`. Neither draft is in this repository. The files were written with AI.
 A clean `lake build` succeeds. There is no `sorry` and no added axiom: `CheckAxioms.lean` lists only `propext`,
 `Classical.choice` and `Quot.sound` for every main statement.
+A second AI session, which had not written the code, rebuilt all 120 files from source on 23 December 2026, found only these three axioms in every constant of the project, and passed the 13 main theorems through the separate checker nanoda. No human expert has reviewed the files.
 
 **No numbered theorem of the note about the sphere is proved in full.** Lean checks the arguments below. What is not in Lean
 appears as an explicit hypothesis or in the last column.
@@ -241,8 +242,12 @@ or cited there.
 The proof of (C4) differs from the original in two points. The Fejér kernel replaces the Gaussian function, and the correction C/β in (5.24) is not needed,
 because the Fourier transform at p + π(1,1,0,0) is at most that at p.
 
-*Differences from the original.* The original gives a rate, a power of log L, for L up to the correlation length; the theorems here are about limits only and give
-no rate, but need no relation between L_n and J_n. The parameters l and μ are fixed along the sequence in the theorems without hypotheses. In the mixing theorem
+*Differences from the original.* The original lets the size of the box and L go to infinity together; here the infinite-volume state is taken first, and then L_n → ∞.
+The original lets the parameters of the model change along the sequence; in the theorems without hypotheses J_n may change, up to J_c, but l and μ are fixed. The original defines
+the critical coupling by the correlation length; here J_c is the supremum of all J with ∑_x ⟨φ_0 φ_x⟩ < ∞. The two agree by standard arguments that are not in Lean.
+"Gaussian" allows variance zero, and Lean does not say that a limit is nonzero. The limits are joint laws of finitely many averages; a random field on ℝ⁴ is not constructed.
+The original gives a rate, a power of log L, for L up to the correlation length; the theorems here are about limits only and give
+no rate, but need no relation between L_n and J_n. In the mixing theorem
 the far sources are averaged, as in the proof on the sphere; the original treats fixed sources. *Not in Lean:* the rate, limits in which l or μ varies along the
 sequence (they are covered only by the conditional `Flat.phi_gaussian`), and the passage from the Euclidean limit to a theory on Minkowski space.
 

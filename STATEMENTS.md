@@ -4,7 +4,7 @@ Lean 4.37.0, Mathlib v4.37.0. The overview is in [README.md](README.md). Theorem
 a second table covers another draft, `sphere_paper.tex`. Neither draft is in this repository. The files were written with AI.
 A clean `lake build` succeeds. Apart from the placeholders in `Challenge.lean` (ten) and `ChallengeMinkowski.lean` (six), which `Solution.lean` and `SolutionMinkowski.lean` prove, there is no `sorry`, and there is no added axiom: `CheckAxioms.lean` lists only `propext`,
 `Classical.choice` and `Quot.sound` for every main statement.
-A second AI session, which had not written the code, checked the files of the first version on 23 December 2026: it rebuilt all 126 files from source, found only these three axioms in every constant of the project, and passed all 1051 theorems listed in `CheckAxioms.lean` through the separate checker nanoda. After that the files were converted to the module system of Lean (headers, a few added Mathlib imports, one namespace renamed) and `Exist.lean` was added. The same session later checked the converted version (commit a31ff8f): it rebuilt it, compared every old statement with the earlier version, read `Challenge.lean`, and passed the 1062 theorems then listed in `CheckAxioms.lean` and the ten in `Solution.lean` through nanoda. It found no error. The files on real time, the critical coupling, Minkowski space and the sphere at the critical coupling (sections below) were added later; that session checked them before their conversion to the module system. The same session checked the converted version (commit 3b7a0fa): it rebuilt it, compared every statement with the earlier version, read `ChallengeMinkowski.lean`, found only the three standard axioms, and passed the 1774 theorems then listed in `CheckAxioms.lean` and the 16 in the two solution files through nanoda. It read the statements and definitions, not every proof. The files on anti-de Sitter space, on the sphere with bare mass² at or above 2, on real time in curved spaces, on a rapidly vanishing coupling, on the broken phase, on small offsets on the sphere, on the growth inequality, on continuity at the critical point, on bounds common to all φ⁴ models, on φ⁴ models that change with the spacing, on the effect of the wall, on the critical mass, on free boxes above the critical coupling, and on the sphere from (R) alone are newer; what was checked is said in their sections. No human expert has reviewed the files.
+A second AI session, which had not written the code, checked the files of the first version on 23 December 2026: it rebuilt all 126 files from source, found only these three axioms in every constant of the project, and passed all 1051 theorems listed in `CheckAxioms.lean` through the separate checker nanoda. After that the files were converted to the module system of Lean (headers, a few added Mathlib imports, one namespace renamed) and `Exist.lean` was added. The same session later checked the converted version (commit a31ff8f): it rebuilt it, compared every old statement with the earlier version, read `Challenge.lean`, and passed the 1062 theorems then listed in `CheckAxioms.lean` and the ten in `Solution.lean` through nanoda. It found no error. The files on real time, the critical coupling, Minkowski space and the sphere at the critical coupling (sections below) were added later; that session checked them before their conversion to the module system. The same session checked the converted version (commit 3b7a0fa): it rebuilt it, compared every statement with the earlier version, read `ChallengeMinkowski.lean`, found only the three standard axioms, and passed the 1774 theorems then listed in `CheckAxioms.lean` and the 16 in the two solution files through nanoda. It read the statements and definitions, not every proof. The files on anti-de Sitter space, on the sphere with bare mass² at or above 2, on real time in curved spaces, on a rapidly vanishing coupling, on the broken phase, on small offsets on the sphere, on the growth inequality, on continuity at the critical point, on bounds common to all φ⁴ models, on φ⁴ models that change with the spacing, on the effect of the wall, on the critical mass, on free boxes above the critical coupling, on the sphere from (R) alone, and on anti-de Sitter space below bare mass² −2 are newer; what was checked is said in their sections. No human expert has reviewed the files.
 
 **To check the claim on flat space, read `DSTriviality/Statement.lean`.** Its first part states the theorem on one page with Mathlib only (`FlatTriviality.LimitsGaussian`), and that session wrote it without using the project's definitions. `Bridge.lean` derives it from the project's theorems, for Ising spins (`FlatTriviality.adc_ising`) and for every φ⁴ model with l > 0 (`FlatTriviality.adc_phi`).
 
@@ -14,7 +14,7 @@ appears as an explicit hypothesis or in the last column.
 | Statement | Proved in Lean | Hypothesis in Lean, or missing |
 |---|---|---|
 | Theorem 1 (heavy fields) | Final step from the bounds to Gaussian moments (`heavy_moments_gaussian`); derivatives of Ω and the identity behind ∂²Ω = −2H²Ω³; sign of V; monotone block coupling | Hypotheses: property (G) as κ₄ → 0, Camia–Jiang–Newman monotonicity (published proof corrected in arXiv:2611.09151), Aizenman's moment inequality, bounded moments. The radial form of the Laplacian is used, not derived. The Griffiths–Simon limit is proved for the lattice φ⁴ models on the sphere (second table), but not connected to this theorem |
-| Lemma 1 (comparison) | Both bounds, for φ⁴ on any finite set of sites with ferromagnetic couplings (`comparison`, `comparison_diagonal`) | Hypothesis, second bound only: Shlosman's U₆ ≥ 0. The spectral condition is stated as summability of the powers of G₀v; this is derived from ‖v^½G₀v^½‖ < 1 for diagonal v |
+| Lemma 1 (comparison) | Both bounds, for φ⁴ on any finite set of sites with ferromagnetic couplings (`comparison`, `comparison_diagonal`) | Hypothesis, second bound only: Shlosman's U₆ ≥ 0. This is now proved when all sites have the same single-spin law exp(−l φ⁴ − ½ μ φ²), l > 0 (`DSTriviality.Six.U6_nonneg`, in `SixPoint.lean`); the lemma itself still has it. The spectral condition is stated as summability of the powers of G₀v; this is derived from ‖v^½G₀v^½‖ < 1 for diagonal v |
 | Inequalities used in Lemma 1 and Theorem 2 | Griffiths' first (`griffiths`) and second (`griffiths_two`) and Lebowitz' (`lebowitz`), directly for finite lattice φ⁴; the bound on \|U₄\| used for the tail (`U4_abs_le`) | None |
 | Theorem 2 (all positive masses) | First inequality of step (iii), on a finite lattice (`cumulant_bound`) | Hypothesis: U₆ ≥ 0. Missing: infrared bound, spectral gap on the sphere, step (ii), infinite volume, the limit a → 0, conclusion |
 | Corollary 1 | Nothing | All |
@@ -625,6 +625,55 @@ The results for φ⁴ models that change with the spacing on ℤ⁴, in anti-de 
 
 The criterion for the half-space limit, and the results on the critical mass and on continuity of the critical coupling (eight files: `StatementWallLim.lean`, `WallBox.lean`, `WallLim.lean`, `StatementMass.lean`, `MassSite.lean`, `MassPath.lean`, `MassCont.lean`, `BridgeMass.lean`), were checked before their conversion by a second AI session, which had not written them. It rebuilt the project, passed the eight new files through leanchecker and the 3451 theorems then listed in `CheckAxioms.lean` through nanoda, found only the three standard axioms in every constant, and found that no older statement or definition had changed. It read the new statements, definitions and proofs, but not all of the earlier lemmas they use. The same session also checked the converted files (commit bc2161e): it rebuilt the project, compared every statement and definition with the earlier version, found only the three standard axioms, passed the eight new files through leanchecker and the 3462 theorems then listed in `CheckAxioms.lean` through nanoda, and found no error. No human expert has read any of it.
 
+## Anti-de Sitter space below bare mass² −2: a conditional theorem (Theorem `thm:BF` of `triviality_paper.tex`)
+
+For a coupling that goes to zero with the spacing the hypothesis is proved, see the next section.
+
+Take φ⁴ on the half-space with bare mass² −2 − t, t ≥ 0. The mass term now strengthens the model, and the comparison with ℤ⁴ has the wrong sign. The paper replaces it by a bound that has two inputs. One is Shlosman's sign U₆ ≥ 0, which is
+**proved here**. The other is the decay (BD) of the two-point function at M² = −2 near the boundary, which is **open** and is a hypothesis of the theorem.
+
+**To check this claim, read `DSTriviality/StatementAdSBF.lean`**, one page that uses the definitions of `StatementAdS.lean`, and the types of `FlatTriviality.ads_below : AdsBelow`, `FlatTriviality.below_exist : BelowExist` and `FlatTriviality.ursell_six : UrsellSix`.
+
+| Statement | In Lean |
+|---|---|
+| (BD): ∫ g_D(x,y) y_z⁻³ ω(y)^q dy ≤ K s x_z⁻¹ ω(x)^q for all x in the half-space and all small spacings, q > 3/2 | `FlatTriviality.BD`, a **hypothesis**, not proved |
+| If (BD) holds and t K s ≤ θ < 1 for all small spacings, the variance of s^{−1/2} χ(f) is bounded, limits in law exist along subsequences, and all of them are Gaussian | `FlatTriviality.AdsBelow`, proved from `FlatTriviality.BD` |
+| The states on the half-space exist for every real bare mass² and every coupling J > 0, without (BD) | `FlatTriviality.BelowExist` |
+| U₆ ≥ 0 for finite ferromagnetic Ising models, for any six sites, equal or not | `FlatTriviality.UrsellSix`; for φ⁴ `DSTriviality.Six.U6_nonneg` |
+
+The models may change with the spacing: any l_n > 0, any real b_n, any coupling up to the critical one. As in the paper, s is the integral of the flat two-point function over the unit ball.
+
+**The argument** is that of the paper: the two bounds of the comparison lemma in a finite part of the half-space, with the weight z⁻³ ω^q; the sum ∑ a⁴ z⁻⁴ ω^{2q}, which is bounded and small outside a compact set, for all spacings with the same constants;
+and inside the compact set the comparison with ℤ⁴ at M² = −2. For the limit of large volume, a lowered mass is written as a change of the single-spin law together with couplings below those of ℤ⁴. For U₆ the proof takes three copies of the model
+and the combinations of the three spins with the cube roots of unity. The inequality is known (Shlosman 1986), and no novelty is claimed for this proof.
+
+**What is not proved here.** (BD) itself. For a fixed law and a fixed coupling below the critical one it fails: the term y = x next to the wall is of order 1/a, while s → 0. So the theorem says nothing there; at a fixed critical coupling (BD) is open. Also not proved: that the limits are not zero; their covariance. The offset t is the bare one, and at a fixed coupling the masses −9/4 < M² < −2 stay open even if (BD) holds, as the paper explains.
+
+## Anti-de Sitter space below bare mass² −2 at small coupling, without an open hypothesis (Theorem `thm:wall`(a) of `triviality_paper.tex`)
+
+At a coupling that goes to zero slowly with the spacing, (BD) is proved, and with it the theorem of the last section. **This says nothing at a fixed coupling, where (BD) stays open.**
+
+**To check this claim, read `DSTriviality/StatementAdSSmall.lean`**, one page that uses the definitions of `StatementAdS.lean`, `StatementAdSBF.lean` and `Statement.lean`, and the types of `FlatTriviality.bd_small : BDSmall`, `FlatTriviality.ads_small : AdsSmall` and `FlatTriviality.small_exist : SmallExist`.
+
+| Statement | In Lean |
+|---|---|
+| For every q with 1 < q < 2 there are c₀, K > 0, common to all critical φ⁴ models, such that (BD) without the factor s holds in every finite set of sites with heights between 1 and H, if (l/J²)(1 + log(1 + H))² ≤ c₀ and L ≥ K | `FlatTriviality.BDSmall` |
+| Under the same condition, for regions that exhaust the half-space, and bare mass² −2 − t with t K ≤ θ < 1: the size s of the flat field is between two positive constants, the variances are bounded, limits in law exist along subsequences, and all of them are Gaussian. There is no further hypothesis | `FlatTriviality.AdsSmall` |
+| These limits are not zero: for f ≥ 0, f ≠ 0, the variance stays above a positive constant | `FlatTriviality.AdsSmall`, third part |
+| Such sequences of models exist for all scales L_n → ∞, all offsets t_n ≥ 0 and every c₀ > 0 | `FlatTriviality.SmallExist` |
+
+The regions are finite and have a largest height H. Their extent along the boundary is not restricted, so a box as in the paper is a special case.
+
+**The argument** starts as in the paper, and then takes a shorter way. The common part is the Simon–Lieb inequality with an error term (Lemma `lem:rsl`; `DSTriviality.Exit.sl_up`, `DSTriviality.Exit.sl_low`), proved from the random walk representation, and the bound for the exit weight φ_j of a cube
+at the critical coupling (`DSTriviality.Exit.mass_le`). The paper then uses the power decay near the faces of a cube and sums over layers. Here all sums over a cube or over the half-space are bounded by explicit functions that decrease on average in one step of
+the exit walk (`DSTriviality.Exit.maxp`): a quadratic function, the logarithm of the distance to a face, and for (BD) itself the weight z^{q−1}(1 + |y|²)^{−q}. The results are φ_j ≤ 1 + C (l/J²)(1 + log(1 + j)) (`DSTriviality.Exit.ph_bound`, Proposition `prop:exit`),
+the lower bound for the sum of the two-point function over a cube (`DSTriviality.Exit.NN_low`, the part of Lemma `lem:ratio` that is needed), and (BD) (`DSTriviality.Exit.row_slab`). The power decay of Lemma `lem:walldecay` is not used, and it is not in Lean.
+
+**What is not proved here.** Part (b) of Theorem `thm:wall`, that is the covariance of the limits and convergence without subsequences. Anything at a fixed coupling, or for Ising spins. The infinite half-space at fixed spacing.
+The constants are not computed, and they are far from optimal. The method is not new, see the references in Section `sec:decay` of the paper.
+
+The 19 files of this section and of the previous one (from `SixComb.lean` to `BridgeSmall.lean` in the list at the end) were checked before their conversion by a second AI session, which had not written them. It rebuilt the project, passed the new files through leanchecker and the 3933 theorems then listed in `CheckAxioms.lean` through nanoda, found only the three standard axioms, and found that no older statement had changed. The converted files have not been checked independently yet.
+
 ## Anti-de Sitter space with a coupling that vanishes faster than the spacing 
 
 This is the Theorem of a note, `ads_weak_window.md`, which is not in this repository.
@@ -887,6 +936,11 @@ So W_rt ≤ W is never needed; see `second_order`. In (L) it is needed, because 
 - `StatementLawSeq.lean`, `LawSeq.lean`: flat space and anti-de Sitter space for φ⁴ models that change with the spacing, on one page, and the derivation.
 - `StatementWall.lean`, `WallPhi.lean`, `StatementWallIsing.lean`, `WallGin.lean`, `WallIsing.lean`: the exact formulas for the effect of the wall on finite lattices.
 - `StatementWallLim.lean`, `WallBox.lean`, `WallLim.lean`: the criterion for the half-space model in the limit, on two pages, and the proof.
+- `StatementAdSBF.lean`, `BridgeBF.lean`: anti-de Sitter space below bare mass² −2 under the hypothesis (BD), on one page, and the derivation.
+- `SixComb.lean`, `SixPoint.lean`: the sign U₆ ≥ 0 for Ising spins and φ⁴. `BFFin.lean`, `BFSum.lean`, `BFGauss.lean`: the bounds on a finite lattice, the sums over the half-space, and Gaussian limits from bounds for the model itself.
+- `StatementAdSSmall.lean`, `BridgeSmall.lean`: anti-de Sitter space below bare mass² −2 at small coupling, without the hypothesis (BD), on one page, and the derivation.
+- `LocTime.lean`, `RevSL.lean`, `LatSL.lean`: local times of the random walk representation, and the Simon–Lieb inequality with an error term on finite graphs and in ℤ⁴. `CubeExit.lean`, `MassStep.lean`: the exit kernel of a cube, and its mass at the critical coupling.
+- `PhiBound.lean`, `PhiInd.lean`, `LowSize.lean`: the comparison functions, the bound for the mass by induction, and the lower bound for the sum over a cube. `PowSuper.lean`, `RowSlab.lean`: Taylor bounds, and the bound near the boundary.
 - `StatementMass.lean`, `BridgeMass.lean`: the critical mass and the continuity of the critical coupling, on one page, and the derivation.
 - `MassSite.lean`, `MassPath.lean`, `MassCont.lean`: the moment inequality for one spin, the path on which mass and coupling grow together, and the critical coupling as a function of the law.
 - `StatementFree.lean`, `BridgeFree.lean`: free boxes above the critical coupling, on half a page, and the derivation.

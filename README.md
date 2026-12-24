@@ -22,6 +22,8 @@ A Lean 4 formalisation of the triviality of four-dimensional lattice φ⁴ and I
 | Euclidean anti-de Sitter space (half-space lattice), zero field at the boundary, couplings up to the flat critical one, bare M² ≥ −2 | Scaling limits of the field smeared inside the space are Gaussian, for φ⁴ with fixed parameters and for Ising spins with the mass in the couplings | Nothing about the models |
 | The same, with bounded bare masses, −2 ≤ M² ≤ B | The limits are not zero | Nothing about the models |
 | The same, at the critical coupling and bare M² = −2, on most scales, counted logarithmically | The covariance lies between those of two known Gaussian fields. **Which free field the limit is, is not proved** | Nothing about the models |
+| φ⁴ on the half-space lattice with a coupling that vanishes faster than the spacing, and an explicit mass counterterm, M² = −2 | The scaling limit is the free field, with Δ = 1 or Δ = 2 depending on the site term in the first layer | Nothing about the models |
+| The same, for the other masses M² ≥ −9/4 | The scaling limit is the free field with this mass | **Two statements about the free lattice model** |
 | De Sitter space in real time, at the critical coupling, M² = 2H², on most scales, counted logarithmically | The theory in real time that belongs to the limit on the sphere is a free scalar field | Nothing about the models |
 | Anti-de Sitter space in real time, at the critical coupling, M² = −2, on most scales, counted logarithmically | For the critical model on the whole lattice ℤ⁴ seen in the half-space, and for its even and odd parts: free scalar fields. **Not for the half-space model with zero field at the boundary** | Nothing about the models |
 
@@ -120,9 +122,19 @@ The proof that the limits are Gaussian compares the model with the one on ℤ⁴
 
 **What is not covered:** M² < −2, other boundary conditions, the broken phase, correlations at the boundary, the symmetries, the mass and the real time of the limits on the half-space, and limits that are not zero when M² is unbounded. M² is the parameter in the lattice action, not the mass of a limit.
 
+### Anti-de Sitter space with a rapidly vanishing coupling
+
+Here the bare coupling l of φ⁴ goes to zero faster than the lattice spacing a, so the model is close to a free one. The box has N sites in the z direction, with a → 0, aN → ∞ and lN → 0. The mass term is explicit and contains the first-order counterterm. For α > −1/2 it gives the mass M² = Δ(Δ − 3) with Δ = α + 1. The scaling limit should be the free field with this M² and this Δ.
+- **M² = −2: proved without hypotheses**, with Δ = 1 (α = 0, `FlatTriviality.weak_free0`) and with Δ = 2 (α = 1, `FlatTriviality.weak_free1`), in [HalfLim2.lean](DSTriviality/HalfLim2.lean).
+- **All other α > −1/2: conditional.** `FlatTriviality.weak_free` in [BridgeWeak.lean](DSTriviality/BridgeWeak.lean) assumes two statements about the free lattice model, `GreenBound` (a bound on its covariance) and `GreenLimit` (the convergence of its covariance). They are not proved here for these α. With them the result covers every M² ≥ −9/4, and both values of Δ for −9/4 < M² < −5/4.
+
+To check this, read [StatementWeak.lean](DSTriviality/StatementWeak.lean), two pages that use the definitions of [StatementAdS.lean](DSTriviality/StatementAdS.lean) and [StatementAdS3.lean](DSTriviality/StatementAdS3.lean).
+
+**What is not covered:** a fixed coupling, or one that vanishes only like 1/log(1/a), Ising spins, the broken phase, correlations at the boundary, and real time.
+
 ### De Sitter and anti-de Sitter space in real time
 
-At the critical coupling, for Ising spins and for φ⁴ with fixed parameters, and on most scales, counted logarithmically, the Euclidean limits identified above continue to free quantum fields in real time (`FlatTriviality.de_sitter_free`, `FlatTriviality.anti_de_sitter_free` in [BridgeCurved.lean](DSTriviality/BridgeCurved.lean)):
+At the critical coupling, for Ising spins and for φ⁴ with fixed parameters, and on most scales, counted logarithmically, the Euclidean limits identified above for this coupling continue to free quantum fields in real time (`FlatTriviality.de_sitter_free`, `FlatTriviality.anti_de_sitter_free` in [BridgeCurved.lean](DSTriviality/BridgeCurved.lean)):
 - **De Sitter space:** the limit on the sphere at t = 0 gives the free scalar field with M² = 2H².
 - **Anti-de Sitter space, M² = −2:** for the critical model on the *whole* lattice ℤ⁴, seen only in z > 0, the even part gives the free field with Δ = 1 and the odd part the free field with Δ = 2. The model without this split gives (φ₁ + φ₂)/√2, with φ₁ and φ₂ these two independent fields.
 
@@ -134,7 +146,7 @@ To check this, read [StatementCurved.lean](DSTriviality/StatementCurved.lean), w
 
 ### Other files
 
-The library also contains partial results on heavy and light fields on the sphere. [STATEMENTS.md](STATEMENTS.md) lists every main statement with its hypotheses and with what is missing. It and some comments in the code use the numbering and labels of two drafts, `ds_triviality.tex` and `sphere_paper.tex`, which are not in this repository.
+The library also contains partial results on heavy and light fields on the sphere. [STATEMENTS.md](STATEMENTS.md) lists every main statement with its hypotheses and with what is missing. It and some comments in the code use the numbering and labels of two drafts, `ds_triviality.tex` and `sphere_paper.tex`, and of a note, `ads_weak_window.md`, which are not in this repository.
 
 ## Checking it
 
@@ -162,7 +174,9 @@ The results that these limits are not zero, and on the free fields at M² = −2
 
 The result on the sphere with bare M² ≥ 2H² was added next. The same session checked it before its conversion: it rebuilt the project, passed the new files through leanchecker and the 2015 theorems then listed in `CheckAxioms.lean` through nanoda, compared the statements and definitions with the paper, and followed the main steps of the proofs. It did not read every proof. The same session also checked the converted files (commit 7f66907): it rebuilt the project, compared every statement and definition with the earlier version, found only the three standard axioms, passed the new files through leanchecker and the 2026 theorems then listed in `CheckAxioms.lean` through nanoda, and found no error.
 
-The results on real time in de Sitter and anti-de Sitter space were added last. The same session checked them before their conversion: it rebuilt the project, passed the 17 new files through leanchecker and the 2376 theorems then listed in `CheckAxioms.lean` through nanoda, and compared the statements and definitions with the claim. It did not read every proof. The same session also checked the converted files (commit a64f2ae): it rebuilt the project, compared every statement and definition with the earlier version, found only the three standard axioms, passed the 17 new files through leanchecker and the 2294 theorems then listed in `CheckAxioms.lean` through nanoda, and found no error.
+The results on real time in de Sitter and anti-de Sitter space were added after that. The same session checked them before their conversion: it rebuilt the project, passed the 17 new files through leanchecker and the 2376 theorems then listed in `CheckAxioms.lean` through nanoda, and compared the statements and definitions with the claim. It did not read every proof. The same session also checked the converted files (commit a64f2ae): it rebuilt the project, compared every statement and definition with the earlier version, found only the three standard axioms, passed the 17 new files through leanchecker and the 2294 theorems then listed in `CheckAxioms.lean` through nanoda, and found no error.
+
+The results on a rapidly vanishing coupling in anti-de Sitter space were added last. The same session checked them before their conversion: it rebuilt the project, passed the new files through leanchecker and the 2439 theorems then listed in `CheckAxioms.lean` through nanoda, and read the statements and definitions, but not every proof. The converted files have not been checked independently yet.
 
 No human expert has reviewed the statements or the proofs. Whether the definitions and statements say what is claimed above has to be read by a person. Good places to start are `Challenge.lean`, `ChallengeMinkowski.lean`, the theorems named above, `Flat.Jc` in [CritPoint.lean](DSTriviality/CritPoint.lean), and `IsState` in [IsingState.lean](DSTriviality/IsingState.lean) and [PhiState.lean](DSTriviality/PhiState.lean).
 

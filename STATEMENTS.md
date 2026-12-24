@@ -4,7 +4,7 @@ Lean 4.37.0, Mathlib v4.37.0. The overview is in [README.md](README.md). Theorem
 a second table covers another draft, `sphere_paper.tex`. Neither draft is in this repository. The files were written with AI.
 A clean `lake build` succeeds. Apart from the placeholders in `Challenge.lean` (ten) and `ChallengeMinkowski.lean` (six), which `Solution.lean` and `SolutionMinkowski.lean` prove, there is no `sorry`, and there is no added axiom: `CheckAxioms.lean` lists only `propext`,
 `Classical.choice` and `Quot.sound` for every main statement.
-A second AI session, which had not written the code, checked the files of the first version on 23 December 2026: it rebuilt all 126 files from source, found only these three axioms in every constant of the project, and passed all 1051 theorems listed in `CheckAxioms.lean` through the separate checker nanoda. After that the files were converted to the module system of Lean (headers, a few added Mathlib imports, one namespace renamed) and `Exist.lean` was added. The same session later checked the converted version (commit a31ff8f): it rebuilt it, compared every old statement with the earlier version, read `Challenge.lean`, and passed the 1062 theorems then listed in `CheckAxioms.lean` and the ten in `Solution.lean` through nanoda. It found no error. The files on real time, the critical coupling, Minkowski space and the sphere at the critical coupling (sections below) were added later; that session checked them before their conversion to the module system. The same session checked the converted version (commit 3b7a0fa): it rebuilt it, compared every statement with the earlier version, read `ChallengeMinkowski.lean`, found only the three standard axioms, and passed the 1774 theorems then listed in `CheckAxioms.lean` and the 16 in the two solution files through nanoda. It read the statements and definitions, not every proof. The files on anti-de Sitter space, on the sphere with bare mass² at or above 2, and on real time in curved spaces are newer; what was checked is said in their sections. No human expert has reviewed the files.
+A second AI session, which had not written the code, checked the files of the first version on 23 December 2026: it rebuilt all 126 files from source, found only these three axioms in every constant of the project, and passed all 1051 theorems listed in `CheckAxioms.lean` through the separate checker nanoda. After that the files were converted to the module system of Lean (headers, a few added Mathlib imports, one namespace renamed) and `Exist.lean` was added. The same session later checked the converted version (commit a31ff8f): it rebuilt it, compared every old statement with the earlier version, read `Challenge.lean`, and passed the 1062 theorems then listed in `CheckAxioms.lean` and the ten in `Solution.lean` through nanoda. It found no error. The files on real time, the critical coupling, Minkowski space and the sphere at the critical coupling (sections below) were added later; that session checked them before their conversion to the module system. The same session checked the converted version (commit 3b7a0fa): it rebuilt it, compared every statement with the earlier version, read `ChallengeMinkowski.lean`, found only the three standard axioms, and passed the 1774 theorems then listed in `CheckAxioms.lean` and the 16 in the two solution files through nanoda. It read the statements and definitions, not every proof. The files on anti-de Sitter space, on the sphere with bare mass² at or above 2, on real time in curved spaces, and on a rapidly vanishing coupling are newer; what was checked is said in their sections. No human expert has reviewed the files.
 
 **To check the claim on flat space, read `DSTriviality/Statement.lean`.** Its first part states the theorem on one page with Mathlib only (`FlatTriviality.LimitsGaussian`), and that session wrote it without using the project's definitions. `Bridge.lean` derives it from the project's theorems, for Ising spins (`FlatTriviality.adc_ising`) and for every φ⁴ model with l > 0 (`FlatTriviality.adc_phi`).
 
@@ -477,6 +477,40 @@ reflection inequality of the section above and Griffiths' second inequality, wit
 covariances depend only on the distance. Nothing is said about other bare masses, or about scales in the exceptional set.
 The files of this section and of the previous one were checked, before their conversion to the module system, by a second AI session, which had not written them. It rebuilt the project, passed the new statement files and the proofs of the main theorems through leanchecker and the 1968 theorems then listed in `CheckAxioms.lean` through nanoda, read the statements and definitions, and followed the main proof steps by hand. It did not read every proof, and no human expert has read any of it. The same session also checked the converted files (commit 1ad62c2): it rebuilt the project, compared every statement and definition with the earlier version, found only the three standard axioms, passed the new files and the two changed ones through leanchecker and the 1979 theorems then listed in `CheckAxioms.lean` through nanoda, and found no error.
 
+## Anti-de Sitter space with a coupling that vanishes faster than the spacing 
+
+For M² = −2 this is proved without hypotheses, for the other masses conditionally. It is the Theorem of a note, `ads_weak_window.md`, which is not in this repository.
+
+Take φ⁴ on the half-space in the box |x_i| ≤ N, 1 ≤ z ≤ N, with spacing a → 0, aN → ∞ and bare coupling l > 0 with lN → 0. Fix α > −1/2. The explicit site terms 6 + (h(z+1) + h(z−1))/h(z), h(z) = z^α, h(0) = 0, give the mass
+M² = Δ(Δ − 3) of anti-de Sitter space with Δ = α + 1, and a special value in the first layer. With the first-order mass counterterm the scaling limit is the free field with this M² and this Δ. The cases −9/4 ≤ M² < −2, and the smaller
+root Δ for −9/4 < M² < −5/4, are included.
+
+**For α = 0 and α = 1 this is proved without hypotheses on the free lattice model** (`FlatTriviality.weak_free0`, `FlatTriviality.weak_free1`). Both have M² = −2, the conformally coupled mass, with Δ = 1 and Δ = 2. The site terms are then the
+critical value 8, except that for α = 0 the first layer has 7.
+
+**For the other α > −1/2 it is proved conditionally, from two visible hypotheses on the free lattice model**, `FlatTriviality.GreenBound α` and `FlatTriviality.GreenLimit α g`. They are Lemma 1 and Lemma 2 of the note. In the note, Lemma 1 rests on a theorem of Delmotte on random walks.
+They say nothing about the interaction.
+
+**To check this claim, read `DSTriviality/StatementWeak.lean`**, two pages that use the definitions of `StatementAdS.lean` and `StatementAdS3.lean`. The conditional result is `FlatTriviality.weak_free`: for α > −1/2, `GreenBound α` and `GreenLimit α g` imply
+`WeakFree α g`. For α = 0 and α = 1 the hypotheses are `FlatTriviality.green_bound` and `FlatTriviality.green_limit`, and the results are `WeakFree 0 green1` and `WeakFree 1 green2`.
+
+| Statement | In Lean |
+|---|---|
+| Hypothesis: the covariance C of the free model satisfies C(x,y) ≤ c r⁻²(zz′/(max(z,r) max(z′,r)))^α, r = max(1, \|x − y\|), for all boxes with the same c | `FlatTriviality.GreenBound` |
+| Hypothesis: g is the covariance with this Δ (`FlatTriviality.IsGreen`), and the covariances of the smeared free lattice fields converge to those of g | `FlatTriviality.GreenLimit` |
+| Conclusion: the characteristic functions of (Φ(f₁), …, Φ(f_k)), Φ = zφ/a, converge at every point to those of the free field with covariance g, and so do the covariances | `FlatTriviality.WeakFree` |
+| In the box, without a limit: \|⟨φ_xφ_y⟩ − C(x,y)\| is at most a constant times (lN)² times the size of C | `Weak4.weak_prop` with `FlatTriviality.ker_box` |
+
+**The argument** is that of the note: integration by parts twice, the tree bound, a bootstrap in the coupling, three sums of the kernel, and Newman's inequalities. The box here has the same half-width N in all directions, and the note's
+condition λR/a → 0 is lN → 0.
+
+**The two hypotheses for α = 0 and α = 1.** They are proved by reflection in the wall, not by the theorem of Delmotte. The function 1/(|v|² + b) is superharmonic on ℤ⁴ for b ≥ 64. Added to or subtracted from its mirror image, a constant multiple of it bounds the
+covariance of the box from above. With b = ε²/a² it is the covariance smeared over the distance ε, and the limits a → 0 and then ε → 0 give the free field.
+
+**What is not proved here.** The two hypotheses for α other than 0 and 1. Nothing is said about a fixed coupling or one that vanishes like 1/log(1/a), about Ising spins, the broken phase, correlations at the boundary, or real time. The model is close to a free one.
+
+The files of this section were checked, before their conversion to the module system, by a second AI session, which had not written them: first the conditional result, then the two hypotheses for α = 0 and α = 1. It rebuilt the project, passed the new files through leanchecker and the 2439 theorems then listed in `CheckAxioms.lean` through nanoda. It read the statements and definitions, and the proof of the bound by reflection up to its last steps and the final derivation. It did not read every proof, and no human expert has read any of it. The converted files have not been checked independently yet.
+
 ## De Sitter and anti-de Sitter space in real time
 
 **To check this claim, read `DSTriviality/StatementCurved.lean`**, which uses only Mathlib and the earlier statement files. `FlatTriviality.DeSitterFree` and `FlatTriviality.AntiDeSitterFree` are `FlatTriviality.de_sitter_free` and
@@ -624,6 +658,9 @@ So W_rt ≤ W is never needed; see `second_order`. In (L) it is needed, because 
 - `HalfSum.lean`, `LowEst.lean`: a sum over the half-space, and the estimate of the three terms.
 - `StatementAdS3.lean`, `BridgeAdS3.lean`: the free fields at bare mass² −2 in anti-de Sitter space, on one page, and the derivation.
 - `AdSGreen.lean`: the covariances of these free fields, by the method of images.
+- `StatementWeak.lean`, `WeakModel.lean`, `BridgeWeak.lean`: anti-de Sitter space with a rapidly vanishing coupling, on two pages, the model, and the derivation from two hypotheses.
+- `WeakProp.lean`, `WeakSums.lean`, `WeakField.lean`, `WeakGauss.lean`: the bound on the two-point function in the box, the sums of the kernel, and Gaussian limits of finite models.
+- `FlatKer.lean`, `FlatRiem.lean`, `HalfGreen.lean`, `HalfLim.lean`, `HalfLim2.lean`: the two hypotheses for α = 0 and α = 1: the comparison function, sums that become integrals, the bound by reflection, and the limit.
 - `StatementCurved.lean`, `BridgeCurved.lean`: the free fields in real time on de Sitter and anti-de Sitter space, and the derivation.
 - `CurvKernel.lean`, `CurvQuad.lean`, `CurvVec.lean`: plane waves at complex points, the complex domains of both spaces, and the representation of the isometries.
 - `CurvVol.lean`, `CurvWave.lean`, `CurvField.lean`, `CurvTotal.lean`, `CurvLocal.lean`: the invariant volume, the vectors of test functions in real time, totality, locality.

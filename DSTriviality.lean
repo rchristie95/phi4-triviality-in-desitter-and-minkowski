@@ -204,3 +204,15 @@ public import DSTriviality.CurvSphere
 public import DSTriviality.CurvEnergy
 public import DSTriviality.CurvHalf
 public import DSTriviality.BridgeCurved
+public import DSTriviality.StatementWeak
+public import DSTriviality.WeakModel
+public import DSTriviality.BridgeWeak
+public import DSTriviality.WeakProp
+public import DSTriviality.WeakSums
+public import DSTriviality.WeakField
+public import DSTriviality.WeakGauss
+public import DSTriviality.FlatKer
+public import DSTriviality.FlatRiem
+public import DSTriviality.HalfGreen
+public import DSTriviality.HalfLim
+public import DSTriviality.HalfLim2

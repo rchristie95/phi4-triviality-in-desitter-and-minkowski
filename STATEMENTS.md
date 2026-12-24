@@ -386,7 +386,7 @@ For φ⁴ the sum over the lattice in `sphField` converges for almost every fiel
 
 The sphere files were checked, before their conversion, by a second AI session, which had not written them; it also passed all 1568 theorems then listed in `CheckAxioms.lean` through nanoda.
 
-The files on small offsets on the sphere, on the choice of the offset and on uniqueness of the covariance were checked before their conversion by a second AI session, which had not written them. It rebuilt the project, passed the five files through leanchecker and the 2923 theorems then listed in `CheckAxioms.lean` through nanoda, and read the statements and definitions and most of the proofs. No human expert has read any of it. The converted files have not been checked independently yet.
+The files on small offsets on the sphere, on the choice of the offset and on uniqueness of the covariance were checked before their conversion by a second AI session, which had not written them. It rebuilt the project, passed the five files through leanchecker and the 2923 theorems then listed in `CheckAxioms.lean` through nanoda, and read the statements and definitions and most of the proofs. No human expert has read any of it. The same session also checked the converted files (commit 7f40357): it rebuilt the project, compared every statement and definition with the earlier version, found only the three standard axioms, passed the five new files through leanchecker and the 2934 theorems then listed in `CheckAxioms.lean` through nanoda, and found no error.
 
 ## The sphere with bare mass² at or above 2
 

@@ -47,8 +47,8 @@ lemma lim_int (N : Nice ρ) {J : ℝ≥0} {k : Z4 → Z4 → ℝ} {D : Z4 → Pr
 section seq
 variable {J : ℕ → ℝ≥0} {k : ℕ → Z4 → Z4 → ℝ} {D : ℕ → Z4 → Prop} {M : ℕ → ℝ} {ν μ : ℕ → ProbabilityMeasure Cfg}
 
-/-- **Gaussian limits for finite sums.** -/
-theorem dom_core (N : Nice ρ) (H : ∀ n, Below (J n) (k n) (D n)) (hM : ∀ n, Bdd ρ (J n) (M n)) (hν : ∀ n, IsLim N.law (k n) (D n) (ν n)) (hμ : ∀ n, IsLim N.law (fl (J n)) (fun _ => True) (μ n))
+/-- **Gaussian limits for finite sums**, for laws that may change with `n`. -/
+theorem dom_core_seq {ρ : ℕ → Measure ℝ} (N : ∀ n, Nice (ρ n)) (H : ∀ n, Below (J n) (k n) (D n)) (hM : ∀ n, Bdd (ρ n) (J n) (M n)) (hν : ∀ n, IsLim (N n).law (k n) (D n) (ν n)) (hμ : ∀ n, IsLim (N n).law (fl (J n)) (fun _ => True) (μ n))
     {s : ℕ → Finset Z4} (hs : ∀ n, ∀ x ∈ s n, D n x) {w v : ℕ → Z4 → ℝ} (w0 : ∀ n x, 0 ≤ w n x) (v0 : ∀ n x, 0 ≤ v n x) {K : ℝ}
     (hw : ∀ n, ∫ σ, lin (s n) (w n) σ ^ 2 ∂(μ n : Measure Cfg) ≤ K) (hv : ∀ n, ∫ σ, lin (s n) (v n) σ ^ 2 ∂(μ n : Measure Cfg) ≤ K)
     (cu : ∀ p q : ℝ, 0 ≤ p → 0 ≤ q → Tendsto (fun n => 3 * (∫ σ, lin (s n) (fun x => p * w n x + q * v n x) σ ^ 2 ∂(μ n : Measure Cfg)) ^ 2
@@ -60,7 +60,7 @@ theorem dom_core (N : Nice ρ) (H : ∀ n, Below (J n) (k n) (D n)) (hM : ∀ n,
   have Al : ∀ n, Loc (s n) (A n) := fun n => lin_loc _ _
   have Bl : ∀ n, Loc (s n) (B n) := fun n => lin_loc _ _
   have Pc : ∀ n, Measurable fun σ => (A n σ, B n σ) := fun n => (Al n).1.measurable.prodMk (Bl n).1.measurable
-  have I : ∀ n {F : Cfg → ℝ}, Loc (s n) F → Integrable F (ν n : Measure Cfg) := fun n _ hF => lim_int N (H n) (hM n) (hν n) hF
+  have I : ∀ n {F : Cfg → ℝ}, Loc (s n) F → Integrable F (ν n : Measure Cfg) := fun n _ hF => lim_int (N n) (H n) (hM n) (hν n) hF
   have AB : ∀ n σ, lin (s n) (fun x => w n x - v n x) σ = A n σ - B n σ := fun n σ => by
     have := lin_comb (s n) (w n) (v n) 1 (-1) σ
     simp only [one_mul, neg_one_mul, ← sub_eq_add_neg] at this
@@ -84,8 +84,8 @@ theorem dom_core (N : Nice ρ) (H : ∀ n, Below (J n) (k n) (D n)) (hM : ∀ n,
     simp only [hα, hβ, hγ]; ring
   have α0 : ∀ n, 0 ≤ α n := fun n => integral_nonneg fun _ => sq_nonneg _
   have γ0 : ∀ n, 0 ≤ γ n := fun n => integral_nonneg fun _ => sq_nonneg _
-  have αK : ∀ n, α n ≤ K := fun n => (cmp N (H n) (hM n) (hν n) (hμ n) (hs n) (w0 n)).1.trans (hw n)
-  have γK : ∀ n, γ n ≤ K := fun n => (cmp N (H n) (hM n) (hν n) (hμ n) (hs n) (v0 n)).1.trans (hv n)
+  have αK : ∀ n, α n ≤ K := fun n => (cmp (N n) (H n) (hM n) (hν n) (hμ n) (hs n) (w0 n)).1.trans (hw n)
+  have γK : ∀ n, γ n ≤ K := fun n => (cmp (N n) (H n) (hM n) (hν n) (hμ n) (hs n) (v0 n)).1.trans (hv n)
   have q1 : ∀ n, 0 ≤ α n + 2 * β n + γ n := fun n => by
     have : 0 ≤ α n * 1 ^ 2 + 2 * β n * 1 * 1 + γ n * 1 ^ 2 := by rw [← quad]; exact integral_nonneg fun _ => sq_nonneg _
     linarith
@@ -105,7 +105,7 @@ theorem dom_core (N : Nice ρ) (H : ∀ n, Below (J n) (k n) (D n)) (hM : ∀ n,
   have sym : ∀ n, (P n : Measure (ℝ × ℝ)).map Neg.neg = P n := fun n => by
     change ((ν n : Measure Cfg).map fun σ => (A n σ, B n σ)).map Neg.neg = (ν n : Measure Cfg).map fun σ => (A n σ, B n σ)
     rw [Measure.map_map measurable_neg (Pc n)]
-    conv_rhs => rw [← lim_sym N.law (hν n), Measure.map_map (Pc n) measurable_neg]
+    conv_rhs => rw [← lim_sym (N n).law (hν n), Measure.map_map (Pc n) measurable_neg]
     congr 1
     ext σ
     · simp only [Function.comp_apply, hA, lin_flip, Prod.fst_neg]
@@ -118,7 +118,7 @@ theorem dom_core (N : Nice ρ) (H : ∀ n, Below (J n) (k n) (D n)) (hM : ∀ n,
       have := ((cu p q p0 q0).abs.div_const 24).const_mul (Real.exp ((p + q) ^ 2 * K / 2))
       simpa using this
     refine squeeze_zero_norm (fun n => ?_) cl
-    obtain ⟨-, c1, n1, n2⟩ := cmp N (H n) (hM n) (hν n) (hμ n) (hs n) (w := fun x => p * w n x + q * v n x) fun x => add_nonneg (mul_nonneg p0 (w0 n x)) (mul_nonneg q0 (v0 n x))
+    obtain ⟨-, c1, n1, n2⟩ := cmp (N n) (H n) (hM n) (hν n) (hμ n) (hs n) (w := fun x => p * w n x + q * v n x) fun x => add_nonneg (mul_nonneg p0 (w0 n x)) (mul_nonneg q0 (v0 n x))
     change 3 * (∫ σ, S n σ ^ 2 ∂(ν n : Measure Cfg)) ^ 2 - ∫ σ, S n σ ^ 4 ∂(ν n : Measure Cfg) ≤ c n at c1
     change (∫ σ, S n σ ^ 2 ∂(ν n : Measure Cfg)) / 2 - (3 * (∫ σ, S n σ ^ 2 ∂(ν n : Measure Cfg)) ^ 2 - ∫ σ, S n σ ^ 4 ∂(ν n : Measure Cfg)) / 24
       ≤ Real.log (∫ σ, Real.exp (S n σ) ∂(ν n : Measure Cfg)) at n1
@@ -165,6 +165,16 @@ def FlatIn (μ : ℕ → ProbabilityMeasure Cfg) (S : ℕ → ℝ) (L : ℕ → 
   (∃ K : ℝ, ∀ᶠ n in atTop, ∫ σ, TT (S n) (L n) g σ ^ 2 ∂(μ n : Measure Cfg) ≤ K) ∧
   Tendsto (fun n => 3 * (∫ σ, TT (S n) (L n) g σ ^ 2 ∂(μ n : Measure Cfg)) ^ 2 - ∫ σ, TT (S n) (L n) g σ ^ 4 ∂(μ n : Measure Cfg)) atTop (𝓝 0)
 
+/-- **Gaussian limits for finite sums.** -/
+theorem dom_core (N : Nice ρ) (H : ∀ n, Below (J n) (k n) (D n)) (hM : ∀ n, Bdd ρ (J n) (M n)) (hν : ∀ n, IsLim N.law (k n) (D n) (ν n)) (hμ : ∀ n, IsLim N.law (fl (J n)) (fun _ => True) (μ n))
+    {s : ℕ → Finset Z4} (hs : ∀ n, ∀ x ∈ s n, D n x) {w v : ℕ → Z4 → ℝ} (w0 : ∀ n x, 0 ≤ w n x) (v0 : ∀ n x, 0 ≤ v n x) {K : ℝ}
+    (hw : ∀ n, ∫ σ, lin (s n) (w n) σ ^ 2 ∂(μ n : Measure Cfg) ≤ K) (hv : ∀ n, ∫ σ, lin (s n) (v n) σ ^ 2 ∂(μ n : Measure Cfg) ≤ K)
+    (cu : ∀ p q : ℝ, 0 ≤ p → 0 ≤ q → Tendsto (fun n => 3 * (∫ σ, lin (s n) (fun x => p * w n x + q * v n x) σ ^ 2 ∂(μ n : Measure Cfg)) ^ 2
+      - ∫ σ, lin (s n) (fun x => p * w n x + q * v n x) σ ^ 4 ∂(μ n : Measure Cfg)) atTop (𝓝 0)) (u : ℝ) :
+    Tendsto (fun n => ∫ σ, Complex.exp ((u * lin (s n) (fun x => w n x - v n x) σ : ℝ) * Complex.I) ∂(ν n : Measure Cfg)
+      - (Real.exp (-(∫ σ, lin (s n) (fun x => w n x - v n x) σ ^ 2 ∂(ν n : Measure Cfg)) * u ^ 2 / 2) : ℂ)) atTop (𝓝 0) :=
+  dom_core_seq (fun _ => N) H hM hν hμ hs w0 v0 hw hv cu u
+
 /-- A test function vanishes outside a cube. -/
 lemma supp_cube {f : (Fin 4 → ℝ) → ℝ} (hs : HasCompactSupport f) : ∃ R : ℕ, ∀ y, f y ≠ 0 → ∀ i, |y i| ≤ R := by
   obtain ⟨r, hr⟩ := hs.isCompact.isBounded.subset_closedBall 0
@@ -190,8 +200,8 @@ lemma TT_lin {f : (Fin 4 → ℝ) → ℝ} {R L : ℕ} (hR : ∀ y, f y ≠ 0 �
     have : |x i| ≤ ((R * L : ℕ) : ℤ) := by exact_mod_cast this
     exact abs_le.1 this
 
-/-- **Gaussian limits on a part of the lattice.** -/
-theorem dom_gauss (N : Nice ρ) (H : ∀ n, Below (J n) (k n) (D n)) (hM : ∀ n, Bdd ρ (J n) (M n)) (hν : ∀ n, IsLim N.law (k n) (D n) (ν n)) (hμ : ∀ n, IsLim N.law (fl (J n)) (fun _ => True) (μ n))
+/-- **Gaussian limits on a part of the lattice**, for laws that may change with `n`. -/
+theorem dom_gauss_seq {ρ : ℕ → Measure ℝ} (N : ∀ n, Nice (ρ n)) (H : ∀ n, Below (J n) (k n) (D n)) (hM : ∀ n, Bdd (ρ n) (J n) (M n)) (hν : ∀ n, IsLim (N n).law (k n) (D n) (ν n)) (hμ : ∀ n, IsLim (N n).law (fl (J n)) (fun _ => True) (μ n))
     {S : ℕ → ℝ} {L : ℕ → ℕ} (hL : Tendsto L atTop atTop) (FI : FlatIn μ S L) {f : (Fin 4 → ℝ) → ℝ} (hc : Continuous f) (hs : HasCompactSupport f)
     (hD : ∀ n, 0 < L n → ∀ x : Z4, f (fun i => x i / L n) ≠ 0 → D n x) :
     (∃ K, ∀ᶠ n in atTop, ∫ σ, TT (S n) (L n) f σ ^ 2 ∂(ν n : Measure Cfg) ≤ K) ∧
@@ -242,11 +252,11 @@ theorem dom_gauss (N : Nice ρ) (H : ∀ n, Below (J n) (k n) (D n)) (hM : ∀ n
     refine ⟨n₀, fun m hm => ?_⟩
     obtain ⟨n, rfl⟩ := Nat.exists_eq_add_of_le' hm
     rw [Tf]
-    have I : ∀ {F : Cfg → ℝ}, Loc (s n) F → Integrable F (ν (n + n₀) : Measure Cfg) := fun hF => lim_int N (H _) (hM _) (hν _) hF
+    have I : ∀ {F : Cfg → ℝ}, Loc (s n) F → Integrable F (ν (n + n₀) : Measure Cfg) := fun hF => lim_int (N _) (H _) (hM _) (hν _) hF
     have i1 := (I ((lin_loc (s n) (w n)).pow 2)).const_mul 2
     have i2 := (I ((lin_loc (s n) (v n)).pow 2)).const_mul 2
-    have a1 := (cmp N (H _) (hM _) (hν (n + n₀)) (hμ _) (hsD n) (w0 n)).1.trans (hw2 n)
-    have a2 := (cmp N (H _) (hM _) (hν (n + n₀)) (hμ _) (hsD n) (v0 n)).1.trans (hv2 n)
+    have a1 := (cmp (N _) (H _) (hM _) (hν (n + n₀)) (hμ _) (hsD n) (w0 n)).1.trans (hw2 n)
+    have a2 := (cmp (N _) (H _) (hM _) (hν (n + n₀)) (hμ _) (hsD n) (v0 n)).1.trans (hv2 n)
     refine (integral_mono (I ((lin_loc _ _).pow 2)) (i1.add i2) fun σ => ?_).trans ?_
     · have := lin_comb (s n) (w n) (v n) 1 (-1) σ
       simp only [one_mul, neg_one_mul, ← sub_eq_add_neg] at this
@@ -256,13 +266,22 @@ theorem dom_gauss (N : Nice ρ) (H : ∀ n, Below (J n) (k n) (D n)) (hM : ∀ n
       exact add_le_add (mul_le_mul_of_nonneg_left a1 zero_le_two) (mul_le_mul_of_nonneg_left a2 zero_le_two)
   · intro u
     rw [← tendsto_add_atTop_iff_nat n₀]
-    have := dom_core (J := fun n => J (n + n₀)) (k := fun n => k (n + n₀)) (D := fun n => D (n + n₀)) (M := fun n => M (n + n₀)) (ν := fun n => ν (n + n₀)) (μ := fun n => μ (n + n₀)) N (fun n => H _)
+    have := dom_core_seq (ρ := fun n => ρ (n + n₀)) (J := fun n => J (n + n₀)) (k := fun n => k (n + n₀)) (D := fun n => D (n + n₀)) (M := fun n => M (n + n₀)) (ν := fun n => ν (n + n₀)) (μ := fun n => μ (n + n₀)) (fun n => N _) (fun n => H _)
       (fun n => hM _) (fun n => hν _) (fun n => hμ _) hsD w0 v0 hw2 hv2 (fun p q hp hq => ?_) u
     · refine this.congr fun n => ?_
       rw [Tf]
     · have := ((FI _ (gc p q) (gs p q) (g0 hp hq)).2).comp (tendsto_add_atTop_nat n₀)
       refine this.congr fun n => ?_
       simp only [Function.comp_apply, T]
+
+/-- **Gaussian limits on a part of the lattice.** -/
+theorem dom_gauss (N : Nice ρ) (H : ∀ n, Below (J n) (k n) (D n)) (hM : ∀ n, Bdd ρ (J n) (M n)) (hν : ∀ n, IsLim N.law (k n) (D n) (ν n)) (hμ : ∀ n, IsLim N.law (fl (J n)) (fun _ => True) (μ n))
+    {S : ℕ → ℝ} {L : ℕ → ℕ} (hL : Tendsto L atTop atTop) (FI : FlatIn μ S L) {f : (Fin 4 → ℝ) → ℝ} (hc : Continuous f) (hs : HasCompactSupport f)
+    (hD : ∀ n, 0 < L n → ∀ x : Z4, f (fun i => x i / L n) ≠ 0 → D n x) :
+    (∃ K, ∀ᶠ n in atTop, ∫ σ, TT (S n) (L n) f σ ^ 2 ∂(ν n : Measure Cfg) ≤ K) ∧
+    ∀ u : ℝ, Tendsto (fun n => ∫ σ, Complex.exp ((u * TT (S n) (L n) f σ : ℝ) * Complex.I) ∂(ν n : Measure Cfg)
+      - (Real.exp (-(∫ σ, TT (S n) (L n) f σ ^ 2 ∂(ν n : Measure Cfg)) * u ^ 2 / 2) : ℂ)) atTop (𝓝 0) :=
+  dom_gauss_seq (fun _ => N) H hM hν hμ hL FI hc hs hD
 
 end seq
 

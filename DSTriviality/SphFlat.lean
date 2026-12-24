@@ -93,49 +93,68 @@ lemma up_of {ρ : Measure ℝ} (hρ : Spin.Law ρ) (hL : GS.LiebLaw ρ) (fin : �
     _ ≤ _ := u
     _ = _ := by field_simp
 
-theorem goodS_phi {l : ℝ} (hl : 0 < l) (b : ℝ) : GoodS (phiSpin l b) (GS.nphi l (2 * b)) := by
-  have cc : ∀ J, Critical (phiSpin l b) J ↔ J = Jc (GS.nphi l (2 * b)) := fun J => by
-    rw [← crit_iff (GS.nphi_law hl) (GS.lieb_phi hl _) (fin_phi hl _) (Flat.bdd_phi hl _)]
-    unfold Critical AtMostCritical Subcrit
-    simp only [gibbs_phi hl b]
+lemma phi_st {l : ℝ} (hl : 0 < l) (b : ℝ) {μ : ProbabilityMeasure (Site → ℝ)} (h : State (phiSpin l b) (Jc (GS.nphi l (2 * b))) μ) : Phi4.IsState l (2 * b) (Jc (GS.nphi l (2 * b))) 0 1 μ := by
+  have := state_phi hl b (J := Jc (GS.nphi l (2 * b))) (Jc_pos (GS.nphi_law hl) (GS.lieb_phi hl _) (fin_phi hl _) (Flat.bdd_phi hl _)) h
+  rwa [Real.toNNReal_coe] at this
+
+lemma phi_nor {l : ℝ} (hl : 0 < l) (b : ℝ) {a : ℝ} {μ : ProbabilityMeasure (Site → ℝ)} (a0 : 0 < a) (a1 : a ≤ 1) (h : State (phiSpin l b) (Jc (GS.nphi l (2 * b))) μ) :
+    Phi4.Sr l (2 * b) (Jc (GS.nphi l (2 * b))) 0 a = (a ^ 3 * √(Jc (GS.nphi l (2 * b)))) ^ 2 * NS μ a := by
+  rw [← Phi4.S_eq a0 a1 le_rfl (ph_state a (phi_st hl b h)), NS, ← integral_const_mul]
+  refine integral_congr_ae ((S4.phi_field (2 * b) a0 a1 (phi_st hl b h) 1).mono fun σ h => ?_)
+  rw [S4.lat_one] at h
+  simp only [h]; ring
+
+/-- The first part of `GoodS` for `φ⁴`, for parameters that may change with `n`, from `W/S² → 0`. -/
+lemma flat_phi_seq {l b a : ℕ → ℝ} (hl : ∀ n, 0 < l n) {μ : ℕ → ProbabilityMeasure (Site → ℝ)} (a0 : ∀ n, 0 < a n) (hμ : ∀ n, State (phiSpin (l n) (b n)) (Jc (GS.nphi (l n) (2 * b n))) (μ n))
+    (T : Phi4.Triv l (fun n => 2 * b n) a (fun _ => 0) fun n => Jc (GS.nphi (l n) (2 * b n))) : ∃ e : ℕ → ℝ, Tendsto e atTop (𝓝 0) ∧ ∀ᶠ n in atTop,
+    ∀ (w : Z4 → ℝ) (A : ℝ) (m : ℕ), 0 ≤ A → (∀ x, 0 ≤ w x) → (∀ x, w x ≤ A * cf (a n) x ^ 3) →
+      ∫ σ, lin (zb m) w σ ^ 2 ∂(μ n : Measure Cfg) ≤ A ^ 2 * NS (μ n) (a n) ∧
+      3 * (∫ σ, lin (zb m) w σ ^ 2 ∂(μ n : Measure Cfg)) ^ 2 - ∫ σ, lin (zb m) w σ ^ 4 ∂(μ n : Measure Cfg) ≤ A ^ 4 * (e n * NS (μ n) (a n) ^ 2) := by
+  set J : ℕ → ℝ≥0 := fun n => Jc (GS.nphi (l n) (2 * b n)) with hJ
+  have J0 : ∀ n, 0 < J n := fun n => Jc_pos (GS.nphi_law (hl n)) (GS.lieb_phi (hl n) _) (fin_phi (hl n) _) (Flat.bdd_phi (hl n) _)
+  have st : ∀ n, State (phiSpin (l n) (b n)) (J n) (μ n) → Phi4.IsState (l n) (2 * b n) (J n) 0 1 (μ n) := fun n h => phi_st (hl n) (b n) h
+  refine ⟨_, T.lim, ?_⟩
+  filter_upwards [T.ev] with n ⟨_, a1, _, _, hW⟩ w A m A0 w0 wA
+  have s := ph_state (a n) (st n (hμ n))
+  have S0 := Phi4.S_pos (mu := 2 * b n) (t := 0) (hl n) (a0 n) a1 le_rfl (J0 n)
+  have r0 : 0 < a n ^ 3 * √(J n : ℝ) := mul_pos (pow_pos (a0 n) 3) (Real.sqrt_pos.2 (J0 n))
+  have ae : ∀ᵐ σ ∂(μ n : Measure Cfg), Phi4.Phi (J n) (a n) (cutw (a n) w m) σ = a n ^ 3 * √(J n : ℝ) * lin (zb m) w σ := by
+    filter_upwards [Phi4.good_ae (a0 n) a1 le_rfl s] with σ gd
+    unfold Phi4.Phi
+    rw [ite_eq_left gd]; exact cutw_sum (J n) (a n) w m σ
+  have e2 : ∫ σ, Phi4.Phi (J n) (a n) (cutw (a n) w m) σ ^ 2 ∂(μ n : Measure Cfg) = (a n ^ 3 * √(J n : ℝ)) ^ 2 * ∫ σ, lin (zb m) w σ ^ 2 ∂(μ n : Measure Cfg) := by
+    rw [← integral_const_mul]; exact integral_congr_ae (ae.mono fun σ h => by simp only [h, mul_pow])
+  have e4 : ∫ σ, Phi4.Phi (J n) (a n) (cutw (a n) w m) σ ^ 4 ∂(μ n : Measure Cfg) = (a n ^ 3 * √(J n : ℝ)) ^ 4 * ∫ σ, lin (zb m) w σ ^ 4 ∂(μ n : Measure Cfg) := by
+    rw [← integral_const_mul]; exact integral_congr_ae (ae.mono fun σ h => by simp only [h, mul_pow])
+  exact num2 r0 e2 e4 (phi_nor (hl n) (b n) (a0 n) a1 (hμ n)) S0
+    (Phi4.var_le (a0 n) a1 le_rfl s fun x => by rw [abs_of_nonneg (cutw_nonneg w0 m x)]; exact cutw_le A0 wA m x)
+    (Phi4.cum_le (a0 n) a1 le_rfl s (cutw_nonneg w0 m) (cutw_le A0 wA m) hW)
+
+/-- The second part of `GoodS` for `φ⁴`; the constant is common to all models. -/
+lemma up_phi {l : ℝ} (hl : 0 < l) (b : ℝ) {a : ℝ} {μ : ProbabilityMeasure (Site → ℝ)} (a0 : 0 < a) (a1 : a ≤ 1) (hμ : State (phiSpin l b) (Jc (GS.nphi l (2 * b))) μ) : 0 < NS μ a ∧
+    ∀ m : ℕ, 1 ≤ m → m * a ≤ 1 → NS μ a * a ^ 6 * (m : ℝ) ^ 2 ≤ 500000000000 * cSl * chiB (GJ (GS.nphi l (2 * b)) (Jc (GS.nphi l (2 * b)))) m := by
   set J := Jc (GS.nphi l (2 * b)) with hJ
   have J0 : 0 < J := Jc_pos (GS.nphi_law hl) (GS.lieb_phi hl _) (fin_phi hl _) (Flat.bdd_phi hl _)
-  have st : ∀ {μ}, State (phiSpin l b) J μ → Phi4.IsState l (2 * b) J 0 1 μ := fun h => by
-    have := state_phi hl b (J := J) J0 h
-    rwa [Real.toNNReal_coe] at this
-  have nor : ∀ {a : ℝ} {μ : ProbabilityMeasure (Site → ℝ)}, 0 < a → a ≤ 1 → State (phiSpin l b) J μ → Phi4.Sr l (2 * b) J 0 a = (a ^ 3 * √J) ^ 2 * NS μ a := fun {a μ} a0 a1 h => by
-    rw [← Phi4.S_eq a0 a1 le_rfl (ph_state a (st h)), NS, ← integral_const_mul]
-    refine integral_congr_ae ((S4.phi_field (2 * b) a0 a1 (st h) 1).mono fun σ h => ?_)
-    rw [S4.lat_one] at h
-    simp only [h]; ring
+  have S0 := Phi4.S_pos (mu := 2 * b) (t := 0) hl a0 a1 le_rfl J0
+  have e := phi_nor hl b a0 a1 hμ
+  have r0 : 0 < (a ^ 3 * √(J : ℝ)) ^ 2 := pow_pos (mul_pos (pow_pos a0 3) (Real.sqrt_pos.2 J0)) 2
+  refine ⟨pos_of_mul_pos_right (by rw [← e]; exact S0) r0.le, fun m hm h2 => ?_⟩
+  refine up_of (GS.nphi_law hl) (GS.lieb_phi hl _) (fin_phi hl _) (Flat.bdd_phi hl _) le_rfl (fun v => ENNReal.toReal_pos (phi_pos hl _ J0 v).ne' (fin_phi hl _ _ _)) a0 a1 ?_ J0 hm h2
+  rw [← e, Phi4.Sr, flat_phi hl J a]
+
+lemma crit_nphi {l : ℝ} (hl : 0 < l) (b J : ℝ) : Critical (phiSpin l b) J ↔ J = Jc (GS.nphi l (2 * b)) := by
+  rw [← crit_iff (GS.nphi_law hl) (GS.lieb_phi hl _) (fin_phi hl _) (Flat.bdd_phi hl _)]
+  unfold Critical AtMostCritical Subcrit
+  simp only [gibbs_phi hl b]
+
+theorem goodS_phi {l : ℝ} (hl : 0 < l) (b : ℝ) : GoodS (phiSpin l b) (GS.nphi l (2 * b)) := by
   refine ⟨fun J' a μ hJ' a0 ha hμ => ?_, 500000000000 * cSl, mul_pos (by norm_num) cSl_pos, fun J' a μ hJ' a0 a1 hμ => ?_⟩
-  · obtain rfl := (cc J').1 hJ'
+  · obtain rfl := (crit_nphi hl b J').1 hJ'
     obtain ⟨t₀, p, Sg, Tr⟩ := phi_small hl (2 * b)
-    have T : Phi4.Triv (fun _ => l) (fun _ => 2 * b) a (fun _ => 0) fun _ => J := (Tr ha (Eventually.of_forall fun n => ⟨a0 n, le_rfl, by simpa using p.le⟩)).2
-    refine ⟨_, T.lim, ?_⟩
-    filter_upwards [T.ev] with n ⟨_, a1, _, _, hW⟩ w A m A0 w0 wA
-    have s := ph_state (a n) (st (hμ n))
-    have S0 := Phi4.S_pos (mu := 2 * b) (t := 0) hl (a0 n) a1 le_rfl J0
-    have r0 : 0 < a n ^ 3 * √(J : ℝ) := mul_pos (pow_pos (a0 n) 3) (Real.sqrt_pos.2 J0)
-    have ae : ∀ᵐ σ ∂(μ n : Measure Cfg), Phi4.Phi J (a n) (cutw (a n) w m) σ = a n ^ 3 * √(J : ℝ) * lin (zb m) w σ := by
-      filter_upwards [Phi4.good_ae (a0 n) a1 le_rfl s] with σ gd
-      unfold Phi4.Phi
-      rw [ite_eq_left gd]; exact cutw_sum J (a n) w m σ
-    have e2 : ∫ σ, Phi4.Phi J (a n) (cutw (a n) w m) σ ^ 2 ∂(μ n : Measure Cfg) = (a n ^ 3 * √(J : ℝ)) ^ 2 * ∫ σ, lin (zb m) w σ ^ 2 ∂(μ n : Measure Cfg) := by
-      rw [← integral_const_mul]; exact integral_congr_ae (ae.mono fun σ h => by simp only [h, mul_pow])
-    have e4 : ∫ σ, Phi4.Phi J (a n) (cutw (a n) w m) σ ^ 4 ∂(μ n : Measure Cfg) = (a n ^ 3 * √(J : ℝ)) ^ 4 * ∫ σ, lin (zb m) w σ ^ 4 ∂(μ n : Measure Cfg) := by
-      rw [← integral_const_mul]; exact integral_congr_ae (ae.mono fun σ h => by simp only [h, mul_pow])
-    exact num2 r0 e2 e4 (nor (a0 n) a1 (hμ n)) S0
-      (Phi4.var_le (a0 n) a1 le_rfl s fun x => by rw [abs_of_nonneg (cutw_nonneg w0 m x)]; exact cutw_le A0 wA m x)
-      (Phi4.cum_le (a0 n) a1 le_rfl s (cutw_nonneg w0 m) (cutw_le A0 wA m) hW)
-  · obtain rfl := (cc J').1 hJ'
-    have S0 := Phi4.S_pos (mu := 2 * b) (t := 0) hl a0 a1 le_rfl J0
-    have e := nor a0 a1 hμ
-    have r0 : 0 < (a ^ 3 * √(J : ℝ)) ^ 2 := pow_pos (mul_pos (pow_pos a0 3) (Real.sqrt_pos.2 J0)) 2
-    refine ⟨pos_of_mul_pos_right (by rw [← e]; exact S0) r0.le, fun m hm h2 => ?_⟩
+    exact flat_phi_seq (l := fun _ => l) (b := fun _ => b) (fun _ => hl) a0 hμ (Tr ha (Eventually.of_forall fun n => ⟨a0 n, le_rfl, by simpa using p.le⟩)).2
+  · obtain rfl := (crit_nphi hl b J').1 hJ'
     rw [Real.toNNReal_coe]
-    refine up_of (GS.nphi_law hl) (GS.lieb_phi hl _) (fin_phi hl _) (Flat.bdd_phi hl _) le_rfl (fun v => ENNReal.toReal_pos (phi_pos hl _ J0 v).ne' (fin_phi hl _ _ _)) a0 a1 ?_ J0 hm h2
-    rw [← e, Phi4.Sr, flat_phi hl J a]
+    exact up_phi hl b a0 a1 hμ
 
 theorem goodS_ising : GoodS isingSpin (Spin.ising 1) := by
   have cc := crit_iff (Spin.ising_law 1) GS.lieb_ising fin_ising Flat.bdd_ising

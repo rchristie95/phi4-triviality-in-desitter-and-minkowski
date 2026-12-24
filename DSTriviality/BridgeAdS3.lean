@@ -360,6 +360,9 @@ lemma cov_phi {l : ℝ} (hl : 0 < l) (b : ℝ) : CovLim (phiSpin l b) (GS.nphi l
 /-- **Anti-de Sitter space at `M² = -2`, `φ⁴` spins.** -/
 theorem conf_phi {l : ℝ} (hl : 0 < l) (b : ℝ) : AdsConf (phiSpin l b) phiK := conf_all (good_phi hl b) (good2_phi hl b) flat_phiK (crit_free_phi hl b) (cov_phi hl b)
 
+/-- **Anti-de Sitter space at `M² = -2`, `φ⁴` spins, with the mass in the couplings.** -/
+theorem conf_phi_bond {l : ℝ} (hl : 0 < l) (b : ℝ) : AdsConf (phiSpin l b) isingK := conf_all (good_phi hl b) (good2_phi hl b) flat_isingK (crit_free_phi hl b) (cov_phi hl b)
+
 /-- **Anti-de Sitter space at `M² = -2`, Ising spins.** -/
 theorem conf_ising : AdsConf isingSpin isingK := conf_all good_ising good2_ising flat_isingK crit_free_ising cov_ising
 

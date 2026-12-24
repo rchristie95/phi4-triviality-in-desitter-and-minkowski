@@ -233,8 +233,9 @@ lemma lieb_step (hρ : Law ρ) (hL : LiebLaw ρ) (fin : ∀ x, SS ρ J x ≠ ∞
           have := (nn_add (-x) p.1.1 p.2.1).2 h2
           simpa only [sub_eq_add_neg] using this) fun q _ _ => g1 q.1
 
-/-- **If `Y_r < 1` for some `r` then the two-point function is summable.** -/
-theorem sum_of_Y (hρ : Law ρ) (hL : LiebLaw ρ) (fin : ∀ x, SS ρ J x ≠ ∞) {r : ℕ} (hY : Yf ρ J r < 1) : ∑' x, SS ρ J x ≠ ∞ := by
+/-- A bound for the sum of the two-point function if `Y_r < 1`. -/
+theorem sum_Y_le (hρ : Law ρ) (hL : LiebLaw ρ) (fin : ∀ x, SS ρ J x ≠ ∞) {r : ℕ} (hY : Yf ρ J r < 1) :
+    ∑' x, SS ρ J x ≤ ENNReal.ofReal ((2 * r + 1 : ℝ) ^ 4 * (SS ρ J 0).toReal / (1 - Yf ρ J r)) := by
   classical
   set C := (2 * r + 1 : ℝ) ^ 4 * (SS ρ J 0).toReal with hC
   have C0 : 0 ≤ C := mul_nonneg (by positivity) ENNReal.toReal_nonneg
@@ -245,7 +246,6 @@ theorem sum_of_Y (hρ : Law ρ) (hL : LiebLaw ρ) (fin : ∀ x, SS ρ J x ≠ �
     have := lieb_step hρ hL fin r V (sum_nonneg fun y _ => g0 V x y) mx hx
     refine (mx 0 hV).trans ?_
     rw [le_div_iff₀ (by linarith)]; linarith
-  refine ne_top_of_le_ne_top (ENNReal.ofReal_ne_top (r := C / (1 - Yf ρ J r))) ?_
   rw [_root_.tsum_eq_iSup_sum]
   refine iSup_le fun s => ?_
   unfold SS gInf
@@ -255,6 +255,10 @@ theorem sum_of_Y (hρ : Law ρ) (hL : LiebLaw ρ) (fin : ∀ x, SS ρ J x ≠ �
   refine ENNReal.ofReal_le_ofReal (le_trans ?_ (B (insert 0 (V ∪ s)) (mem_insert_self _ _)))
   refine le_trans (sum_le_sum fun y _ => (Spin.gV_mono hρ fl_nonneg (subset_union_left.trans (subset_insert _ _)) y 0).trans_eq (gV_symm (insert 0 (V ∪ s)) _ y 0)) ?_
   exact sum_le_sum_of_subset_of_nonneg (subset_union_right.trans (subset_insert _ _)) fun _ _ _ => g0 _ _ _
+
+/-- **If `Y_r < 1` for some `r` then the two-point function is summable.** -/
+theorem sum_of_Y (hρ : Law ρ) (hL : LiebLaw ρ) (fin : ∀ x, SS ρ J x ≠ ∞) {r : ℕ} (hY : Yf ρ J r < 1) : ∑' x, SS ρ J x ≠ ∞ :=
+  ne_top_of_le_ne_top ENNReal.ofReal_ne_top (sum_Y_le hρ hL fin hY)
 
 /-! ### The critical coupling -/
 

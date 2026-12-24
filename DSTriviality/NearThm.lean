@@ -3,6 +3,7 @@ module
 public import DSTriviality.NearBound
 public import DSTriviality.PosTwo
 public import DSTriviality.CritThm
+public import DSTriviality.UnifFacts
 
 /-!
 # Gaussian scaling limits at and below the critical coupling, without hypotheses
@@ -43,42 +44,34 @@ lemma slide_le {J : ℝ≥0} (h : J ≤ Jc ρ) : Slide (GJ ρ J) cSl := by
   · exact slide_of hρ (lt_Jc hρ hL fin bd h)
   · rw [h]; exact slide_crit hρ hL fin bd
 
-include gp
+end unif
 
-/-- The input of `near_w` and `far_w`, with a common constant for all couplings up to `J_c`. -/
-theorem ninp_le : ∃ C₁ : ℝ, 0 < C₁ ∧ ∀ {J : ℝ≥0} {U : Z4 → Z4 → Z4 → Z4 → ℝ≥0∞}, 0 < J → J ≤ Jc ρ → Approx J (flat (GJ ρ J)) U →
+/-- The input of `near_w` and `far_w`, with one constant for all laws and all couplings up to `J_c`. -/
+theorem ninp_all : ∃ C₁ : ℝ, 0 < C₁ ∧ ∀ {ρ : Measure ℝ}, Law ρ → LiebLaw ρ → (∀ (J : ℝ≥0) x, SS ρ J x ≠ ∞) → BddAbove (Sub ρ) → (∀ J, 0 < J → ∀ x, 0 < SS ρ J x) →
+    ∀ {J : ℝ≥0} {U : Z4 → Z4 → Z4 → Z4 → ℝ≥0∞}, 0 < J → J ≤ Jc ρ → Approx J (flat (GJ ρ J)) U →
     (∀ (a : ℝ) (x y : Z4), (∀ i, |x i| ≤ |y i|) → HI (flat (GJ ρ J)) a y ≤ HI (flat (GJ ρ J)) a x) → NInp C₁ cSl J (GJ ρ J) U := by
-  obtain ⟨C₁, c₂, c₄, P, c₀, c₅, c₆, h1, h2, h4, h6, F⟩ := facts_crit hρ hL fin bd
-  refine ⟨C₁, h1, fun {J U} J0 hJ A f => ?_⟩
+  obtain ⟨C₁, c₂, c₄, P, c₀, c₅, c₆, h1, h2, h4, h6, F⟩ := facts_unif
+  refine ⟨C₁, h1, fun {ρ} hρ hL fin bd gp {J U} J0 hJ A f => ?_⟩
+  have F := F hρ hL fin bd
   have le : ∀ v, (J : ℝ) * GJ ρ J v ≤ Jc ρ * (SS ρ (Jc ρ) v).toReal := fun v =>
     mul_le_mul (by exact_mod_cast hJ) (ENNReal.toReal_mono (fin _ _) (SS_le hρ hJ v)) ENNReal.toReal_nonneg (NNReal.coe_nonneg _)
   exact ⟨J0, fun v => ENNReal.toReal_pos (gp J J0 v).ne' (fin _ _), fun v w h => ENNReal.toReal_mono (fin _ _) (S_four hρ h), slide_le hρ hL fin bd hJ,
     fun v hv => (le v).trans (F.C1 v hv), (le 0).trans F.C1', A, f⟩
 
-/-- **`W ≤ ε S²` for small spacings, uniformly in all couplings `0 < J ≤ J_c`.** -/
-theorem w_unif {U : ℝ≥0 → Z4 → Z4 → Z4 → Z4 → ℝ≥0∞} (hA : ∀ J, Approx J (flat (GJ ρ J)) (U J))
-    (hf : ∀ (J : ℝ≥0) (a : ℝ) (x y : Z4), (∀ i, |x i| ≤ |y i|) → HI (flat (GJ ρ J)) a y ≤ HI (flat (GJ ρ J)) a x) {ε : ℝ} (hε : 0 < ε) :
-    ∃ a₀ : ℝ, 0 < a₀ ∧ ∀ {J : ℝ≥0} {a : ℝ}, 0 < J → J ≤ Jc ρ → 0 < a → a < a₀ → WP J (U J) a ≤ ENNReal.ofReal ε * SP J (flat (GJ ρ J)) a ^ 2 := by
-  obtain ⟨C₁, C0, inp⟩ := ninp_le hρ hL fin bd gp
+/-- **`W ≤ ε S²` for small spacings, uniformly in the law and in all couplings `0 < J ≤ J_c`.**  Either `Y_r > ½` for all `r ≤ 4m`, and `near_w` applies, or `Y_r ≤ ½` for some
+`r ≤ 4m`, and then `J χ` is bounded in terms of `m` and `far_w` applies. -/
+theorem w_all {ε : ℝ} (hε : 0 < ε) : ∃ a₀ : ℝ, 0 < a₀ ∧ ∀ {ρ : Measure ℝ}, Law ρ → LiebLaw ρ → (∀ (J : ℝ≥0) x, SS ρ J x ≠ ∞) → BddAbove (Sub ρ) → (∀ J, 0 < J → ∀ x, 0 < SS ρ J x) →
+    ∀ {U : ℝ≥0 → Z4 → Z4 → Z4 → Z4 → ℝ≥0∞}, (∀ J, Approx J (flat (GJ ρ J)) (U J)) →
+    (∀ (J : ℝ≥0) (a : ℝ) (x y : Z4), (∀ i, |x i| ≤ |y i|) → HI (flat (GJ ρ J)) a y ≤ HI (flat (GJ ρ J)) a x) →
+    ∀ {J : ℝ≥0} {a : ℝ}, 0 < J → J ≤ Jc ρ → 0 < a → a < a₀ → WP J (U J) a ≤ ENNReal.ofReal ε * SP J (flat (GJ ρ J)) a ^ 2 := by
+  obtain ⟨C₁, C0, inp⟩ := ninp_all
   have c1 : 1 ≤ cSl := by unfold cSl; nlinarith [Real.pi_gt_three]
   obtain ⟨m, a₁, a10, near⟩ := near_w (c₂ := 1 / (16 * 9 ^ 3)) C0 (by norm_num) c1 hε
-  -- couplings near `J_c`
-  have ev : ∀ᶠ J in 𝓝 (Jc ρ), ∀ r ∈ range (4 * m + 1), 1 / 2 < Yf ρ J r := (eventually_all_finset _).2 fun r _ =>
-    (Yf_cont hρ r).continuousAt.eventually (lt_mem_nhds (lt_of_lt_of_le (by norm_num) (one_le_Y hρ hL fin bd r)))
-  obtain ⟨J₀, h0, hJ₀⟩ := exists_Ioc_subset_of_mem_nhds ev ⟨0, Jc_pos hρ hL fin bd⟩
-  -- couplings away from `J_c`
-  obtain ⟨a₂, a20, far⟩ := far_w C0 c1 (J₀ * (∑' x, SS ρ J₀ x).toReal) hε
-  refine ⟨min a₁ a₂, lt_min a10 a20, fun {J a} J0 hJ ha h => ?_⟩
-  have I := inp J0 hJ (hA J) (hf J)
-  rcases le_or_gt J J₀ with k | k
-  · refine far I (fun r => ?_) ha (h.trans_le (min_le_right _ _))
-    have s0 : ∑' x, SS ρ J₀ x ≠ ∞ := lt_Jc hρ hL fin bd h0
-    refine mul_le_mul (by exact_mod_cast k) ?_ (chiB_nonneg (fun v => (I.pos v).le) _) (NNReal.coe_nonneg _)
-    unfold chiB GJ
-    rw [← ENNReal.toReal_sum fun x _ => fin _ _]
-    exact ENNReal.toReal_mono s0 ((sum_le_sum fun x _ => SS_le hρ k x).trans (_root_.sum_le_tsum _))
-  · have Y := hJ₀ ⟨k, hJ⟩
-    have low : ∀ {r : ℕ} {v : Z4}, r ≤ 4 * m → 4 * nrm v ≤ r → 1 / 2 ≤ 8 * (2 * r + 1 : ℝ) ^ 3 * (J * GJ ρ J v) := fun {r v} hr hv =>
+  obtain ⟨a₂, a20, far⟩ := far_w C0 c1 (2 * (8 * m + 1 : ℝ) ^ 4 * C₁) hε
+  refine ⟨min a₁ a₂, lt_min a10 a20, fun {ρ} hρ hL fin bd gp {U} hA hf {J a} J0 hJ ha h => ?_⟩
+  have I := inp hρ hL fin bd gp J0 hJ (hA J) (hf J)
+  by_cases Y : ∀ r ∈ range (4 * m + 1), 1 / 2 < Yf ρ J r
+  · have low : ∀ {r : ℕ} {v : Z4}, r ≤ 4 * m → 4 * nrm v ≤ r → 1 / 2 ≤ 8 * (2 * r + 1 : ℝ) ^ 3 * (J * GJ ρ J v) := fun {r v} hr hv =>
       (Y r (mem_range.2 (by omega))).le.trans (Y_le hρ fin J hv)
     refine near I ⟨J0, mon_of hρ (fin J), I.C3, I.C4, I.up, I.up0, fun v hv vm => ?_⟩ ?_ ha (h.trans_le (min_le_left _ _))
     · have r1 := nrm_pos hv
@@ -91,8 +84,25 @@ theorem w_unif {U : ℝ≥0 → Z4 → Z4 → Z4 → Z4 → ℝ≥0∞} (hA : �
       linarith
     · have := low (r := 0) (v := 0) (Nat.zero_le _) (by rw [nrm_zero])
       norm_num at this; linarith
-
-end unif
+  · push Not at Y
+    obtain ⟨r, hr, hY⟩ := Y
+    have rm : (r : ℝ) ≤ 4 * m := by exact_mod_cast Nat.lt_succ_iff.1 (mem_range.1 hr)
+    have G0 : 0 ≤ GJ ρ J 0 := ENNReal.toReal_nonneg
+    have Jn : (0 : ℝ) ≤ J := J.2
+    refine far I (fun R => ?_) ha (h.trans_le (min_le_right _ _))
+    have s0 := sum_Y_le hρ hL (fin J) (hY.trans_lt (by norm_num))
+    have s1 : chiB (GJ ρ J) R ≤ (2 * r + 1 : ℝ) ^ 4 * GJ ρ J 0 / (1 - Yf ρ J r) := by
+      unfold chiB
+      simp only [GJ]
+      rw [← ENNReal.toReal_sum fun x _ => fin _ _]
+      exact ENNReal.toReal_le_of_le_ofReal (div_nonneg (mul_nonneg (by positivity) G0) (by linarith)) ((_root_.sum_le_tsum _).trans s0)
+    have s2 : (2 * r + 1 : ℝ) ^ 4 * GJ ρ J 0 / (1 - Yf ρ J r) ≤ 2 * ((2 * r + 1 : ℝ) ^ 4 * GJ ρ J 0) := by
+      rw [div_le_iff₀ (by linarith)]
+      have : 0 ≤ (2 * r + 1 : ℝ) ^ 4 * GJ ρ J 0 := by positivity
+      nlinarith
+    calc (J : ℝ) * chiB (GJ ρ J) R ≤ J * (2 * ((2 * r + 1 : ℝ) ^ 4 * GJ ρ J 0)) := mul_le_mul_of_nonneg_left (s1.trans s2) Jn
+      _ = 2 * (2 * r + 1 : ℝ) ^ 4 * (J * GJ ρ J 0) := by ring
+      _ ≤ 2 * (8 * m + 1 : ℝ) ^ 4 * C₁ := mul_le_mul (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (by positivity) (by linarith) 4) zero_le_two) I.up0 (mul_nonneg Jn G0) (by positivity)
 
 /-- **The variance of a box is at least of the order of `S`.** -/
 lemma box_low {G₀ : Z4 → ℝ} {J : ℝ≥0} (pos : ∀ v, 0 < G₀ v) (C3 : Mono4 G₀) (C4 : Slide G₀ cSl) {L : ℕ} (hL : 8 ≤ L) :
@@ -169,8 +179,9 @@ theorem ising_near_triv (hL : Tendsto L atTop atTop) (J0 : ∀ n, 0 < J n) (hJ :
     refine lim_of ?_ fun ε hε => ?_
     · filter_upwards [w1] with n hn
       exact ⟨fun e => (S_pos hn.1 hn.2 le_rfl (J0 n)).ne' (by unfold Sr; rw [e]; rfl), SP_fin hn.1 hn.2 le_rfl⟩
-    · obtain ⟨a₀, a00, h⟩ := w_unif (ising_law 1) lieb_ising fin_ising bdd_ising (fun J h x => ising_pos h x) (U := fun J => isU J 0 1)
-        (fun J => by rw [flat_ising J 1]; exact bond_approx le_rfl (by norm_num)) (fun J a x y hxy => by rw [flat_ising J a]; exact bond_mono le_rfl x y hxy) hε
+    · obtain ⟨a₀, a00, w⟩ := w_all hε
+      have h := fun {J : ℝ≥0} {a : ℝ} => w (ising_law 1) lieb_ising fin_ising bdd_ising (fun J h x => ising_pos h x) (U := fun J => isU J 0 1)
+        (fun J => by rw [flat_ising J 1]; exact bond_approx le_rfl (by norm_num)) (fun J a x y hxy => by rw [flat_ising J a]; exact bond_mono le_rfl x y hxy) (J := J) (a := a)
       filter_upwards [w1, ha.eventually_lt_const a00] with n hn h1
       have := h (J0 n) (hJ n) hn.1 h1
       rwa [flat_ising _ (1 / (L n : ℝ)), ← uU _ (1 / (L n : ℝ))] at this
@@ -232,25 +243,30 @@ lemma GJ_phi (l mu : ℝ) (J : ℝ≥0) : GJ (nphi l mu) J = Phi4.phG0 l mu J :=
 lemma flat_phi (hl : 0 < l) (J : ℝ≥0) (a : ℝ) : flat (GJ (nphi l mu) J) = Phi4.phG l mu J 0 a := by
   ext x y; rw [GJ_phi, Phi4.flat_is hl, ← Phi4.phG_zero a]
 
-/-- **`W/S² → 0`** for the `φ⁴` models, for all couplings at most `J_c`. -/
-theorem phi_near_triv (hl : 0 < l) (hL : Tendsto L atTop atTop) (J0 : ∀ n, 0 < J n) (hJ : ∀ n, J n ≤ Jc (nphi l mu)) :
-    Phi4.Triv (fun _ => l) (fun _ => mu) (fun n => 1 / (L n : ℝ)) (fun _ => 0) J := by
+/-- **`W/S² → 0`** for the `φ⁴` models, for all couplings at most `J_c`; the parameters `l_n > 0`, `μ_n` may change with `n`. -/
+theorem phi_near_triv_seq {l mu : ℕ → ℝ} (hl : ∀ n, 0 < l n) (hL : Tendsto L atTop atTop) (J0 : ∀ n, 0 < J n) (hJ : ∀ n, J n ≤ Jc (nphi (l n) (mu n))) :
+    Phi4.Triv l mu (fun n => 1 / (L n : ℝ)) (fun _ => 0) J := by
   have ha := inv_lim hL
   have w1 : ∀ᶠ n in atTop, 0 < 1 / (L n : ℝ) ∧ 1 / (L n : ℝ) ≤ 1 := by
     filter_upwards [hL.eventually_ge_atTop 1] with n hn
     have l : (1 : ℝ) ≤ L n := by exact_mod_cast hn
     exact ⟨by positivity, div_le_one_of_le₀ l (by positivity)⟩
-  have uU : ∀ (J : ℝ≥0) (a : ℝ), Phi4.phU l mu J 0 a = Phi4.phU l mu J 0 1 := fun J a => by
+  have uU : ∀ (l mu : ℝ) (J : ℝ≥0) (a : ℝ), Phi4.phU l mu J 0 a = Phi4.phU l mu J 0 1 := fun l mu J a => by
     have e : GS.cp J 0 a = GS.cp J 0 1 := by ext x y; exact Phi4.bond_zero a x y
     ext x y z w; unfold Phi4.phU; simp only [Phi4.phG_zero a, e]
-  refine Phi4.triv_of ha (w1.mono fun n hn => ⟨hl, hn.1, le_rfl, J0 n⟩) (lim_of ?_ fun ε hε => ?_)
+  refine Phi4.triv_of ha (w1.mono fun n hn => ⟨hl n, hn.1, le_rfl, J0 n⟩) (lim_of ?_ fun ε hε => ?_)
   · filter_upwards [w1] with n hn
-    exact ⟨fun e => (Phi4.S_pos (mu := mu) (t := 0) hl hn.1 hn.2 le_rfl (J0 n)).ne' (by unfold Phi4.Sr; rw [e]; rfl), Phi4.SP_fin hl hn.1 hn.2 le_rfl⟩
-  · obtain ⟨a₀, a00, h⟩ := w_unif (nphi_law (mu := mu) hl) (lieb_phi hl mu) (fin_phi hl mu) (bdd_phi hl mu) (fun J h x => phi_pos hl mu h x) (U := fun J => Phi4.phU l mu J 0 1)
-      (fun J => by rw [flat_phi hl J 1]; exact Phi4.phi_approx hl le_rfl (by norm_num)) (fun J a x y hxy => by rw [flat_phi hl J a]; exact Phi4.bond_mono hl le_rfl x y hxy) hε
+    exact ⟨fun e => (Phi4.S_pos (mu := mu n) (t := 0) (hl n) hn.1 hn.2 le_rfl (J0 n)).ne' (by unfold Phi4.Sr; rw [e]; rfl), Phi4.SP_fin (hl n) hn.1 hn.2 le_rfl⟩
+  · obtain ⟨a₀, a00, h⟩ := w_all hε
     filter_upwards [w1, ha.eventually_lt_const a00] with n hn h1
-    have := h (J0 n) (hJ n) hn.1 h1
-    rwa [flat_phi hl _ (1 / (L n : ℝ)), ← uU _ (1 / (L n : ℝ))] at this
+    have := h (nphi_law (mu := mu n) (hl n)) (lieb_phi (hl n) _) (fin_phi (hl n) _) (bdd_phi (hl n) _) (fun J h x => phi_pos (hl n) _ h x) (U := fun J => Phi4.phU (l n) (mu n) J 0 1)
+      (fun J => by rw [flat_phi (hl n) J 1]; exact Phi4.phi_approx (hl n) le_rfl (by norm_num)) (fun J a x y hxy => by rw [flat_phi (hl n) J a]; exact Phi4.bond_mono (hl n) le_rfl x y hxy)
+      (J0 n) (hJ n) hn.1 h1
+    rwa [flat_phi (hl n) _ (1 / (L n : ℝ)), ← uU _ _ _ (1 / (L n : ℝ))] at this
+
+/-- The case of fixed parameters. -/
+theorem phi_near_triv (hl : 0 < l) (hL : Tendsto L atTop atTop) (J0 : ∀ n, 0 < J n) (hJ : ∀ n, J n ≤ Jc (nphi l mu)) :
+    Phi4.Triv (fun _ => l) (fun _ => mu) (fun n => 1 / (L n : ℝ)) (fun _ => 0) J := phi_near_triv_seq (fun _ => hl) hL J0 hJ
 
 lemma phi_low (hl : 0 < l) {J : ℝ≥0} (J0 : 0 < J) (hJ : J ≤ Jc (nphi l mu)) {μ : ProbabilityMeasure Phi4.Cfg} (hμ : Phi4.IsState l mu J 0 1 μ) {L : ℕ} (hL : 8 ≤ L) :
     1 / (4500000000000 * cSl) * Phi4.Sr l mu J 0 (1 / L) ≤ ((1 / (L : ℝ)) ^ 3 * √J) ^ 2 * phSig μ L := by

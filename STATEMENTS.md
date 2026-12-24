@@ -4,7 +4,7 @@ Lean 4.37.0, Mathlib v4.37.0. The overview is in [README.md](README.md). Theorem
 a second table covers another draft, `sphere_paper.tex`. Neither draft is in this repository. The files were written with AI.
 A clean `lake build` succeeds. Apart from the placeholders in `Challenge.lean` (ten) and `ChallengeMinkowski.lean` (six), which `Solution.lean` and `SolutionMinkowski.lean` prove, there is no `sorry`, and there is no added axiom: `CheckAxioms.lean` lists only `propext`,
 `Classical.choice` and `Quot.sound` for every main statement.
-A second AI session, which had not written the code, checked the files of the first version on 23 December 2026: it rebuilt all 126 files from source, found only these three axioms in every constant of the project, and passed all 1051 theorems listed in `CheckAxioms.lean` through the separate checker nanoda. After that the files were converted to the module system of Lean (headers, a few added Mathlib imports, one namespace renamed) and `Exist.lean` was added. The same session later checked the converted version (commit a31ff8f): it rebuilt it, compared every old statement with the earlier version, read `Challenge.lean`, and passed the 1062 theorems then listed in `CheckAxioms.lean` and the ten in `Solution.lean` through nanoda. It found no error. The files on real time, the critical coupling, Minkowski space and the sphere at the critical coupling (sections below) were added later; that session checked them before their conversion to the module system. The same session checked the converted version (commit 3b7a0fa): it rebuilt it, compared every statement with the earlier version, read `ChallengeMinkowski.lean`, found only the three standard axioms, and passed the 1774 theorems then listed in `CheckAxioms.lean` and the 16 in the two solution files through nanoda. It read the statements and definitions, not every proof. The files on anti-de Sitter space, on the sphere with bare mass² at or above 2, on real time in curved spaces, on a rapidly vanishing coupling, on the broken phase, on small offsets on the sphere, on the growth inequality, on continuity at the critical point, and on bounds common to all φ⁴ models are newer; what was checked is said in their sections. No human expert has reviewed the files.
+A second AI session, which had not written the code, checked the files of the first version on 23 December 2026: it rebuilt all 126 files from source, found only these three axioms in every constant of the project, and passed all 1051 theorems listed in `CheckAxioms.lean` through the separate checker nanoda. After that the files were converted to the module system of Lean (headers, a few added Mathlib imports, one namespace renamed) and `Exist.lean` was added. The same session later checked the converted version (commit a31ff8f): it rebuilt it, compared every old statement with the earlier version, read `Challenge.lean`, and passed the 1062 theorems then listed in `CheckAxioms.lean` and the ten in `Solution.lean` through nanoda. It found no error. The files on real time, the critical coupling, Minkowski space and the sphere at the critical coupling (sections below) were added later; that session checked them before their conversion to the module system. The same session checked the converted version (commit 3b7a0fa): it rebuilt it, compared every statement with the earlier version, read `ChallengeMinkowski.lean`, found only the three standard axioms, and passed the 1774 theorems then listed in `CheckAxioms.lean` and the 16 in the two solution files through nanoda. It read the statements and definitions, not every proof. The files on anti-de Sitter space, on the sphere with bare mass² at or above 2, on real time in curved spaces, on a rapidly vanishing coupling, on the broken phase, on small offsets on the sphere, on the growth inequality, on continuity at the critical point, on bounds common to all φ⁴ models, on φ⁴ models that change with the spacing, and on the effect of the wall are newer; what was checked is said in their sections. No human expert has reviewed the files.
 
 **To check the claim on flat space, read `DSTriviality/Statement.lean`.** Its first part states the theorem on one page with Mathlib only (`FlatTriviality.LimitsGaussian`), and that session wrote it without using the project's definitions. `Bridge.lean` derives it from the project's theorems, for Ising spins (`FlatTriviality.adc_ising`) and for every φ⁴ model with l > 0 (`FlatTriviality.adc_phi`).
 
@@ -272,10 +272,10 @@ conditions. It is positive and finite (`Jc_pos`, `bdd_ising`, `bdd_phi`).
 The remaining hypotheses are those of the statement itself: f_i continuous with compact support, and the expectation is that of an infinite-volume state
 with free boundary conditions, which exists (`Current.exists_state`, `Phi4.exists_state`).
 
-**How couplings below J_c are treated.** W/S² ≤ ε for all spacings a ≤ a₀, with one a₀ for all couplings 0 < J ≤ J_c (`Flat.w_unif`). Fix ε. For J near J_c the
-lower bound (C2) holds up to a distance m that depends only on ε. G₀(v) + (c₂/J)(m + 1 + ∑\|v_i\|)⁻³ then satisfies (C1), (C2), (C5), (C6) at all distances with
-uniform constants and is close to G₀ at distances much smaller than m (`NearExt.lean`), which is all that the improved tree bound uses (`Flat.near_w`). For J away
-from J_c the susceptibility is bounded, S is at most of order a², and the tree bound without improvement is enough (`Flat.far_w`).
+**How couplings below J_c are treated.** W/S² ≤ ε for all spacings a ≤ a₀, with one a₀ for all couplings 0 < J ≤ J_c (`Flat.w_all`, there also for all φ⁴ laws at once). Fix ε, and take a large m that depends only on ε. If Y_r > ½ for all r ≤ 4m,
+where Y_r is the sum of J⟨φ₀φ_x⟩ over the edges at the surface of a cube, the lower bound (C2) holds up to the distance m. G₀(v) + (c₂/J)(m + 1 + ∑\|v_i\|)⁻³ then satisfies (C1), (C2), (C5), (C6) at all distances with
+uniform constants and is close to G₀ at distances much smaller than m (`NearExt.lean`), which is all that the improved tree bound uses (`Flat.near_w`). If Y_r ≤ ½
+for some r ≤ 4m, J χ is bounded in terms of m, S is at most of order a², and the tree bound without improvement is enough (`Flat.far_w`).
 
 **The conditional theorems.**
 
@@ -310,13 +310,13 @@ The proof of (C4) differs from the original in two points. The Fejér kernel rep
 because the Fourier transform at p + π(1,1,0,0) is at most that at p.
 
 *Differences from the original.* The original lets the size of the box and L go to infinity together; here the infinite-volume state is taken first, and then L_n → ∞.
-The original lets the parameters of the model change along the sequence; in the theorems without hypotheses J_n may change, up to J_c, but l and μ are fixed. The original defines
+The original lets the parameters of the model change along the sequence; in the theorems without hypotheses above J_n may change, up to J_c, but l and μ are fixed. For φ⁴ this restriction is removed in `FlatTriviality.flat_seq`, see "φ⁴ models that change with the spacing" below. The original defines
 the critical coupling by the correlation length; here J_c is the supremum of all J with ∑_x ⟨φ_0 φ_x⟩ < ∞. The two agree by standard arguments that are not in Lean.
 "Gaussian" allows variance zero in `Flat.ising_near_gaussian` and `Flat.phi_near_gaussian`; `Flat.ising_near_nonzero` and `Flat.phi_near_nonzero` show that the limits are not zero. The limits are joint laws of finitely many averages; a random field on ℝ⁴ is not constructed.
 The original gives a rate, a power of log L, for L up to the correlation length; the theorems here are about limits only and give
 no rate, but need no relation between L_n and J_n. In the mixing theorem
-the far sources are averaged, as in the proof on the sphere; the original treats fixed sources. *Not in Lean:* the rate, limits in which l or μ varies along the
-sequence (they are covered only by the conditional `Flat.phi_gaussian`), and Lorentz invariance of the theory in real time for couplings below J_c (sections below).
+the far sources are averaged, as in the proof on the sphere; the original treats fixed sources. *Not in Lean:* the rate, the identification of the limit when l or μ varies along the
+sequence, and Lorentz invariance of the theory in real time for couplings below J_c (sections below).
 
 ## Real time on flat space
 
@@ -455,7 +455,11 @@ site term (`FlatTriviality.heavy_phi_site`) and in the couplings (`FlatTrivialit
 first cut off at a cube that depends on a, with an error that tends to zero in L² (`Dom.tail_core`). For (b) the paper takes a derivative in the mass and uses the inequality of Lebowitz. Here the bound for part of the lattice from the
 anti-de Sitter files (`Dom.low_state`) is used again, with a lattice plane at a distance of order one from the support of h; it uses a reflection inequality, which the proof in the paper does not need.
 
-**What is not proved here.** The paper allows laws that change with a; here the law is fixed, and c and a₀ depend on it. Nothing is said about M_b² < 2, about limits that are not zero for unbounded M_b², or about the covariance, the symmetries
+**Laws that change with a.** The table is for one fixed law. For φ⁴ the parameters l_n > 0 and b_n may also change with a_n in any way, with J_n the critical coupling of the model with these parameters: (a) and (b) hold for all these
+sequences (`FlatTriviality.heavy_seq_site`, `FlatTriviality.heavy_seq_bond`), and the lower bound in (b) holds with c and a₀ that depend on h and T only, the same for all critical φ⁴ models (`FlatTriviality.heavy_low_site`, `FlatTriviality.heavy_low_bond`). The
+statements are on one page, `DSTriviality/StatementSphereAll.lean`. The proof is the same, with the constants common to all models.
+
+**What is not proved here.** Nothing is said about M_b² < 2, about limits that are not zero for unbounded M_b², or about the covariance, the symmetries
 or the mass of the limits. M_b² is the parameter in the lattice action.
 
 The files of this section were checked, before their conversion to the module system, by a second AI session, which had not written them. It rebuilt the project, passed the new files through leanchecker and the 2015 theorems then listed in `CheckAxioms.lean` through nanoda, compared the statements and definitions with the paper, and followed the main steps of the proofs. It did not read every proof, and no human expert has read any of it. That session also checked the converted files (commit 7f66907): it rebuilt the project, compared every statement and definition with the earlier version, found only the three standard axioms, passed the new files through leanchecker and the 2026 theorems then listed in `CheckAxioms.lean` through nanoda, and found no error.
@@ -482,7 +486,7 @@ the variance is at most the one on ℤ⁴ by Griffiths' second inequality. The m
 one switching of random currents, followed by the inequalities of Griffiths and Lebowitz off a cluster (`UrsellCur.lean`), shows that it is not negative. This is the four-point case of the proof in the erratum of
 Camia, Jiang and Newman (arXiv:2611.09151), written out with double currents; for four points, the Lebowitz and Griffiths inequalities replace the induction. It is not a new argument. For φ⁴ it follows by the approximation of Griffiths and Simon.
 
-**What is not proved here.** A limit may be zero; the next section excludes this for bounded bare masses. The parameters l and b of the φ⁴ measure are fixed. The spacing is 1/L in the coordinates of the half-space, so
+**What is not proved here.** A limit may be zero; the next section excludes this for bounded bare masses. In the statements above the parameters l and b of the φ⁴ measure are fixed; `FlatTriviality.ads_seq_site` lets them vary. The spacing is 1/L in the coordinates of the half-space, so
 a/z in the metric of AdS, and L is an integer. M² is the bare mass in the action; the mass of a limit is not identified. For Ising the mass is in the couplings, J·max(0, 1 − (M²+2)/(8x₃y₃)).
 Nothing is said about M² < −2, the other boundary condition, the broken phase, correlations at the boundary, invariance under the symmetries of AdS, or real time for these limits.
 
@@ -510,7 +514,20 @@ The mass is treated with the inequality for added bonds (`AddBonds.lean`). Toget
 G(x, y) ≥ S(x − y) − S(x − θy) − ∑ S(x − u) (J_uv − K_uv) S(v − y), where S is the two-point function on ℤ⁴ and u, v run over the sites above the plane (`Dom.low_state`). Summed over a small cube, the second and the third term are small
 by the sliding-scale infrared bound and the monotonicity of S (`Flat.est`).
 
-**What is not proved here.** Unbounded bare masses, functions f that change sign, the covariance of the limits (the next section has bounds at M² = −2), and their mass. The parameters l and b of the φ⁴ measure are fixed.
+**What is not proved here.** Unbounded bare masses, functions f that change sign, the covariance of the limits (the next section has bounds at M² = −2), and their mass. In the statements above the parameters l and b of the φ⁴ measure are fixed; `FlatTriviality.ads_seq_site` and `FlatTriviality.ads_low_site` cover parameters that vary, see the next paragraph.
+
+**φ⁴ models that change with the spacing.** To check this, read `DSTriviality/StatementLawSeq.lean`, one page. The parameters l_n > 0 and b_n may change with L_n in any way, and J_n is at most the critical coupling of the model with these
+parameters. Nothing is assumed about the models.
+
+| Statement | In Lean |
+|---|---|
+| ℤ⁴: every scaling limit is Gaussian, and not zero in the sense of `FlatTriviality.LimitsNonzero` (Theorem `thm:flat` of `triviality_paper.tex`) | `FlatTriviality.flat_seq` |
+| Anti-de Sitter space, M_n² ≥ −2: limits exist along subsequences and are Gaussian; if M_n² ≤ B they are not zero, and the field divided by its standard deviation converges to a standard normal variable (`cor:ads`, `thm:nonzero`) | `FlatTriviality.ads_seq_site`, and `FlatTriviality.ads_seq_bond` with the mass in the couplings |
+| The lower bound for the variance, with one constant for all φ⁴ models up to their critical couplings; it depends on f and B only | `FlatTriviality.ads_low_site`, `FlatTriviality.ads_low_bond` |
+| One φ⁴ law with the mass in the couplings: the statements `Ads`, `Ads2` and `AdsConf` | `FlatTriviality.ads_phi_bond`, `FlatTriviality.ads2_phi_bond`, `FlatTriviality.conf_phi_bond` |
+
+*The argument.* W ≤ ε S² for all spacings a < a₀, with one a₀ for all these laws and all couplings 0 < J ≤ J_c (`Flat.w_all`). Either Y_r > ½ for all r ≤ 4m, and the lower bounds for the two-point function that the proof at J_c uses hold up to distance m;
+or Y_r ≤ ½ for some r ≤ 4m, and then J χ is bounded in terms of m. Here Y_r is the sum of J⟨φ₀φ_x⟩ over the edges at the surface of a cube, and both bounds have constants common to all laws.
 
 ## Euclidean anti-de Sitter space at bare mass² −2: which free fields
 
@@ -536,6 +553,25 @@ reflection inequality of the section above and Griffiths' second inequality, wit
 Δ = 2 is not proved**, only the two bounds; nor is it proved that its limits are invariant under the symmetries of AdS. For (a) and (b) the invariance is not a separate statement in Lean; it follows because the
 covariances depend only on the distance. Nothing is said about other bare masses, or about scales in the exceptional set.
 The files of this section and of the previous one were checked, before their conversion to the module system, by a second AI session, which had not written them. It rebuilt the project, passed the new statement files and the proofs of the main theorems through leanchecker and the 1968 theorems then listed in `CheckAxioms.lean` through nanoda, read the statements and definitions, and followed the main proof steps by hand. It did not read every proof, and no human expert has read any of it. The same session also checked the converted files (commit 1ad62c2): it rebuilt the project, compared every statement and definition with the earlier version, found only the three standard axioms, passed the new files and the two changed ones through leanchecker and the 1979 theorems then listed in `CheckAxioms.lean` through nanoda, and found no error.
+
+## The effect of the wall, exactly (Proposition `prop:wall` and equation `wallphi` of `triviality_paper.tex`)
+
+The model on the half-space with zero field at the boundary, at bare mass² −2, has limits whose covariance is only bounded in Lean. These two exact formulas say what is missing. They hold on finite lattices S ∪ θS,
+where θ is the reflection in the wall, and G is the two-point function on the whole lattice. No limit is taken here, and nothing is assumed about the models.
+
+**To check them, read `DSTriviality/StatementWall.lean` and `DSTriviality/StatementWallIsing.lean`**, one and two pages that use only Mathlib.
+
+| Statement | In Lean |
+|---|---|
+| ⟨φ_x φ_y⟩_S − [G(x,y) − G(x,θy)] is the integral over the strength ε ∈ [0,1] of the wall bonds of ∑_u W_u {α_u β_u + U(y)_u − U(θy)_u}, for every even single-spin measure with Gaussian moments, so for φ⁴ and Ising spins, and for couplings of any sign | `FlatTriviality.wall` |
+| For Ising spins with couplings ≥ 0: ⟨σ_x σ_y⟩_S = G(x,y) − G(x,θy) + A + B with A ≥ 0 and B ≥ 0. A is a sum over the pieces of the backbone up to its first wall bond, and B is G(x,y) times a probability for two random currents. Both are defined explicitly. The bonds at each site can be examined in any order (`FlatTriviality.IsingWall.order_exists` shows that such an order exists) | `FlatTriviality.IsingWall.wall_ising` |
+
+**The argument** is that of the paper. For A ≥ 0 the spins at mirror points are replaced by their sums and differences, and all coefficients are then non-negative (`FlatTriviality.IsingWall.gin_mat`).
+
+**What is not proved here.** That A and B, or the integral, vanish in the scaling limit. So it stays open in Lean and on paper that the limit of the half-space model is the free field with Δ = 2.
+Corollary `cor:wall`, which states the criterion in the limit, is not in Lean.
+
+The results for φ⁴ models that change with the spacing on ℤ⁴, in anti-de Sitter space and for bare M² ≥ 2 on the sphere, and the two formulas for the wall (nine files, from `StatementSphereAll.lean` to `WallIsing.lean`, and changes to ten older files) were checked before their conversion by a second AI session, which had not written them. It rebuilt the project, passed the new and changed files through leanchecker and the 3362 theorems then listed in `CheckAxioms.lean` through nanoda, found only the three standard axioms in every constant, and found that no earlier main statement had changed. No human expert has read any of it. The converted files have not been checked independently yet.
 
 ## Anti-de Sitter space with a coupling that vanishes faster than the spacing 
 
@@ -795,5 +831,8 @@ So W_rt ≤ W is never needed; see `second_order`. In (L) it is needed, because 
 - `UnifFacts.lean`, `UnifLoc.lean`, `UnifSmall.lean`: (C1) to (C6) with common constants, the comparison with flat space at fixed distances, and the theorems on the sphere for parameters that change with the spacing.
 - `StatementUnif.lean`, `BridgeUnif.lean`: the bounds on the critical two-point function with common constants, on one page, and the derivation.
 - `StatementTuneAll.lean`, `TuneAll.lean`: the choice of the mass for a prescribed response, with one constant for all φ⁴ models, on one page, and the derivation.
+- `StatementSphereAll.lean`, `HeavyAll.lean`: heavier fields on the sphere for φ⁴ models that change with the spacing, on one page, and the derivation.
+- `StatementLawSeq.lean`, `LawSeq.lean`: flat space and anti-de Sitter space for φ⁴ models that change with the spacing, on one page, and the derivation.
+- `StatementWall.lean`, `WallPhi.lean`, `StatementWallIsing.lean`, `WallGin.lean`, `WallIsing.lean`: the exact formulas for the effect of the wall on finite lattices.
 - `Challenge.lean`, `Solution.lean` (root folder): the statements on flat space with Mathlib only, and their proofs, for `lake comparator`.
 - `ChallengeMinkowski.lean`, `SolutionMinkowski.lean` (root folder): the same for the massless free field at the critical coupling and on Minkowski space.

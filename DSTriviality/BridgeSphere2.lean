@@ -55,6 +55,20 @@ lemma comb_ser {k : ℕ} (c : Fin k → ℝ) (h : Fin k → C(S4, ℝ)) (S a : �
   simp only [ContinuousMap.coe_mk, Finset.mul_sum, Finset.sum_mul]
   exact Finset.sum_congr rfl fun i _ => by ring
 
+/-- What the proof uses, for laws `ρ n` that may change with `n`. -/
+structure SeqG (ρ ρ' : ℕ → Measure ℝ) (K : ℝ → ℝ → ℝ → Site → Site → ℝ) (J a M2 : ℕ → ℝ) (μ σ : ℕ → ProbabilityMeasure (Site → ℝ)) : Prop where
+  good : ∀ n, Good (ρ n) (ρ' n)
+  J0 : ∀ n, 0 ≤ J n
+  pos : ∀ n, 0 < a n
+  lim : Tendsto a atTop (𝓝 0)
+  mass : ∀ n, 2 ≤ M2 n
+  flat : ∀ n, State (ρ n) (J n) (μ n)
+  heavy : ∀ n, StateK (ρ n) (K (J n) (a n) (M2 n)) (σ n)
+  est : ∃ e : ℕ → ℝ, Tendsto e atTop (𝓝 0) ∧ ∀ᶠ n in atTop, ∀ (w : Z4 → ℝ) (A : ℝ) (m : ℕ), 0 ≤ A → (∀ x, 0 ≤ w x) → (∀ x, w x ≤ A * cf (a n) x ^ 3) →
+      ∫ σ, lin (zb m) w σ ^ 2 ∂(μ n : Measure Cfg) ≤ A ^ 2 * NS (μ n) (a n) ∧
+      3 * (∫ σ, lin (zb m) w σ ^ 2 ∂(μ n : Measure Cfg)) ^ 2 - ∫ σ, lin (zb m) w σ ^ 4 ∂(μ n : Measure Cfg) ≤ A ^ 4 * (e n * NS (μ n) (a n) ^ 2)
+  up : ∀ᶠ n in atTop, 0 < NS (μ n) (a n)
+
 section main
 variable {ρ ρ' : Measure ℝ} (g : Good ρ ρ') (gs : GoodS ρ ρ') {K : ℝ → ℝ → ℝ → Site → Site → ℝ} (hK : LeS K)
 
@@ -69,7 +83,7 @@ lemma lim_of_heavy {k : Site → Site → ℝ} {σ : ProbabilityMeasure (Site �
   exact ⟨_, exh_cube hm, (lim_iff g.nice g.same).2 st⟩
 
 include g hK in
-lemma heavy_l2 {J a M2 : ℝ} {σ : ProbabilityMeasure (Site → ℝ)} (hJ : Critical ρ J) (a0 : 0 < a) (a1 : a ≤ 1) (hM2 : 2 ≤ M2) (h : StateK ρ (K J a M2) σ) (S : ℝ) (f : C(S4, ℝ)) :
+lemma heavy_l2 {J a M2 : ℝ} {σ : ProbabilityMeasure (Site → ℝ)} (hJ : 0 ≤ J) (a0 : 0 < a) (a1 : a ≤ 1) (hM2 : 2 ≤ M2) (h : StateK ρ (K J a M2) σ) (S : ℝ) (f : C(S4, ℝ)) :
     L2sum (σ : Measure Cfg) (WS S a f) ∧ L2sum (σ : Measure Cfg) fun x => cf a x ^ 3 * f (stereo fun i => a * x i) := by
   obtain ⟨M, hM⟩ := g.bdd J.toNNReal
   obtain ⟨B, B0, hB⟩ := h_bd f
@@ -77,32 +91,31 @@ lemma heavy_l2 {J a M2 : ℝ} {σ : ProbabilityMeasure (Site → ℝ)} (hJ : Cri
     have := pow_pos (cf_pos a x) 3
     rw [Real.norm_eq_abs, abs_mul, abs_of_pos this]
     exact mul_le_mul_of_nonneg_left (hB _) this.le
-  have t := lim_two g.nice (hK J a M2 hJ.1.1.le hM2) hM (lim_of_heavy g h)
+  have t := lim_two g.nice (hK J a M2 hJ hM2) hM (lim_of_heavy g h)
   exact ⟨l2sum t (s.mul_left _), l2sum t s⟩
 
-include g gs hK in
+include hK in
 /-- The general theorem for one function on the sphere. -/
-theorem near_s {J : ℝ} {a M2 : ℕ → ℝ} {μ σ : ℕ → ProbabilityMeasure (Site → ℝ)} (s : SeqS ρ K J a M2 μ σ) (h : C(S4, ℝ)) :
+theorem near_s {ρ ρ' : ℕ → Measure ℝ} {J a M2 : ℕ → ℝ} {μ σ : ℕ → ProbabilityMeasure (Site → ℝ)} (s : SeqG ρ ρ' K J a M2 μ σ) (h : C(S4, ℝ)) :
     (∀ᶠ n in atTop, L2sum (σ n : Measure Cfg) (WS (NS (μ n) (a n)) (a n) h)) ∧
     (∃ C, ∀ᶠ n in atTop, ∫ φ, sphT (μ n) (a n) h φ ^ 2 ∂(σ n : Measure Cfg) ≤ C) ∧
     ∀ u : ℝ, Tendsto (fun n => ∫ φ, Complex.exp ((u * sphT (μ n) (a n) h φ : ℝ) * Complex.I) ∂(σ n : Measure Cfg)
       - (Real.exp (-(∫ φ, sphT (μ n) (a n) h φ ^ 2 ∂(σ n : Measure Cfg)) * u ^ 2 / 2) : ℂ)) atTop (𝓝 0) := by
-  have N := g.nice
-  have J0 := s.crit.1.1.le
-  obtain ⟨M, hM⟩ := g.bdd J.toNNReal
+  have N := fun n => (s.good n).nice
+  have J0 := s.J0
+  choose M hM using fun n => (s.good n).bdd (J n).toNNReal
   obtain ⟨B, B0, hB⟩ := h_bd h
-  obtain ⟨e, he, ev⟩ := gs.flat J a μ s.crit s.pos s.lim s.flat
-  obtain ⟨C, C0, up⟩ := gs.up
-  obtain ⟨n₀, hn₀⟩ := eventually_atTop.1 (ev.and (s.lim.eventually_le_const one_pos))
+  obtain ⟨e, he, ev⟩ := s.est
+  obtain ⟨n₀, hn₀⟩ := eventually_atTop.1 ((ev.and (s.lim.eventually_le_const one_pos)).and s.up)
   have G := fun n => hn₀ (n + n₀) (Nat.le_add_left _ _)
-  have S0 : ∀ n, 0 < NS (μ (n + n₀)) (a (n + n₀)) := fun n => (up J _ _ s.crit (s.pos _) (G n).2 (s.flat _)).1
-  obtain ⟨c1, c2, c3⟩ := tail_core (J := fun _ => J.toNNReal) (k := fun n => K J (a (n + n₀)) (M2 (n + n₀))) (M := fun _ => M) (ν := fun n => σ (n + n₀)) (μ := fun n => μ (n + n₀)) N
-    (fun n => hK J _ _ J0 (s.mass _)) (fun _ => hM) (fun n => lim_of_heavy g (s.heavy _)) (fun n => lim_of_flat g J0 (s.flat _))
+  have S0 : ∀ n, 0 < NS (μ (n + n₀)) (a (n + n₀)) := fun n => (G n).2
+  obtain ⟨c1, c2, c3⟩ := tail_core_seq (ρ := fun n => ρ' (n + n₀)) (J := fun n => (J (n + n₀)).toNNReal) (k := fun n => K (J (n + n₀)) (a (n + n₀)) (M2 (n + n₀))) (M := fun n => M (n + n₀)) (ν := fun n => σ (n + n₀)) (μ := fun n => μ (n + n₀)) (fun n => N (n + n₀))
+    (fun n => hK _ _ _ (J0 _) (s.mass _)) (fun n => hM _) (fun n => lim_of_heavy (s.good _) (s.heavy _)) (fun n => lim_of_flat (s.good _) (J0 _) (s.flat _))
     (R := fun n x => 1 / √(NS (μ (n + n₀)) (a (n + n₀))) * cf (a (n + n₀)) x ^ 3) (W := fun n => WS (NS (μ (n + n₀)) (a (n + n₀))) (a (n + n₀)) h)
-    (fun n => (cf_sum (s.pos _) (G n).2).mul_left _) (he.comp (tendsto_add_atTop_nat n₀)) (fun n w A m A0 w0 wA => by
+    (fun n => (cf_sum (s.pos _) (G n).1.2).mul_left _) (he.comp (tendsto_add_atTop_nat n₀)) (fun n w A m A0 w0 wA => by
       have S := S0 n
       set q := NS (μ (n + n₀)) (a (n + n₀)) with hq
-      obtain ⟨b1, b2⟩ := (G n).1 w (A * (1 / √q)) m (by positivity) w0 fun x => (wA x).trans (le_of_eq (by ring))
+      obtain ⟨b1, b2⟩ := (G n).1.1 w (A * (1 / √q)) m (by positivity) w0 fun x => (wA x).trans (le_of_eq (by ring))
       have s2 : (1 / √q) ^ 2 * q = 1 := by rw [div_pow, one_pow, Real.sq_sqrt S.le]; field_simp
       refine ⟨b1.trans (le_of_eq ?_), b2.trans (le_of_eq ?_)⟩
       · rw [mul_pow, mul_assoc, s2, mul_one]
@@ -119,11 +132,29 @@ theorem near_s {J : ℝ} {a M2 : ℕ → ℝ} {μ σ : ℕ → ProbabilityMeasur
   · rw [← tendsto_add_atTop_iff_nat n₀]
     simp only [sphT_ser]; exact c3 u
 
+include g gs in
+/-- The case of one law. -/
+lemma seq_fix {J : ℝ} {a M2 : ℕ → ℝ} {μ σ : ℕ → ProbabilityMeasure (Site → ℝ)} (s : SeqS ρ K J a M2 μ σ) : SeqG (fun _ => ρ) (fun _ => ρ') K (fun _ => J) a M2 μ σ where
+  good _ := g
+  J0 _ := s.crit.1.1.le
+  pos := s.pos
+  lim := s.lim
+  mass := s.mass
+  flat := s.flat
+  heavy := s.heavy
+  est := gs.flat J a μ s.crit s.pos s.lim s.flat
+  up := by
+    obtain ⟨C, C0, up⟩ := gs.up
+    exact (s.lim.eventually_le_const one_pos).mono fun n a1 => (up J _ _ s.crit (s.pos _) a1 (s.flat _)).1
+
 set_option maxHeartbeats 2000000 in
-include g gs hK in
-theorem heavy_near : HeavyNear ρ K := by
-  intro J a M2 μ σ s h
-  obtain ⟨-, b, c⟩ := near_s g gs hK s h
+include hK in
+/-- Bounded variances, and characteristic functions close to those of normal laws. -/
+theorem near_all {ρ ρ' : ℕ → Measure ℝ} {J a M2 : ℕ → ℝ} {μ σ : ℕ → ProbabilityMeasure (Site → ℝ)} (s : SeqG ρ ρ' K J a M2 μ σ) (h : C(S4, ℝ)) :
+    (∃ C : ℝ, ∀ᶠ n in atTop, ∫ φ, sphT (μ n) (a n) h φ ^ 2 ∂(σ n : Measure (Site → ℝ)) ≤ C) ∧
+    Tendsto (fun n => ∫ φ, Complex.exp (Complex.I * sphT (μ n) (a n) h φ) ∂(σ n : Measure (Site → ℝ))
+      - Real.exp (-(∫ φ, sphT (μ n) (a n) h φ ^ 2 ∂(σ n : Measure (Site → ℝ))) / 2)) atTop (𝓝 0) := by
+  obtain ⟨-, b, c⟩ := near_s hK s h
   refine ⟨b, (c 1).congr fun n => ?_⟩
   congr 1
   · refine integral_congr_ae (ae_of_all _ fun φ => ?_)
@@ -132,12 +163,15 @@ theorem heavy_near : HeavyNear ρ K := by
   · rw [one_pow, mul_one]
 
 include g gs hK in
+theorem heavy_near : HeavyNear ρ K := fun _ _ _ _ _ s h => near_all hK (seq_fix g gs s) h
+
+include hK in
 /-- Limits are Gaussian, and lower bounds for the variances hold for the limit. -/
-theorem gauss_s {J : ℝ} {a M2 : ℕ → ℝ} {μ σ : ℕ → ProbabilityMeasure (Site → ℝ)} (s : SeqS ρ K J a M2 μ σ) {k : ℕ} {h : Fin k → C(S4, ℝ)}
+theorem gauss_s {ρ ρ' : ℕ → Measure ℝ} {J a M2 : ℕ → ℝ} {μ σ : ℕ → ProbabilityMeasure (Site → ℝ)} (s : SeqG ρ ρ' K J a M2 μ σ) {k : ℕ} {h : Fin k → C(S4, ℝ)}
     {ν : ProbabilityMeasure (Fin k → ℝ)} (lim : ToLawS a μ σ h ν) (c : Fin k → ℝ) : ∃ v : ℝ≥0, (ν : Measure (Fin k → ℝ)).map (fun x => ∑ i, c i * x i) = gaussianReal 0 v ∧
       ∀ c₀ : ℝ, (∀ᶠ n in atTop, c₀ ≤ ∫ φ, sphT (μ n) (a n) (comb c h) φ ^ 2 ∂(σ n : Measure Cfg)) → c₀ ≤ v := by
-  obtain ⟨-, ⟨C, hC⟩, b⟩ := near_s g gs hK s (comb c h)
-  have L := eventually_all.2 fun i => (near_s g gs hK s (h i)).1
+  obtain ⟨-, ⟨C, hC⟩, b⟩ := near_s hK s (comb c h)
+  have L := eventually_all.2 fun i => (near_s hK s (h i)).1
   set V : ℕ → ℝ := fun n => ∫ φ, sphT (μ n) (a n) (comb c h) φ ^ 2 ∂(σ n : Measure Cfg) with hV
   have Vb : ∀ᶠ n in atTop, V n ∈ Set.Icc 0 C := hC.mono fun n h => ⟨integral_nonneg fun _ => sq_nonneg _, h⟩
   obtain ⟨v, hv, φ, hφ, Lv⟩ := isCompact_Icc.tendsto_subseq' Vb.frequently
@@ -173,7 +207,58 @@ theorem gauss_s {J : ℝ} {a M2 : ℕ → ℝ} {μ σ : ℕ → ProbabilityMeasu
     rw [← comb_ser c h _ _ hτ]
 
 include g gs hK in
-theorem heavy_gauss : HeavyGauss ρ K := fun _ _ _ _ _ s _ _ _ lim c => (gauss_s g gs hK s lim c).imp fun _ h => h.1
+theorem heavy_gauss : HeavyGauss ρ K := fun _ _ _ _ _ s _ _ _ lim c => (gauss_s hK (seq_fix g gs s) lim c).imp fun _ h => h.1
+
+include hK in
+/-- Limits along subsequences exist. -/
+theorem exist_all {ρ ρ' : ℕ → Measure ℝ} {J a M2 : ℕ → ℝ} {μ σ : ℕ → ProbabilityMeasure (Site → ℝ)} (s : SeqG ρ ρ' K J a M2 μ σ) {k : ℕ} (h : Fin k → C(S4, ℝ)) :
+    ∃ (s : ℕ → ℕ) (ν : ProbabilityMeasure (Fin k → ℝ)), StrictMono s ∧ ToLawS (fun n => a (s n)) (fun n => μ (s n)) (fun n => σ (s n)) h ν := by
+  choose C hC using fun i => (near_s hK s (h i)).2.1
+  obtain ⟨n₀, hn₀⟩ := eventually_atTop.1 ((eventually_all.2 fun i => (near_s hK s (h i)).1).and (eventually_all.2 hC))
+  have G := fun n => hn₀ (n + n₀) (Nat.le_add_left _ _)
+  set X : ℕ → Cfg → Fin k → ℝ := fun n φ i => sphT (μ (n + n₀)) (a (n + n₀)) (h i) φ with hX
+  have Xl : ∀ n i, (fun φ => X n φ i) = ser (WS (NS (μ (n + n₀)) (a (n + n₀))) (a (n + n₀)) (h i)) := fun n i => by rw [← sphT_ser]
+  have Xm : ∀ n, AEMeasurable (X n) (σ (n + n₀) : Measure Cfg) := fun n => aemeasurable_pi_iff.2 fun i => by rw [Xl]; exact ((G n).1 i).meas.aemeasurable
+  have Xi : ∀ n i, Integrable (fun φ => X n φ i ^ 2) (σ (n + n₀) : Measure Cfg) := fun n i => by
+    have := ((G n).1 i).int
+    rw [← Xl] at this; exact this
+  let P : ℕ → ProbabilityMeasure (Fin k → ℝ) := fun n => ⟨(σ (n + n₀) : Measure Cfg).map (X n), (Measure.isProbabilityMeasure_map_iff (Xm n)).2 inferInstance⟩
+  have tight : IsTightMeasureSet {((μ : ProbabilityMeasure (Fin k → ℝ)) : Measure (Fin k → ℝ)) | μ ∈ Set.range P} := by
+    refine isTightMeasureSet_of_tendsto_measure_norm_gt ?_
+    have up : Tendsto (fun r : ℝ => ENNReal.ofReal ((∑ i, C i) / r ^ 2)) atTop (𝓝 0) := by
+      have := ENNReal.tendsto_ofReal (tendsto_const_nhds (x := (∑ i, C i : ℝ)) |>.div_atTop (tendsto_pow_atTop (two_ne_zero)))
+      simpa using this
+    refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds up (Eventually.of_forall fun _ => zero_le) ?_
+    filter_upwards [eventually_gt_atTop (0 : ℝ)] with r hr
+    refine iSup₂_le fun μ' hμ' => ?_
+    obtain ⟨_, ⟨n, rfl⟩, rfl⟩ := hμ'
+    set Q : Cfg → ℝ := fun φ => ∑ i, X n φ i ^ 2 with hQ
+    have q0 : ∀ φ, 0 ≤ Q φ := fun φ => Finset.sum_nonneg fun _ _ => sq_nonneg _
+    have QI : Integrable Q (σ (n + n₀) : Measure Cfg) := integrable_finsetSum _ fun i _ => Xi n i
+    have qi : ∫ φ, Q φ ∂(σ (n + n₀) : Measure Cfg) ≤ ∑ i, C i := by
+      rw [hQ, integral_finsetSum _ fun i _ => Xi n i]
+      exact Finset.sum_le_sum fun i _ => (G n).2 i
+    have M := mul_meas_ge_le_integral_of_nonneg (ae_of_all _ q0) QI (r ^ 2)
+    change (σ (n + n₀) : Measure Cfg).map (X n) {x | r < ‖x‖} ≤ _
+    rw [Measure.map_apply_of_aemeasurable (Xm n) (measurableSet_lt measurable_const measurable_norm)]
+    have sub : X n ⁻¹' {x | r < ‖x‖} ⊆ {φ | r ^ 2 ≤ Q φ} := fun φ hφ => by
+      have hφ : r < ‖X n φ‖ := hφ
+      change r ^ 2 ≤ Q φ
+      by_contra k'
+      rw [not_le] at k'
+      refine absurd hφ (not_lt.2 ((pi_norm_le_iff_of_nonneg hr.le).2 fun i => ?_))
+      rw [Real.norm_eq_abs]
+      refine abs_le_of_sq_le_sq ?_ hr.le
+      exact (Finset.single_le_sum (f := fun i => X n φ i ^ 2) (fun _ _ => sq_nonneg _) (Finset.mem_univ i)).trans k'.le
+    refine (measure_mono sub).trans ?_
+    rw [← ofReal_measureReal]
+    refine ENNReal.ofReal_le_ofReal ?_
+    rw [le_div_iff₀ (by positivity), mul_comm]
+    exact M.trans qi
+  obtain ⟨ν, -, ψ, hψ, Lm⟩ := (isCompact_closure_of_isTightMeasureSet tight).tendsto_subseq (x := P) fun m => subset_closure ⟨m, rfl⟩
+  refine ⟨fun m => ψ m + n₀, ν, fun x y h => Nat.add_lt_add_right (hψ h) n₀, fun F => ?_⟩
+  refine ((ProbabilityMeasure.tendsto_iff_forall_integral_rclike_tendsto ℂ).1 Lm F).congr fun m => ?_
+  exact integral_map (Xm (ψ m)) F.continuous.aestronglyMeasurable
 
 include g gs hK in
 theorem heavy_exist : HeavyExist ρ K := by
@@ -186,54 +271,9 @@ theorem heavy_exist : HeavyExist ρ K := by
       simpa only [flat_K ρ hJ.1.1.le] using (lim_iff N g.same).1 h F
     · obtain ⟨μ, φ, hφ, h⟩ := exists_lim N (hK J a M2 hJ.1.1.le hM2) hM (V := cube) fun _ _ _ => trivial
       exact ⟨μ, φ, hφ.tendsto_atTop, (lim_iff N g.same).1 h⟩
-  · have L := (heavy_l2 g hK hJ a0 a1 hM2 hσ 1 h).2
+  · have L := (heavy_l2 g hK hJ.1.1.le a0 a1 hM2 hσ 1 h).2
     exact ⟨L.sum, L.int⟩
-  · choose C hC using fun i => (near_s g gs hK s (h i)).2.1
-    obtain ⟨n₀, hn₀⟩ := eventually_atTop.1 ((eventually_all.2 fun i => (near_s g gs hK s (h i)).1).and (eventually_all.2 hC))
-    have G := fun n => hn₀ (n + n₀) (Nat.le_add_left _ _)
-    set X : ℕ → Cfg → Fin k → ℝ := fun n φ i => sphT (μ (n + n₀)) (a (n + n₀)) (h i) φ with hX
-    have Xl : ∀ n i, (fun φ => X n φ i) = ser (WS (NS (μ (n + n₀)) (a (n + n₀))) (a (n + n₀)) (h i)) := fun n i => by rw [← sphT_ser]
-    have Xm : ∀ n, AEMeasurable (X n) (σ (n + n₀) : Measure Cfg) := fun n => aemeasurable_pi_iff.2 fun i => by rw [Xl]; exact ((G n).1 i).meas.aemeasurable
-    have Xi : ∀ n i, Integrable (fun φ => X n φ i ^ 2) (σ (n + n₀) : Measure Cfg) := fun n i => by
-      have := ((G n).1 i).int
-      rw [← Xl] at this; exact this
-    let P : ℕ → ProbabilityMeasure (Fin k → ℝ) := fun n => ⟨(σ (n + n₀) : Measure Cfg).map (X n), (Measure.isProbabilityMeasure_map_iff (Xm n)).2 inferInstance⟩
-    have tight : IsTightMeasureSet {((μ : ProbabilityMeasure (Fin k → ℝ)) : Measure (Fin k → ℝ)) | μ ∈ Set.range P} := by
-      refine isTightMeasureSet_of_tendsto_measure_norm_gt ?_
-      have up : Tendsto (fun r : ℝ => ENNReal.ofReal ((∑ i, C i) / r ^ 2)) atTop (𝓝 0) := by
-        have := ENNReal.tendsto_ofReal (tendsto_const_nhds (x := (∑ i, C i : ℝ)) |>.div_atTop (tendsto_pow_atTop (two_ne_zero)))
-        simpa using this
-      refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds up (Eventually.of_forall fun _ => zero_le) ?_
-      filter_upwards [eventually_gt_atTop (0 : ℝ)] with r hr
-      refine iSup₂_le fun μ' hμ' => ?_
-      obtain ⟨_, ⟨n, rfl⟩, rfl⟩ := hμ'
-      set Q : Cfg → ℝ := fun φ => ∑ i, X n φ i ^ 2 with hQ
-      have q0 : ∀ φ, 0 ≤ Q φ := fun φ => Finset.sum_nonneg fun _ _ => sq_nonneg _
-      have QI : Integrable Q (σ (n + n₀) : Measure Cfg) := integrable_finsetSum _ fun i _ => Xi n i
-      have qi : ∫ φ, Q φ ∂(σ (n + n₀) : Measure Cfg) ≤ ∑ i, C i := by
-        rw [hQ, integral_finsetSum _ fun i _ => Xi n i]
-        exact Finset.sum_le_sum fun i _ => (G n).2 i
-      have M := mul_meas_ge_le_integral_of_nonneg (ae_of_all _ q0) QI (r ^ 2)
-      change (σ (n + n₀) : Measure Cfg).map (X n) {x | r < ‖x‖} ≤ _
-      rw [Measure.map_apply_of_aemeasurable (Xm n) (measurableSet_lt measurable_const measurable_norm)]
-      have sub : X n ⁻¹' {x | r < ‖x‖} ⊆ {φ | r ^ 2 ≤ Q φ} := fun φ hφ => by
-        have hφ : r < ‖X n φ‖ := hφ
-        change r ^ 2 ≤ Q φ
-        by_contra k'
-        rw [not_le] at k'
-        refine absurd hφ (not_lt.2 ((pi_norm_le_iff_of_nonneg hr.le).2 fun i => ?_))
-        rw [Real.norm_eq_abs]
-        refine abs_le_of_sq_le_sq ?_ hr.le
-        exact (Finset.single_le_sum (f := fun i => X n φ i ^ 2) (fun _ _ => sq_nonneg _) (Finset.mem_univ i)).trans k'.le
-      refine (measure_mono sub).trans ?_
-      rw [← ofReal_measureReal]
-      refine ENNReal.ofReal_le_ofReal ?_
-      rw [le_div_iff₀ (by positivity), mul_comm]
-      exact M.trans qi
-    obtain ⟨ν, -, ψ, hψ, Lm⟩ := (isCompact_closure_of_isTightMeasureSet tight).tendsto_subseq (x := P) fun m => subset_closure ⟨m, rfl⟩
-    refine ⟨fun m => ψ m + n₀, ν, fun x y h => Nat.add_lt_add_right (hψ h) n₀, fun F => ?_⟩
-    refine ((ProbabilityMeasure.tendsto_iff_forall_integral_rclike_tendsto ℂ).1 Lm F).congr fun m => ?_
-    exact integral_map (Xm (ψ m)) F.continuous.aestronglyMeasurable
+  · exact exist_all hK (seq_fix g gs s) h
 
 /-! ### The lower bound -/
 
@@ -281,14 +321,15 @@ lemma chart_pt {h : C(S4, ℝ)} (hp : ∃ p, h p ≠ 0) : ∃ y, h (stereo y) �
   have := (h.continuous.tendsto p).comp l
   exact hp (tendsto_nhds_unique this (tendsto_const_nhds.congr fun n => (k _).symm))
 
-include g gs hK in
-/-- **The variance does not go to zero.** -/
-theorem heavy_low (g2 : Good2 ρ ρ') (hM : MassS K) : HeavyLow ρ K := by
+include hK in
+/-- **The variance does not go to zero**, uniformly in the law: the constants depend on `c`, `C`, `D`, `T` and `h`. -/
+theorem low_all (hM : MassS K) {c C D : ℝ} (c1 : 1 ≤ c) (D0 : 0 < D) (T : ℝ) (h : C(S4, ℝ)) (h0 : ∀ p, 0 ≤ h p) (hp : ∃ p, h p ≠ 0) :
+    ∃ c₀ : ℝ, 0 < c₀ ∧ ∃ a₀ : ℝ, 0 < a₀ ∧ ∀ {ρ ρ' : Measure ℝ}, Good ρ ρ' → Nadd ρ' → ReflLaw ρ' → (∀ J x, SS ρ' J x ≠ ∞) → ∀ {J a M2 : ℝ} {μ σ : ProbabilityMeasure (Site → ℝ)},
+      0 < J → Low (GJ ρ' J.toNNReal) J.toNNReal c C → (a ≤ 1 → 0 < NS μ a ∧ ∀ m : ℕ, 1 ≤ m → m * a ≤ 1 → NS μ a * a ^ 6 * (m : ℝ) ^ 2 ≤ D * chiB (GJ ρ' J.toNNReal) m) →
+      0 < a → a ≤ a₀ → 2 ≤ M2 → M2 ≤ 2 + T → StateK ρ (K J a M2) σ → c₀ ≤ ∫ φ, sphT μ a h φ ^ 2 ∂(σ : Measure (Site → ℝ)) := by
   classical
-  intro T h h0 hp
   rcases lt_or_ge T 0 with T0 | T0
-  · exact ⟨1, one_pos, 1, one_pos, fun J a M2 μ σ _ _ _ h1 h2 => by linarith⟩
-  have N := g.nice
+  · exact ⟨1, one_pos, 1, one_pos, fun _ _ _ _ _ _ _ _ _ _ _ _ _ _ h1 h2 => by linarith⟩
   obtain ⟨p, hp⟩ := chart_pt hp
   -- the weight is positive near `p`
   set F : (Fin 4 → ℝ) → ℝ := fun y => conf y ^ 3 * h (stereo y) with hF
@@ -304,8 +345,6 @@ theorem heavy_low (g2 : Good2 ρ ρ') (hM : MassS K) : HeavyLow ρ K := by
     have := (abs_lt.1 this).1
     linarith
   -- constants
-  obtain ⟨c, C, c1, low⟩ := g2.low
-  obtain ⟨D, D0, up⟩ := gs.up
   set A := |p 3| + 2 with hA
   have T1 : 0 ≤ T * (1 + 2 * A) ^ 2 := mul_nonneg T0 (sq_nonneg _)
   obtain ⟨Q, Q8, est⟩ := est_shift (C := C) c1 T1
@@ -316,11 +355,11 @@ theorem heavy_low (g2 : Good2 ρ ρ') (hM : MassS K) : HeavyLow ρ K := by
   have δ2 : Q * δ ≤ 1 / 8 := by
     refine (mul_le_mul_of_nonneg_left ((min_le_right _ _).trans (min_le_right _ _)) Q0.le).trans (le_of_eq ?_); field_simp
   have δ3 : δ ≤ 1 := min_le_left _ _
-  refine ⟨α ^ 2 * δ ^ 6 / (8 * D), by positivity, min (1 / 8) (min (δ / 2) (ε / 4)), lt_min (by norm_num) (lt_min (by positivity) (by positivity)), fun J a M2 μ σ crit a0 aa M2l M2u sμ sσ => ?_⟩
+  refine ⟨α ^ 2 * δ ^ 6 / (8 * D), by positivity, min (1 / 8) (min (δ / 2) (ε / 4)), lt_min (by norm_num) (lt_min (by positivity) (by positivity)), fun {ρ ρ'} g add refl fin {J a M2 μ σ} J0 H up a0 aa M2l M2u sσ => ?_⟩
+  have N := g.nice
   have a1 : a ≤ 1 / 8 := aa.trans (min_le_left _ _)
   have a2 : a ≤ δ / 2 := aa.trans ((min_le_right _ _).trans (min_le_left _ _))
   have a3 : a ≤ ε / 4 := aa.trans ((min_le_right _ _).trans (min_le_right _ _))
-  have J0 := crit.1.1
   -- the cube
   set m := ⌊δ / a⌋₊ with hm
   have m1 : (m : ℝ) * a ≤ δ := by rw [← le_div_iff₀ a0]; exact Nat.floor_le (by positivity)
@@ -380,11 +419,10 @@ theorem heavy_low (g2 : Good2 ρ ρ') (hM : MassS K) : HeavyLow ρ K := by
     rw [abs_lt]
     constructor <;> nlinarith
   -- the models
-  have H := low J crit.1
   set b := chiB (GJ ρ' J.toNNReal) m with hb
   have Jr : ((J.toNNReal : ℝ≥0) : ℝ) = J := Real.coe_toNNReal _ J0.le
   obtain ⟨e1, e2, e3⟩ := est H m3 k3 k1
-  obtain ⟨Sp, Su⟩ := up J a μ crit a0 (by linarith) sμ
+  obtain ⟨Sp, Su⟩ := up (by linarith)
   have Su := Su m m3 (by linarith)
   set S := NS μ a with hS
   obtain ⟨M, hMb⟩ := g.bdd J.toNNReal
@@ -392,7 +430,7 @@ theorem heavy_low (g2 : Good2 ρ ρ') (hM : MassS K) : HeavyLow ρ K := by
   have htp : ∀ x : Z4, 0 < ht (s - k) (3, false) x ↔ (k : ℤ) < x 3 + s := fun x => by
     have : ht (s - k) (3, false) x = s - k + x 3 := by simp [ht, sgq]
     rw [this]; omega
-  have key := fun (n : ℕ) (hn : QQ q m ⊆ zb n) => low_state (J := J.toNNReal) (M := M) N g2.add g2.refl (g2.fin _) (hK J a M2 J0.le M2l) hMb lσ (n := s - k) (q := (3, false))
+  have key := fun (n : ℕ) (hn : QQ q m ⊆ zb n) => low_state (J := J.toNNReal) (M := M) N add refl (fin _) (hK J a M2 J0.le M2l) hMb lσ (n := s - k) (q := (3, false))
     (fun x _ => trivial) (Q := QQ q m) (s := zb n) (fun x hx => (htp x).2 (by
       have := (le_nrm (x - q) 3).trans (mem_QQ.1 hx)
       rw [Pi.sub_apply] at this
@@ -403,7 +441,7 @@ theorem heavy_low (g2 : Good2 ρ ρ') (hM : MassS K) : HeavyLow ρ K := by
       have b2 := (htp v).1 (hW v hv)
       rw [Jr]
       exact hM J a M2 T A s J0.le a0 M2l M2u s0 sA u v (by omega) (by omega)
-  have L := (heavy_l2 g hK crit a0 (by linarith) M2l sσ S h).1
+  have L := (heavy_l2 g hK J0.le a0 (by linarith) M2l sσ S h).1
   rw [sphT_ser]
   refine ge_of_tendsto L.sq ((zb_top.eventually (eventually_ge_atTop (QQ q m))).mono fun n hn => ?_)
   refine le_trans ?_ (key n hn)
@@ -423,6 +461,26 @@ theorem heavy_low (g2 : Good2 ρ ρ') (hM : MassS K) : HeavyLow ρ K := by
     _ = _ := by ring
 
 include g gs hK in
+theorem heavy_low (g2 : Good2 ρ ρ') (hM : MassS K) : HeavyLow ρ K := by
+  intro T h h0 hp
+  obtain ⟨c, C, c1, low⟩ := g2.low
+  obtain ⟨D, D0, up⟩ := gs.up
+  obtain ⟨c₀, p, a₀, q, H⟩ := low_all (C := C) hK hM c1 D0 T h h0 hp
+  exact ⟨c₀, p, a₀, q, fun J a M2 μ σ crit a0 aa m1 m2 sμ sσ => H g g2.add g2.refl g2.fin crit.1.1 (low J crit.1) (fun a1 => up J a μ crit a0 a1 sμ) a0 aa m1 m2 sσ⟩
+
+include hK in
+/-- Normal limits after division by the standard deviation, from a lower bound. -/
+theorem normal_all {ρ ρ' : ℕ → Measure ℝ} {J a M2 : ℕ → ℝ} {μ σ : ℕ → ProbabilityMeasure (Site → ℝ)} (s : SeqG ρ ρ' K J a M2 μ σ) {h : C(S4, ℝ)} {c : ℝ} (c0 : 0 < c)
+    (lw : ∀ᶠ n in atTop, c ≤ ∫ φ, sphT (μ n) (a n) h φ ^ 2 ∂(σ n : Measure Cfg)) (u : ℝ) :
+    Tendsto (fun n => ∫ φ, Complex.exp (Complex.I * (u * (sphT (μ n) (a n) h φ / √(∫ φ, sphT (μ n) (a n) h φ ^ 2 ∂(σ n : Measure (Site → ℝ)))) : ℝ)) ∂(σ n : Measure (Site → ℝ))) atTop
+      (𝓝 (Real.exp (-u ^ 2 / 2))) := by
+  obtain ⟨l, ⟨C, hC⟩, b⟩ := near_s hK s h
+  refine std_lim (P := fun n => (σ n : Measure Cfg)) (X := fun n => sphT (μ n) (a n) h) ?_ c0 lw hC b u
+  filter_upwards [l] with n hn
+  rw [sphT_ser]
+  exact (memLp_two_iff_integrable_sq hn.meas).2 hn.int
+
+include g gs hK in
 theorem heavy_all (g2 : Good2 ρ ρ') (hM : MassS K) : Heavy ρ K := by
   have Lw := heavy_low g gs hK g2 hM
   have lo : ∀ {J a M2 μ σ}, SeqS ρ K J a M2 μ σ → ∀ {T : ℝ}, (∀ n, M2 n ≤ 2 + T) → ∀ {h : C(S4, ℝ)}, (∀ p, 0 ≤ h p) → (∃ p, h p ≠ 0) →
@@ -430,13 +488,9 @@ theorem heavy_all (g2 : Good2 ρ ρ') (hM : MassS K) : Heavy ρ K := by
     obtain ⟨c, c0, a₀, a00, k⟩ := Lw T h h0 hp
     exact ⟨c, c0, (s.lim.eventually_le_const a00).mono fun n hn => k _ _ _ _ _ s.crit (s.pos n) hn (s.mass n) (hT n) (s.flat n) (s.heavy n)⟩
   refine ⟨⟨heavy_gauss g gs hK, heavy_near g gs hK, heavy_exist g gs hK⟩, Lw, fun J a M2 μ σ s T hT h h0 hp u => ?_, fun J a M2 μ σ s T hT k h ν lim c c0 cn => ?_⟩
-  · obtain ⟨l, ⟨C, hC⟩, b⟩ := near_s g gs hK s h
-    obtain ⟨c, c0, lw⟩ := lo s hT h0 hp
-    refine std_lim (P := fun n => (σ n : Measure Cfg)) (X := fun n => sphT (μ n) (a n) h) ?_ c0 lw hC b u
-    filter_upwards [l] with n hn
-    rw [sphT_ser]
-    exact (memLp_two_iff_integrable_sq hn.meas).2 hn.int
-  · obtain ⟨v, e, hv⟩ := gauss_s g gs hK s lim c
+  · obtain ⟨c, c0, lw⟩ := lo s hT h0 hp
+    exact normal_all hK (seq_fix g gs s) c0 lw u
+  · obtain ⟨v, e, hv⟩ := gauss_s hK (seq_fix g gs s) lim c
     obtain ⟨d, d0, hd⟩ := lo s hT (h := comb c h) c0 cn
     exact ⟨v, by exact_mod_cast d0.trans_le (hv d hd), e⟩
 

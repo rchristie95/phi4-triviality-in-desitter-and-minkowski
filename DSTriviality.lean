@@ -290,3 +290,12 @@ public import DSTriviality.StatementUnif
 public import DSTriviality.BridgeUnif
 public import DSTriviality.StatementTuneAll
 public import DSTriviality.TuneAll
+public import DSTriviality.StatementSphereAll
+public import DSTriviality.HeavyAll
+public import DSTriviality.StatementLawSeq
+public import DSTriviality.LawSeq
+public import DSTriviality.StatementWall
+public import DSTriviality.WallPhi
+public import DSTriviality.StatementWallIsing
+public import DSTriviality.WallGin
+public import DSTriviality.WallIsing

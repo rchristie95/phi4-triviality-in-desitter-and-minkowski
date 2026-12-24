@@ -115,21 +115,31 @@ theorem ising_near_nonzero (hL : Tendsto L atTop atTop) (J0 : ∀ n, 0 < J n) (h
   have S := S_pos (J := J (ns m)) (t := 0) (by positivity : 0 < 1 / (L (ns m) : ℝ)) (div_le_one_of_le₀ (by linarith) (by positivity)) le_rfl (J0 _)
   exact isT_var (hμ _) (le_trans (by norm_num) hm) (pos_of_mul_pos_right (lt_of_lt_of_le (by positivity) (low _ hm)) (sq_nonneg _)) hs h0 h1
 
-/-- **The scaling limits of `φ⁴` models with `0 < J_n ≤ J_c` are Gaussian and not zero.** -/
-theorem phi_near_nonzero {l : ℝ} (hl : 0 < l) (mu : ℝ) (hL : Tendsto L atTop atTop) (J0 : ∀ n, 0 < J n) (hJ : ∀ n, J n ≤ Jc (nphi l mu)) {μ : ℕ → ProbabilityMeasure Phi4.Cfg}
-    (hμ : ∀ n, Phi4.IsState l mu (J n) 0 1 (μ n)) (hc : ∀ i, Continuous (f i)) (hs : ∀ i, HasCompactSupport (f i))
+/-- **The scaling limits of `φ⁴` models with `0 < J_n ≤ J_c` are Gaussian and not zero**; the parameters `l_n > 0`, `μ_n` may change with `n`. -/
+theorem phi_near_nonzero_seq {l mu : ℕ → ℝ} (hl : ∀ n, 0 < l n) (hL : Tendsto L atTop atTop) (J0 : ∀ n, 0 < J n) (hJ : ∀ n, J n ≤ Jc (nphi (l n) (mu n))) {μ : ℕ → ProbabilityMeasure Phi4.Cfg}
+    (hμ : ∀ n, Phi4.IsState (l n) (mu n) (J n) 0 1 (μ n)) (hc : ∀ i, Continuous (f i)) (hs : ∀ i, HasCompactSupport (f i))
     {ns : ℕ → ℕ} (hn : Tendsto ns atTop atTop) {ρ : ProbabilityMeasure (Fin k → ℝ)}
     (lim : ∀ F : BoundedContinuousFunction (Fin k → ℝ) ℂ,
       Tendsto (fun m => ∫ σ, F (fun i => phT (μ (ns m)) (L (ns m)) (f i) σ) ∂(μ (ns m) : Measure Phi4.Cfg)) atTop (𝓝 (∫ x, F x ∂(ρ : Measure (Fin k → ℝ)))))
     (h0 : ∀ y, 0 ≤ ∑ i, c i * f i y) (h1 : ∀ y, (∀ i, |y i| ≤ 1) → 1 ≤ ∑ i, c i * f i y) :
     ∃ v : ℝ≥0, 1 ≤ v ∧ (ρ : Measure (Fin k → ℝ)).map (fun x => ∑ i, c i * x i) = gaussianReal 0 v := by
   have cp := cSl_pos
-  have low := fun n (hn : 8 ≤ L n) => phi_low hl (J0 n) (hJ n) (hμ n) hn
-  obtain ⟨v, b, e⟩ := phi_gauss_of' hL (fun _ => hl) (phi_near_triv hl hL J0 hJ) J0 (by positivity) low hμ hc hs hn lim c
+  have low := fun n (hn : 8 ≤ L n) => phi_low (hl n) (J0 n) (hJ n) (hμ n) hn
+  obtain ⟨v, b, e⟩ := phi_gauss_of' hL hl (phi_near_triv_seq hl hL J0 hJ) J0 (by positivity) low hμ hc hs hn lim c
   refine ⟨v, NNReal.coe_le_coe.1 (b 1 ?_), e⟩
   filter_upwards [(hL.comp hn).eventually_ge_atTop 8] with m hm
   have l8 : (8 : ℝ) ≤ L (ns m) := by exact_mod_cast hm
-  have S := Phi4.S_pos (mu := mu) (J := J (ns m)) (t := 0) hl (by positivity : 0 < 1 / (L (ns m) : ℝ)) (div_le_one_of_le₀ (by linarith) (by positivity)) le_rfl (J0 _)
+  have S := Phi4.S_pos (mu := mu (ns m)) (J := J (ns m)) (t := 0) (hl (ns m)) (by positivity : 0 < 1 / (L (ns m) : ℝ)) (div_le_one_of_le₀ (by linarith) (by positivity)) le_rfl (J0 _)
   exact phT_var (hμ _) (le_trans (by norm_num) hm) (pos_of_mul_pos_right (lt_of_lt_of_le (by positivity) (low _ hm)) (sq_nonneg _)) hs h0 h1
+
+/-- The case of fixed parameters. -/
+theorem phi_near_nonzero {l : ℝ} (hl : 0 < l) (mu : ℝ) (hL : Tendsto L atTop atTop) (J0 : ∀ n, 0 < J n) (hJ : ∀ n, J n ≤ Jc (nphi l mu)) {μ : ℕ → ProbabilityMeasure Phi4.Cfg}
+    (hμ : ∀ n, Phi4.IsState l mu (J n) 0 1 (μ n)) (hc : ∀ i, Continuous (f i)) (hs : ∀ i, HasCompactSupport (f i))
+    {ns : ℕ → ℕ} (hn : Tendsto ns atTop atTop) {ρ : ProbabilityMeasure (Fin k → ℝ)}
+    (lim : ∀ F : BoundedContinuousFunction (Fin k → ℝ) ℂ,
+      Tendsto (fun m => ∫ σ, F (fun i => phT (μ (ns m)) (L (ns m)) (f i) σ) ∂(μ (ns m) : Measure Phi4.Cfg)) atTop (𝓝 (∫ x, F x ∂(ρ : Measure (Fin k → ℝ)))))
+    (h0 : ∀ y, 0 ≤ ∑ i, c i * f i y) (h1 : ∀ y, (∀ i, |y i| ≤ 1) → 1 ≤ ∑ i, c i * f i y) :
+    ∃ v : ℝ≥0, 1 ≤ v ∧ (ρ : Measure (Fin k → ℝ)).map (fun x => ∑ i, c i * x i) = gaussianReal 0 v :=
+  phi_near_nonzero_seq (l := fun _ => l) (mu := fun _ => mu) (fun _ => hl) hL J0 hJ hμ hc hs hn lim h0 h1
 
 end DSTriviality.Flat

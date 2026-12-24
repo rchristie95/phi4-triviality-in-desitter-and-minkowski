@@ -33,15 +33,16 @@ structure Good2 (ρ ρ' : Measure ℝ) : Prop where
 def MassLe (K : ℝ → ℝ → Site → Site → ℝ) : Prop := ∀ J M2 B, 0 ≤ J → -2 ≤ M2 → M2 ≤ B → ∀ u v : Z4, HS u → HS v →
   fl J.toNNReal u v - K J M2 u v ≤ if nrm (u - v) ≤ 1 then J * (B + 2) / ((u 3 : ℝ) * v 3) else 0
 
-lemma low_of {ρ : Measure ℝ} (hρ : Spin.Law ρ) (hL : GS.LiebLaw ρ) (fin : ∀ J x, SS ρ J x ≠ ∞) (bd : BddAbove (Sub ρ)) :
-    ∃ c C : ℝ, 1 ≤ c ∧ ∀ J : ℝ≥0, J ≤ Jc ρ → Low (GJ ρ J) J c C := by
-  obtain ⟨C₁, c₂, c₄, P, c₀, c₅, c₆, h1, h2, h4, h6, F⟩ := facts_crit hρ hL fin bd
-  have c1 : 1 ≤ cSl := by unfold cSl; nlinarith [Real.pi_gt_three]
-  refine ⟨cSl, cSl * (81 * C₁), c1, fun J hJ => ?_⟩
+lemma one_cSl : 1 ≤ cSl := by unfold cSl; nlinarith [Real.pi_gt_three]
+
+/-- The constants depend only on a bound for `J_c ⟨φ_0²⟩`. -/
+lemma low_from {ρ : Measure ℝ} (hρ : Spin.Law ρ) (hL : GS.LiebLaw ρ) (fin : ∀ J x, SS ρ J x ≠ ∞) (bd : BddAbove (Sub ρ)) {C₁ : ℝ} (hC : (Jc ρ : ℝ) * (SS ρ (Jc ρ) 0).toReal ≤ C₁) {J : ℝ≥0} (hJ : J ≤ Jc ρ) :
+    Low (GJ ρ J) J cSl (cSl * (81 * C₁)) := by
+  have c1 := one_cSl
   have mo : ∀ x y : Z4, (∀ i, |x i| ≤ |y i|) → GJ ρ J y ≤ GJ ρ J x := fun x y h => ENNReal.toReal_mono (fin _ _) (S_mono hρ x y h)
   have sl := slide_le hρ hL fin bd hJ
   refine ⟨fun _ => ENNReal.toReal_nonneg, mo, fun v w h => ENNReal.toReal_mono (fin _ _) (S_four hρ h), sl, J.2, fun r hr => ?_⟩
-  have z : (J : ℝ) * GJ ρ J 0 ≤ C₁ := (mul_le_mul (by exact_mod_cast hJ) (ENNReal.toReal_mono (fin _ _) (SS_le hρ hJ 0)) ENNReal.toReal_nonneg (NNReal.coe_nonneg _)).trans F.C1'
+  have z : (J : ℝ) * GJ ρ J 0 ≤ C₁ := (mul_le_mul (by exact_mod_cast hJ) (ENNReal.toReal_mono (fin _ _) (SS_le hρ hJ 0)) ENNReal.toReal_nonneg (NNReal.coe_nonneg _)).trans hC
   have o : chiB (GJ ρ J) 1 ≤ 81 * GJ ρ J 0 := by
     refine (Finset.sum_le_card_nsmul _ _ (GJ ρ J 0) fun v _ => mo 0 v fun i => by simp).trans (le_of_eq ?_)
     rw [zb_card, nsmul_eq_mul]; norm_num
@@ -53,6 +54,10 @@ lemma low_of {ρ : Measure ℝ} (hρ : Spin.Law ρ) (hL : GS.LiebLaw ρ) (fin : 
   calc (J : ℝ) * chiB (GJ ρ J) r ≤ J * (cSl * (81 * GJ ρ J 0) * (r : ℝ) ^ 2) := by gcongr; exact s.trans (by gcongr)
     _ = cSl * (81 * (J * GJ ρ J 0)) * (r : ℝ) ^ 2 := by ring
     _ ≤ _ := by gcongr
+
+lemma low_of {ρ : Measure ℝ} (hρ : Spin.Law ρ) (hL : GS.LiebLaw ρ) (fin : ∀ J x, SS ρ J x ≠ ∞) (bd : BddAbove (Sub ρ)) :
+    ∃ c C : ℝ, 1 ≤ c ∧ ∀ J : ℝ≥0, J ≤ Jc ρ → Low (GJ ρ J) J c C :=
+  ⟨cSl, _, one_cSl, fun _ hJ => low_from hρ hL fin bd le_rfl hJ⟩
 
 section main
 variable {ρ ρ' : Measure ℝ} (g : Good ρ ρ') (g2 : Good2 ρ ρ') {K : ℝ → ℝ → Site → Site → ℝ} (hK : Le K) (hM : MassLe K)
@@ -87,13 +92,12 @@ lemma sig_up {J : ℝ} (hJ : AtMostCritical ρ J) {μ : ProbabilityMeasure (Site
   calc (2 * L + 1 : ℝ) ^ 4 ≤ (3 * L) ^ 4 := pow_le_pow_left₀ (by positivity) (by linarith) 4
     _ = _ := by ring
 
-include g g2 hK hM in
-/-- **The variance does not go to zero.** -/
-theorem low_core {B : ℝ} (hB : -2 ≤ B) {f : (Fin 4 → ℝ) → ℝ} (hf : Inside f)
-    (f0 : ∀ y, 0 ≤ f y) (fn : ∃ y, f y ≠ 0) : ∃ c : ℝ, 0 < c ∧ ∃ L₀ : ℕ, ∀ J M2 L μ σ, AtMostCritical ρ J → -2 ≤ M2 → M2 ≤ B → L₀ ≤ L → State ρ J μ → AdsState ρ (K J M2) σ →
-      c ≤ ∫ φ, TT (Sig μ L) L (ww f) φ ^ 2 ∂(σ : Measure Cfg) := by
+include hK hM in
+/-- **The variance does not go to zero**, uniformly in the law: the constants depend on `c`, `C`, `B` and `f`. -/
+theorem low_coreH {c C : ℝ} (c1 : 1 ≤ c) {B : ℝ} (hB : -2 ≤ B) {f : (Fin 4 → ℝ) → ℝ} (hf : Inside f)
+    (f0 : ∀ y, 0 ≤ f y) (fn : ∃ y, f y ≠ 0) : ∃ c₀ : ℝ, 0 < c₀ ∧ ∃ L₀ : ℕ, ∀ {ρ ρ' : Measure ℝ}, Good ρ ρ' → Good2 ρ ρ' → ∀ {J M2 L μ σ}, Low (GJ ρ' J.toNNReal) J.toNNReal c C → AtMostCritical ρ J → -2 ≤ M2 → M2 ≤ B → L₀ ≤ L → State ρ J μ → AdsState ρ (K J M2) σ →
+      c₀ ≤ ∫ φ, TT (Sig μ L) L (ww f) φ ^ 2 ∂(σ : Measure Cfg) := by
   classical
-  have N := g.nice
   obtain ⟨p, hp⟩ := fn
   have p3 : 0 < p 3 := hf.2.2 (subset_tsupport f hp)
   -- the function is positive near `p`
@@ -113,7 +117,6 @@ theorem low_core {B : ℝ} (hB : -2 ≤ B) {f : (Fin 4 → ℝ) → ℝ} (hf : I
     linarith
   obtain ⟨R, hR⟩ := supp_cube (ww_supp hf)
   -- constants
-  obtain ⟨c, C, c1, low⟩ := g2.low
   have B2 : 0 ≤ B + 2 := by linarith
   obtain ⟨Q, Q8, est⟩ := est (C := C) c1 B2
   have Q0 : (0 : ℝ) < Q := by exact_mod_cast (by omega : 0 < Q)
@@ -125,7 +128,8 @@ theorem low_core {B : ℝ} (hB : -2 ≤ B) {f : (Fin 4 → ℝ) → ℝ} (hf : I
   refine ⟨a ^ 2 * δ ^ 6 / (20736 * c), by positivity, ?_⟩
   have LR := tendsto_natCast_atTop_atTop (R := ℝ)
   obtain ⟨L₀, hL₀⟩ := eventually_atTop.1 ((eventually_ge_atTop 8).and ((LR.eventually_ge_atTop (2 / δ)).and ((LR.eventually_gt_atTop (2 / ε)).and (LR.eventually_ge_atTop (12 / p 3)))))
-  refine ⟨L₀, fun J M2 L μ σ crit M2l M2u LL sμ sσ => ?_⟩
+  refine ⟨L₀, fun {ρ ρ'} g g2 {J M2 L μ σ} H crit M2l M2u LL sμ sσ => ?_⟩
+  have N := g.nice
   obtain ⟨L8, L1, L2, L3⟩ := hL₀ L LL
   set l : ℝ := (L : ℝ) with hl
   have l0 : 0 < l := by have : (8 : ℝ) ≤ (L : ℝ) := by exact_mod_cast L8
@@ -172,7 +176,6 @@ theorem low_core {B : ℝ} (hB : -2 ≤ B) {f : (Fin 4 → ℝ) → ℝ} (hf : I
     rw [e, abs_div, abs_of_pos l0, div_lt_iff₀ l0]
     nlinarith
   -- the models
-  have H := low J crit
   set b := chiB (GJ ρ' J.toNNReal) m with hb
   have Jr : ((J.toNNReal : ℝ≥0) : ℝ) = J := Real.coe_toNNReal _ crit.1.le
   obtain ⟨e1, e2, e3⟩ := est H m3 h3 h1
@@ -242,6 +245,14 @@ theorem low_core {B : ℝ} (hB : -2 ≤ B) {f : (Fin 4 → ℝ) → ℝ} (hf : I
     _ ≤ a ^ 2 * (8 * (m : ℝ) ^ 4 * b) * (20736 * c) := by
       have : 0 ≤ c * a ^ 2 * b * (m : ℝ) ^ 4 := by positivity
       nlinarith
+
+include g g2 hK hM in
+theorem low_core {B : ℝ} (hB : -2 ≤ B) {f : (Fin 4 → ℝ) → ℝ} (hf : Inside f)
+    (f0 : ∀ y, 0 ≤ f y) (fn : ∃ y, f y ≠ 0) : ∃ c : ℝ, 0 < c ∧ ∃ L₀ : ℕ, ∀ J M2 L μ σ, AtMostCritical ρ J → -2 ≤ M2 → M2 ≤ B → L₀ ≤ L → State ρ J μ → AdsState ρ (K J M2) σ →
+      c ≤ ∫ φ, TT (Sig μ L) L (ww f) φ ^ 2 ∂(σ : Measure Cfg) := by
+  obtain ⟨c, C, c1, low⟩ := g2.low
+  obtain ⟨c₀, p, L₀, H⟩ := low_coreH (C := C) hK hM c1 hB hf f0 fn
+  exact ⟨c₀, p, L₀, fun J M2 L μ σ crit h1 h2 h3 h4 h5 => H g g2 (low J crit) crit h1 h2 h3 h4 h5⟩
 
 include g g2 hK hM in
 /-- The bound along a sequence. -/
@@ -332,38 +343,55 @@ theorem refl_ineq : ReflIneq ρ := by
   rw [se, fe, G V x y hx hy, G V x _ hx (hV y hy), G _ x y (Finset.mem_filter.2 ⟨hx, x0⟩) (Finset.mem_filter.2 ⟨hy, y0⟩)] at k
   exact k
 
+include hK in
+/-- Normal limits after division by the standard deviation, from a lower bound. -/
+theorem normal_allH {ρ ρ' : ℕ → Measure ℝ} {J M2 : ℕ → ℝ} {L : ℕ → ℕ} {μ σ : ℕ → ProbabilityMeasure (Site → ℝ)} (s : SeqH ρ ρ' K J M2 L μ σ) {f : (Fin 4 → ℝ) → ℝ} (hf : Inside f) {c : ℝ} (c0 : 0 < c)
+    (lo : ∀ᶠ n in atTop, c ≤ ∫ φ, TT (Sig (μ n) (L n)) (L n) (ww f) φ ^ 2 ∂(σ n : Measure Cfg)) (u : ℝ) :
+    Tendsto (fun n => ∫ φ, Complex.exp (Complex.I * (u * (TA (Sig (μ n) (L n)) (L n) f φ / √(∫ φ, TA (Sig (μ n) (L n)) (L n) f φ ^ 2 ∂(σ n : Measure (Site → ℝ)))) : ℝ))
+      ∂(σ n : Measure (Site → ℝ))) atTop (𝓝 (Real.exp (-u ^ 2 / 2))) := by
+  simp only [TA_TT hf]
+  obtain ⟨⟨C, hC⟩, b⟩ := near_core hK s (ww_cont hf) (ww_supp hf) fun L hL => ww_dom hf hL
+  refine std_lim (P := fun n => (σ n : Measure Cfg)) (X := fun n => TT (Sig (μ n) (L n)) (L n) (ww f)) ?_ c0 lo hC b u
+  filter_upwards [s.scale.eventually_gt_atTop 0] with n hn
+  obtain ⟨t, w, h⟩ := TT_meas (ww_supp hf) hn (Sig (μ n) (L n))
+  obtain ⟨M, hMb⟩ := (s.good n).bdd (J n).toNNReal
+  obtain ⟨m, hm, st⟩ := s.ads n
+  have := lim_int (s.good n).nice (hK _ _ (s.J0 n) (s.mass n)) hMb ⟨_, exh_half hm, (lim_iff (s.good n).nice (s.good n).same).2 st⟩ ((lin_loc t w).pow 2)
+  rw [h]
+  exact (memLp_two_iff_integrable_sq (lin_loc t w).1.measurable.aestronglyMeasurable).2 this
+
+/-- Linear combinations of test functions inside. -/
+lemma comb_inside {k : ℕ} {f : Fin k → (Fin 4 → ℝ) → ℝ} (hf : ∀ i, Inside (f i)) (c : Fin k → ℝ) : Inside fun y => ∑ i, c i * f i y := by
+  have t : tsupport (fun y => ∑ i, c i * f i y) ⊆ ⋃ i, tsupport (f i) := by
+    refine closure_minimal (fun y hy => ?_) (isClosed_iUnion_of_finite fun i => isClosed_tsupport _)
+    obtain ⟨i, -, hi⟩ := Finset.exists_ne_zero_of_sum_ne_zero hy
+    exact Set.mem_iUnion.2 ⟨i, subset_tsupport _ (right_ne_zero_of_mul hi)⟩
+  exact ⟨continuous_finsetSum _ fun i _ => (hf i).1.const_mul _, (isCompact_iUnion fun i => (hf i).2.1.isCompact).of_isClosed_subset (isClosed_tsupport _) t,
+    t.trans (Set.iUnion_subset fun i => (hf i).2.2)⟩
+
+include hK in
+/-- Limits that are not zero, from a lower bound. -/
+theorem nonzero_allH {ρ ρ' : ℕ → Measure ℝ} {J M2 : ℕ → ℝ} {L : ℕ → ℕ} {μ σ : ℕ → ProbabilityMeasure (Site → ℝ)} (s : SeqH ρ ρ' K J M2 L μ σ) {k : ℕ} {f : Fin k → (Fin 4 → ℝ) → ℝ} (hf : ∀ i, Inside (f i))
+    {ν : ProbabilityMeasure (Fin k → ℝ)} (lim : ToLaw L μ σ f ν) (c : Fin k → ℝ) {d : ℝ} (d0 : 0 < d)
+    (hd : ∀ᶠ n in atTop, d ≤ ∫ φ, TT (Sig (μ n) (L n)) (L n) (ww fun y => ∑ i, c i * f i y) φ ^ 2 ∂(σ n : Measure Cfg)) :
+    ∃ v : ℝ≥0, 0 < v ∧ (ν : Measure (Fin k → ℝ)).map (fun x => ∑ i, c i * x i) = gaussianReal 0 v := by
+  obtain ⟨v, e, h⟩ := gauss_var hK s hf lim c
+  have w : ww (fun y => ∑ i, c i * f i y) = fun y => ∑ i, c i * ww (f i) y := by
+    ext y; unfold ww; rw [Finset.mul_sum]; exact Finset.sum_congr rfl fun i _ => by ring
+  rw [w] at hd
+  exact ⟨v, by exact_mod_cast d0.trans_le (h d hd), e⟩
+
 include g g2 hK hM in
 theorem ads2_all : Ads2 ρ K := by
-  refine ⟨refl_ineq g g2, fun B f hf f0 fn => ?_, fun J M2 L μ σ s B hB f hf f0 fn u => ?_, ?_⟩
+  refine ⟨refl_ineq g g2, fun B f hf f0 fn => ?_, fun J M2 L μ σ s B hB f hf f0 fn u => ?_, fun J M2 L μ σ s B hB k f hf ν lim c c0 cn => ?_⟩
   · simp only [TA_TT hf]
     rcases lt_or_ge B (-2) with h | h
     · exact ⟨1, one_pos, 0, fun J M2 L μ σ _ h1 h2 => by linarith⟩
     · exact low_core g g2 hK hM h hf f0 fn
-  · simp only [TA_TT hf]
-    obtain ⟨⟨C, hC⟩, b⟩ := near_core g hK s (ww_cont hf) (ww_supp hf) fun L hL => ww_dom hf hL
-    obtain ⟨c, c0, lo⟩ := low_seq g g2 hK hM s hB hf f0 fn
-    refine std_lim (P := fun n => (σ n : Measure Cfg)) (X := fun n => TT (Sig (μ n) (L n)) (L n) (ww f)) ?_ c0 lo hC b u
-    filter_upwards [s.scale.eventually_gt_atTop 0] with n hn
-    obtain ⟨t, w, h⟩ := TT_meas (ww_supp hf) hn (Sig (μ n) (L n))
-    obtain ⟨M, hMb⟩ := g.bdd (J n).toNNReal
-    obtain ⟨m, hm, st⟩ := s.ads n
-    have := lim_int g.nice (hK _ _ (s.crit n).1.le (s.mass n)) hMb ⟨_, exh_half hm, (lim_iff g.nice g.same).2 st⟩ ((lin_loc t w).pow 2)
-    rw [h]
-    exact (memLp_two_iff_integrable_sq (lin_loc t w).1.measurable.aestronglyMeasurable).2 this
-  · intro J M2 L μ σ s B hB k f hf ν lim c c0 cn
-    obtain ⟨v, e, h⟩ := gauss_var g hK s hf lim c
-    have hF : Inside fun y => ∑ i, c i * f i y := by
-      have t : tsupport (fun y => ∑ i, c i * f i y) ⊆ ⋃ i, tsupport (f i) := by
-        refine closure_minimal (fun y hy => ?_) (isClosed_iUnion_of_finite fun i => isClosed_tsupport _)
-        obtain ⟨i, -, hi⟩ := Finset.exists_ne_zero_of_sum_ne_zero hy
-        exact Set.mem_iUnion.2 ⟨i, subset_tsupport _ (right_ne_zero_of_mul hi)⟩
-      exact ⟨continuous_finsetSum _ fun i _ => (hf i).1.const_mul _, (isCompact_iUnion fun i => (hf i).2.1.isCompact).of_isClosed_subset (isClosed_tsupport _) t,
-        t.trans (Set.iUnion_subset fun i => (hf i).2.2)⟩
-    obtain ⟨d, d0, hd⟩ := low_seq g g2 hK hM s hB hF c0 cn
-    have w : ww (fun y => ∑ i, c i * f i y) = fun y => ∑ i, c i * ww (f i) y := by
-      ext y; unfold ww; rw [Finset.mul_sum]; exact Finset.sum_congr rfl fun i _ => by ring
-    rw [w] at hd
-    exact ⟨v, by exact_mod_cast d0.trans_le (h d hd), e⟩
+  · obtain ⟨c, c0, lo⟩ := low_seq g g2 hK hM s hB hf f0 fn
+    exact normal_allH hK (seq_fixH g s) hf c0 lo u
+  · obtain ⟨d, d0, hd⟩ := low_seq g g2 hK hM s hB (comb_inside hf c) c0 cn
+    exact nonzero_allH hK (seq_fixH g s) hf lim c d0 hd
 
 end main
 

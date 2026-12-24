@@ -169,8 +169,8 @@ lemma exp_lip {s t : ℝ} (hs : 0 ≤ s) (ht : 0 ≤ t) : |Real.exp (-s) - Real.
 section seq
 variable {J : ℕ → ℝ≥0} {k : ℕ → Z4 → Z4 → ℝ} {D : ℕ → Z4 → Prop} {M : ℕ → ℝ} {ν μ : ℕ → ProbabilityMeasure Cfg}
 
-/-- **Gaussian limits for infinite sums.**  `R n` is a weight for which the flat models are known to become trivial, and `|W n| ≤ B R n`. -/
-theorem tail_core (N : Nice ρ) (H : ∀ n, Below (J n) (k n) fun _ => True) (hM : ∀ n, Bdd ρ (J n) (M n)) (hν : ∀ n, IsLim N.law (k n) (fun _ => True) (ν n)) (hμ : ∀ n, IsLim N.law (fl (J n)) (fun _ => True) (μ n))
+/-- **Gaussian limits for infinite sums**, for laws that may change with `n`.  `R n` is a weight for which the flat models are known to become trivial, and `|W n| ≤ B R n`. -/
+theorem tail_core_seq {ρ : ℕ → Measure ℝ} (N : ∀ n, Nice (ρ n)) (H : ∀ n, Below (J n) (k n) fun _ => True) (hM : ∀ n, Bdd (ρ n) (J n) (M n)) (hν : ∀ n, IsLim (N n).law (k n) (fun _ => True) (ν n)) (hμ : ∀ n, IsLim (N n).law (fl (J n)) (fun _ => True) (μ n))
     {R W : ℕ → Z4 → ℝ} (Rs : ∀ n, Summable (R n)) {e : ℕ → ℝ} (he : Tendsto e atTop (𝓝 0))
     (flat : ∀ n (w : Z4 → ℝ) (A : ℝ) (m : ℕ), 0 ≤ A → (∀ x, 0 ≤ w x) → (∀ x, w x ≤ A * R n x) →
       ∫ σ, lin (zb m) w σ ^ 2 ∂(μ n : Measure Cfg) ≤ A ^ 2 ∧
@@ -180,7 +180,7 @@ theorem tail_core (N : Nice ρ) (H : ∀ n, Below (J n) (k n) fun _ => True) (hM
     ∀ u : ℝ, Tendsto (fun n => ∫ σ, Complex.exp ((u * ser (W n) σ : ℝ) * Complex.I) ∂(ν n : Measure Cfg)
       - (Real.exp (-(∫ σ, ser (W n) σ ^ 2 ∂(ν n : Measure Cfg)) * u ^ 2 / 2) : ℂ)) atTop (𝓝 0) := by
   have Ws : ∀ n, Summable (W n) := fun n => Summable.of_norm_bounded ((Rs n).mul_left B) (WB n)
-  have L : ∀ n, L2sum (ν n : Measure Cfg) (W n) := fun n => l2sum (lim_two N (H n) (hM n) (hν n)) (Ws n)
+  have L : ∀ n, L2sum (ν n : Measure Cfg) (W n) := fun n => l2sum (lim_two (N n) (H n) (hM n) (hν n)) (Ws n)
   -- positive and negative parts
   set w : ℕ → Z4 → ℝ := fun n x => max (W n x) 0 with hw
   set v : ℕ → Z4 → ℝ := fun n x => max (-W n x) 0 with hv
@@ -194,11 +194,11 @@ theorem tail_core (N : Nice ρ) (H : ∀ n, Below (J n) (k n) fun _ => True) (hM
   have wB : ∀ n x, w n x ≤ B * R n x := fun n x => max_le ((le_abs_self _).trans (WB n x)) ((abs_nonneg _).trans (WB n x))
   have vB : ∀ n x, v n x ≤ B * R n x := fun n x => max_le ((neg_le_abs _).trans (WB n x)) ((abs_nonneg _).trans (WB n x))
   have bd : ∀ n m, ∫ σ, lin (zb m) (W n) σ ^ 2 ∂(ν n : Measure Cfg) ≤ 4 * B ^ 2 := fun n m => by
-    have I : ∀ {F : Cfg → ℝ}, Loc (zb m) F → Integrable F (ν n : Measure Cfg) := fun hF => lim_int N (H n) (hM n) (hν n) hF
+    have I : ∀ {F : Cfg → ℝ}, Loc (zb m) F → Integrable F (ν n : Measure Cfg) := fun hF => lim_int (N n) (H n) (hM n) (hν n) hF
     have i1 := (I ((lin_loc (zb m) (w n)).pow 2)).const_mul 2
     have i2 := (I ((lin_loc (zb m) (v n)).pow 2)).const_mul 2
-    have a1 := (cmp N (H n) (hM n) (hν n) (hμ n) (s := zb m) (fun _ _ => trivial) (w0 n)).1.trans (flat n (w n) B m B0 (w0 n) (wB n)).1
-    have a2 := (cmp N (H n) (hM n) (hν n) (hμ n) (s := zb m) (fun _ _ => trivial) (v0 n)).1.trans (flat n (v n) B m B0 (v0 n) (vB n)).1
+    have a1 := (cmp (N n) (H n) (hM n) (hν n) (hμ n) (s := zb m) (fun _ _ => trivial) (w0 n)).1.trans (flat n (w n) B m B0 (w0 n) (wB n)).1
+    have a2 := (cmp (N n) (H n) (hM n) (hν n) (hμ n) (s := zb m) (fun _ _ => trivial) (v0 n)).1.trans (flat n (v n) B m B0 (v0 n) (vB n)).1
     refine (integral_mono (I ((lin_loc _ _).pow 2)) (i1.add i2) fun σ => ?_).trans ?_
     · have := lin_comb (zb m) (w n) (v n) 1 (-1) σ
       simp only [one_mul, neg_one_mul, ← sub_eq_add_neg, wv] at this
@@ -216,14 +216,14 @@ theorem tail_core (N : Nice ρ) (H : ∀ n, Below (J n) (k n) fun _ => True) (hM
     have b := (Metric.tendsto_nhds.1 (L n).sq) _ p
     exact (a.and b).exists
   choose m m1 m2 using pick
-  have core := dom_core N H hM hν hμ (s := fun n => zb (m n)) (fun _ _ _ => trivial) w0 v0 (K := B ^ 2) (fun n => (flat n _ B (m n) B0 (w0 n) (wB n)).1) (fun n => (flat n _ B (m n) B0 (v0 n) (vB n)).1)
+  have core := dom_core_seq N H hM hν hμ (s := fun n => zb (m n)) (fun _ _ _ => trivial) w0 v0 (K := B ^ 2) (fun n => (flat n _ B (m n) B0 (w0 n) (wB n)).1) (fun n => (flat n _ B (m n) B0 (v0 n) (vB n)).1)
     (fun p q p0 q0 => by
       have pq0 : ∀ n x, 0 ≤ p * w n x + q * v n x := fun n x => add_nonneg (mul_nonneg p0 (w0 n x)) (mul_nonneg q0 (v0 n x))
       have f := fun n => flat n (fun x => p * w n x + q * v n x) ((p + q) * B) (m n) (by positivity) (pq0 n) fun x => by nlinarith [mul_le_mul_of_nonneg_left (wB n x) p0, mul_le_mul_of_nonneg_left (vB n x) q0]
       have t := he.const_mul (((p + q) * B) ^ 4)
       rw [mul_zero] at t
       refine squeeze_zero (fun n => ?_) (fun n => (f n).2) t
-      obtain ⟨-, -, a, b⟩ := cmp N (below_fl (J n)) (hM n) (hμ n) (hμ n) (s := zb (m n)) (fun _ _ => trivial) (pq0 n)
+      obtain ⟨-, -, a, b⟩ := cmp (N n) (below_fl (J n)) (hM n) (hμ n) (hμ n) (s := zb (m n)) (fun _ _ => trivial) (pq0 n)
       unfold lin
       linarith) u
   simp only [wv] at core
@@ -232,7 +232,7 @@ theorem tail_core (N : Nice ρ) (H : ∀ n, Below (J n) (k n) fun _ => True) (hM
     have t := o.const_mul |u|
     rw [mul_zero] at t
     refine squeeze_zero_norm (fun n => ?_) t
-    have li : Integrable (fun σ => lin (zb (m n)) (W n) σ ^ 2) (ν n : Measure Cfg) := lim_int N (H n) (hM n) (hν n) ((lin_loc _ _).pow 2)
+    have li : Integrable (fun σ => lin (zb (m n)) (W n) σ ^ 2) (ν n : Measure Cfg) := lim_int (N n) (H n) (hM n) (hν n) ((lin_loc _ _).pow 2)
     have lm : AEStronglyMeasurable (lin (zb (m n)) (W n)) (ν n : Measure Cfg) := (lin_loc _ _).1.aestronglyMeasurable
     have di : Integrable (fun σ => (ser (W n) σ - lin (zb (m n)) (W n) σ) ^ 2) (ν n : Measure Cfg) :=
       (((memLp_two_iff_integrable_sq (L n).meas).2 (L n).int).sub ((memLp_two_iff_integrable_sq lm).2 li)).integrable_sq
@@ -253,6 +253,18 @@ theorem tail_core (N : Nice ρ) (H : ∀ n, Below (J n) (k n) fun _ => True) (hM
   have s := (d1.add core).add d2
   rw [add_zero, add_zero] at s
   exact s.congr fun n => by ring
+
+/-- **Gaussian limits for infinite sums.**  `R n` is a weight for which the flat models are known to become trivial, and `|W n| ≤ B R n`. -/
+theorem tail_core (N : Nice ρ) (H : ∀ n, Below (J n) (k n) fun _ => True) (hM : ∀ n, Bdd ρ (J n) (M n)) (hν : ∀ n, IsLim N.law (k n) (fun _ => True) (ν n)) (hμ : ∀ n, IsLim N.law (fl (J n)) (fun _ => True) (μ n))
+    {R W : ℕ → Z4 → ℝ} (Rs : ∀ n, Summable (R n)) {e : ℕ → ℝ} (he : Tendsto e atTop (𝓝 0))
+    (flat : ∀ n (w : Z4 → ℝ) (A : ℝ) (m : ℕ), 0 ≤ A → (∀ x, 0 ≤ w x) → (∀ x, w x ≤ A * R n x) →
+      ∫ σ, lin (zb m) w σ ^ 2 ∂(μ n : Measure Cfg) ≤ A ^ 2 ∧
+      3 * (∫ σ, lin (zb m) w σ ^ 2 ∂(μ n : Measure Cfg)) ^ 2 - ∫ σ, lin (zb m) w σ ^ 4 ∂(μ n : Measure Cfg) ≤ A ^ 4 * e n)
+    {B : ℝ} (B0 : 0 ≤ B) (WB : ∀ n x, |W n x| ≤ B * R n x) :
+    (∀ n, L2sum (ν n : Measure Cfg) (W n)) ∧ (∀ n, ∫ σ, ser (W n) σ ^ 2 ∂(ν n : Measure Cfg) ≤ 4 * B ^ 2) ∧
+    ∀ u : ℝ, Tendsto (fun n => ∫ σ, Complex.exp ((u * ser (W n) σ : ℝ) * Complex.I) ∂(ν n : Measure Cfg)
+      - (Real.exp (-(∫ σ, ser (W n) σ ^ 2 ∂(ν n : Measure Cfg)) * u ^ 2 / 2) : ℂ)) atTop (𝓝 0) :=
+  tail_core_seq (fun _ => N) H hM hν hμ Rs he flat B0 WB
 
 end seq
 

@@ -348,3 +348,13 @@ public import DSTriviality.RowSlab
 public import DSTriviality.LowSize
 public import DSTriviality.StatementAdSSmall
 public import DSTriviality.BridgeSmall
+public import DSTriviality.RatioTwo
+public import DSTriviality.FlowLow
+public import DSTriviality.ResFin
+public import DSTriviality.SmoothG
+public import DSTriviality.CmpStep
+public import DSTriviality.CmpSmall
+public import DSTriviality.ResSmall
+public import DSTriviality.CovSmall
+public import DSTriviality.StatementAdSCov
+public import DSTriviality.BridgeCov

@@ -25,6 +25,7 @@ A Lean 4 formalisation of the triviality of four-dimensional lattice φ⁴ and I
 | φ⁴ on the half-space lattice with a coupling that vanishes faster than the spacing, and an explicit mass counterterm, every M² ≥ −9/4 | The scaling limit is the free field with this mass, with the larger Δ, and for −9/4 < M² < −5/4 also with the smaller Δ, depending on the site terms | Nothing about the models |
 | De Sitter space in real time, at the critical coupling, M² = 2H², on most scales, counted logarithmically | The theory in real time that belongs to the limit on the sphere is a free scalar field | Nothing about the models |
 | Anti-de Sitter space in real time, at the critical coupling, M² = −2, on most scales, counted logarithmically | For the critical model on the whole lattice ℤ⁴ seen in the half-space, and for its even and odd parts: free scalar fields. **Not for the half-space model with zero field at the boundary** | Nothing about the models |
+| Broken phase, **finite systems and changed models only** | With an added term whose coefficient tends to zero, the field in a source is asymptotically Gaussian. For the unchanged φ⁴ lattice, Gaussian limits are equivalent to one property (E). **Whether the unchanged lattice has Gaussian limits in its broken phase stays open** | **Conditions on the lattices, see [below](#the-broken-phase-changed-models-only)** |
 
 ### Flat space
 
@@ -143,9 +144,21 @@ To check this, read [StatementCurved.lean](DSTriviality/StatementCurved.lean), w
 
 **What is not covered:** other masses, light fields, the broken phase, couplings below J_c, the exceptional scales, and the model on the half-space with zero field at the boundary, whose limit is not identified. For de Sitter space it is not shown that the vacuum is a thermal state for a freely falling observer. The field is given by the unitary operators exp(iφ(f)); the unbounded operators φ(f) are not treated.
 
+### The broken phase: changed models only
+
+**These results do not settle the broken phase of the unchanged lattice.** They are about sequences of finite φ⁴ systems with l > 0 and Ising systems, with couplings ≥ 0 between different sites. The theorems are in [StatementBroken.lean](DSTriviality/StatementBroken.lean), in the namespace `DSTriviality.Src`:
+- **A bound on cumulants** (`broken_cumulants`): in a source J ≥ h > r > 0 the cumulants of order n ≥ 2 of a smeared field are bounded by n! r^(2−n) times a variance. Nothing is assumed. The bound is small only in a large source.
+- **A small multiple of X² added**, X the sum of the field with weights (`broken_square`): the field is then the original lattice in a random uniform source, and with probability tending to 1 all its cumulants of order ≥ 3 given that source are small. This assumes that the mean of X in a unit source tends to infinity, which depends on the unit of the field.
+- **A small quadratic term with a kernel added** (`broken_kernel`): the limits in the source are Gaussian. This assumes that the largest entry of the added term tends to zero (B1), that the variance of X stays bounded (B2), and that the source which the added term makes out of the mean diverges at every site (B3).
+- **The unchanged φ⁴ lattice** (`broken_plain`): with the mass parameter raised by an amount that tends to zero, all limits are Gaussian *if and only if* a property (E) of the local variance holds. This assumes (B2), (B3) and a bound on the local response. (E) is not proved.
+
+Neither (B2) nor (B3) is proved for any lattice at large coupling. The GHS inequality and the theorem of Lee and Yang, which the proofs use, are proved here for these models.
+
+**What is not covered:** Gaussian limits for the unchanged lattice in its broken phase, light fields, zero source, and infinite lattices. [STATEMENTS.md](STATEMENTS.md) spells out the assumptions.
+
 ### Other files
 
-The library also contains partial results on heavy and light fields on the sphere. [STATEMENTS.md](STATEMENTS.md) lists every main statement with its hypotheses and with what is missing. It and some comments in the code use the numbering and labels of two drafts, `ds_triviality.tex` and `sphere_paper.tex`, and of a note, `ads_weak_window.md`, which are not in this repository.
+The library also contains partial results on heavy and light fields on the sphere. [STATEMENTS.md](STATEMENTS.md) lists every main statement with its hypotheses and with what is missing. It and some comments in the code use the numbering and labels of two drafts, `ds_triviality.tex` and `sphere_paper.tex`, and of three notes, `ads_weak_window.md`, `broken_phase_notes.md` and `transport_notes.md`, which are not in this repository.
 
 ## Checking it
 
@@ -177,7 +190,9 @@ The results on real time in de Sitter and anti-de Sitter space were added after 
 
 The first results on a rapidly vanishing coupling in anti-de Sitter space, without hypotheses only for M² = −2, were added next. The same session checked them before their conversion: it rebuilt the project, passed the new files through leanchecker and the 2439 theorems then listed in `CheckAxioms.lean` through nanoda, and read the statements and definitions, but not every proof. The same session also checked the converted files (commit 2652da0): it rebuilt the project, compared every statement and definition with the earlier version, found only the three standard axioms, passed the 12 new files through leanchecker and the 2450 theorems then listed in `CheckAxioms.lean` through nanoda, and found no error.
 
-The proof for all M² ≥ −9/4 at a rapidly vanishing coupling was added last. The same session checked it before its conversion: it rebuilt the project, passed the 13 new files through leanchecker and the 2592 theorems then listed in `CheckAxioms.lean` through nanoda, and read the statements and definitions and the final derivation, but not every proof. The same session also checked the converted files (commit 6ab7d5e): it rebuilt the project, compared every statement and definition with the earlier version, found only the three standard axioms, passed the 13 new files through leanchecker and the 2603 theorems then listed in `CheckAxioms.lean` through nanoda, and found no error.
+The proof for all M² ≥ −9/4 at a rapidly vanishing coupling was added after that. The same session checked it before its conversion: it rebuilt the project, passed the 13 new files through leanchecker and the 2592 theorems then listed in `CheckAxioms.lean` through nanoda, and read the statements and definitions and the final derivation, but not every proof. The same session also checked the converted files (commit 6ab7d5e): it rebuilt the project, compared every statement and definition with the earlier version, found only the three standard axioms, passed the 13 new files through leanchecker and the 2603 theorems then listed in `CheckAxioms.lean` through nanoda, and found no error.
+
+The results on the broken phase were added last. The same session checked them before their conversion: it rebuilt the project, passed the 21 new files through leanchecker and the 2838 theorems then listed in `CheckAxioms.lean` through nanoda, compared the statements and definitions with the notes, and read some of the main proofs, but not every proof, in particular not those of the GHS inequality and of Lee and Yang. The converted files have not been checked independently yet.
 
 No human expert has reviewed the statements or the proofs. Whether the definitions and statements say what is claimed above has to be read by a person. Good places to start are `Challenge.lean`, `ChallengeMinkowski.lean`, the theorems named above, `Flat.Jc` in [CritPoint.lean](DSTriviality/CritPoint.lean), and `IsState` in [IsingState.lean](DSTriviality/IsingState.lean) and [PhiState.lean](DSTriviality/PhiState.lean).
 

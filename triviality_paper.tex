@@ -1,5 +1,5 @@
 \documentclass[11pt]{article}
-\usepackage[a4paper,margin=2.6cm]{geometry}
+\usepackage[a4paper,margin=2.5cm]{geometry}
 \usepackage{amsmath,amssymb,amsthm,booktabs,array}
 \usepackage{xcolor}
 \usepackage[colorlinks,allcolors=blue!50!black]{hyperref}
@@ -49,29 +49,65 @@
 \title{Triviality of four-dimensional $\phi^4$ and Ising scaling limits\\ in Minkowski, de Sitter and anti-de Sitter space}
 \author{Robson Christie}
 \setcounter{tocdepth}{0}
-\date{\textcolor{red!70!black}{DRAFT, 24 December 2026. Not refereed. No human expert has read it.}}
+\date{Preprint, 24 December 2026}
 \emergencystretch=3em
 \begin{document}
 \maketitle
 
 \begin{abstract}\noindent
-Aizenman and Duminil-Copin proved that the scaling limits of the critical Ising and $\phi^4$ models on $\Z^4$ are Gaussian. We ask whether this remains true in curved space-times. The Euclidean versions $\R^4$, $S^4$ and $\HH^4$ of Minkowski, de Sitter and anti-de Sitter space can be treated on one flat lattice, where curvature appears only as a mass term that depends on the position. In flat space we identify the critical limit, for a fixed single-site law and on most scales, as the massless free field. On $S^4$ all limits are Gaussian if the bare mass is at or above the conformally coupled value, and also below it as long as the response of the field to a uniform source stays bounded in units of the critical variance. On $\HH^4$, with zero field at the boundary, all limits are Gaussian if the bare mass is at or above the conformally coupled value. Below it we have unconditional results only for couplings that vanish with the lattice spacing. Light fields and the broken phase in de Sitter space, and masses below the conformally coupled value in anti-de Sitter space at fixed coupling, stay open. Most of the results have been checked in the proof assistant Lean~4. Exact statements and proofs are in the supplement.
+Aizenman and Duminil-Copin proved that the critical Ising and $\phi^4$ models in four dimensions have only Gaussian scaling limits. We study the same question on the sphere $S^4$ and on hyperbolic space $\HH^4$, the Euclidean versions of de Sitter and anti-de Sitter space. A field on them can be placed on the lattice of flat space, where curvature becomes a mass that varies from point to point. We prove that all scaling limits are Gaussian when the bare mass is at or above the conformally coupled value; on $\HH^4$ the field is set to zero at the boundary. On the sphere this remains true for lighter fields as long as the response of the field to a uniform source stays bounded in units of the critical variance. For a fixed coupling we also identify the limit in flat space and, at the conformally coupled mass, on the sphere, on most scales, and continue both to free fields in real time. Light fields in de Sitter space, whose response diverges, and masses below the conformally coupled value in anti-de Sitter space at fixed coupling, remain open. Most of the results have been checked in Lean~4.
 \end{abstract}
 
 \section{The question}
-Does a $\phi^4$ field in four dimensions still interact when the lattice spacing $a$ is sent to zero? On flat Euclidean space the answer is no. For the limits of critical lattice models this is a theorem of Aizenman and Duminil-Copin~\cite{ADC}, after older results for small coupling and for more than four dimensions~\cite{Aizenman82,Frohlich82}. One says that the theory is \emph{trivial}: every scaling limit of averages of the lattice field is Gaussian.
+Put a $\phi^4$ field on a four-dimensional lattice of spacing $a$, and let $a$ tend to zero while the parameters are tuned so that the correlations survive at a fixed distance. Does one obtain an interacting quantum field in this way? In flat space the answer is no: Aizenman and Duminil-Copin~\cite{ADC} proved that every limit of the critical Ising and $\phi^4$ models is Gaussian, after earlier results for small coupling and in more than four dimensions~\cite{Aizenman82,Frohlich82}. The theory is then called \emph{trivial}. The reason can be seen in a picture. The correlations of the lattice field can be written as sums over random paths, and two particles interact only if their paths meet. Four is the borderline dimension, in which two random walks still meet, but ever more rarely as the lattice is refined.
 
-Is this still true in a curved space-time? For de Sitter space triviality is not a new expectation. Caravano~\cite{Caravano} simulated a massless $\phi^4$ field on $S^4$ and found that at strong bare coupling the renormalised coupling saturates, as in flat space; the cutoffs are low, and the continuum limit is left open there. This paper is about proofs.
+Meeting is a matter of short distances, and at short distances every smooth space looks flat, so one expects triviality to survive in a curved space-time. In de Sitter space there is nevertheless a reason to hesitate. A light field fluctuates enormously there at long distances: on the sphere of radius one, which is the Euclidean version of de Sitter space, the average of a free field of mass $M$ has variance $3/(8\pi^2M^2)$, which grows without bound as $M\to0$. Even a very weak coupling can matter if it acts on a very large field, and this is what leads to the quartic law that Starobinsky and Yokoyama~\cite{SY} derived for the field at late times. Triviality in de Sitter space therefore does not simply follow from the flat theorem. There is numerical evidence for it: in simulations by Caravano~\cite{Caravano} on $S^4$ the renormalised coupling saturates as the bare coupling grows, though at low cutoffs and without a continuum limit. Our aim is to find out how much can be proved.
 
-\section{Why the three spaces belong together}
-Minkowski, de Sitter and anti-de Sitter space are the three space-times of maximal symmetry. Their Euclidean versions, flat space $\R^4$, the sphere $S^4$ and hyperbolic space $\HH^4$, have a metric of the form $\Om(x)^2\dd x^2$ on $\R^4$ or on a half of it. If the field is rescaled to $\chi=\Om\,\Phi$, the quartic term becomes the flat one, and the only trace of the curvature is the mass term
+\section{One lattice for three spaces}
+Minkowski, de Sitter and anti-de Sitter space are the space-times of maximal symmetry, and their Euclidean versions $\R^4$, $S^4$ and $\HH^4$ share a useful property. In suitable coordinates each of them has the metric $\Om(x)^2\dd x^2$, on all of $\R^4$ or on a half-space. If we rescale the field $\Phi$ to $\chi=\Om\Phi$, the quartic term takes the same form as in flat space, and the quadratic part becomes that of a flat field with the additional mass term
 \[
-\tfrac12\,(M^2-M_{\mathrm c}^2)\,\Om(x)^2\chi(x)^2,\qquad M_{\mathrm c}^2=0,\ 2,\ -2\ \text{ for }\ \R^4,\ S^4,\ \HH^4,
+\tfrac12\,(M^2-M_{\mathrm c}^2)\,\Om(x)^2\chi(x)^2,\qquad M_{\mathrm c}^2=0,\ 2,\ -2\ \text{ on }\ \R^4,\ S^4,\ \HH^4
 \]
-in units of the curvature radius. $M_{\mathrm c}$ is the \emph{conformally coupled} mass. So all three theories are one flat lattice model, and one question decides which method applies: does this term make the field heavier or lighter than the critical flat field?
+(the radius of curvature is one). At the special value $M=M_{\mathrm c}$, the \emph{conformally coupled} mass, this last trace of the curvature vanishes, and the field is a massless flat field in disguise.
 
-\section{What is proved}
-The models are nearest-neighbour Ising and $\phi^4$ models at the critical coupling of flat space. $M_b$ is the \emph{bare} mass, a parameter of the lattice action, and $M$ the mass of a limit. ``Most scales'' means all spacings $a$ for which $\lfloor\log_2(1/a)\rfloor$ lies outside a set of integers of density zero, which may depend on the model.
+We can therefore study all three spaces on the cubic lattice $a\Z^4$. We start from the critical Ising or $\phi^4$ model there and add the mass term, with a parameter $M_b$ in place of $M$ (for Ising spins, whose square is constant, it is put into the couplings). This \emph{bare} mass is what one writes into the lattice action. The mass $M$ of the limiting field may be different, because the interaction shifts it. On $\HH^4$ we keep only the sites in the half-space, so that the field vanishes at the boundary. What the added mass does to the critical flat model depends on its sign.
+
+\section{Heavy fields}\label{sec:mheavy}
+If $M_b^2\ge M_{\mathrm c}^2$, the additional term makes the field heavier than the critical one, which amounts to weakening the couplings of a ferromagnet. Camia, Jiang and Newman~\cite{CJN,CJNerr} proved that the connected four-point function, which measures the interaction, can then only decrease in absolute value. In flat space it vanishes in the limit, and so it does here. All scaling limits are Gaussian, on $S^4$ for $M_b^2\ge2$ and in the interior of $\HH^4$ for $M_b^2\ge-2$, whatever the bare coupling (Theorem~\ref{thm:dSheavy} and Corollary~\ref{cor:ads}).
+
+This does not yet say which Gaussian field appears. In flat space, and on the sphere at $M_b^2=2$, we can answer this if the coupling is kept fixed as $a\to0$. The idea is due to Qiu~\cite{Qiu}. The lattice has two families of mirrors, along the axes and along the diagonals, and the positivity that they provide together forces the limit to be invariant under all rotations. The strength of the critical field can drift with the scale, but only slowly, and wherever the drift is negligible the two-point function must be a multiple of $1/\abs x^2$. We can show this for spacings between $2^{-n-1}$ and $2^{-n}$ unless $n$ belongs to a set of integers of density zero, and this is what we mean by \emph{most scales}. The limit is the massless free field on $\R^4$ and the free field with $M^2=2$ on $S^4$ (Theorems~\ref{thm:crit} and~\ref{thm:dSconf}). Free fields can be continued to real time explicitly, and in this way we arrive at free quantum fields on Minkowski and on de Sitter space (Theorems~\ref{thm:mink} and~\ref{thm:curved}). There is a similar result in anti-de Sitter space if the lattice is not cut off at the boundary.
+
+\section{Lighter fields in de Sitter space}\label{sec:mlight}
+For $M_b^2<2$ the extra term strengthens the ferromagnet, the comparison goes the wrong way, and we have to return to the reason for triviality itself. Aizenman and Duminil-Copin make the picture of rarely meeting paths precise by means of random currents. They show that if two currents meet at all, they are likely to meet on many different scales. Since on average they meet only a bounded number of times, a meeting must then be improbable. Their proof uses that all points of the lattice are alike, which is not so on the sphere.
+
+Our way around this is to use only scales close to the lattice spacing. There the sphere is flat to a very good approximation, provided that the added mass term is small in lattice units. The rest of the sphere enters only through the far ends of the currents. We average over these ends, and the average varies slowly from point to point. For both steps we need to know that the field has not become too light, and we express this through its \emph{response}, the change of the mean of $\Phi(x)$ when a weak uniform source is switched on. For a free field the response equals $1/M^2$. Our condition, called~\eqref{R} below, is that the response is at most a constant times the variance that its average has at $M_b^2=2$. Under this condition all scaling limits are Gaussian, however the bare coupling and the bare mass vary with $a$, for Ising spins as well as for $\phi^4$ (Theorems~\ref{thm:main} and~\ref{thm:bond}). This is the main result of the paper.
+
+For a given bare mass we can verify~\eqref{R} only close to $M_b^2=2$. But every sufficiently large value of the response is attained for some bare mass (Theorem~\ref{thm:tune}).
+
+\section{Below the conformal mass in anti-de Sitter space}\label{sec:mads}
+A free field in anti-de Sitter space is stable for $M^2\ge-\frac94$, the bound of Breitenlohner and Freedman~\cite{BF}, so there is a window between $-\frac94$ and $-2$ that our comparison does not reach. In this window the mass term strengthens the couplings most of all near the boundary, and one has to know how quickly the critical correlations decay there. We show what kind of decay would suffice for small shifts of the bare mass (Theorem~\ref{thm:BF}), but at a fixed coupling we cannot prove it. For $\phi^4$ we can if the coupling tends to zero with the spacing. If it vanishes faster than $1/\log^2\frac1a$, in a box that grows as $a\to0$, we obtain the free field for all masses in a small interval below $-2$; if it vanishes faster than $a$, and the bare masses are tuned, we reach the whole window, again in a growing box (Theorems~\ref{thm:wall} and~\ref{thm:weakads}).
+
+\section{What remains open}
+The most interesting case is the one that~\eqref{R} excludes: \emph{light fields in de Sitter space}, whose response grows without bound as $a\to0$. Our proof uses the bounded response in an essential way, but the difficulty lies deeper. For a light field the average over the sphere is expected to follow the quartic law of~\cite{SY}, so one expects that the statement that every limit is Gaussian is simply false there. What one should try to prove is that the average is the only part of the field that is not Gaussian, and that the rest is a free field once the average is removed. On the flat torus, at small coupling, Park~\cite{Park} has proved a result of this kind (see also~\cite{SBDR}). On the sphere we do not know how to separate the average from the rest at a fixed coupling, and so we cannot exclude an interaction. If the expected picture is right, only a single mode of the field remembers the coupling. The \emph{symmetry-broken phase} is open for a similar reason: there too the response diverges, because the field can choose between two signs.
+
+In anti-de Sitter space the window between $-\frac94$ and $-2$ is open at fixed coupling, for lack of the decay estimate at the boundary. Nor do we know, at fixed coupling, whether the limit at $M_b^2=-2$, with zero field at the boundary, is the free field one expects. And even where we know that the limits are Gaussian, we usually do not know which Gaussian fields they are, and without this the step to real time cannot be made. More is said in Section~\ref{sec:open}.
+
+\section{Earlier work, and how the results were checked}
+In flat space the critical limit was known at weak coupling, through work of Gaw\eogonek dzki and Kupiainen~\cite{GK} and of Slade and Tomberg~\cite{ST} on the two-point function and of Park~\cite{Park} on the torus. For Ising spins and for $\phi^4$ at arbitrary coupling we know of no earlier proof, but the mechanism is that of Qiu, who treats three dimensions~\cite{Qiu,Qiu2}. In anti-de Sitter space we use an inequality for reflections from~\cite{DCP} and, for weak coupling, a method from~\cite{DCPperc,DCPsaw}. For the curved spaces we searched in December 2026 and found no earlier proof of triviality for $\phi^4_4$; for related work see~\cite{BSS,GT,GT0}.
+
+The arguments in this paper were developed by an AI system and checked by further instances of it. Most of the theorems have also been proved in Lean~4~\cite{Repo}, those of Section~\ref{sec:mlight} with~\eqref{R} as the only assumption; the main exceptions are Theorems~\ref{thm:BF} and~\ref{thm:wall}. The written proofs use published theorems and one preprint~\cite{CJNerr}, on which the Lean proofs do not depend. The supplement begins with a table of all results, and Section~\ref{app:status} says exactly what has been checked.
+
+\clearpage
+\begin{center}{\Large\bfseries Supplement: statements and proofs}\end{center}
+\setcounter{section}{0}
+\makeatletter\renewcommand*\l@section{\@dottedtocline{1}{0em}{2.4em}}\makeatother
+\renewcommand{\thesection}{S\arabic{section}}
+\renewcommand{\theHsection}{S\arabic{section}}
+\tableofcontents
+\addtocontents{toc}{\protect\setcounter{tocdepth}{1}}
+
+\subsection*{All results in one table}
+The models are those of Section~\ref{sec:models}: nearest-neighbour Ising and $\phi^4$ models at the critical coupling of flat space, with bare mass $M_b$; $M$ is the mass of a limit. ``Fixed law'' means that the coupling constants of the single spin do not change with $a$. ``Most scales'' means all spacings $a$ for which $\lfloor\log_2(1/a)\rfloor$ lies outside a set of integers of density zero, which may depend on the model.
 \begin{center}\small\renewcommand{\arraystretch}{1.15}
 \begin{tabular}{>{\raggedright}p{4.7cm}>{\raggedright}p{6.8cm}>{\raggedright\arraybackslash}p{2.9cm}}\toprule
 Case & Result & In Lean\\\midrule
@@ -87,47 +123,7 @@ $\HH^4$, $M_b^2<-2$ & Gaussian for small offsets (Theorem~\ref{thm:BF}) & no; \t
 De Sitter and anti-de Sitter space in real time & free fields, for the limits with $M^2=2$ on $S^4$ and from the whole lattice on $\HH^4$ (Theorem~\ref{thm:curved}) & yes\\\bottomrule
 \end{tabular}
 \end{center}
-Here $\Delta$ is the exponent with which the field decays at the boundary, and $-\frac94$ is the lowest mass$^2$ that is stable in anti-de Sitter space, the Breitenlohner--Freedman bound~\cite{BF}. For bare masses at or above the conformally coupled value the limits are not zero if $M_b$ stays bounded. Apart from the last line, the results on $S^4$ and $\HH^4$ are about Euclidean models.
-
-\section{The idea of the proofs}
-\emph{Heavier fields.} A larger mass weakens the ferromagnet. By a theorem of Camia, Jiang and Newman~\cite{CJN,CJNerr} the connected four-point function, which measures the interaction, then becomes smaller in absolute value. It vanishes in the limit in flat space, so also here.
-
-\emph{Lighter fields on the sphere.} Now the comparison has the wrong sign, and we go back to the reason for triviality. In four dimensions two random walks rarely meet, and if they do, they meet at many places, on many scales. Aizenman and Duminil-Copin turn this into a proof for the random currents that represent the correlations of the spins. They use that all points of the lattice are alike, which fails on the sphere. We use only scales close to the lattice spacing, where a bounded response forces the model to look like the critical flat one. The rest of the sphere enters only through an average over the far ends of the currents, which varies slowly.
-
-\emph{Which free field?} Being Gaussian does not determine the covariance. At the conformally coupled mass it can be found with an idea of Qiu~\cite{Qiu}: the lattice has two families of mirrors, along the axes and along the diagonals, and both together are only compatible with a rotation-invariant limit. On most scales the strength of the field also varies so slowly that the limit must be $1/\abs x^2$. A free field can then be continued to real time explicitly.
-
-\emph{Anti-de Sitter space below $-2$.} There the mass term strengthens the ferromagnet, most of all near the boundary, and one has to know how fast the critical correlations decay at a wall. This is the bound (BD). We prove it only for couplings that vanish faster than $1/\log^2\frac1a$ in a growing box, with a method that Duminil-Copin and Panis used in higher dimensions~\cite{DCPperc,DCPsaw}.
-
-\section{What is assumed, and how it was checked}
-\begin{itemize}\setlength\itemsep{1pt}\setlength\parsep{0pt}
-\item \emph{Condition~\eqref{R}} says that the response of the field to a uniform source is at most a fixed multiple of the variance at the critical point. For a free field the response is $1/M^2$, so~\eqref{R} excludes fields that become light. We prove it only close to the conformally coupled bare mass. But every large enough value of the response is reached by tuning the mass (Theorem~\ref{thm:tune}).
-\item \emph{The bound (BD)} is open at fixed coupling. Only Theorem~\ref{thm:BF} assumes it.
-\item \emph{Published theorems.} The written proofs rest on results from the literature. One of them, the corrected proof of~\cite{CJN}, is so far a preprint~\cite{CJNerr}. The Lean proofs do not depend on it.
-\item \emph{Checks.} The arguments were developed and cross-checked by an AI system. The files in Lean are public~\cite{Repo}, and Section~\ref{app:status} says exactly what they contain. No human expert has read the paper or the files.
-\end{itemize}
-
-\section{What is new}
-The flat theorem is that of~\cite{ADC}. The flat critical limit was known at weak coupling: the decay $c/\abs x^2$ goes back to Gaw\eogonek dzki and Kupiainen~\cite{GK} and is proved for any number of components by Slade and Tomberg~\cite{ST}, and Park~\cite{Park} proves convergence to the massless free field on the torus, after the average is removed. For Ising spins, and for $\phi^4$ at arbitrary coupling, we know of no earlier proof. The mechanism is Qiu's, who proves rotation invariance in three dimensions~\cite{Qiu,Qiu2}. The reflection inequality used for $\HH^4$ is contained in~\cite{DCP}.
-
-For the curved spaces we searched on 23 and 24 December 2026 and found no earlier proof of triviality for $\phi^4_4$. (On $\HH^4$ there is perturbation theory, for example~\cite{BSS}, and a different kind of triviality, for boundary fields~\cite{GT,GT0}.) The results for heavier fields are short consequences of~\cite{ADC} and~\cite{CJN,CJNerr}. The main new proof is the one for lighter fields on the sphere.
-
-\section{What is open}
-Interactions in de Sitter space are \emph{not} excluded in general. Open are (see Section~\ref{sec:open}):
-\begin{itemize}\setlength\itemsep{1pt}\setlength\parsep{0pt}
-\item \emph{Light fields in de Sitter space,} where the response diverges. There the average of the field is expected to have a quartic and not a Gaussian law~\cite{SY}. Park~\cite{Park} proves such a law on the critical torus at small coupling, and Sahu et al.~\cite{SBDR} study it by other means. This alone would not be an interaction at short distances.
-\item \emph{The symmetry-broken phase} in both curved spaces, and \emph{real time} at other masses.
-\item \emph{Anti-de Sitter space at fixed coupling:} masses between $-\frac94$ and $-2$, the second boundary condition for a single field, and whether the limit at $M_b^2=-2$ is the free field with $\Delta=2$.
-\item \emph{Which free field} appears at other masses (fixed coupling) and on exceptional scales.
-\end{itemize}
-
-\clearpage
-\begin{center}{\Large\bfseries Supplement: statements and proofs}\end{center}
-\setcounter{section}{0}
-\makeatletter\renewcommand*\l@section{\@dottedtocline{1}{0em}{2.4em}}\makeatother
-\renewcommand{\thesection}{S\arabic{section}}
-\renewcommand{\theHsection}{S\arabic{section}}
-\tableofcontents
-\addtocontents{toc}{\protect\setcounter{tocdepth}{1}}
+Here $\Delta$ is the exponent with which the field decays at the boundary, and $-\frac94$ is the Breitenlohner--Freedman bound~\cite{BF}. For bare masses at or above the conformally coupled value the limits are not zero if $M_b$ stays bounded. Apart from the last line, the results on $S^4$ and $\HH^4$ are about Euclidean models.
 
 \part{Common setup and flat space}\label{part:flat}
 
@@ -1658,7 +1654,7 @@ For couplings that vanish fast enough, Theorems~\ref{thm:weakads} and~\ref{thm:w
 Theorem~\ref{thm:curved} covers only $M^2=2$ in de Sitter space, and $M^2=-2$ in anti-de Sitter space for the whole-lattice model. For all other masses, for the half-space model with zero field at the boundary, for couplings below $J_c$, and on the scales in $\cE$ the step to real time is open. There even the symmetry that it needs is not shown for the Euclidean limit.
 
 \section{Status, checks and what has been verified in Lean}\label{app:status}
-The arguments were developed by an AI system in working notes and earlier drafts. Further instances of the system, which had not written them, read them step by step, and one of them read this text and compared it with its sources. They found gaps, among them a missing hypothesis in one statement of a working note; these are repaired here, and they know of no remaining error in the theorems. No human expert has read any version.
+The arguments were developed by an AI system in working notes and earlier drafts. Further instances of the system, which had not written them, read them step by step, and one of them read this text and compared it with its sources. They found gaps, among them a missing hypothesis in one statement of a working note; these are repaired here, and they know of no remaining error in the theorems.
 
 The Lean files are public~\cite{Repo}; this section describes commit
 \begin{center}\small\nolinkurl{56481fc57d318d86bf69e2bbccff72cf5d0f7b1e}.\end{center}

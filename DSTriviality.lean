@@ -307,3 +307,15 @@ public import DSTriviality.MassPath
 public import DSTriviality.MassCont
 public import DSTriviality.StatementMass
 public import DSTriviality.BridgeMass
+public import DSTriviality.Wick4
+public import DSTriviality.HalfFold
+public import DSTriviality.HalfBox
+public import DSTriviality.HalfStep
+public import DSTriviality.BoxGrow
+public import DSTriviality.BoxFirst
+public import DSTriviality.BoxSuper
+public import DSTriviality.RCrit
+public import DSTriviality.StatementFree
+public import DSTriviality.BridgeFree
+public import DSTriviality.StatementSphereR
+public import DSTriviality.BridgeSphereR

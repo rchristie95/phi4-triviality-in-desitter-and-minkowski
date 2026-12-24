@@ -55,6 +55,9 @@ lemma low_from {ρ : Measure ℝ} (hρ : Spin.Law ρ) (hL : GS.LiebLaw ρ) (fin 
     _ = cSl * (81 * (J * GJ ρ J 0)) * (r : ℝ) ^ 2 := by ring
     _ ≤ _ := by gcongr
 
+lemma low_sl {ρ : Measure ℝ} (hρ : Spin.Law ρ) (hL : GS.LiebLaw ρ) (fin : ∀ J x, SS ρ J x ≠ ∞) (bd : BddAbove (Sub ρ)) :
+    ∃ C : ℝ, Low (GJ ρ (Jc ρ)) (Jc ρ) cSl C := ⟨_, low_from hρ hL fin bd le_rfl le_rfl⟩
+
 lemma low_of {ρ : Measure ℝ} (hρ : Spin.Law ρ) (hL : GS.LiebLaw ρ) (fin : ∀ J x, SS ρ J x ≠ ∞) (bd : BddAbove (Sub ρ)) :
     ∃ c C : ℝ, 1 ≤ c ∧ ∀ J : ℝ≥0, J ≤ Jc ρ → Low (GJ ρ J) J c C :=
   ⟨cSl, _, one_cSl, fun _ hJ => low_from hρ hL fin bd le_rfl hJ⟩

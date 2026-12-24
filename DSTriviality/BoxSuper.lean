@@ -2,6 +2,7 @@ module
 
 public import DSTriviality.BoxFirst
 public import DSTriviality.BridgeAdS2
+public import DSTriviality.UnifFacts
 
 /-!
 # Free boxes above the critical coupling
@@ -77,14 +78,14 @@ lemma Xc_zb (hρ : Law ρ) (J : ℝ≥0) (r : ℕ) : Xc ρ J (2 * r + 1) * ((2 *
   simp only [prod_const, card_univ, Fintype.card_fin]
   rw [div_mul_cancel₀ _ (by positivity)]
 
-/-- **The first scale.** -/
-theorem first_scale (hρ : Law ρ) (hL : LiebLaw ρ) (hD : DCPLaw ρ) (hR : ReflLaw ρ) (fin : ∀ J x, SS ρ J x ≠ ∞) (bd : BddAbove (Sub ρ)) (A : ℝ) :
-    ∃ m : ℕ, 1 ≤ m ∧ A * m ≤ Xc ρ (Jc ρ) m := by
-  obtain ⟨c, C, c1, low⟩ := FlatTriviality.low_of hρ hL fin bd
-  have H : Low (fun x => (SS ρ (Jc ρ) x).toReal) (Jc ρ) c C := low _ le_rfl
-  obtain ⟨C₁, _, _, _, _, _, _, hC, -, -, -, F⟩ := facts_crit hρ hL fin bd
-  obtain ⟨c₀, c0, ll⟩ := low_log hρ hL hD fin bd hC.le F.C1
-  have J0 : (0 : ℝ) < Jc ρ := by exact_mod_cast Jc_pos hρ hL fin bd
+/-- **The first scale**, common to all laws, in units of `1/J_c`. -/
+theorem first_unif (A : ℝ) : ∃ m : ℕ, 1 ≤ m ∧ ∀ {ρ : Measure ℝ}, Law ρ → LiebLaw ρ → DCPLaw ρ → ReflLaw ρ → (∀ J x, SS ρ J x ≠ ∞) → BddAbove (Sub ρ) → A * m ≤ Jc ρ * Xc ρ (Jc ρ) m := by
+  obtain ⟨C₁, _, _, _, _, _, _, hC, -, -, -, F⟩ := facts_unif
+  obtain ⟨N₀, hN₀⟩ := exists_nat_gt (32 * (4 + 64 * C₁))
+  set c₀ : ℝ := 1 / (768 * (4 + 64 * C₁)) with hc₀
+  have c0 : 0 < c₀ := by positivity
+  set c := cSl with hc
+  have c1 : 1 ≤ c := FlatTriviality.one_cSl
   obtain ⟨M', hM'⟩ := exists_nat_gt (5 ^ 8 * (36 * c))
   set M := M' + 8 with hMd
   have M1 : (1 : ℝ) ≤ M := by exact_mod_cast (by omega : 1 ≤ M)
@@ -94,48 +95,81 @@ theorem first_scale (hρ : Law ρ) (hL : LiebLaw ρ) (hD : DCPLaw ρ) (hR : Refl
   set B := |A| * 243 * (M : ℝ) ^ 5 with hB
   have B0 : 0 ≤ B := by positivity
   -- the logarithm
-  have lg : ∀ᶠ R : ℕ in atTop, 4 * B * Jc ρ * (1 + Real.log R) ≤ c₀ * R := by
-    have t : Tendsto (fun R : ℕ => (4 * B * Jc ρ * (1 + Real.log R)) / R) atTop (𝓝 0) := by
+  have lg : ∀ᶠ R : ℕ in atTop, 4 * B * (1 + Real.log R) ≤ c₀ * R := by
+    have t : Tendsto (fun R : ℕ => (4 * B * (1 + Real.log R)) / R) atTop (𝓝 0) := by
       have a := (Real.isLittleO_log_id_atTop.tendsto_div_nhds_zero).comp (tendsto_natCast_atTop_atTop (R := ℝ))
       have b := tendsto_const_div_atTop_nhds_zero_nat (1 : ℝ)
-      have := (b.add a).const_mul (4 * B * Jc ρ)
+      have := (b.add a).const_mul (4 * B)
       simp only [add_zero, mul_zero] at this
       refine this.congr fun R => ?_
       simp only [Function.comp_apply, id]; ring
     filter_upwards [t.eventually_le_const c0, eventually_ge_atTop 1] with R h R1
     rwa [div_le_iff₀ (by exact_mod_cast R1)] at h
-  obtain ⟨R, h1, h2, R1⟩ := (ll.and (lg.and (eventually_ge_atTop 1))).exists
+  obtain ⟨R, h2, hR1⟩ := (lg.and (eventually_ge_atTop (N₀ + 1))).exists
+  have R1 : 1 ≤ R := by omega
   have R0 : (0 : ℝ) < R := by exact_mod_cast R1
   set m := 4 * R with hm
   have m1 : 1 ≤ m := by omega
   have m0 : (0 : ℝ) < m := by exact_mod_cast m1
+  refine ⟨2 * (M * m) + 1, by omega, fun {ρ} hρ hL hD hR fin bd => ?_⟩
+  have J0 : (0 : ℝ) < Jc ρ := by exact_mod_cast Jc_pos hρ hL fin bd
+  obtain ⟨C, H'⟩ := FlatTriviality.low_sl hρ hL fin bd
+  have H : Low (fun x => (SS ρ (Jc ρ) x).toReal) (Jc ρ) c C := H'
+  have h1 := low_log' hρ hL hD fin bd hC.le (F hρ hL fin bd).C1 hN₀ hR1
   set χ := chiB (fun x => (SS ρ (Jc ρ) x).toReal) m with hχ
-  have g : B * m ≤ χ := by
+  have g : B * m ≤ Jc ρ * χ := by
     have L0 : 0 ≤ Real.log R := Real.log_natCast_nonneg R
     rw [div_le_iff₀ (by positivity)] at h1
-    have : (1 + Real.log R) * (Jc ρ * (B * m)) ≤ (1 + Real.log R) * (Jc ρ * χ) := by
+    have : (1 + Real.log R) * (B * m) ≤ (1 + Real.log R) * (Jc ρ * χ) := by
       have q := mul_le_mul_of_nonneg_right h2 R0.le
-      calc _ = 4 * B * Jc ρ * (1 + Real.log R) * R := by rw [hm]; push_cast; ring
+      calc _ = 4 * B * (1 + Real.log R) * R := by rw [hm]; push_cast; ring
         _ ≤ c₀ * R * R := q
         _ = c₀ * (R : ℝ) ^ 2 := by ring
         _ ≤ _ := h1
         _ = _ := by ring
-    exact le_of_mul_le_mul_left (le_of_mul_le_mul_left this (by positivity)) J0
+    exact le_of_mul_le_mul_left this (by positivity)
   have k := crit_box hρ hR fin c1 H (M := M) (m := m) (by omega) hM m1
   rw [← Xc_zb hρ] at k
-  refine ⟨2 * (M * m) + 1, by omega, ?_⟩
   set N := 2 * (M * m) + 1 with hN
   have N0 : (0 : ℝ) < N := by rw [hN]; positivity
   have Mm : (1 : ℝ) ≤ M * m := by nlinarith [(by exact_mod_cast m1 : (1 : ℝ) ≤ m)]
   have N3 : (N : ℝ) ≤ 3 * (M * m) := by rw [hN]; push_cast; linarith
-  have : A * N * (N : ℝ) ^ 4 ≤ Xc ρ (Jc ρ) N * (N : ℝ) ^ 4 := by
-    refine le_trans ?_ k
+  have : A * N * (N : ℝ) ^ 4 ≤ Jc ρ * Xc ρ (Jc ρ) N * (N : ℝ) ^ 4 := by
+    rw [mul_assoc (Jc ρ : ℝ)]
+    refine le_trans ?_ (mul_le_mul_of_nonneg_left k J0.le)
     calc A * N * (N : ℝ) ^ 4 ≤ |A| * (N : ℝ) ^ 5 := by rw [show A * N * (N : ℝ) ^ 4 = A * (N : ℝ) ^ 5 by ring]; exact mul_le_mul_of_nonneg_right (le_abs_self A) (by positivity)
       _ ≤ |A| * (3 * (M * m)) ^ 5 := by gcongr
       _ = (m : ℝ) ^ 4 * (B * m) := by rw [hB]; ring
-      _ ≤ (m : ℝ) ^ 4 * χ := by gcongr
-      _ ≤ _ := by nlinarith [mul_nonneg (by positivity : 0 ≤ (m : ℝ) ^ 4) (H.chi0 m)]
+      _ ≤ (m : ℝ) ^ 4 * (Jc ρ * χ) := by gcongr
+      _ = Jc ρ * ((m : ℝ) ^ 4 * χ) := by ring
+      _ ≤ _ := mul_le_mul_of_nonneg_left (by nlinarith [mul_nonneg (by positivity : 0 ≤ (m : ℝ) ^ 4) (H.chi0 m)]) J0.le
   exact le_of_mul_le_mul_right this (by positivity)
+
+/-- **The first scale** for one law. -/
+theorem first_scale (hρ : Law ρ) (hL : LiebLaw ρ) (hD : DCPLaw ρ) (hR : ReflLaw ρ) (fin : ∀ J x, SS ρ J x ≠ ∞) (bd : BddAbove (Sub ρ)) (A : ℝ) :
+    ∃ m : ℕ, 1 ≤ m ∧ A * m ≤ Xc ρ (Jc ρ) m := by
+  have J0 : (0 : ℝ) < Jc ρ := by exact_mod_cast Jc_pos hρ hL fin bd
+  obtain ⟨m, m1, h⟩ := first_unif (Jc ρ * A)
+  exact ⟨m, m1, le_of_mul_le_mul_left ((mul_assoc _ _ _).symm.trans_le (h hρ hL hD hR fin bd)) J0⟩
+
+/-- **Free boxes above the critical coupling, with one scale for all laws**: at the coupling `J_c (1 + ε)`, `J_c ⟨(∑ φ)²⟩ ≥ K r⁶` for the box of radius `r ≥ r₀(ε, K)`. -/
+theorem free_unif {ε : ℝ≥0} (ε0 : 0 < ε) (K : ℝ) : ∃ r₀ : ℕ, ∀ {ρ : Measure ℝ}, Law ρ → LiebLaw ρ → DCPLaw ρ → ReflLaw ρ → WickLaw ρ → (∀ J x, SS ρ J x ≠ ∞) → BddAbove (Sub ρ) →
+    ∀ r : ℕ, r₀ ≤ r → K * (r : ℝ) ^ 6 ≤ Jc ρ * SM ρ (Jc ρ + Jc ρ * ε) (zb r) := by
+  have e0 : (0 : ℝ) < ε := by exact_mod_cast ε0
+  obtain ⟨m, m1, h⟩ := first_unif (512 / ε)
+  have m0 : (0 : ℝ) < m := by exact_mod_cast m1
+  obtain ⟨k₀, hk⟩ := pow_unbounded_of_one_lt (64 * |K| * m ^ 2 / (512 / ε * m)) (by norm_num : (1 : ℝ) < 5 / 4)
+  rw [div_lt_iff₀ (by positivity)] at hk
+  refine ⟨2 ^ k₀ * m, fun {ρ} hρ hL hD hR hw fin bd r hr => ?_⟩
+  have J1 := Jc_pos hρ hL fin bd
+  have J0 : (0 : ℝ) < Jc ρ := by exact_mod_cast J1
+  have b := box_super' hρ hw (J := Jc ρ) (δ := Jc ρ * ε) (by positivity) m1 (X := 512 / ε * m / Jc ρ) (by rw [div_le_iff₀' J0]; exact h hρ hL hD hR fin bd)
+    (by push_cast; exact le_of_eq (by field_simp)) (K := K / Jc ρ) (k₀ := k₀) (by
+      rw [abs_div, abs_of_pos J0, ← mul_div_assoc, div_mul_eq_mul_div, ← mul_div_assoc]
+      exact div_le_div_of_nonneg_right hk.le J0.le) hr
+  have := mul_le_mul_of_nonneg_left b J0.le
+  refine le_trans (le_of_eq ?_) this
+  field_simp
 
 /-- **Free boxes above the critical coupling.** -/
 theorem free_super (hρ : Law ρ) (hL : LiebLaw ρ) (hD : DCPLaw ρ) (hR : ReflLaw ρ) (hw : WickLaw ρ) (fin : ∀ J x, SS ρ J x ≠ ∞) (bd : BddAbove (Sub ρ)) {J : ℝ≥0} (hJ : Jc ρ < J) (K : ℝ) :

@@ -319,3 +319,13 @@ public import DSTriviality.StatementFree
 public import DSTriviality.BridgeFree
 public import DSTriviality.StatementSphereR
 public import DSTriviality.BridgeSphereR
+public import DSTriviality.StatementSphereR2
+public import DSTriviality.BridgeSphereR2
+public import DSTriviality.UnifTa
+public import DSTriviality.TileA
+public import DSTriviality.TileB
+public import DSTriviality.NearIsing
+public import DSTriviality.UnifCrit
+public import DSTriviality.UnifAll
+public import DSTriviality.StatementSphereR3
+public import DSTriviality.BridgeSphereR3

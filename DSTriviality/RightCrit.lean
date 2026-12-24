@@ -210,7 +210,7 @@ variable {ρ : Measure ℝ} {J : ℝ≥0}
 /-- **Continuity from the right.** -/
 theorem right_cont (hρ : Law ρ) (h4 : Four ρ) (fin : ∀ x, SS ρ J x ≠ ∞) {q : ℝ} (q0 : 0 < q) {Q : Z4 → Z4 → ℝ} (Q0 : ∀ x y, 0 ≤ Q x y) (Qs : ∀ x y, Q x y = Q y x)
     {T : ∀ n : ℕ, Matrix (To (n + 3)) (To (n + 3)) ℝ} (H : ∀ n, Hom (mJ (tJ J)) (T n) 0 q 0)
-    (QT : ∀ (n r : ℕ) (hn : 2 * r + 1 < n + 3) (x y : (zb r : Finset Z4)), T n (bxe hn x) (bxe hn y) = Q x y)
+    {w : ℕ} (QT : ∀ (n r : ℕ) (hn : 2 * r + 1 < n + 3), 2 * r + w < n + 3 → ∀ (x y : (zb r : Finset Z4)), T n (bxe hn x) (bxe hn y) = Q x y)
     (hm : ∀ m, 0 < m → ∃ h, 0 < h ∧ ∃ᶠ n in atTop, mg ρ (mJ (tJ J)) (T n) 0 0 h < m) (v : Z4) :
     Tendsto (fun t : ℝ => (gInf ρ (fun x y => fl J x y + t * Q x y) v 0).toReal) (𝓝[≥] 0) (𝓝 (SS ρ J v).toReal) := by
   have K0 : ∀ t : ℝ, 0 ≤ t → ∀ x y, 0 ≤ fl J x y + t * Q x y := fun t t0 x y => add_nonneg (fl_nonneg x y) (mul_nonneg t0 (Q0 x y))
@@ -238,14 +238,15 @@ theorem right_cont (hρ : Law ρ) (h4 : Four ρ) (fin : ∀ x, SS ρ J x ≠ ∞
     have vB : v ∈ zb r := mem_zb.2 (le_sup (mem_insert_self _ _))
     have oB : (0 : Z4) ∈ zb r := mem_zb.2 (by rw [nrm_zero]; exact Nat.zero_le _)
     refine (Spin.gV_mono hρ (K0 t t0) VB v 0).trans ?_
-    obtain ⟨n, hn1, hn2⟩ := (fr.and_eventually (eventually_ge_atTop (2 * r))).exists
+    obtain ⟨n, hn1, hn2⟩ := (fr.and_eventually (eventually_ge_atTop (2 * r + w))).exists
     have hn : 2 * r + 1 < n + 3 := by omega
+    have hw : 2 * r + w < n + 3 := by omega
     let K : Matrix (zb r : Finset Z4) (zb r : Finset Z4) ℝ := fun x y => fl J x y
     let Q' : Matrix (zb r : Finset Z4) (zb r : Finset Z4) ℝ := fun x y => Q x y
     have mb : ∀ s ∈ Set.Icc 0 t, ∀ x, mn (st ρ (K + s • Q') fun _ => h) x ≤ 4 * μ := fun s hs x => by
       have e : (K + s • Q') = fun x y => Ks (mJ (tJ J)) (T n) (-s) (bxe hn x) (bxe hn y) := by
         ext x y
-        simp only [Ks, Matrix.add_apply, Matrix.smul_apply, neg_neg, QT n r hn, fl_box]
+        simp only [Ks, Matrix.add_apply, Matrix.smul_apply, neg_neg, QT n r hn hw, fl_box]
         rfl
       rw [e]
       refine (mn_embed hρ (bxe hn) (K := Ks (mJ (tJ J)) (T n) (-s)) (fun a b => ?_) h0.le x).trans ?_
@@ -264,7 +265,7 @@ theorem right_cont (hρ : Law ρ) (h4 : Four ρ) (fin : ∀ x, SS ρ J x ≠ ∞
       rw [g1]; linarith
     · have := (H n).row (bxe hn x)
       refine le_trans ?_ this
-      have e : ∑ y, Q' x y = ∑ y, T n (bxe hn x) (bxe hn y) := sum_congr rfl fun y _ => (QT n r hn x y).symm
+      have e : ∑ y, Q' x y = ∑ y, T n (bxe hn x) (bxe hn y) := sum_congr rfl fun y _ => (QT n r hn hw x y).symm
       rw [e, ← sum_map univ (bxe hn) fun y => T n (bxe hn x) y]
       exact sum_le_univ_sum_of_nonneg fun y => (H n).Q0 _ _
   have low : ∀ t : ℝ, 0 ≤ t → SS ρ J v ≤ gInf ρ (fun x y => fl J x y + t * Q x y) v 0 := fun t t0 =>
@@ -297,7 +298,7 @@ lemma zA_box (n r : ℕ) (hn : 2 * r + 1 < n + 3) (x y : (zb r : Finset Z4)) : m
 theorem right_J (hρ : Law ρ) (h4 : Four ρ) (fin : ∀ x, SS ρ J x ≠ ∞) (hm : ∀ m, 0 < m → ∃ h, 0 < h ∧ ∃ᶠ n : ℕ in atTop, mg ρ (mJ (tJ (n := n + 3) J)) (mJ tA) 0 0 h < m) (v : Z4) :
     Tendsto (fun J' : ℝ≥0 => (SS ρ J' v).toReal) (𝓝[≥] J) (𝓝 (SS ρ J v).toReal) := by
   have c := right_cont hρ h4 fin (q := 8) (by norm_num) (Q := zA) (fun x y => by unfold zA; split_ifs <;> norm_num) (fun x y => by unfold zA; rw [Spin.nn_symm])
-    (T := fun n => mJ tA) (fun n => hom_adj J J.2) (fun n r hn x y => zA_box n r hn x y) hm v
+    (T := fun n => mJ tA) (fun n => hom_adj J J.2) (w := 0) (fun n r hn _ x y => zA_box n r hn x y) hm v
   have u : Tendsto (fun J' : ℝ≥0 => (J' : ℝ) - J) (𝓝[≥] J) (𝓝[≥] 0) := by
     refine tendsto_nhdsWithin_iff.2 ⟨?_, ?_⟩
     · have := (NNReal.continuous_coe.tendsto J).sub_const (J : ℝ)
@@ -332,7 +333,7 @@ theorem phi_mass {l : ℝ} (hl : 0 < l) (mu : ℝ) : Phi4.MassCont l mu (Jc (nph
   classical
   set J := Jc (nphi l mu)
   have c := right_cont (nphi_law hl) (four_nphi hl mu) (fin_phi hl mu J) (q := 1) one_pos (Q := fun x y => if x = y then 1 else 0) (fun x y => by split_ifs <;> norm_num) (fun x y => by simp only [eq_comm])
-    (T := fun n => 1) (fun n => hom_one J 0) (fun n r hn x y => by rw [Matrix.one_apply]; simp only [EmbeddingLike.apply_eq_iff_eq, Subtype.ext_iff]) (fun m m0 => phi_mag hl mu m0) v
+    (T := fun n => 1) (fun n => hom_one J 0) (w := 0) (fun n r hn _ x y => by rw [Matrix.one_apply]; simp only [EmbeddingLike.apply_eq_iff_eq, Subtype.ext_iff]) (fun m m0 => phi_mag hl mu m0) v
   have u : Tendsto (fun m : ℝ => mu - m) (𝓝[≤] mu) (𝓝[≥] 0) := by
     refine tendsto_nhdsWithin_iff.2 ⟨?_, ?_⟩
     · have := (tendsto_id (x := 𝓝 mu)).const_sub mu

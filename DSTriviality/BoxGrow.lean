@@ -154,23 +154,20 @@ theorem cube_grow (hρ : Law ρ) (hw : WickLaw ρ) {δ : ℝ≥0} (δ0 : 0 < δ)
 lemma Xc_mono (hρ : Law ρ) {J J' : ℝ≥0} (h : J ≤ J') (m : ℕ) : Xc ρ J m ≤ Xc ρ J' m := by
   unfold Xc dn; exact div_le_div_of_nonneg_right (SM_mono hρ h (subset_refl _)) (by positivity)
 
-/-- **Growth faster than the sixth power** for the box of radius `r`. -/
-theorem box_super (hρ : Law ρ) (hw : WickLaw ρ) {δ : ℝ≥0} (δ0 : 0 < δ) {m : ℕ} (hm : 1 ≤ m) (big : 512 * m ≤ Xc ρ J m * δ) (K : ℝ) :
-    ∀ᶠ r : ℕ in atTop, K * (r : ℝ) ^ 6 ≤ SM ρ (J + δ) (zb r) := by
+/-- **Growth faster than the sixth power** for the box of radius `r`, with an explicit scale. -/
+theorem box_super' (hρ : Law ρ) (hw : WickLaw ρ) {δ : ℝ≥0} (δ0 : 0 < δ) {m : ℕ} (hm : 1 ≤ m) {X : ℝ} (hX : X ≤ Xc ρ J m) (big : 512 * m ≤ X * δ) {K : ℝ} {k₀ : ℕ}
+    (hk : 64 * |K| * m ^ 2 ≤ (5 / 4) ^ k₀ * X) {r : ℕ} (hr : 2 ^ k₀ * m ≤ r) : K * (r : ℝ) ^ 6 ≤ SM ρ (J + δ) (zb r) := by
   have δ0' : (0 : ℝ) < δ := by exact_mod_cast δ0
   have m0 : (0 : ℝ) < m := by exact_mod_cast hm
-  set X := Xc ρ J m with hX
   have X0 : 0 < X := by
     by_contra q; push Not at q
     nlinarith [mul_nonneg_of_nonpos_of_nonpos q (neg_nonpos.2 δ0'.le)]
   have g : ∀ k, 5 ^ k * X ≤ Xc ρ (J + δ) (2 ^ k * m) := fun k => by
-    obtain ⟨J', e, h⟩ := cube_grow hρ hw δ0 hm X0 le_rfl big k
+    obtain ⟨J', e, h⟩ := cube_grow hρ hw δ0 hm X0 hX big k
     refine h.trans (Xc_mono hρ (NNReal.coe_le_coe.1 ?_) _)
     rw [e]; push_cast
     have : 0 ≤ (δ : ℝ) * (1 / 2) ^ k := by positivity
     linarith
-  obtain ⟨k₀, hk⟩ := pow_unbounded_of_one_lt (64 * |K| * m ^ 2 / X) (by norm_num : (1 : ℝ) < 5 / 4)
-  filter_upwards [eventually_ge_atTop (2 ^ k₀ * m)] with r hr
   -- the largest cube of the family inside the box
   have r1 : 1 ≤ r := le_trans (Nat.one_le_iff_ne_zero.2 (by positivity)) hr
   have rm : 1 ≤ r / m := (Nat.one_le_div_iff hm).2 (le_trans (Nat.le_mul_of_pos_left _ (by positivity)) hr)
@@ -197,8 +194,7 @@ theorem box_super (hρ : Law ρ) (hw : WickLaw ρ) {δ : ℝ≥0} (δ0 : 0 < δ)
     calc _ ≤ _ := this
       _ = _ := by ring
   have c : (64 * |K| * m ^ 2 : ℝ) ≤ (5 / 4) ^ k * X := by
-    rw [div_lt_iff₀ X0] at hk
-    exact hk.le.trans (mul_le_mul_of_nonneg_right (pow_le_pow_right₀ (by norm_num) k3) X0.le)
+    exact hk.trans (mul_le_mul_of_nonneg_right (pow_le_pow_right₀ (by norm_num) k3) X0.le)
   have d : (4 : ℝ) ^ k * (5 / 4) ^ k = 5 ^ k := by rw [← mul_pow]; norm_num
   have e : (N : ℝ) ^ 2 = 4 ^ k * m ^ 2 := by
     rw [hN]; push_cast; rw [mul_pow, ← pow_mul, mul_comm k 2, pow_mul]; norm_num
@@ -206,5 +202,16 @@ theorem box_super (hρ : Law ρ) (hw : WickLaw ρ) {δ : ℝ≥0} (δ0 : 0 < δ)
     _ = 4 ^ k * (64 * |K| * m ^ 2) * (N : ℝ) ^ 4 := by rw [show (N : ℝ) ^ 6 = N ^ 2 * N ^ 4 by ring, e]; ring
     _ ≤ 4 ^ k * ((5 / 4) ^ k * X) * (N : ℝ) ^ 4 := by gcongr
     _ = _ := by rw [← mul_assoc, d]
+
+/-- **Growth faster than the sixth power** for the box of radius `r`. -/
+theorem box_super (hρ : Law ρ) (hw : WickLaw ρ) {δ : ℝ≥0} (δ0 : 0 < δ) {m : ℕ} (hm : 1 ≤ m) (big : 512 * m ≤ Xc ρ J m * δ) (K : ℝ) :
+    ∀ᶠ r : ℕ in atTop, K * (r : ℝ) ^ 6 ≤ SM ρ (J + δ) (zb r) := by
+  have m0 : (0 : ℝ) < m := by exact_mod_cast hm
+  have X0 : 0 < Xc ρ J m := by
+    by_contra q; push Not at q
+    nlinarith [mul_nonneg_of_nonpos_of_nonpos q (neg_nonpos.2 (NNReal.coe_nonneg δ))]
+  obtain ⟨k₀, hk⟩ := pow_unbounded_of_one_lt (64 * |K| * m ^ 2 / Xc ρ J m) (by norm_num : (1 : ℝ) < 5 / 4)
+  rw [div_lt_iff₀ X0] at hk
+  exact (eventually_ge_atTop (2 ^ k₀ * m)).mono fun r hr => box_super' hρ hw δ0 hm le_rfl big hk.le hr
 
 end DSTriviality.Flat

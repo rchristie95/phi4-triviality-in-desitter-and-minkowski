@@ -233,18 +233,16 @@ end layers
 
 variable {ρ : Measure ℝ}
 
-/-- **The lower bound at the critical coupling**: `J ∑_{‖x‖ ≤ 4R} S(x) ≥ c R² / (1 + log R)`. -/
-theorem low_log (hρ : Law ρ) (hL : LiebLaw ρ) (hD : DCPLaw ρ) (fin : ∀ J x, SS ρ J x ≠ ∞) (bd : BddAbove (Sub ρ)) {C : ℝ} (C0 : 0 ≤ C)
-    (C1 : ∀ v, v ≠ 0 → Jc ρ * (SS ρ (Jc ρ) v).toReal ≤ C / (nrm v : ℝ) ^ 2) :
-    ∃ c > 0, ∀ᶠ R : ℕ in atTop, c * (R : ℝ) ^ 2 / (1 + Real.log R) ≤ Jc ρ * chiB (fun x => (SS ρ (Jc ρ) x).toReal) (4 * R) := by
+/-- **The lower bound at the critical coupling**, with constants that depend on `C` only. -/
+theorem low_log' (hρ : Law ρ) (hL : LiebLaw ρ) (hD : DCPLaw ρ) (fin : ∀ J x, SS ρ J x ≠ ∞) (bd : BddAbove (Sub ρ)) {C : ℝ} (C0 : 0 ≤ C)
+    (C1 : ∀ v, v ≠ 0 → Jc ρ * (SS ρ (Jc ρ) v).toReal ≤ C / (nrm v : ℝ) ^ 2)
+    {N : ℕ} (hN : 32 * (4 + 64 * C) < N) {R : ℕ} (hR : N + 1 ≤ R) :
+    1 / (768 * (4 + 64 * C)) * (R : ℝ) ^ 2 / (1 + Real.log R) ≤ Jc ρ * chiB (fun x => (SS ρ (Jc ρ) x).toReal) (4 * R) := by
   set A := 4 + 64 * C with hA
   have A0 : 0 < A := by positivity
   set G : Z4 → ℝ := fun x => (SS ρ (Jc ρ) x).toReal with hG
   have nn : ∀ x, 0 ≤ G x := fun x => ENNReal.toReal_nonneg
   have mo : ∀ x y : Z4, (∀ i, |x i| ≤ |y i|) → G y ≤ G x := fun x y h => ENNReal.toReal_mono (fin _ _) (S_mono hρ x y h)
-  refine ⟨1 / (768 * A), by positivity, ?_⟩
-  obtain ⟨N, hN⟩ := exists_nat_gt (32 * A)
-  filter_upwards [eventually_ge_atTop (N + 1)] with R hR
   have R1 : 1 ≤ R := by omega
   have R0 : (0 : ℝ) < R := by exact_mod_cast R1
   have RN : 32 * A ≤ R := hN.le.trans (by exact_mod_cast (by omega : N ≤ R))
@@ -274,5 +272,12 @@ theorem low_log (hρ : Law ρ) (hL : LiebLaw ρ) (hD : DCPLaw ρ) (fin : ∀ J x
   rw [g, le_div_iff₀ R0] at f
   rw [one_div, inv_mul_le_iff₀ (by positivity)]
   nlinarith
+
+/-- **The lower bound at the critical coupling**: `J ∑_{‖x‖ ≤ 4R} S(x) ≥ c R² / (1 + log R)`. -/
+theorem low_log (hρ : Law ρ) (hL : LiebLaw ρ) (hD : DCPLaw ρ) (fin : ∀ J x, SS ρ J x ≠ ∞) (bd : BddAbove (Sub ρ)) {C : ℝ} (C0 : 0 ≤ C)
+    (C1 : ∀ v, v ≠ 0 → Jc ρ * (SS ρ (Jc ρ) v).toReal ≤ C / (nrm v : ℝ) ^ 2) :
+    ∃ c > 0, ∀ᶠ R : ℕ in atTop, c * (R : ℝ) ^ 2 / (1 + Real.log R) ≤ Jc ρ * chiB (fun x => (SS ρ (Jc ρ) x).toReal) (4 * R) := by
+  obtain ⟨N, hN⟩ := exists_nat_gt (32 * (4 + 64 * C))
+  exact ⟨1 / (768 * (4 + 64 * C)), by positivity, (eventually_ge_atTop (N + 1)).mono fun R hR => low_log' hρ hL hD fin bd C0 C1 hN hR⟩
 
 end DSTriviality.Flat

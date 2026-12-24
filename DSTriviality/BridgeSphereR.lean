@@ -41,6 +41,47 @@ lemma ball_low {h : C(S4, ℝ)} (h0 : ∀ p, 0 ≤ h p) (hp : ∃ p, h p ≠ 0) 
   refine lt_of_le_of_lt ((dist_pi_le_iff (half_pos r0).le).2 fun i => ?_) (half_lt_self r0)
   rw [Real.dist_eq]; exact hx i
 
+/-- (R) for the Ising model on the sphere, from the bound for the response in the plain states. -/
+lemma isingR_of {a t Sig : ℝ} (a0 : 0 < a) (h1 : a ≤ 1) (t0 : 0 ≤ t) {μ σ : ProbabilityMeasure (Site → ℝ)} {μ' σ' : ProbabilityMeasure Conf} (s : IsState (Jc (Spin.ising 1)) 0 1 μ')
+    (e : (μ : Measure (Site → ℝ)) = (μ' : Measure Conf).map inc) (s' : IsState (Jc (Spin.ising 1)) t a σ') (e' : (σ : Measure (Site → ℝ)) = (σ' : Measure Conf).map inc)
+    (hR : ∀ x, respS (Jc (Spin.ising 1)) a σ x ≤ Sig * unitS (Jc (Spin.ising 1)) a μ) : IsingR Sig.toNNReal a t := by
+  set J := Jc (Spin.ising 1)
+  have J0 : 0 < J := Jc_pos (Spin.ising_law 1) lieb_ising fin_ising bdd_ising
+  have u : unitS J a μ = Sr J 0 a := by
+    unfold unitS
+    rw [e, inc_emb.measurableEmbedding.integral_map, S4.ising_S a0 h1 le_rfl (is_state a s), S4.sq_unit]
+  have bd : ∀ x y, isG J t a x y ≤ ENNReal.ofReal 1 := fun x y => by simpa using isG_le_one t0 x y
+  have eS : SP J (isG J 0 1) a = ENNReal.ofReal (Sr J 0 a) := by
+    rw [← isG_zero a]; exact (ENNReal.ofReal_toReal (SP_fin a0 h1 le_rfl)).symm
+  refine ⟨a0, t0, fun x => ?_⟩
+  rw [eS]
+  refine R_of a0 h1 bd (S_pos a0 h1 le_rfl J0).le (r := respS J a σ) (fun x => ?_) (fun x => u ▸ hR x) x
+  unfold respS
+  rw [cf_Om, resp_int a0 h1 zero_le_one bd (fun x y => ?_) x]
+  rw [e']
+  exact ⟨(inc_emb.measurableEmbedding.integrable_map_iff).2 (show Integrable (fun s : Conf => (s x : ℝ) * s y) (σ' : Measure Conf) from cont_int _ (by fun_prop) _), by
+    rw [inc_emb.measurableEmbedding.integral_map]; exact state_two t0 s' x y⟩
+
+/-- (R) for the `φ⁴` models on the sphere, from the bound for the response. -/
+lemma phiR_of {l m a Sig : ℝ} {t : ℝ × ℝ} (hl : 0 < l) (a0 : 0 < a) (h1 : a ≤ 1) (d0 : 0 ≤ t) {μ σ : ProbabilityMeasure (Site → ℝ)}
+    (s : Phi4.IsState l m (Jc (GS.nphi l m)) 0 1 μ) (s' : Phi4.IsState l m (Jc (GS.nphi l m)) t a σ)
+    (hR : ∀ x, respS (Jc (GS.nphi l m)) a σ x ≤ Sig * unitS (Jc (GS.nphi l m)) a μ) : PhiR Sig.toNNReal l m a t := by
+  set J := Jc (GS.nphi l m)
+  have J0 : 0 < J := Jc_pos (GS.nphi_law hl) (lieb_phi hl _) (fin_phi hl _) (bdd_phi hl _)
+  have u : unitS J a μ = Phi4.Sr l m J 0 a := by
+    unfold unitS
+    rw [S4.phi_S hl m a0 h1 le_rfl (ph_state a s), S4.sq_unit]
+  have bd := Phi4.phG_le (mu := m) (J := J) (a := a) hl d0
+  have eS : SP J (Phi4.phG l m J 0 1) a = ENNReal.ofReal (Phi4.Sr l m J 0 a) := by
+    rw [← Phi4.phG_zero a]; exact (ENNReal.ofReal_toReal (Phi4.SP_fin hl a0 h1 le_rfl)).symm
+  refine ⟨a0, d0, fun x => ?_⟩
+  rw [eS]
+  refine R_of a0 h1 bd (Phi4.S_pos hl a0 h1 le_rfl J0).le (r := respS J a σ) (fun x => ?_) (fun x => u ▸ hR x) x
+  unfold respS
+  rw [cf_Om, resp_int a0 h1 (zero_le_one.trans (GS.MB_pos hl d0)) bd (fun x y => ⟨?_, Phi4.state_two d0 s' x y⟩) x]
+  obtain ⟨_, _, _, L⟩ := Phi4.state_lim s' d0
+  exact (L (((Phi4.loc_coord x).mono (u := {x, y}) (by simp)).mul ((Phi4.loc_coord y).mono (by simp)))).1
+
 /-- **Ising spins with the mass in the bonds.** -/
 theorem sphere_reg_ising : SphereReg isingSpin bondK := fun J hJ a t a0 ha t0 μ σ hμ hσ Sig hR => by
   obtain rfl := (crit_iff (Spin.ising_law 1) lieb_ising fin_ising bdd_ising J).1 hJ
@@ -50,21 +91,7 @@ theorem sphere_reg_ising : SphereReg isingSpin bondK := fun J hJ a t a0 ha t0 μ
   choose σ' s' e' using fun n => ising_stateK (J := J) (t := t n) (a := a n) (fun x y => by rw [bondK_cp _ (t0 n), cp_bond]) (hσ n)
   have a1 := ha.eventually_le_const one_pos
   have R : ∀ᶠ n in atTop, IsingR Sig.toNNReal (a n) (t n) := by
-    filter_upwards [a1] with n h1
-    have u : unitS J (a n) (μ n) = Sr J 0 (a n) := by
-      unfold unitS
-      rw [e, inc_emb.measurableEmbedding.integral_map, S4.ising_S (a0 n) h1 le_rfl (is_state (a n) (s n)), S4.sq_unit]
-    have bd : ∀ x y, isG J (t n) (a n) x y ≤ ENNReal.ofReal 1 := fun x y => by simpa using isG_le_one (t0 n) x y
-    have eS : SP J (isG J 0 1) (a n) = ENNReal.ofReal (Sr J 0 (a n)) := by
-      rw [← isG_zero (a n)]; exact (ENNReal.ofReal_toReal (SP_fin (a0 n) h1 le_rfl)).symm
-    refine ⟨a0 n, t0 n, fun x => ?_⟩
-    rw [eS]
-    refine R_of (a0 n) h1 bd (S_pos (a0 n) h1 le_rfl J0).le (r := respS J (a n) (σ n)) (fun x => ?_) (fun x => u ▸ hR n x) x
-    unfold respS
-    rw [cf_Om, resp_int (a0 n) h1 zero_le_one bd (fun x y => ?_) x]
-    rw [e']
-    exact ⟨(inc_emb.measurableEmbedding.integrable_map_iff).2 (show Integrable (fun s : Conf => (s x : ℝ) * s y) (σ' n : Measure Conf) from cont_int _ (by fun_prop) _), by
-      rw [inc_emb.measurableEmbedding.integral_map]; exact state_two (t0 n) (s' n) x y⟩
+    filter_upwards [a1] with n h1 using isingR_of (a0 n) h1 (t0 n) (s n) (e n) (s' n) (e' n) (hR n)
   refine ⟨ising_ta ha R, fun h h0 hp F => ?_⟩
   obtain ⟨H, hH⟩ := lat_bd h
   obtain ⟨δ, d0, r, r0, z, low⟩ := ball_low h0 hp
@@ -86,20 +113,7 @@ lemma sphere_reg_phi {l : ℝ} (hl : 0 < l) (m : ℝ) (b : Bool) {K : ℝ → �
   have d0 := fun n => dr_nonneg b (t0 n)
   have a1 := ha.eventually_le_const one_pos
   have R : ∀ᶠ n in atTop, PhiR Sig.toNNReal l (2 * m) (a n) (dr b (t n)) := by
-    filter_upwards [a1] with n h1
-    have u : unitS J (a n) (μ n) = Phi4.Sr l (2 * m) J 0 (a n) := by
-      unfold unitS
-      rw [S4.phi_S hl (2 * m) (a0 n) h1 le_rfl (ph_state (a n) (s n)), S4.sq_unit]
-    have bd := Phi4.phG_le (mu := 2 * m) (J := J) (a := a n) hl (d0 n)
-    have eS : SP J (Phi4.phG l (2 * m) J 0 1) (a n) = ENNReal.ofReal (Phi4.Sr l (2 * m) J 0 (a n)) := by
-      rw [← Phi4.phG_zero (a n)]; exact (ENNReal.ofReal_toReal (Phi4.SP_fin hl (a0 n) h1 le_rfl)).symm
-    refine ⟨a0 n, d0 n, fun x => ?_⟩
-    rw [eS]
-    refine R_of (a0 n) h1 bd (Phi4.S_pos hl (a0 n) h1 le_rfl J0).le (r := respS J (a n) (σ n)) (fun x => ?_) (fun x => u ▸ hR n x) x
-    unfold respS
-    rw [cf_Om, resp_int (a0 n) h1 (zero_le_one.trans (GS.MB_pos hl (d0 n))) bd (fun x y => ⟨?_, Phi4.state_two (d0 n) (s' n) x y⟩) x]
-    obtain ⟨_, _, _, L⟩ := Phi4.state_lim (s' n) (d0 n)
-    exact (L (((Phi4.loc_coord x).mono (u := {x, y}) (by simp)).mul ((Phi4.loc_coord y).mono (by simp)))).1
+    filter_upwards [a1] with n h1 using phiR_of hl (a0 n) h1 (d0 n) (s n) (s' n) (hR n)
   have ta := phi_ta hl ha R
   have T : Phi4.Triv (fun _ => l) (fun _ => 2 * m) a (fun n => dr b (t n)) fun _ => J := by
     cases b

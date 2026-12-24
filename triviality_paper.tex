@@ -46,7 +46,7 @@
 \newcommand{\Var}{\operatorname{Var}}
 \newcommand{\Cov}{\operatorname{Cov}}
 \newcommand{\arxiv}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
-\title{\vspace{-1.2cm}Triviality of four-dimensional $\phi^4$ and Ising scaling limits\\ in Minkowski, de Sitter and anti-de Sitter space}
+\title{\vspace{-1.8cm}Triviality of four-dimensional $\phi^4$ and Ising scaling limits\\ in Minkowski, de Sitter and anti-de Sitter space}
 \author{Robson Christie\textsuperscript{1} and a few GPUs\textsuperscript{2}\\[4pt] {\small\textsuperscript{1}Pusan National University\qquad\textsuperscript{2}A data center}}
 \setcounter{tocdepth}{0}
 \date{Preprint, 24 December 2026}
@@ -55,13 +55,13 @@
 \maketitle
 
 \begin{abstract}\noindent
-Aizenman and Duminil-Copin proved that the critical Ising and $\phi^4$ models in four dimensions have only Gaussian scaling limits. We study the same question on the sphere $S^4$ and on hyperbolic space $\HH^4$, the Euclidean versions of de Sitter and anti-de Sitter space. A field on them can be placed on the lattice of flat space, where curvature becomes a mass that varies from point to point. We prove that all scaling limits are Gaussian when the bare mass is at or above the conformally coupled value; on $\HH^4$ the field is set to zero at the boundary. On the sphere this remains true for lighter fields as long as the response of the field to a uniform source stays bounded in units of the critical variance. For a fixed coupling we also identify the limit in flat space and, at the conformally coupled mass, on the sphere, on most scales, and continue both to free fields in real time. Light fields in de Sitter space, whose response diverges, and masses below the conformally coupled value in anti-de Sitter space at fixed coupling, remain open. Most of the results have been checked in Lean~4.
+Aizenman and Duminil-Copin proved that the critical Ising and $\phi^4$ models in four dimensions have only Gaussian scaling limits. We study the same question on the sphere $S^4$ and on hyperbolic space $\HH^4$, the Euclidean versions of de Sitter and anti-de Sitter space. A field on them can be placed on the lattice of flat space, where curvature becomes a mass that varies from point to point. We prove that all scaling limits are Gaussian when the bare mass is at or above the conformally coupled value; on $\HH^4$ the field is set to zero at the boundary. On the sphere this remains true for lighter fields as long as the response of the field to a uniform source stays bounded in units of the critical variance. For a fixed coupling we also identify the limit in flat space and, at the conformally coupled mass, on the sphere, on most scales, and continue both to free fields in real time. For light fields in de Sitter space the response diverges. There, for $\phi^4$ with a bare coupling that vanishes faster than $1/\log^2\frac1a$, where $a$ is the lattice spacing, one mode of the field follows a quartic law and the rest is free. At a fixed coupling, light fields and masses below the conformally coupled value in anti-de Sitter space remain open. Most of the results have been checked in Lean~4.
 \end{abstract}
 
 \section{The question}
 Put a $\phi^4$ field on a four-dimensional lattice of spacing $a$, and let $a$ tend to zero while the parameters are tuned so that the correlations survive at a fixed distance. Does one obtain an interacting quantum field in this way? In flat space the answer is no: Aizenman and Duminil-Copin~\cite{ADC} proved that every limit of the critical Ising and $\phi^4$ models is Gaussian, after earlier results for small coupling and in more than four dimensions~\cite{Aizenman82,Frohlich82}. The theory is then called \emph{trivial}. The reason can be seen in a picture. The correlations of the lattice field can be written as sums over random paths, and two particles interact only if their paths meet. Four is the borderline dimension, in which two random walks still meet, but ever more rarely as the lattice is refined.
 
-Meeting is a matter of short distances, and at short distances every smooth space looks flat, so one expects triviality to survive in a curved space-time. In de Sitter space there is nevertheless a reason to hesitate. A light field fluctuates enormously there at long distances: on the sphere of radius one, which is the Euclidean version of de Sitter space, the average of a free field of mass $M$ has variance $3/(8\pi^2M^2)$, which grows without bound as $M\to0$. Even a very weak coupling can matter if it acts on a very large field, and this is what leads to the quartic law that Starobinsky and Yokoyama~\cite{SY} derived for the field at late times. Triviality in de Sitter space therefore does not simply follow from the flat theorem. There is numerical evidence for it: in simulations by Caravano~\cite{Caravano} on $S^4$ the renormalised coupling saturates as the bare coupling grows, though at low cutoffs and without a continuum limit. Our aim is to find out how much can be proved.
+Meeting is a matter of short distances, and at short distances every smooth space looks flat, so one expects triviality to survive in a curved space-time. In de Sitter space there is nevertheless a reason to hesitate. A light field fluctuates enormously there at long distances: on the sphere of radius one, which is the Euclidean version of de Sitter space, the average of a free field of mass $M$ has variance $3/(8\pi^2M^2)$, which grows without bound as $M\to0$. Even a very weak coupling can matter if it acts on a very large field, and this is what leads to the quartic law that Starobinsky and Yokoyama~\cite{SY} derived for the field at late times. Triviality in de Sitter space therefore does not simply follow from the flat theorem. There is numerical evidence for it: in simulations by Caravano~\cite{Caravano} on $S^4$ the renormalised coupling saturates as the bare coupling grows, though at low cutoffs and without a continuum limit.
 
 \section{One lattice for three spaces}
 Minkowski, de Sitter and anti-de Sitter space are the space-times of maximal symmetry, and their Euclidean versions $\R^4$, $S^4$ and $\HH^4$ share a useful property. In suitable coordinates each of them has the metric $\Om(x)^2\dd x^2$, on all of $\R^4$ or on a half-space. If we rescale the field $\Phi$ to $\chi=\Om\Phi$, the quartic term takes the same form as in flat space, and the quadratic part becomes that of a flat field with the additional mass term
@@ -70,32 +70,34 @@ Minkowski, de Sitter and anti-de Sitter space are the space-times of maximal sym
 \]
 (the radius of curvature is one). At the special value $M=M_{\mathrm c}$, the \emph{conformally coupled} mass, this last trace of the curvature vanishes, and the field is a massless flat field in disguise.
 
-We can therefore study all three spaces on the cubic lattice $a\Z^4$. We start from the critical Ising or $\phi^4$ model there and add the mass term, with a parameter $M_b$ in place of $M$ (for Ising spins, whose square is constant, it is put into the couplings). This \emph{bare} mass is what one writes into the lattice action. The mass $M$ of the limiting field may be different, because the interaction shifts it. On $\HH^4$ we keep only the sites in the half-space, so that the field vanishes at the boundary. What the added mass does to the critical flat model depends on its sign.
+We can therefore study all three spaces on the cubic lattice $a\Z^4$. We start from the critical Ising or $\phi^4$ model there and add the mass term, with a parameter $M_b$ in place of $M$ (for Ising spins, whose square is constant, it is put into the couplings). This \emph{bare} mass is what one writes into the lattice action. The mass $M$ of the limiting field may be different, because the interaction shifts it. On $\HH^4$ we keep only the sites in the half-space, so that the field vanishes at the boundary.
 
 \section{Heavy fields}\label{sec:mheavy}
 If $M_b^2\ge M_{\mathrm c}^2$, the additional term makes the field heavier than the critical one, which amounts to weakening the couplings of a ferromagnet. Camia, Jiang and Newman~\cite{CJN,CJNerr} proved that the connected four-point function, which measures the interaction, can then only decrease in absolute value. In flat space it vanishes in the limit, and so it does here. All scaling limits are Gaussian, on $S^4$ for $M_b^2\ge2$ and in the interior of $\HH^4$ for $M_b^2\ge-2$, whatever the bare coupling (Theorem~\ref{thm:dSheavy} and Corollary~\ref{cor:ads}).
 
-This does not yet say which Gaussian field appears. In flat space, and on the sphere at $M_b^2=2$, we can answer this if the coupling is kept fixed as $a\to0$. The idea is due to Qiu~\cite{Qiu}. The lattice has two families of mirrors, along the axes and along the diagonals, and the positivity that they provide together forces the limit to be invariant under all rotations. The strength of the critical field can drift with the scale, but only slowly, and wherever the drift is negligible the two-point function must be a multiple of $1/\abs x^2$. We can show this for spacings between $2^{-n-1}$ and $2^{-n}$ unless $n$ belongs to a set of integers of density zero, and this is what we mean by \emph{most scales}. The limit is the massless free field on $\R^4$ and the free field with $M^2=2$ on $S^4$ (Theorems~\ref{thm:crit} and~\ref{thm:dSconf}). Free fields can be continued to real time explicitly, and in this way we arrive at free quantum fields on Minkowski and on de Sitter space (Theorems~\ref{thm:mink} and~\ref{thm:curved}). There is a similar result in anti-de Sitter space if the lattice is not cut off at the boundary.
+This does not yet say which Gaussian field appears. In flat space, and on the sphere at $M_b^2=2$, we can answer this if the coupling is kept fixed as $a\to0$. The idea is due to Qiu~\cite{Qiu}. The lattice has two families of mirrors, along the axes and along the diagonals, and the positivity that they provide together forces the limit to be invariant under all rotations. The strength of the critical field can drift slowly with the scale, and where the drift is negligible the two-point function must be a multiple of $1/\abs x^2$. We can show this for spacings between $2^{-n-1}$ and $2^{-n}$ unless $n$ belongs to a set of integers of density zero, and this is what we mean by \emph{most scales}. The limit is the massless free field on $\R^4$ and the free field with $M^2=2$ on $S^4$ (Theorems~\ref{thm:crit} and~\ref{thm:dSconf}). Continued to real time, they give free quantum fields on Minkowski and on de Sitter space (Theorems~\ref{thm:mink} and~\ref{thm:curved}). There is a similar result in anti-de Sitter space if the lattice is not cut off at the boundary.
 
 \section{Lighter fields in de Sitter space}\label{sec:mlight}
-For $M_b^2<2$ the extra term strengthens the ferromagnet, the comparison goes the wrong way, and we have to return to the reason for triviality itself. Aizenman and Duminil-Copin make the picture of rarely meeting paths precise by means of random currents. They show that if two currents meet at all, they are likely to meet on many different scales. Since on average they meet only a bounded number of times, a meeting must then be improbable. Their proof uses that all points of the lattice are alike, which is not so on the sphere.
+For $M_b^2<2$ the extra term strengthens the ferromagnet, the comparison goes the wrong way, and we have to return to the reason for triviality itself. Aizenman and Duminil-Copin make the picture of rarely meeting paths precise by means of random currents. If two currents meet at all, they are likely to meet on many scales, but on average they meet only a bounded number of times. So a meeting must be improbable. Their proof uses that all points of the lattice are alike, which is not so on the sphere.
 
 Our way around this is to use only scales close to the lattice spacing. There the sphere is flat to a very good approximation, provided that the added mass term is small in lattice units. The rest of the sphere enters only through the far ends of the currents. We average over these ends, and the average varies slowly from point to point. For both steps we need to know that the field has not become too light, and we express this through its \emph{response}, the change of the mean of $\Phi(x)$ when a weak uniform source is switched on. For a free field the response equals $1/M^2$. Our condition, called~\eqref{R} below, is that the response is at most a constant times the variance that its average has at $M_b^2=2$. Under this condition all scaling limits are Gaussian, however the bare coupling and the bare mass vary with $a$, for Ising spins as well as for $\phi^4$ (Theorems~\ref{thm:main} and~\ref{thm:bond}). This is the main result of the paper.
 
 For a given bare mass we can verify~\eqref{R} only close to $M_b^2=2$. But every sufficiently large value of the response is attained for some bare mass (Theorem~\ref{thm:tune}).
 
+What~\eqref{R} excludes are the \emph{light fields}, whose response grows without bound as $a\to0$. Their average over the sphere is expected to follow the quartic law of~\cite{SY}, and one can only hope that nothing else in the field remembers the interaction. For $\phi^4$ we prove this when the bare coupling tends to zero faster than $1/\log^2\frac1a$ and the bare mass is tuned (Theorem~\ref{thm:light}). The field then splits into two independent parts: a random number, with the quartic law and a size that grows as $a\to0$, times the lowest mode of the lattice, which is almost constant, and a free massless field. The law of the random number alone holds already if the coupling vanishes faster than $1/\log\frac1a$ (Theorem~\ref{thm:lightlog}). There is no rate, and the proof does not reach a fixed coupling.
+
 \section{Below the conformal mass in anti-de Sitter space}\label{sec:mads}
-A free field in anti-de Sitter space is stable for $M^2\ge-\frac94$, the bound of Breitenlohner and Freedman~\cite{BF}, so there is a window between $-\frac94$ and $-2$ that our comparison does not reach. In this window the mass term strengthens the couplings most of all near the boundary, and one has to know how quickly the critical correlations decay there. We show what kind of decay would suffice for small shifts of the bare mass (Theorem~\ref{thm:BF}), but at a fixed coupling we cannot prove it. For $\phi^4$ we can if the coupling tends to zero with the spacing. If it vanishes faster than $1/\log^2\frac1a$, in a box that grows as $a\to0$, we obtain the free field for all masses in a small interval below $-2$; if it vanishes faster than $a$, and the bare masses are tuned, we reach the whole window, again in a growing box (Theorems~\ref{thm:wall} and~\ref{thm:weakads}).
+A free field in anti-de Sitter space is stable for $M^2\ge-\frac94$, the bound of Breitenlohner and Freedman~\cite{BF}, so there is a window between $-\frac94$ and $-2$ that our comparison does not reach. There one has to know how quickly the critical correlations decay near the boundary. We show what kind of decay would suffice for small shifts of the bare mass (Theorem~\ref{thm:BF}), but at a fixed coupling we cannot prove it. For $\phi^4$ we can if the coupling tends to zero with the spacing. If it vanishes faster than $1/\log^2\frac1a$, in a box that grows as $a\to0$, we obtain the free field for all masses in a small interval below $-2$; if it vanishes faster than $a$, and the bare masses are tuned, we reach the whole window, again in a growing box (Theorems~\ref{thm:wall} and~\ref{thm:weakads}).
 
 \section{What remains open}
-The most interesting case is the one that~\eqref{R} excludes: \emph{light fields in de Sitter space}, whose response grows without bound as $a\to0$. Our proof uses the bounded response in an essential way, but the difficulty lies deeper. For a light field the average over the sphere is expected to follow the quartic law of~\cite{SY}, so one expects that the statement that every limit is Gaussian is simply false there. What one should try to prove is that the average is the only part of the field that is not Gaussian, and that the rest is a free field once the average is removed. On the flat torus, at small coupling, Park~\cite{Park} has proved a result of this kind (see also~\cite{SBDR}). On the sphere we do not know how to separate the average from the rest at a fixed coupling, and so we cannot exclude an interaction. If the expected picture is right, only a single mode of the field remembers the coupling. The \emph{symmetry-broken phase} is open for a similar reason: there too the response diverges, because the field can choose between two signs.
+The most interesting open case is that of \emph{light fields in de Sitter space at a fixed coupling}. We expect the same picture there, and on the flat torus, at the critical point and small fixed coupling, Park~\cite{Park} has proved a result of this kind (see also~\cite{SBDR}). But our proof expands in the bare coupling, with errors that grow like powers of $\log\frac1a$. So at a fixed coupling we cannot exclude an interaction. The \emph{symmetry-broken phase} is open for a similar reason: there too the response diverges, because the field can choose between two signs.
 
-In anti-de Sitter space the window between $-\frac94$ and $-2$ is open at fixed coupling, for lack of the decay estimate at the boundary. Nor do we know, at fixed coupling, whether the limit at $M_b^2=-2$, with zero field at the boundary, is the free field one expects. And even where we know that the limits are Gaussian, we usually do not know which Gaussian fields they are, and without this the step to real time cannot be made. More is said in Section~\ref{sec:open}.
+In anti-de Sitter space the window between $-\frac94$ and $-2$ is open at fixed coupling, for lack of the decay estimate at the boundary. Nor do we know, at fixed coupling, whether the limit at $M_b^2=-2$, with zero field at the boundary, is the free field one expects. And often we know that the limits are Gaussian but not which Gaussian fields they are, and then we cannot go to real time. More is said in Section~\ref{sec:open}.
 
 \section{Earlier work, and how the results were checked}
-In flat space the critical limit was known at weak coupling, through work of Gaw\eogonek dzki and Kupiainen~\cite{GK} and of Slade and Tomberg~\cite{ST} on the two-point function and of Park~\cite{Park} on the torus. For Ising spins and for $\phi^4$ at arbitrary coupling we know of no earlier proof, but the mechanism is that of Qiu, who treats three dimensions~\cite{Qiu,Qiu2}. In anti-de Sitter space we use an inequality for reflections from~\cite{DCP} and, for weak coupling, a method from~\cite{DCPperc,DCPsaw}. For the curved spaces we searched in December 2026 and found no earlier proof of triviality for $\phi^4_4$; for related work see~\cite{BSS,GT,GT0}.
+In flat space the critical limit was known at weak coupling, through work of Gaw\eogonek dzki and Kupiainen~\cite{GK} and of Slade and Tomberg~\cite{ST} on the two-point function and of Park~\cite{Park} on the torus. For Ising spins and for $\phi^4$ at arbitrary coupling we know of no earlier proof, but the mechanism is that of Qiu, who treats three dimensions~\cite{Qiu,Qiu2}. In anti-de Sitter space we use an inequality for reflections from~\cite{DCP} and, for weak coupling, a method from~\cite{DCPperc,DCPsaw}. In December 2026 we found no earlier proof of triviality for $\phi^4_4$ on the curved spaces; for related work see~\cite{BSS,GT,GT0}.
 
-The arguments in this paper were developed by an AI system and checked by further instances of it. Most of the theorems have also been proved in Lean~4~\cite{Repo}, those of Section~\ref{sec:mlight} with~\eqref{R} as the only assumption; the main exceptions are Theorems~\ref{thm:BF} and~\ref{thm:wall}. The written proofs use published theorems and one preprint~\cite{CJNerr}, on which the Lean proofs do not depend. The supplement begins with a table of all results, and Section~\ref{app:status} says exactly what has been checked.
+The arguments in this paper were developed by an AI system and checked by further instances of it. Most of the theorems have also been proved in Lean~4~\cite{Repo}, Theorems~\ref{thm:main} and~\ref{thm:bond} with~\eqref{R} as the only assumption and Theorem~\ref{thm:BF} with the decay estimate as a hypothesis. The main exceptions are Theorems~\ref{thm:light}, \ref{thm:lightlog} and~\ref{thm:wall}(b). The written proofs use published theorems and one preprint~\cite{CJNerr}, on which the Lean proofs do not depend. Details are in Section~\ref{app:status}.
 
 \clearpage
 \begin{center}{\Large\bfseries Supplement: statements and proofs}\end{center}
@@ -114,12 +116,13 @@ Case & Result & In Lean\\\midrule
 $\R^4$, fixed law & massless free field, on most scales (Theorem~\ref{thm:crit}); in real time the free massless field on Minkowski space (Theorem~\ref{thm:mink}) & yes\\\midrule
 $S^4$, $M_b^2\ge2$ & all limits Gaussian (Theorem~\ref{thm:dSheavy}) & yes\\
 $S^4$, $M_b^2=2$, fixed law & free field with $M^2=2$, on most scales (Theorem~\ref{thm:dSconf}) & yes\\
-$S^4$, $M_b^2\le2$, any bare couplings & all limits Gaussian if the response is bounded, condition~\eqref{R} (Theorems~\ref{thm:main}, \ref{thm:bond}) & yes, with~\eqref{R} as the only assumption\\\midrule
+$S^4$, $M_b^2\le2$, any bare couplings & all limits Gaussian if the response is bounded, condition~\eqref{R} (Theorems~\ref{thm:main}, \ref{thm:bond}) & yes, with~\eqref{R} as the only assumption\\
+$S^4$, light fields, $\phi^4$ coupling vanishing faster than $1/\log^2\frac1a$, tuned mass & one random number with a quartic law times the lowest mode, and an independent free massless field (Theorem~\ref{thm:light}); the law of the number also for couplings vanishing faster than $1/\log\frac1a$ (Theorem~\ref{thm:lightlog}) & no\\\midrule
 $\HH^4$, $M_b^2\ge-2$, zero field at the boundary & all limits inside the space Gaussian (Corollary~\ref{cor:ads}, Theorem~\ref{thm:nonzero}) & yes\\
 $\HH^4$, critical flat model on the whole lattice, fixed law & its even and odd parts give the free fields with $M^2=-2$ and $\Delta=1$, $\Delta=2$, on most scales (Theorem~\ref{thm:conf}) & yes\\
 $\HH^4$, $\phi^4$ coupling vanishing faster than $a$, tuned masses, growing box & free field for every $M^2\ge-\frac94$, with both boundary conditions where two exist (Theorem~\ref{thm:weakads}) & yes\\
-$\HH^4$, $\phi^4$ coupling vanishing faster than $1/\log^2\frac1a$, growing box & free field for $M_b^2$ in a small interval below and including $-2$ (Theorem~\ref{thm:wall}) & no\\
-$\HH^4$, $M_b^2<-2$ & Gaussian for small offsets (Theorem~\ref{thm:BF}) & no; \textbf{assumes the open bound (BD)}\\\midrule
+$\HH^4$, $\phi^4$ coupling vanishing faster than $1/\log^2\frac1a$, growing box & free field for $M_b^2$ in a small interval below and including $-2$ (Theorem~\ref{thm:wall}) & part (a); the covariance of the limit is not\\
+$\HH^4$, $M_b^2<-2$ & Gaussian for small offsets (Theorem~\ref{thm:BF}) & yes, with \textbf{the open bound (BD) as a hypothesis}\\\midrule
 De Sitter and anti-de Sitter space in real time & free fields, for the limits with $M^2=2$ on $S^4$ and from the whole lattice on $\HH^4$ (Theorem~\ref{thm:curved}) & yes\\\bottomrule
 \end{tabular}
 \end{center}
@@ -287,7 +290,7 @@ Take $s=\lfloor\epsilon r\rfloor$ with $\epsilon>0$ so small that the last term 
 \end{enumerate}
 
 \subsection{Status of the sources}
-All results that the proofs depend on are published, with two exceptions. The erratum~\cite{CJNerr} is a preprint. It is used for (I1), and so in Sections~\ref{sec:cmp} and~\ref{sec:dSheavy} and in Part~\ref{part:AdS}, but not in Theorems~\ref{thm:main} to~\ref{thm:dSconf}; at four points (I1) has also been checked in Lean, for Ising spins and for every $\phi^4$ law. The preprint~\cite{Qiu} is used in the proof of Proposition~\ref{prop:rot}, on which no theorem rests. The inequality (I2) is published~\cite{DSS}, and has further proofs for $\phi^4$ in the preprints~\cite{ABBD,Ho}.
+All results that the proofs depend on are published, with two exceptions. The erratum~\cite{CJNerr} is a preprint. It is used for (I1), and so in Sections~\ref{sec:cmp}, \ref{sec:dSheavy} and~\ref{sec:light} and in Part~\ref{part:AdS}, but not in Theorems~\ref{thm:main} to~\ref{thm:dSconf}; at four points (I1) has also been checked in Lean, for Ising spins and for every $\phi^4$ law. The preprint~\cite{Qiu} is used in the proof of Proposition~\ref{prop:rot}, on which no theorem rests. The inequality (I2) is published~\cite{DSS}, and has further proofs for $\phi^4$ in the preprints~\cite{ABBD,Ho}.
 
 We used arXiv version 4 of~\cite{ADC}, version 2 of~\cite{GPPS} and version 2 of~\cite{Panis}. The bound (C4) follows from~\cite{ADC} with the argument given in~\cite{Panis}. The corrigendum~\cite{ADCcorr} corrects (1.26), (6.45), (6.47) and (7.2) of~\cite{ADC} for functions of both signs. We use (7.2) only in (F) of Section~\ref{sec:flatspace}, for $f\ge0$, where the correction changes nothing. For functions of both signs Theorem~\ref{thm:flat} is proved in Lean, and it also follows from the case $f\ge0$ as at the end of the proof of Theorem~\ref{thm:gauss}. For the inequalities of~\cite{BFS2} and~\cite{MSW} we give proofs. The lower bound $JG_0(v)\ge c/(\abs v^2\log\abs v)$ of Duminil-Copin and Panis~\cite{DCP} is used in Theorem~\ref{thm:crit} and in Theorem~\ref{thm:box}, and so in everything that rests on them.
 
@@ -1614,6 +1617,396 @@ At Euclidean points $-b=\cosh d$, so these are the two propagators in~\eqref{pro
 
 \emph{Step 9: the vacuum.} In anti-de Sitter space the energy of $n$ particles is at least $n$, so a vector invariant under $R_t$ is a multiple of the vacuum. For de Sitter space use the chart of flat slices, $v=Z_0+Z_4$ and $x'=(-1,Z_1,Z_2,Z_3)/v$. Again $(Z-V)^2=v(Z)v(V)(x'_Z-x'_V)^2$. For $Z\in\cT_+$ the imaginary part of $v$ is $Y_0+Y_4>0$, and as in Step~2 it follows that $x'_Z\in T_+$; the direction of time is seen at $Z=(i,0,0,0,0)$, where $x'_Z=(i,0,0,0)$. So $k(Z)\mapsto v(Z)^{-1}\kappa_{x'_Z}$ preserves inner products and extends to an isometry from $K$ into $L^2(\R^3,\frac{\dd^3p}{2\abs p})$. The translations of $(x'_1,x'_2,x'_3)$ are isometries in $\mathcal I$, and they act there as multiplication by $e^{-i\mathbf b\cdot p}$. No non-zero vector in this space or in one of its symmetric powers is invariant under all of them.\qed
 
+\part{Light fields in de Sitter space}\label{part:light}
+\section{Light fields at a vanishing coupling}\label{sec:light}
+Condition~\eqref{R} excludes the light fields on $S^4$, whose response diverges. Here we treat them for $\phi^4$ in a regime where the bare coupling vanishes faster than $1/\log^2\frac1a$. The limit is then not Gaussian, but only one mode of the field is responsible for this. The law of this mode alone is found for couplings that vanish faster than $1/\log\frac1a$ (Section~\ref{sec:lightlog}). \emph{This is not a fixed coupling, for which light fields remain open.}
+
+\subsection{The result}\label{sec:lightresult}
+Consider the site model~\eqref{model} on all of $a\Z^4$ with bare mass $M_b^2=2-t$. We write
+\[
+\lambda=4\kappa=4\lambda_0/J^2,\qquad\Phi(x)=\frac{\chi_x}{\Om(x)},\qquad \int F=\int F(x)\dd x=a^4\sum_x\Om(x)^4F(x),\qquad V=\tfrac{8\pi^2}3 .
+\]
+\emph{In this section $\int$ always contains the weight $\Om^4$,} so $\int1\to V$, the volume of $S^4$, and $\Phi(f)=\int f\,\Phi$. The interaction is $\frac\lambda4\int\Phi^4$, and the mass term adds $\frac t2\int\Phi^2$ to the exponent of the critical flat model. Let $G$ and $G_0$ be the two-point functions of $\Phi$ at the given $t$ and at $t=0$. Products of kernels contain the integral over the inner point. As an operator on $\ell^2$ with the weight $a^4\Om^4$, $G_0$ is symmetric with a positive kernel, and by~\eqref{U1} below it is a Hilbert--Schmidt operator. Let $\theta$ be its largest eigenvalue and $u=u_a>0$ the eigenfunction, $G_0u=\theta u$, $\int u^2=V$. This is the lowest mode of the lattice. Put
+\[
+\tilde\Phi=\tfrac1V\int u\,\Phi,\qquad \psi=\Phi-\tilde\Phi\,u,\qquad Y=\lambda^{1/4}\,\tilde\Phi .
+\]
+\begin{theorem}\label{thm:light}
+Take $\phi^4$ on $S^4$, let $a\to0$, and let $\kappa=\kappa_a>0$ with $\kappa\log^2\frac1a\to0$.
+\begin{enumerate}\setlength\itemsep{1pt}
+\item[(a)] For every $\varsigma>0$ and all small $a$ there is a bare mass $M_b(a)^2$ with $\ev{Y^2}=\varsigma$, and $M_b(a)^2\to0$.
+\item[(b)] $u_a\to1$ in $L^2$ and uniformly on compact subsets of the chart. For the mass in (a) and all smooth functions $f_1,\dots,f_k$ on $S^4$
+\[
+\bigl(Y,\psi(f_1),\dots,\psi(f_k)\bigr)\longrightarrow\bigl(Y_\infty,\Psi(f_1),\dots,\Psi(f_k)\bigr)\qquad\text{in law.}
+\]
+$Y_\infty$ has a density proportional to $\exp[-V(\frac14y^4+\frac12by^2)]$, where $b\in\R$ is determined by $\E Y_\infty^2=\varsigma$. $\Psi$ is the free massless field without its constant mode, that is, the centred Gaussian field with $\Psi(1)=0$ and covariance $(-\Delta_{S^4})^{-1}$ on functions of mean zero, and it is independent of $Y_\infty$.
+\item[(c)] There are numbers $c_a$, not depending on $\varsigma$, such that for $M_b^2=(c_a+b)\sqrt\lambda$ with any fixed $b\in\R$ the convergence in (b) holds with this $b$.
+\end{enumerate}
+\end{theorem}
+So the light field is $\lambda^{-1/4}\,Y\,u+\psi$. It consists of one random number, whose size $\lambda^{-1/4}$ grows as $a\to0$, multiplying the lowest mode, and an independent free field. The law of the number is not Gaussian. It is the law that Starobinsky and Yokoyama~\cite{SY} found for the field at late times, and that is well known in physics for the constant mode on the Euclidean sphere~\cite{Rajaraman,BeMo}. The other modes do not interact, neither with each other nor with this number.
+
+\emph{Limits of the result.} The bare coupling vanishes. There is no rate. The number $c_a$, which contains the mass counterterm, is not computed; we only show $c_a\sqrt\lambda\to0$. The lowest mode $u$ depends on the lattice. As $Y$ is multiplied by a number that grows, $u$ may not be replaced by 1 without further information on $u-1$. Ising spins are not covered.
+
+\emph{Comparison with Park.} In several searches of the literature we found no theorem on light fields on the sphere; they were not exhaustive. The closest result is that of Park~\cite[Theorem~1.9]{Park} on the flat torus, for $\abs\varphi^4$ models at a small \emph{fixed} coupling and exactly at the critical point of $\Z^4$. There the rescaled average has the purely quartic law, and the field without its average converges to the massless free field. The law in the whole window of masses around the critical point, with a quadratic term as in our $Y_\infty$, is stated there as a conjecture~\cite[Conjecture~1.12]{Park}. Theorem~\ref{thm:light} is about the sphere, covers all $b\in\R$, and includes the independence of the two parts, but only for couplings that tend to zero. Neither result contains the other.
+
+\emph{Sources.} The proof uses the inequalities of Griffiths, Lebowitz, Griffiths, Hurst and Sherman~\cite{GHS}, and Messager and Miracle-Sol\'e, the infrared bound, the Lee--Yang property, (I1), the random walk representation, and Section~\ref{sec:decay}. It uses no renormalisation group. The theorem is not in Lean.
+
+\emph{Conventions.} We may take $J=1$ and restrict to finite boxes, which are sent to infinity before $a\to0$. The function $u$ is defined on $a\Z^4$ and is the same in every box, so that the relations for $u$ used below are exact when the box has been removed. On the infinite lattice $\int\ev{\Phi^2}$ is infinite, because it is of the order of $a^{-2}\sum_xa^4\Om(x)^2$, which diverges logarithmically. Such quantities are to be read in the box. Only differences and centred quantities are used. They have limits, since $\abs{G(x,x)-G'(x,x)}\le C(1+\sigma^2+\ell(x))$ for the two-point functions $G,G'$ that are compared, and this is integrable. We put $L=1+\log\frac1a$ and $m^2=M_b^2=2-t$. The constants $C$ may depend on a bound for $\varsigma$.
+
+\subsection{Inequalities from the random walk representation}\label{sec:lightineq}
+Let $\ev\cdot_0$ be the $\phi^4$ model on a finite set with weight $\exp(\sum_{\{w,z\}}J_{wz}\varphi_w\varphi_z-\sum_w(\frac\lambda4\varphi_w^4+\frac12B_w\varphi_w^2))$, $J_{wz}\ge0$, $B_w\in\R$, and $G_0$ its two-point function. Let $v=(v_{wz})$ be symmetric with non-negative entries, the diagonal included, and let $\ev\cdot$, $G$ and $\mathsf W=-U_4$ belong to the model with the additional factor $\exp(\frac12\sum_{w,z}v_{wz}\varphi_w\varphi_z)$.
+\begin{lemma}\label{lem:walk4}
+Let $h_w=(G_0vG)(w,w)$. Then
+\begin{align}
+&G\le G_0+G_0vG,\label{SL}\\
+&\mathsf W(x,2,3,4)\le\sum_z(G_0v)(x,z)\mathsf W(z,2,3,4)+6\lambda\sum_wG_0(x,w)G(w,2)G(w,3)G(w,4),\label{Lw}\\
+&0\le(G_0+G_0vG-G)(x,y)\le\lambda\sum_wG_0(x,w)h_w\bigl[G_0+G_0vG+2G\bigr](w,y),\label{Dw}\\
+&0\le6\lambda\sum_w\prod_{i\le4}G(i,w)-\mathsf W(1,2,3,4)\le18\lambda^2\sum_{w,z}G(w,z)^2\,\mathsf p(w,z),\label{Sw}
+\end{align}
+with $\mathsf p(w,z)=\sum G(i,w)G(j,w)G(k,z)G(l,z)$, summed over the three pairings $\{ij|kl\}$ of $1,2,3,4$ with $1\in\{i,j\}$.
+\end{lemma}
+\begin{proof}
+We use the representation as in the proof of Lemma~\ref{lem:tree}. A walk may use steps with weight $J_{wz}$, and $v$-steps with weight $v_{wz}$, including $w=z$. (A diagonal entry $v_{ww}$ lowers $B_w$ and multiplies the measure of the local time $\tau$ at $w$ by $e^{v_{ww}\tau}$. Expanding the exponential is the same as inserting loops.) Let $\ev\cdot_\tau$ be the state with the additional factor $\exp(-\lambda\sum_w\tau_w\varphi_w^2)$, and $G_\tau$, $\mathsf W_\tau$ its functions, $Z(\tau)=\ev{\exp(-\lambda\sum_w\tau_w(\varphi_w^2+\tau_w))}$, and $Z_0(\tau)$ the same for $\ev\cdot_0$. The factors $e^{-B_w\tau_w}$ are included in $\dd\nu_\omega$. Then $G(x,y)=\sum_{\omega:x\to y}\int\dd\nu_\omega Z$ and
+\begin{equation}\label{W3}
+\mathsf W(x,2,3,4)=\sum_j\sum_{\omega:x\to j}\int\dd\nu_\omega(\tau)Z(\tau)\,[G(k,l)-G_\tau(k,l)],\qquad\{j,k,l\}=\{2,3,4\}.
+\end{equation}
+By Griffiths and Lebowitz
+\begin{equation}\label{Gtau}
+0\le G(k,l)-G_\tau(k,l)=\int_0^1\lambda\sum_w\tau_w\ev{\varphi_k\varphi_l;\varphi_w^2}_{r\tau}\dd r\le2\lambda\sum_w\tau_wG(k,w)G(w,l).
+\end{equation}
+Also $Z\le Z_0$. As in the proof of Lemma~\ref{lem:tree},
+\begin{equation}\label{cont}
+\sum_{\omega'':w\to y}\int\dd\nu_{\omega''}(\tau'')Z(\tau'+\tau'')=Z(\tau')G_{\tau'}(w,y)\le Z(\tau')G(w,y),
+\end{equation}
+and a factor $\tau_w$ in a sum over walks $\omega:x\to y$ cuts $\omega$ at a visit to $w$ into two walks, $x\to w$ and $w\to y$, whose local times add up. We call this \emph{cutting}. It holds for walks without $v$-steps too, with $Z_0$ and $G_0$.
+
+\emph{\eqref{SL}.} Split a walk at its first $v$-step. By~\eqref{cont}
+\begin{equation}\label{first}
+G(x,y)=\sum_{\omega:x\to y}^{\text{no }v}\int\dd\nu_\omega Z+\sum_{z,z'}\ \sum_{\omega:x\to z}^{\text{no }v}\int\dd\nu_\omega(\tau)Z(\tau)\,v_{zz'}G_\tau(z',y).
+\end{equation}
+Use $Z\le Z_0$ and $G_\tau\le G$.
+
+\emph{\eqref{Lw}.} In~\eqref{W3}, for a walk with a $v$-step, let $\tau_1$ and $\tau_2$ be the local times before and after the first one, and write $G-G_{\tau_1+\tau_2}=[G-G_{\tau_1}]+[G_{\tau_1}-G_{\tau_1+\tau_2}]$ at $(k,l)$. By~\eqref{cont}, and~\eqref{W3} for $\ev\cdot_{\tau_1}$, the second bracket contributes $\sum\int\dd\nu Z(\tau_1)v_{zz'}\mathsf W_{\tau_1}(z',2,3,4)$. By (I1) $\mathsf W_{\tau_1}\le\mathsf W$, and we get the first sum in~\eqref{Lw}. For the first bracket, and for the walks without $v$-step, use~\eqref{Gtau} and cut the part before the first $v$-step at $w$. The rest of the walk runs over all walks from $w$ to $j$, once each. So the contribution is at most $2\lambda\sum_wG_0(x,w)G(w,2)G(w,3)G(w,4)$ for each of the three $j$. If $v=0$, (I1) is not needed.
+
+\emph{\eqref{Dw}.} Subtract~\eqref{first} from $G_0+G_0vG$. There are terms with $Z_0-Z$ and terms with $G-G_\tau$, all non-negative. By~\eqref{SL} for the states with index $r\tau$, and Griffiths, $\frac{\dd}{\dd r}\log\frac{Z(r\tau)}{Z_0(r\tau)}=-\lambda\sum_w\tau_w[G_{r\tau}-G_{0,r\tau}](w,w)\ge-\lambda\sum_w\tau_wh_w$. So $Z_0-Z\le Z_0\lambda\sum_w\tau_wh_w$, and cutting gives $\lambda\sum_wG_0(x,w)h_w[G_0+G_0vG](w,y)$. By~\eqref{Gtau} and cutting the terms with $G-G_\tau$ are at most $2\lambda\sum_wG_0(x,w)(G_0vG)(w,w)G(w,y)$.
+
+\emph{\eqref{Sw}.} The left inequality is~\eqref{Lw} with $v=0$, where all of the quadratic form belongs to the reference model. For the right one insert the lower bounds $G_{r\tau}(k,w)\ge G(k,w)-2\lambda r\sum_z\tau_zG(k,z)G(z,w)$, from~\eqref{Gtau}, and $-\mathsf W_{r\tau}(k,l,w,w)\ge-6\lambda\sum_zG(k,z)G(l,z)G(w,z)^2$ in $\ev{\varphi_k\varphi_l;\varphi_w^2}_{r\tau}=2G_{r\tau}(k,w)G_{r\tau}(l,w)-\mathsf W_{r\tau}(k,l,w,w)$, and this in~\eqref{Gtau}:
+\begin{align*}
+G(k,l)-G_\tau(k,l)\ge{}&2\lambda\sum_w\tau_wG(k,w)G(l,w)-6\lambda^2\sum_{w,z}\tau_wG(k,z)G(l,z)G(z,w)^2\\
+&-2\lambda^2\sum_{w,z}\tau_w\tau_zG(z,w)\bigl[G(k,z)G(l,w)+G(k,w)G(l,z)\bigr].
+\end{align*}
+Insert this in~\eqref{W3} with $x=1$. By cutting, \eqref{cont} and~\eqref{Gtau},
+\begin{gather*}
+\sum_{\omega:1\to j}\int\dd\nu_\omega Z\,\tau_w\ge G(1,w)G(w,j)-2\lambda\sum_zG(1,z)G(z,w)^2G(z,j),\\
+\sum_{\omega:1\to j}\int\dd\nu_\omega Z\,\tau_w\tau_z\le G(1,w)G(w,z)G(z,j)+G(1,z)G(z,w)G(w,j).
+\end{gather*}
+For each $j$ the error is $(4+6)\lambda^2$ in the pairing $\{1j|kl\}$ and $4\lambda^2$ in each of the other two. The sum over $j$ gives $10+4+4=18$ for each pairing.
+\end{proof}
+\begin{lemma}\label{lem:source}
+Add a source $\sum_zH_z\varphi_z$ with $H\ge0$ to the model $\ev\cdot$, and let $m_x$ be the mean of $\varphi_x$. With $G$ and $h$ at $H=0$, and products in square brackets taken pointwise,
+\[
+0\le G_0(H+vm)-m\le\lambda\,G_0\bigl[(h+m^2)\,G_0(H+vm)\bigr]+2\lambda\,G_0[h\,m].
+\]
+\end{lemma}
+\begin{proof}
+With a source the representation reads $m_x=\sum_z\sum_{\omega:x\to z}\int\dd\nu_\omega Z_HH_z$, with $Z_H$ defined by the state $\ev\cdot_H$ with source. Split at the first $v$-step. The walks without $v$-step give $\sum_z\sum\int\dd\nu_\omega Z_HH_z$, and the others give $\sum\int\dd\nu_\omega Z_H(\tau)v_{zz'}m^{(\tau)}_{z'}$, where $m^{(\tau)}\le m$ is the mean in $\ev\cdot_{H,\tau}$. Subtract from $G_0(H+vm)$. By the GHS inequality~\cite{GHS} $\ev{\varphi_w^2}_{H,r\tau}\le G_{r\tau}(w,w)+m_w^2$. So as before $0\le Z_0-Z_H\le Z_0\lambda\sum_w\tau_w(h_w+m_w^2)$, where $Z_0-Z_H\ge0$ by Griffiths, and cutting gives the first term. For the second,
+\[
+m_{z'}-m_{z'}^{(\tau)}=\int_0^1\lambda\sum_w\tau_w\ev{\varphi_{z'};\varphi_w^2}_{H,r\tau}\dd r\le2\lambda\sum_w\tau_w\,m_w\,G(z',w),
+\]
+again by GHS. Cut at $w$.
+\end{proof}
+\emph{On the sphere.} In the variables $\Phi$ each sum over a vertex $w$ with the factor $\lambda$ becomes $\lambda\int\dd w$, and $v$ becomes the kernel of a quadratic form $\frac12\iint\Phi v\Phi$ with respect to $\int$. For the mass term $G_0v=t\,G_0$. We use the lemmas in this form.
+
+\subsection{The critical two-point function}\label{sec:lightcrit}
+Let $C_0(v)\sim\frac1{4\pi^2\norm v^2}$ be the free massless lattice propagator on $\Z^4$. In this subsection $G_0(v)$ is in lattice units, with $J=1$, until~\eqref{U1}.
+\begin{lemma}\label{lem:crit1}
+Let $\kappa_n\log^2L_n\to0$ and $L_n\to\infty$. Then $\sup_{\abs v\le L_n}\abs{G_0(v)/C_0(v)-1}\to0$.
+\end{lemma}
+\begin{proof}
+Otherwise there are $\varepsilon>0$ and, along a subsequence, points $v_n$ with $\abs{v_n}\le L_n$ where $\abs{G_0/C_0-1}\ge\varepsilon$.
+
+\emph{If $\abs{v_n}$ is bounded,} we may assume $v_n=v$. By (C1) a subsequence of $G_0$ converges pointwise to some $g$. By Lemma~\ref{lem:rsl} with a single point for $B$ and $D=\Z^4$, $G_0(x)-G_B(0,0)\bigl(\1_{x=0}+\sum_{\abs{e}=1}G_0(x+e)\bigr)$ is $O(\kappa_n)$, with the sum over the eight unit vectors. By~\eqref{phige} and~\eqref{exitbound} $8G_B(0,0)=\phi_1\in[1,1+C\kappa_n]$. So $g$ solves the equation of $C_0$ and tends to zero at infinity, and $g=C_0$ by the maximum principle. This is a contradiction.
+
+\emph{If $\abs{v_n}\to\infty$,} put $a=1/\abs{v_n}$. Then $\kappa_n\log^2\frac1a\to0$. By the part of the proof of Theorem~\ref{thm:wall}(b) that concerns the whole space (harmonicity and the constant), $a^{-2}G_0(x/a)\to\frac1{4\pi^2\norm x^2}$ weakly on $\R^4\setminus\{0\}$. To get this at every point we use monotonicity. By the inequalities of Messager and Miracle-Sol\'e~\cite{MMS} $G_0$ is invariant under the symmetries of the lattice, it does not increase if some $\abs{v_i}$ increases, and it does not increase if $(v_i,v_j)$ with $v_i\ge v_j\ge1$ is replaced by $(v_i+1,v_j-1)$. Let $S_k(v)$ be the sum of the $k$ largest $\abs{v_i}$, $k\le4$. If $S_k(y)\le S_k(x)$ for all $k$, then such moves lead from $y$ to $x$ (weak majorisation), so $G_0(y)\ge G_0(x)$. Let $x$ be a limit of $x_n=v_n/\abs{v_n}$, so that $\abs x=1$, and let $0<\delta<1$. As $S_k(x_n)\ge1$, and $S_k$ changes by at most $k\eta$ if each coordinate changes by at most $\eta$, we have $S_k(y)\le S_k(x_n)$ for $\abs{y-(1-\delta)x_n}\le\frac\delta8$ and $S_k(y)\ge S_k(x_n)$ for $\abs{y-(1+\delta)x_n}\le\frac\delta8$. So $a^{-2}G_0(v_n)$ lies between its averages over these two cubes. Use the weak limit, which is continuous near $x$, and then let $\delta\to0$. This gives $\norm{v_n}^2G_0(v_n)\to\frac1{4\pi^2}$, a contradiction.
+\end{proof}
+Now return to the sphere. $G_0(x,y)=\gz(x-y)/(\Om(x)\Om(y))$, and
+\[
+R(x,y)=\frac1{4\pi^2\norm{x-y}^2\,\Om(x)\Om(y)}
+\]
+is the kernel of $(-\Delta_{S^4}+2)^{-1}$, with eigenvalues $\frac1{(l+1)(l+2)}$, $l=0,1,\dots$; the constants belong to $l=0$. Let $d(x,y)$ be the distance on the sphere, cut off from below at the local spacing: $d\ge a\Om(x)$. Put $\ell(x)=1+\log^+\frac1{a\Om(x)}$. The following facts are used without comment: $\int d(x,y)^{-2}\dd y\le C$, $\int d(x,y)^{-4}\dd y\le C\ell(x)$, $\int\ell^2\le CL^2$, and three-fold products of $d^{-2}$ are bounded kernels.
+\begin{lemma}\label{lem:U}
+Let $\kappa\log^2\frac1a\to0$ as $a\to0$. Then
+\begin{align}
+&G_0(x,y)\le C\,d(x,y)^{-2}\quad\text{for all }x,y;\label{U1}\\
+&\sup_{\abs x\le r}\int\abs{G_0-R}(x,y)\dd y\to0\ \text{ for every }r,\qquad\iint\abs{G_0-R}\to0;\label{U2}
+\end{align}
+$G_0\to R$ in the operator norm of $L^2(S^4)$, with functions that are constant on lattice cells. Moreover $\theta\to\frac12$, the other eigenvalues of $G_0$ are at most $\frac16+o(1)$, $u\le C$ everywhere, and $u\to1$ in $L^2$ and uniformly on $\abs x\le r$.
+\end{lemma}
+\begin{proof}
+\eqref{U1} is (C1). For $\abs x,\abs y\le r'$ use Lemma~\ref{lem:crit1} with $L_n=2r'/a$ in~\eqref{U2}. By~\eqref{U1} the part $\abs y>r'$ contributes at most $C\int_{\abs y>r'}d(x,y)^{-2}\dd y$, which is small for large $r'$, uniformly in $\abs x\le r$, and after integration over $x$ too. For the norm split the kernel $G_0-R$ at $d=\varepsilon$. The part $d<\varepsilon$ has row and column sums at most $C\varepsilon^2$, and so has its norm. The other part is at most $C\varepsilon^{-2}$, and its squared Hilbert--Schmidt norm is at most $C\varepsilon^{-2}\iint\abs{G_0-R}\to0$. So the eigenvalues converge, and $u\to1$ in $L^2$. As $u=\theta^{-3}G_0^3u$ and $G_0^3$ has a bounded kernel, $u\le C$. For $\abs x\le r$
+\[
+\abs{G_0u(x)-\tfrac12}\le C\int\abs{G_0-R}(x,y)\dd y+\int R(x,y)\abs{u(y)-1}\dd y+o(1),
+\]
+and the second integral is at most $C\varepsilon^2+C\varepsilon^{-2}\int\abs{u-1}$.
+\end{proof}
+Put $e(x)=2\int G_0(x,y)\dd y-1$. Then $\abs e\le C$ and $\bar e=\int\abs e\to0$. We do not know that $e$ is small near the south pole, the point at infinity of the chart, and some steps below are arranged to avoid this.
+
+\subsection{The two-point and four-point functions}\label{sec:lighttwo}
+Up to the end of Section~\ref{sec:lightlaw} we use the plain average and write
+\[
+\bar\Phi=\tfrac1V\int\Phi,\quad\sigma^2=\ev{\bar\Phi^2},\quad Y=\lambda^{1/4}\bar\Phi,\quad\varsigma=\ev{Y^2}=\sqrt\lambda\,\sigma^2,\quad U=\sqrt\lambda\int\Phi^2,\quad X=U-VY^2 .
+\]
+A bar in an argument of $G$ or $\mathsf W$ means the average over this argument. Put $m^2=\beta\sqrt\lambda$, so that the measure depends on $\beta$ through $e^{-\beta U/2}$. By Griffiths' inequality $\varsigma$ decreases in $\beta$. In Sections~\ref{sec:lighttwo} and~\ref{sec:lightlaw} only $\lambda L\to0$ is used, besides Lemma~\ref{lem:U}.
+\begin{lemma}\label{lem:lbounds}
+Let $\varsigma\le S$ and $m^2\ge-1$. Then $G(x,y)\le C(1+\sigma^2+d(x,y)^{-2})$. For each $\varsigma\in(0,S]$ and small $a$ there is $m^2$ with $\sqrt\lambda\sigma^2=\varsigma$, and $m^2\to0$ uniformly for $\varsigma$ in compact subsets of $(0,S]$.
+\end{lemma}
+\begin{proof}
+Let $T=tG_0$, whose mass is at most $C$. Iterate~\eqref{SL} three times: $G\le Cd^{-2}+T^3G$, and $T^3$ has a bounded kernel. So $G(x,y)\le C(d^{-2}+G(\bar\Phi,y))$, where $G(\bar\Phi,y)$ denotes the average over the first point. Iterate in $y$ and average over $x$: $G(\bar\Phi,y)\le C(1+\sigma^2)$. This proves the bound. In~\eqref{Dw} we have $h_w\le C(1+\sigma^2+\ell(w))$. Let $\delta$ be the expression in the middle of~\eqref{Dw}, and $\bar\delta\ge0$ its average over both points. Averaging~\eqref{Dw},
+\begin{equation}\label{lavg}
+m^2\sigma^2=\frac1V-2\bar\delta+O(\bar e\,(1+\sigma^2))+o(1),\qquad0\le\bar\delta\le C\lambda\,(1+\sigma^2+L)(1+\sigma^2).
+\end{equation}
+Here the error from $e$ is $V^{-2}\iint\abs{e(z)}G(z,y)\dd y\dd z\le C\bar e(1+\sigma^2)$. In a finite box the mass of $G_0$ is smaller near the boundary. For fixed $a$ this region has a weight that tends to zero when the box grows, and it does not contribute in the limit.
+
+In a box $\sigma^2$ is continuous and decreasing in $m^2$, and unbounded as $m^2\to-\infty$. For $m^2\le2$ we have $\sigma^2\ge\frac1{2V}-o(1)$, its value at the critical model. So as long as $\varsigma\le S$ and $-1\le m^2\le2$, \eqref{lavg} gives $m^2\ge-C(\sqrt\lambda S+\lambda L+\bar e)>-1$ for $a$ small. So the value $S$ is reached before $m^2=-1$. If $\varsigma$ stays away from zero, then $\sigma^2\to\infty$, and~\eqref{lavg} gives $m^2\le o(1)$. For fixed $a$ and $\varsigma\le S$, $\abs{\dd\sigma^2/\dd m^2}\le\int G(x,\bar\Phi)^2\dd x\le C_a$ in every box, so the mass with the prescribed $\varsigma$ exists on the infinite lattice too.
+\end{proof}
+\begin{lemma}\label{lem:const}
+$\sqrt\lambda\,G\to\varsigma$ in $L^2(\dd x\,\dd y)$, uniformly for $\varsigma$ in compact subsets of $(0,\infty)$. So $\sqrt\lambda\,\ev{(\Phi(f)-\bar\Phi\int f)^2}\to0$, uniformly for $\abs f\le1$.
+\end{lemma}
+\begin{proof}
+Put $g=\sqrt\lambda G$ and $\mathsf r=\sqrt\lambda\,\delta\ge0$. By~\eqref{lavg} $\iint\mathsf r=\sqrt\lambda V^2\bar\delta\to0$, so $g-Tg=\sqrt\lambda G_0-\mathsf r\to0$ in $L^1(\dd x\,\dd y)$. As $g\le C(1+\sqrt\lambda d^{-2})$, $\int g(z,y)\dd y\le C$, and $T$ may be replaced by $2R$: the error is at most $C\iint\abs{tG_0-2R}\to0$. $2R$ is compact on $L^1$, and $1-2R$ is invertible on functions of mean zero. So $g(x,y)$ minus its average over $x$ tends to 0 in $L^1$, and by symmetry $g\to\varsigma$ in $L^1$. Finally $g^2\le C(1+\lambda d^{-4})$ and $\lambda\iint d^{-4}\le C\lambda L\to0$.
+\end{proof}
+Let $\mathsf u=\lambda\,\mathsf W(\bar\Phi,\bar\Phi,\bar\Phi,\bar\Phi)=3\varsigma^2-\ev{Y^4}$ and $\mathsf b=\frac\lambda V\int\mathsf W(x,x,\bar\Phi,\bar\Phi)\dd x$.
+\begin{lemma}\label{lem:four}
+Uniformly for $\varsigma$ in compact subsets of $(0,\infty)$: $\mathsf b\le\mathsf u+o(1)$, and $6V\varsigma^4-54V^2\varsigma^6-o(1)\le\mathsf u\le6V\varsigma^4+o(1)$.
+\end{lemma}
+\begin{proof}
+The second statement is~\eqref{Sw}, averaged over all four points, with Lemma~\ref{lem:const} and $\sqrt\lambda G(\bar\Phi,w)\le C$. For the first iterate~\eqref{Lw} three times in one argument:
+\[
+\mathsf W(x,2,3,4)\le(T^3\mathsf W)(x,2,3,4)+C\lambda\int d(x,w)^{-2}G(w,2)G(w,3)G(w,4)\dd w .
+\]
+Apply this to the first argument of $\mathsf W(x,x,\bar\Phi,\bar\Phi)$ and then to the second. Multiplied by $\lambda$ and averaged over $x$, the errors are at most $C\lambda^2(1+\sigma^2)^2(1+\sigma^2+L)\le C(\sqrt\lambda+\lambda L)$. Let $k_x$ be the kernel of $T^3$, which is bounded. The main term is the average over $x$ of $\lambda\mathsf W(\Phi(k_x),\Phi(k_x),\bar\Phi,\bar\Phi)$. By Lemma~\ref{lem:const}, Cauchy--Schwarz and the Gaussian bounds for the moments of $\lambda^{1/4}\Phi(f)$, $f\ge0$, it equals $\mathsf u\cdot\frac1V\int(\int k_x)^2\dd x+o(1)$. By three applications of~\eqref{U2} to bounded functions $\int k_x\to1$ in $L^1(\dd x)$. So the main term is $\mathsf u+o(1)$.
+\end{proof}
+
+\subsection{The law of the average}\label{sec:lightlaw}
+\begin{proposition}\label{prop:quartic}
+Let $\lambda L\to0$ and let the conclusions of Lemma~\ref{lem:U} hold. Let $\beta=\beta_a$ be such that $\ev{Y^2}=\varsigma$ is fixed. Then $\Var X\to0$, and $Y$ converges in law to $Y_\infty$ of Theorem~\ref{thm:light}(b). If $\beta_a+h$ replaces $\beta_a$, with fixed $h\in\R$, then $b+h$ replaces $b$.
+\end{proposition}
+\begin{proof}
+\emph{Step 1: a derivative.} By Lemma~\ref{lem:const} $\Cov(U,Y^2)=2\lambda\int G(x,\bar\Phi)^2\dd x-V\mathsf b=2V\varsigma^2-V\mathsf b+o(1)$, and $\Var Y^2=2\varsigma^2-\mathsf u$. So $\Cov(X,Y^2)=V(\mathsf u-\mathsf b)+o(1)\ge-o(1)$ by Lemma~\ref{lem:four}, and
+\begin{equation}\label{lvar}
+\Var X=\Cov(X,U)-V\Cov(X,Y^2)\le\Cov(X,U)+o(1)=-2\frac{\dd\ev X}{\dd\beta}+o(1).
+\end{equation}
+Also $-\dd\varsigma/\dd\beta=\frac12\Cov(U,Y^2)\le V\varsigma^2+o(1)$. So for $0<S'<S$ the $\beta$ with $\varsigma\in[S',S]$ form an interval $I$ of length at least $\frac1V(\frac1{S'}-\frac1S)-o(1)$.
+
+\emph{Step 2: the oscillation of $\ev X$ on $I$ tends to zero.} Fix a large $K$. As reference model in Lemma~\ref{lem:walk4} take now the one with the mass $m_1^2$ for which $\varsigma=1/K$, with two-point function $G_1$ and $\sigma_1^2=1/(K\sqrt\lambda)$. (With the critical model as reference an error of order $\lambda^{3/2}L^2$ would remain.) For $\beta\in I$ put $v=m_1^2-m^2\ge0$, a number. Then $G=G_1+vG_1G-\delta$ with
+\begin{equation}\label{ldel1}
+0\le\delta(x,y)\le\lambda\int G_1(x,w)h_w[G_1+vG_1G+2G](w,y)\dd w,\qquad h_w=v\,(G_1G)(w,w).
+\end{equation}
+\emph{Size of $v$.} Average over $x$ and $y$. By Lemma~\ref{lem:const} the average of $G_1G$ is $V\sigma_1^2\sigma^2(1+o(1))$. By Lemma~\ref{lem:lbounds} the average of~\eqref{ldel1} is at most $C\lambda v\sigma_1^2(\sigma_1^2\sigma^2+\sigma^2+\sigma_1^2+L)(\sigma^2+v\sigma_1^2\sigma^2)$, up to factors $1+o(1)$. As long as $v\sigma_1^2\le2/V$ this is at most $\frac CKv\sigma_1^2\sigma^2(1+o(1))$. So for $K\ge K_0(S)$ we get $\frac23Vv\sigma_1^2\sigma^2\le\sigma^2(1+o(1))$, that is $v\sigma_1^2\le\frac3{2V}(1+o(1))<\frac2V$. As $v$ grows continuously from zero, the assumption never fails, and $v\le CK\sqrt\lambda$.
+
+\emph{The trace.} By Lemma~\ref{lem:lbounds}, for $\lambda$ small depending on $K$, $h_w\le C(\lambda^{-1/2}+K+K\sqrt\lambda\,\ell(w))$ and $\int G_1(x,w)[G_1+vG_1G+2G](w,x)\dd x\le C(\frac1{K\lambda}+\frac1{\sqrt\lambda}+K+\ell(w))$. So
+\[
+\begin{aligned}\sqrt\lambda\int\delta(x,x)\dd x&\le C\lambda^{3/2}\int(\lambda^{-1/2}+K+K\sqrt\lambda\,\ell)\Bigl(\frac1{K\lambda}+\frac1{\sqrt\lambda}+K+\ell\Bigr)\dd w\\&\le\frac CK+C_K\bigl(\sqrt\lambda+\lambda L+(\lambda L)^2\bigr).\end{aligned}
+\]
+The average $\bar\delta_1$ of~\eqref{ldel1} also satisfies $\limsup\sqrt\lambda\,\bar\delta_1\le C/K$.
+
+\emph{Comparison.} The trace and the average of $G=G_1+vG_1G-\delta$ contain the same quantity up to $o(1)$. With $g=\sqrt\lambda G$ and $g_1=\sqrt\lambda G_1$, Lemma~\ref{lem:const} gives
+\[
+\sqrt\lambda\,v\int(G_1G)(x,x)\dd x=\frac v{\sqrt\lambda}\iint g_1g=\frac v{\sqrt\lambda}\frac{V^2\varsigma}K+o(1),\qquad\varsigma=\frac1K+\frac v{\sqrt\lambda}\frac{V\varsigma}K-\sqrt\lambda\,\bar\delta_1+o(1).
+\]
+Hence
+\[
+\ev X=\sqrt\lambda\int G(x,x)\dd x-V\varsigma=\Bigl[\sqrt\lambda\int G_1(x,x)\dd x-\frac VK\Bigr]+V\sqrt\lambda\,\bar\delta_1-\sqrt\lambda\int\delta(x,x)\dd x+o(1).
+\]
+The bracket does not depend on $\beta\in I$, and the next two terms are at most $C/K$ in the limit. So the limit superior of the oscillation is at most $C/K$ for every large $K$, that is, it is zero.
+
+\emph{Step 3: $\Var X\to0$.} Integrate~\eqref{lvar} over a bounded part of $I$: $\int\Var_\beta X\dd\beta\to0$. Along a subsequence $\Var_\beta X\to0$ for almost every $h=\beta-\beta_a$. Take a further subsequence along which $Y$ has a limit law $\rho_h$ at one such $h$. The measures at $h$ and $h'$ differ by the density $e^{-(h'-h)U/2}$, up to normalisation, and $U-\ev U=V(Y^2-\varsigma)+(X-\ev X)$. As $\Var_\beta U\le2\lambda\iint G^2\le C$ on $I$, integration in $\beta$ shows that $\ev{e^{-\epsilon(U-\ev U)}}$ is bounded for small $\abs\epsilon$. So these densities are uniformly integrable, for $h$ and $h'$ in the interior of the interval and close to each other, and step by step for all of them. It follows that $X-\ev X\to0$ in probability at every interior $h'$, and
+\begin{equation}\label{ltilt}
+\rho_{h'}(\dd y)\propto e^{-(h'-h)Vy^2/2}\rho_h(\dd y).
+\end{equation}
+Fourth moments of $U-\ev U$ and of $Y$ are bounded, so $\Var X\to0$ at $h'$ as well. Since $S'$ and $S$ are arbitrary, this covers $h=0$, all $h\ge0$, and a neighbourhood of zero.
+
+\emph{Step 4: the form of the density.} (This is a theorem of Newman; we repeat the argument, because we use only $h\ge0$.) At every $h\ge0$, $Y$ is a positive combination of ferromagnetic $\phi^4$ spins. By the Lee--Yang theorem $\ev{e^{zY}}$ has only imaginary zeros, and this passes to the limit. By~\eqref{ltilt}, for all large $B$ the entire function
+\[
+F_B(y)=\int e^{-B(y-y')^2}\rho_0(\dd y')=e^{-By^2}\int e^{2Byy'-By'^2}\rho_0(\dd y')
+\]
+has only imaginary zeros. It is even and of order at most two and finite type. By Hadamard and Lindel\"of, as a function of $\zeta=y^2$, $F_B=c\,e^{-\alpha_1\zeta}\prod_j(1+\zeta/x_j)$ with $x_j>0$, $\sum1/x_j<\infty$ and $\alpha_1\in\R$. So $\log F_B$ is concave in $\zeta>0$. As $B\to\infty$, $\sqrt{B/\pi}\,F_B\dd y\to\rho_0$ weakly. So $\rho_0$ is either a pair of point masses $\pm y_0$, or it has a density $F$ that is log-concave in $\zeta$, and $\log(\sqrt{B/\pi}F_B)\to\log F$ locally uniformly in the interior of its support. In the second case take $\zeta_0$ there. The numbers $-(\log F_B)''(\zeta_0)=\sum_j(\zeta_0+x_j)^{-2}$ are bounded along a sequence, and so are the first derivatives. As $\abs{(1+z)e^{-z}}\le e^{\abs z^2}$, the functions $\sqrt{B/\pi}F_B$ are locally bounded on $\mathbb C$, so they converge locally uniformly, and
+\[
+F=c\,\zeta^ke^{-\alpha\zeta^2-\alpha_1\zeta}\prod_j(1+\zeta/x_j)e^{-\zeta/x_j},\qquad\alpha\ge0,\ k\in\{0,1,\dots\},\ \sum_jx_j^{-2}<\infty .
+\]
+
+\emph{Step 5: selection.} By Lemma~\ref{lem:four} $6V\varsigma^4-54V^2\varsigma^6\le\mathsf u\le6V\varsigma^4$ for the limit laws at all $h\ge0$. As $h\to\infty$ we have $\varsigma\to0$, because by Step 2 the model with $\varsigma=1/K$ lies at $h=v/\sqrt\lambda\le CK$. For two point masses~\eqref{ltilt} would keep $\varsigma$ fixed, so they are excluded. If $k\ge1$, then $\rho_h$, rescaled to variance of order one, tends to a law with density proportional to $y^{2k}e^{-cy^2}$, for which $\mathsf u/\varsigma^2=\frac{4k}{2k+1}>0$, against $\mathsf u\le6V\varsigma^4$. So $k=0$, and near $\zeta=0$
+\[
+\log F=\mathrm{const}-\alpha_1\zeta-q\zeta^2+p\,\zeta^3+O(\zeta^4),\qquad q=\alpha+\tfrac12\sum_jx_j^{-2},\quad p=\tfrac13\sum_jx_j^{-3}.
+\]
+Laplace's method for $h\to\infty$ gives $\mathsf u=24q\,\varsigma^4-360\,p\,\varsigma^5+O(\varsigma^6)$. So $q=\frac V4$, and the lower bound forces $p=0$. As all $x_j>0$, there are no factors, and $\alpha=\frac V4$. The limit law is the quartic one, and $\varsigma$ fixes $b$. So the limit does not depend on the subsequence.
+
+\emph{Step 6: all real $h$.} Under the quartic law $\varsigma$ decreases continuously from $\infty$ to 0 as $b$ runs through $\R$. Apply the result to every $\varsigma\in(0,\infty)$. By~\eqref{ltilt} $b-\beta_a$ is the same for all $\varsigma$ in a compact subset of $(0,\infty)$, up to $o(1)$. So $\beta_a+h$ belongs to $b+h$ for every real $h$.
+\end{proof}
+\emph{The lowest mode in place of the average.} By Lemmas~\ref{lem:U} and~\ref{lem:const} $\lambda^{1/4}(\tilde\Phi-\bar\Phi)\to0$ in $L^2$, since $u$ is bounded and $\int u\to V$. So from now on $Y=\lambda^{1/4}\tilde\Phi$ again, and Proposition~\ref{prop:quartic} holds for it, and with Lemma~\ref{lem:lbounds} also Theorem~\ref{thm:light}(a). Let $c_a$ be the difference $\beta_a-b$ for $\varsigma=1$. By Step 6 it serves for every $\varsigma$, and $c_a\sqrt\lambda\to0$ as $m^2\to0$. For fixed $b$ the value of $\ev{Y^2}$ at $m^2=(c_a+b)\sqrt\lambda$ converges. All statements are uniform for $\varsigma$ in compact subsets of $(0,\infty)$. So (c) follows from (b).
+
+\subsection{The other modes}\label{sec:lightmodes}
+From here on $\lambda L^2\to0$ is used, and $\sigma^2=\ev{\tilde\Phi^2}$. Let $\Pi$ be the projection off $u$. Let $\mathsf X=\sqrt\lambda\int\psi^2=\sqrt\lambda(\int\Phi^2-V\tilde\Phi^2)$, and $B=\omega\lambda^{-1/4}$, where $\omega\to\infty$ so slowly that all products of powers of $\omega$ with null sequences below tend to zero. For $0\le j\le B$ let $\mu_j\propto e^{-j\mathsf X/2}\mu$, where $\mu$ is the measure of the model. In Lemma~\ref{lem:walk4}, with the critical model as reference, it belongs to
+\[
+v_j(x,y)=A_j\,\mathsf I(x,y)+\tfrac1Vj\sqrt\lambda\,u(x)u(y)\ge0,\qquad A_j=t-j\sqrt\lambda\to2,
+\]
+where $\mathsf I$ is the kernel of the identity. For all $j$ we have exactly
+\begin{equation}\label{lexact}
+G_0v_ju=t\theta u,\qquad G_0v_j\Pi=A_jG_0\Pi .
+\end{equation}
+
+\emph{A bound on $G$.} Let $G$ be the two-point function of $\mu_j$. The part of $G_0v_j$ of rank one has a bounded kernel. So~\eqref{SL} gives, as in Lemma~\ref{lem:lbounds}, $G\le C(1+D+d^{-2})$ with $D=V^{-2}\iint G$. We need $\sigma^2$ in place of $D$. Let $E=\{\abs x>r\}$, with $r$ so large that its measure $\abs E$ is small, and then $a$ so small that $u\ge\frac12$ on $\abs x\le r$. Then
+\[
+V^2D\le\iint_{\abs x,\abs y\le r}G+2\int_E\dd x\int\dd y\,G\le4V^2\sigma^2+C\abs E(1+D),
+\]
+and so $D\le C(1+\sigma^2)$. Hence
+\begin{equation}\label{lG}
+G(x,y)\le C(1+\sigma^2+d(x,y)^{-2}),\qquad h_w\le C(1+\sigma^2+\ell(w)).
+\end{equation}
+The same holds for the measure $\nu$ below.
+\begin{lemma}\label{lem:tv}
+The total variation distance between $\mu$ and $\mu_B$ tends to zero, and $\ev{Y^2}_{\mu_B}\to\varsigma$. Moreover the function $\gamma=\Pi G$ of $\mu_j$, with $\Pi$ acting on the first argument, satisfies $\iint\abs\gamma\le C$.
+\end{lemma}
+\begin{proof}
+We have $\frac{\dd}{\dd j}\ev F_j=-\frac12\Cov_j(\mathsf X,F)$ and $\int_0^B\Var_j\mathsf X\dd j=2(\ev{\mathsf X}_0-\ev{\mathsf X}_B)$. By Cauchy--Schwarz, for $\abs F\le1$,
+\[
+\abs{\ev F_B-\ev F_0}\le\bigl(\tfrac12B(\ev{\mathsf X}_0-\ev{\mathsf X}_B)\bigr)^{1/2},
+\]
+and the same with a factor $C$ for $F=Y^2$, as long as $\ev{Y^2}_j\le2\varsigma$. By continuity in $j$ it is enough to show, under this last assumption,
+\begin{equation}\label{losc}
+\ev{\mathsf X}_j=c'_a+O(\sqrt\lambda+j\lambda L)\qquad\text{with $c_a'$ independent of }j,
+\end{equation}
+because then $B(\ev{\mathsf X}_0-\ev{\mathsf X}_B)=O(\omega\lambda^{1/4}+\omega^2\sqrt\lambda L)\to0$. So $\sigma^2\le C\lambda^{-1/2}$. Write $G=G_0+G_0v_jG-\delta$. By~\eqref{Dw} and~\eqref{lG}
+\begin{equation}\label{ldel}
+\begin{gathered}
+0\le\delta(x,y)\le C\lambda\int d(x,w)^{-2}(1+\sigma^2+\ell(w))(1+\sigma^2+d(w,y)^{-2})\dd w,\\
+\int\delta(x,x)\dd x+\iint(1+d(x,y)^{-2})\delta(x,y)\dd x\dd y\le C\lambda(1+\sigma^2+L)^2\le C .
+\end{gathered}
+\end{equation}
+By~\eqref{lexact}, with $S_j=A_jG_0$ on the range of $\Pi$,
+\begin{equation}\label{lgam}
+\gamma=\Pi(G_0-\delta)+S_j\gamma .
+\end{equation}
+\emph{Bound on $\gamma$.} Put $k=(1+S_j+S_j^2)\Pi(G_0-\delta)$ and $\zeta=\gamma-k$. As $\Pi$ is the identity minus a bounded kernel, and $S_j$ is bounded on $L^1$ by~\eqref{U1}, $\iint\abs k\le C$. From~\eqref{lgam} $(1-S_j^3)\zeta=S_j^3k$. The kernel of $S_j^3$ is bounded, so $\norm{S_j^3k(\cdot,y)}_{L^2}\le C\norm{k(\cdot,y)}_{L^1}$ for every $y$. By Lemma~\ref{lem:U} the norm of $S_j$ on the range of $\Pi$ in $L^2$ is at most $\frac12$ for small $a$. So
+\begin{equation}\label{lzeta}
+\norm{\zeta(\cdot,y)}_{L^2}\le C\norm{k(\cdot,y)}_{L^1},
+\end{equation}
+and $\iint\abs\gamma\le C$.
+
+\emph{Trace.} As $\iint u(x)G(x,y)u(y)=V^2\sigma^2$, we have $\ev{\mathsf X}_j=\sqrt\lambda\operatorname{tr}\gamma$. Insert~\eqref{lgam} into itself twice:
+\[
+\operatorname{tr}\gamma=\operatorname{tr}\Pi G_0+A_j\operatorname{tr}\Pi G_0^2-\operatorname{tr}\Pi\delta-A_j\operatorname{tr}G_0\Pi\delta+A_j^2\operatorname{tr}G_0^2\gamma .
+\]
+The first two traces do not depend on $j$, and the second one is $O(L)$. So the first two terms are a constant plus $O(j\sqrt\lambda L)$. The terms with $\delta$ are $O(1)$ by~\eqref{ldel}. The kernel of $G_0^2$ is at most $C(1+\abs{\log d})$. Insert~\eqref{lgam} once more in the last term. The part with $\Pi(G_0-\delta)$ is $O(1)$, and the part with $S_j\gamma$ is at most $C\iint\abs\gamma$, as $G_0^3$ has a bounded kernel. Multiply by $\sqrt\lambda$. This is~\eqref{losc}.
+\end{proof}
+
+\emph{The lowest mode as a source.} Let $\nu$ be the model with mass term $\frac12A_B\int\Phi^2$ in place of $\frac t2\int\Phi^2$. Then $\mu_B\propto e^{BVY^2/2}\nu$. Let $N$ be a standard Gaussian variable, independent of $\Phi$, and $\eta=Y+N/\sqrt{BV}$. Completing the square we see that under $\mu_B$ the law of $\Phi$ given $\eta$ is
+\[
+\nu_\eta\propto\exp\Bigl(H\int u\,\Phi\Bigr)\nu,\qquad H=B\lambda^{1/4}\eta=\omega\eta .
+\]
+\emph{The variance in $\nu$.} Let $\sigma_\nu^2=\ev{\tilde\Phi^2}_\nu$. Integrate~\eqref{Dw} against $u(x)u(y)$, for $\mu$ and for $\nu$, both with the critical model as reference:
+\[
+\sigma^2(1-t\theta)\ge-C\lambda(1+\sigma^2+L)(1+\sigma^2),\qquad\sigma_\nu^2(1-t\theta+B\sqrt\lambda\,\theta)\le\frac\theta V .
+\]
+As $\sigma^2$ is of order $\lambda^{-1/2}$, the first gives $1-t\theta\ge-C(\sqrt\lambda+\lambda L)$. This is small compared with $B\sqrt\lambda=\omega\lambda^{1/4}$. So $\sigma_\nu^2\le C\lambda^{-1/4}/\omega$.
+\begin{lemma}\label{lem:cond}
+Let $f$ be smooth on $S^4$ and zero for $\abs x>r$, and let $f^\circ$ be $f$ minus its average. For every $\epsilon>0$, uniformly for $\epsilon\le\abs\eta\le1/\epsilon$, $\log\nu_\eta(e^{\psi(f)})\to\frac12\int f^\circ(-\Delta_{S^4})^{-1}f^\circ$.
+\end{lemma}
+\begin{proof}
+By symmetry let $\eta>0$. Put $g=\Pi f=f-c_fu$ with $c_f=\frac1V\int fu$, so $\psi(f)=\Phi(g)$. Then $\log\nu_\eta(e^{\Phi(g)})=\int_0^1\dd\tau\int g\,m_\tau$, where $m_\tau$ is the mean of $\Phi$ in $\nu$ with the source $Hu+\tau g=(H-\tau c_f)u+\tau f$. As $H\ge\omega\epsilon\to\infty$, and $u\ge\frac12$ where $f\ne0$, this source lies between $0$ and $2Hu$. By GHS and~\eqref{lG} for $\nu$
+\[
+0\le m_\tau\le G_\nu(2Hu)\le CH(1+\sigma_\nu^2)\le C_\epsilon(\omega+\lambda^{-1/4}).
+\]
+Lemma~\ref{lem:source} gives $m_\tau=G_0(Hu+\tau g+A_Bm_\tau)-\rho$ with $\rho\ge0$ and
+\[
+\norm\rho_{L^1}\le C_\epsilon\lambda\,(1+\sigma_\nu^2+L+\lambda^{-1/2})\,\lambda^{-1/4}\le C_\epsilon(\lambda^{1/4}+\lambda^{3/4}L)\to0 .
+\]
+Apply $\Pi$. The source $Hu$ drops out, and $(1-S_B)\Pi m_\tau=\tau\,\Pi G_0g-\Pi\rho$. Split $\Pi m_\tau=n_1+n_2$ accordingly. By Lemma~\ref{lem:U} $g\to f^\circ$ and $n_1\to\tau(1-2R)^{-1}Rf^\circ=\tau(-\Delta_{S^4})^{-1}f^\circ$ in $L^2$. The argument that gave~\eqref{lzeta} shows $\norm{n_2}_{L^1}\le C\norm\rho_{L^1}\to0$. As $g$ is bounded and $\int g\,m_\tau=\int g\,\Pi m_\tau$, the claim follows.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:light}(b)]
+\emph{Functions that vanish near the south pole.} Let $f$ be as in Lemma~\ref{lem:cond}. Apply the lemma to all real multiples of $f$. Given $\eta\ne0$ the law of $\psi(f)$ tends to a centred Gaussian law that does not depend on $\eta$. As $B\to\infty$, $\eta-Y\to0$. So by Lemma~\ref{lem:tv} and Proposition~\ref{prop:quartic} $\eta$ converges in law to $Y_\infty$, which has no mass at zero. Hence $(\eta,\psi(f))$ under $\mu_B$ converges in law to $(Y_\infty,\Psi(f))$ with independent components. Replace $\eta$ by $Y$, and $\mu_B$ by $\mu$ with Lemma~\ref{lem:tv}. Real combinations of $f_1,\dots,f_k$ give the joint law.
+
+\emph{All smooth functions.} Let $\abs{f_2}\le1$, with support in a set $E$ of small measure. With $\gamma$, $k$ and $\zeta$ at $j=0$,
+\[
+\ev{\psi(f_2)^2}=\iint f_2(x)\gamma(x,y)(\Pi f_2)(y)\dd x\dd y\le C\int_E\dd x\int\dd y\,\abs\gamma .
+\]
+In four dimensions $\sup_z\int_Ed(x,z)^{-2}\dd x\le C\abs E^{1/2}$, also on the lattice, where a set that is not empty has at least the measure of a cell. So the integral over $E\times S^4$ of $G_0$ is at most $C\abs E$, that of $\delta$ is by~\eqref{ldel} at most $C\abs E^{1/2}\lambda(1+\sigma^2)(1+\sigma^2+L)\le C\abs E^{1/2}$, and the part of $\Pi$ with kernel $-\frac1Vu(x)u(y)$ adds at most $C\abs E$. The kernels of $S_0$ and $S_0^2$ are at most $Cd^{-2}$. So the integral of $\abs k$ over $E\times S^4$ is at most $C\abs E^{1/2}$. By~\eqref{lzeta} $\int_E\abs{\zeta(x,y)}\dd x\le C\abs E^{1/2}\norm{k(\cdot,y)}_{L^1}$, whose integral over $y$ is at most $C\abs E^{1/2}$. Together $\ev{\psi(f_2)^2}\le C\abs E^{1/2}$, and also $\Var\Psi(f_2)\to0$ as $\abs E\to0$. Write a smooth $f$ as $f_1+f_2$, where $f_1$ is smooth and vanishes near the south pole and $f_2$ is bounded and supported near it. Let $a\to0$, and then shrink the support of $f_2$.
+\end{proof}
+
+\subsection{The average alone, for couplings below $1/\log\frac1a$}\label{sec:lightlog}
+In the proof the second logarithm is used at two places: in Section~\ref{sec:lightmodes}, and in Lemma~\ref{lem:crit1}, where it shows that the constant in $G_0(v)\approx\mathrm{const}/\norm v^2$ is the free one. For the law of the average this constant need not be known, because $\lambda\Phi^4$ and $\lambda^{1/4}\Phi$ do not change if $\Phi$ is rescaled together with $\lambda$. It is enough that the constant varies slowly with the scale, and this costs only one logarithm.
+\begin{theorem}\label{thm:lightlog}
+Take $\phi^4$ on $S^4$ in the setting of Section~\ref{sec:lightresult}, and let $a\to0$ and $\kappa\log\frac1a\to0$.
+\begin{enumerate}\setlength\itemsep{1pt}
+\item[(a)] For every $\varsigma>0$ and all small $a$ there is a bare mass with $\ev{Y^2}=\varsigma$, $Y=\lambda^{1/4}\tilde\Phi$. For this mass $Y$ converges in law to $Y_\infty$ of Theorem~\ref{thm:light}(b), with $\E Y_\infty^2=\varsigma$.
+\item[(b)] There are numbers $m_a$, not depending on $\varsigma$, such that for $M_b^2=m_a+b\sqrt\lambda$ with any fixed $b\in\R$ the limit is the law with this $b$.
+\end{enumerate}
+\end{theorem}
+This is weaker than Theorem~\ref{thm:light} in two respects. Nothing is said about the other modes, for which we need $\kappa\log^2\frac1a\to0$. And we do not show that $M_b^2\to0$: here ``light'' refers to the size of the average and not to the bare mass. The proof gives $m_a=2-(2+o(1))/\zeta$, where $\zeta\in(0,C]$ is the strength of the critical flat field at distance one, defined below. One expects $\zeta\to1$. The bare coupling still vanishes, there is no rate, and the theorem is not in Lean. We do not claim that it is new.
+
+\emph{The critical two-point function.} We use lattice units with $J=1$. Let $\mathsf f(n)=G_0(ne_1)$, extended to real arguments by rounding, and $\abs v_1=\sum_i\abs{v_i}$. By the monotonicity in the proof of Lemma~\ref{lem:crit1}, $G_0(v)\le\mathsf f(\abs v)$, and $G_0(w)\ge\mathsf f(n)$ if $\abs w_1\le n$. Let $N_a=\lceil1/a\rceil$ and $\epsilon_a=\kappa(1+\log N_a)\to0$. As $\kappa\log N_a^K\le K\epsilon_a$, we may use scales up to $N_a^K$ for every fixed $K$. Let $E_\rho$ be the exit weights $E_{B_\rho(0)}(0,\cdot)$. By~\eqref{phige} and Proposition~\ref{prop:exit} their sum $\phi_\rho$ satisfies $1\le\phi_\rho\le1+C\epsilon_a$. If the closed cube $Q$ of radius $\rho$ around $v$ does not contain $0$, then Lemma~\ref{lem:rsl} with $D=\Z^4$, and~\eqref{erre}, give
+\begin{equation}\label{Hh}
+0\le\sum_zE_\rho(z)G_0(v+z)-G_0(v)\le C\epsilon_a\sup_QG_0 .
+\end{equation}
+All statements below are for small $a$, depending on $K$ where it appears.
+\begin{lemma}\label{lem:doubling}
+There is a universal constant $D$ with $\mathsf f(n)\le D\,\mathsf f(4n)$ for $1\le n\le N_a^K$.
+\end{lemma}
+\begin{proof}
+For bounded $n$ this holds because $G_0\to C_0$ pointwise, by the first case in the proof of Lemma~\ref{lem:crit1}, which uses only $\kappa\to0$. Let $m$ be large. Start at $w_0=2me_1$ and take steps with the weights $E_\rho$, $\rho=\lfloor m/64\rfloor$, until $\abs w_1\le m/2$. Before that $\abs w\ge\frac14\abs w_1>m/8$. $E_\rho$ is invariant under permutations and reflections of the coordinates, and it lives on $\abs\xi=\rho$. So with a weight of at least $\frac1{384}$ the step satisfies $w\cdot\xi\le-\abs w\rho$. For such steps $\norm{w+\xi}^2\le\norm w^2-2\abs w\rho+4\rho^2\le\norm w^2-c_1m^2$. As $\norm{w_0}^2=4m^2$, at most $k_0$ such steps lead to $\abs w_1\le m/2$, with $k_0$ universal. Iterate~\eqref{Hh} at most $k_0$ times and drop all other paths, whose contribution is non-negative. All cubes that are used lie in $\abs v\ge m/10$. So
+\[
+\mathsf f(2m)\ge c\,\mathsf f(m/2)-C\epsilon_a\,\mathsf f(m/10),\qquad c=384^{-k_0}.
+\]
+Let $D=2/c$ and suppose that the claim holds for all $n<m/2$. Two applications give $\mathsf f(m/10)\le D^2\mathsf f(1.6\,m)\le D^2\mathsf f(m/2)$. So $\mathsf f(2m)\ge(c-C\epsilon_aD^2)\mathsf f(m/2)\ge D^{-1}\mathsf f(m/2)$ for small $\epsilon_a$, which is the claim for $n=m/2$.
+\end{proof}
+\begin{lemma}\label{lem:slowZ}
+Put $\mathsf Z(n)=4\pi^2n^2\mathsf f(n)$, and let $K$ be fixed.
+\begin{enumerate}\setlength\itemsep{1pt}
+\item[(i)] If $n\to\infty$ with $n\le N_a^K$, then $G_0(nx)/\mathsf f(n)\to\norm x^{-2}$, uniformly on compact subsets of $\R^4\setminus\{0\}$.
+\item[(ii)] For every $\varepsilon>0$ there is $C_\varepsilon$ such that $\mathsf Z(r)\le C_\varepsilon(n/r)^\varepsilon\mathsf Z(n)$ and $\mathsf Z(n)\le C_\varepsilon(n/r)^\varepsilon\mathsf Z(r)$ for $1\le r\le n\le N_a^K$.
+\item[(iii)] $\mathsf Z(N)\le C\,\mathsf Z(n)$ for $1\le n\le N_a$ and all $N\ge n$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+(i) By Lemma~\ref{lem:doubling} and monotonicity the functions $G_0(nx)/\mathsf f(n)$ are bounded above and below on compact subsets of $\R^4\setminus\{0\}$. By~\eqref{Hh} every weak limit $\mathsf h$ is harmonic there, as in the proof of Theorem~\ref{thm:wall}(b). It is positive, so $\mathsf h=\alpha+(1-\alpha)\norm x^{-2}$ with $0\le\alpha\le1$, by B\^ocher's theorem at $0$ and, after inversion, at $\infty$. The convergence is locally uniform by the averaging over two cubes in the proof of Lemma~\ref{lem:crit1}. It remains to show $\alpha=0$. Suppose $\alpha\ge\varepsilon_0>0$ along a sequence of scales $n\le N_a^K$. In the limit $\mathsf f(2n)/\mathsf f(n)=\alpha+\frac14(1-\alpha)$, and the share of the constant at the scale $2n$ is $\alpha'=4\alpha/(1+3\alpha)$. By compactness both relations hold up to $o(1)$, uniformly for all scales between $n$ and $N_a^{K'}$, for any fixed $K'>K$. The map $\alpha\mapsto\alpha'$ has the attracting fixed point 1, where its derivative is $\frac14$. So after a bounded number of doublings the share stays so close to 1 that $\mathsf f(2n)/\mathsf f(n)\ge2^{-1/2}$ at every later scale up to $N_a^{K'}$. With Lemma~\ref{lem:doubling} for the scales up to $N_a^K$ we get $\mathsf f(N_a^{K'})\ge cN_a^{-K'/2-AK}$, where $A$ is universal. But $\mathsf f(N)\le CN^{-2}$ by (C1). For $K'>AK$ this is a contradiction.
+
+(ii) By (i) for every $\varepsilon'>0$ there is $r_0$ such that $\abs{\mathsf Z(2r)/\mathsf Z(r)-1}\le\varepsilon'$ for small $a$ and all $r_0\le r\le N_a^K$. For $r\le r_0$ the values $\mathsf Z(r)$ converge to those of $C_0$. Multiply over dyadic scales and use that $\mathsf f$ is monotone.
+
+(iii) By monotonicity $\mathsf f(N)\le CN^{-4}\sum_{\abs w_1\le N}G_0(w)$, and by (C4) this is at most $CN^{-2}n^{-2}\sum_{\abs w\le n}G_0(w)$. By (ii) with $\varepsilon=1$ the last sum is at most $C(1+\sum_{r\le n}r^3\mathsf f(r))\le Cn^2\mathsf Z(n)$, where the term 1 is absorbed because $n^2\mathsf Z(n)\ge cn$, again by (ii).
+\end{proof}
+Put $\zeta=\mathsf Z(\lfloor1/a\rfloor)$, and on the sphere $G_0'=G_0/\zeta$. By (C1) $\zeta\le C$. With $d$, $\ell$ and $R$ as in Section~\ref{sec:lightcrit} we claim, for every $\varepsilon\in(0,\frac12)$,
+\begin{equation}\label{Upp}
+G_0'(x,y)\le C_\varepsilon\,d(x,y)^{-2-\varepsilon},\qquad\lambda\zeta^2G_0'(x,y)^2=\lambda G_0(x,y)^2\le C\lambda\,d(x,y)^{-4},
+\end{equation}
+and that \eqref{U2}, the convergence in norm, and the statements on eigenvalues and on $u$ in Lemma~\ref{lem:U} hold for $G_0'$ in place of $G_0$. The second bound is (C1). For the first let $r=\norm{x-y}$. For $r\ge1$ use Lemma~\ref{lem:slowZ}(iii), and for $a\le r\le1$ use (ii), which gives $G_0'\le C_\varepsilon r^{-\varepsilon}d^{-2}$, and $d\le Cr$. For $x=y$ use $\zeta^{-1}\le C_\varepsilon a^{-\varepsilon}$. By Lemma~\ref{lem:slowZ}(i) $G_0'\to R$ away from the diagonal, uniformly for $x,y$ in compact subsets of the chart, and the rest is dominated by~\eqref{Upp}. So the proof of Lemma~\ref{lem:U} applies, since $d^{-2-\varepsilon}$ has small row sums near the diagonal and its three-fold products are bounded.
+
+\begin{proof}[Proof of Theorem~\ref{thm:lightlog}]
+Put $\Phi'=\Phi/\sqrt\zeta$ and $\lambda'=\lambda\zeta^2$. Then $\lambda'\Phi'^4=\lambda\Phi^4$, the critical model has the two-point function $G_0'$, and the mass term is $\frac{t'}2\int\Phi'^2$ with $t'=\zeta t=2-m'^2$. The variables $Y$, $U$ and $X$ of Section~\ref{sec:lighttwo} do not change, and the measure depends on $\beta'=m'^2/\sqrt{\lambda'}$ through $e^{-\beta'U/2}$. The inequalities of Lemma~\ref{lem:walk4} keep their form. We go through Sections~\ref{sec:lighttwo} and~\ref{sec:lightlaw} for the primed quantities, with $d^{-2-\varepsilon}$ in place of $d^{-2}$. Row sums and three-fold products of this kernel are bounded.
+
+The logarithms need care. Wherever $\int d(w,x)^{-4}\dd x\le C\ell(w)$ was used, there was a product of two propagators at the same pair of points. By~\eqref{SL}, iterated, $G'\le G_0'+C(d^{-2\varepsilon}+1+\sigma'^2)$, and $\int G_0'd^{-2\varepsilon}$ is bounded. So only
+\[
+\ell'(w)=\int G_0'(w,x)^2\dd x,\qquad\lambda'\ell'(w)\le C\lambda\,\ell(w),
+\]
+appears, and in every estimate there is a factor $\lambda'$ for each factor $\ell'$. In detail:
+\begin{enumerate}\setlength\itemsep{1pt}
+\item[(1)] In~\eqref{lavg} $\bar\delta\le C\lambda'(1+\sigma'^2+\int\ell')(1+\sigma'^2)$, so $\bar\delta/(1+\sigma'^2)\le C(\sqrt{\lambda'}+\lambda L)\to0$. So the mass with $\ev{Y^2}=\varsigma$ exists, and $m'^2\to0$.
+\item[(2)] In Lemma~\ref{lem:const} the convergence in $L^2$ follows from $\lambda'\iint G_0'^2\le C\lambda L\to0$.
+\item[(3)] In Lemma~\ref{lem:four} the errors are at most $C\lambda'^2(1+\sigma'^2)^2(1+\sigma'^2+\int\ell')\le C(\sqrt{\lambda'}+\lambda L)$.
+\item[(4)] In Step 2 of Proposition~\ref{prop:quartic} the trace of $\delta$ is at most
+\[
+C\lambda'^{3/2}\int(\lambda'^{-1/2}+K+K\sqrt{\lambda'}\,\ell')\Bigl(\frac1{K\lambda'}+\frac1{\sqrt{\lambda'}}+K+\ell'\Bigr)\dd w\le\frac CK+C_K\bigl(\sqrt{\lambda'}+\lambda L+(\lambda L)^2\bigr),
+\]
+and the bound for $v$ has a further error of relative size $\lambda L$.
+\item[(5)] Steps 3 to 6 use only bounds for $\varsigma$ and $\mathsf u$, the Lee--Yang property and the tilt $e^{-hU/2}$.
+\end{enumerate}
+So $Y$ has the quartic limit law, and the number $c_a'=\beta'_a-b$ does not depend on $\varsigma$, up to $o(1)$. As before $\bar\Phi$ may be replaced by $\tilde\Phi$. Finally $M_b^2=2-t=2-(2-m'^2)/\zeta$, and $m'^2/\zeta=\beta'\sqrt{\lambda'}/\zeta=\beta'\sqrt\lambda$. So (b) holds with $m_a=2-2/\zeta+c_a'\sqrt\lambda$, where $c'_a\sqrt\lambda=o(1)/\zeta$.
+\end{proof}
+
+\subsection{Why the proof stops at vanishing couplings}\label{sec:lightstop}
+The proof expands in the \emph{bare} coupling. Its errors are of order $\lambda\log\frac1a$ for the average and $\lambda\log^2\frac1a$ for the other modes, and at a fixed coupling they tend to infinity. One expects that $\lambda$ should be replaced by a running coupling of order $1/\log\frac1a$, but the inequalities do not see this. For a small fixed coupling one can hope to combine Park's method~\cite{Park} with a mass term that depends on the position; we have no complete proof.
+
+For larger fixed couplings we know no method. The estimates of Part~\ref{part:dS} bound $U_4$ in units of $\mathsf S^2$, where $\mathsf S$ is the variance of the average. For a light field $\mathsf S\to\infty$, while $\Phi(f)$ with $\int f=0$ should keep a bounded variance. To show that such modes are free one has to follow the cancellations in $U_4$ up to terms that are small compared with 1, and not with $\mathsf S^2$. An upper bound by positive diagrams, like ours, cannot do this. It would help to know that the critical model becomes weakly coupled at large distances, as a statement about the measure, or to know the leading term of $U_4$ exactly, with $\phi^2$ renormalised by one factor.
+
 \part{Open problems, and what has been checked}
 \section{What stays open}\label{sec:open}
 \subsection{Flat space}
@@ -1625,7 +2018,7 @@ At Euclidean points $-b=\cosh d$, so these are the two propagators in~\eqref{pro
 
 \subsection{De Sitter space}
 \begin{enumerate}\setlength\itemsep{1pt}
-\item \emph{Diverging response: light fields.} If $\sup\ev{\Phi(x)X}/\mathsf S_0\to\infty$, Theorems~\ref{thm:main} and~\ref{thm:bond} say nothing. Here the average of the field is expected to have a non-Gaussian, quartic law~\cite{SY}. Gorbenko and Senatore~\cite{GoS} derive this law, with corrections, by a systematic expansion in $\sqrt\lambda$, at the level of rigour of physics. Such laws are known in related cases. On the torus at the critical point of $\Z^4$, at small fixed coupling, Park~\cite{Park} proves that the rescaled field converges to a random constant with density proportional to $e^{-\abs x^4/4}$, and that the field without its average converges to the massless free field. Sahu, Balog, Delamotte and Ran\c con~\cite{SBDR} study the law of the average with periodic boundary conditions in dimension $d\ge4$, by an exact solution for a large number of components, by a non-rigorous argument for any number, and by simulations of the Ising model. On $S^4$ the simulations of~\cite{Caravano} agree with the law of~\cite{SY} at weak coupling. Such a law of one mode of a compact space would not be an interaction at short distances. But on the sphere neither the law nor the absence of other interactions is shown here.
+\item \emph{Diverging response: light fields.} If $\sup\ev{\Phi(x)X}/\mathsf S_0\to\infty$, Theorems~\ref{thm:main} and~\ref{thm:bond} say nothing. Here the average of the field is expected to have a non-Gaussian, quartic law~\cite{SY}. Gorbenko and Senatore~\cite{GoS} derive this law, with corrections, by a systematic expansion in $\sqrt\lambda$, at the level of rigour of physics. Such laws are known in related cases. On the torus at the critical point of $\Z^4$, at small fixed coupling, Park~\cite{Park} proves that the rescaled field converges to a random constant with density proportional to $e^{-\abs x^4/4}$, and that the field without its average converges to the massless free field. Sahu, Balog, Delamotte and Ran\c con~\cite{SBDR} study the law of the average with periodic boundary conditions in dimension $d\ge4$, by an exact solution for a large number of components, by a non-rigorous argument for any number, and by simulations of the Ising model. On $S^4$ the simulations of~\cite{Caravano} agree with the law of~\cite{SY} at weak coupling. Such a law of one mode of a compact space would not be an interaction at short distances. Theorem~\ref{thm:light} proves the law on the sphere, and that the other modes are free, but only for couplings that vanish faster than $1/\log^2\frac1a$. The law alone holds for couplings that vanish faster than $1/\log\frac1a$ (Theorem~\ref{thm:lightlog}). At a fixed coupling neither is shown here. Section~\ref{sec:lightstop} says where the proof stops and what would help.
 \item \emph{The symmetry-broken phase} also has a diverging response, and is not treated; see the remark below.
 \item \emph{Identification of the limit for $t>0$.} Which mass belongs to a given $\Sigma$, whether the limit is invariant under rotations of the sphere, and whether its covariance is that of a free field, is open, at least at large coupling. The same holds at $t=0$ on the exceptional scales and for couplings that change with $a$, and for the heavier bare masses in Theorem~\ref{thm:dSheavy}.
 \item \emph{A rate.} None is given, except~\eqref{weak} for $\kappa\to0$.
@@ -1657,7 +2050,7 @@ Theorem~\ref{thm:curved} covers only $M^2=2$ in de Sitter space, and $M^2=-2$ in
 The arguments were developed by an AI system in working notes and earlier drafts. Further instances of the system, which had not written them, read them step by step, and one of them read this text and compared it with its sources. They found gaps, among them a missing hypothesis in one statement of a working note; these are repaired here, and they know of no remaining error in the theorems.
 
 The Lean files are public~\cite{Repo}; this section describes commit
-\begin{center}\small\nolinkurl{56481fc57d318d86bf69e2bbccff72cf5d0f7b1e}.\end{center}
+\begin{center}\small\nolinkurl{d8bba458a3c8a4c39a0fcc1cf3e1280896443bbd}.\end{center}
 The file \texttt{STATEMENTS.md} there lists the statements with their hypotheses; its theorem numbers are those of earlier drafts. Unless a hypothesis is named below, nothing is assumed about the models. On flat space and on anti-de Sitter space the spacing is $1/L$ with an integer $L$; on the sphere it is any real number. Limits exist along subsequences, unless convergence is stated. ``Fixed law'' means Ising spins or $\phi^4$ with fixed $\lambda_0>0$ and $\mu\in\R$; ``changing laws'' means arbitrary $\lambda_0>0$ and $\mu\in\R$ for each $a$, with $J$ the critical coupling of that law.
 
 \subsection{Flat space, Minkowski space, and the inputs}
@@ -1681,7 +2074,7 @@ Not in Lean: the constant $\zeta_a$ and the criterion in Theorem~\ref{thm:crit}(
 \item \emph{Theorem~\ref{thm:dSheavy},} both parts, for changing laws. The comparison of fourth cumulants is proved too, so the preprint~\cite{CJNerr} is not needed.
 \item \emph{The remark on the symmetry-broken phase} in Section~\ref{sec:open}, for finite systems and under the assumptions named there (\texttt{StatementBroken.lean}).
 \end{itemize}
-Not in Lean: Lemma~\ref{lem:ta} for the site model with changing laws, where a weaker statement is enough (that $J\le(1+\epsilon)J'$ for small $a$, with $J'$ the critical coupling of the law with $\mu$ lowered by $tJa^2$); and the covariance of the limit, if $t\,\mathsf S_0$ does not tend to 0 or the law changes, and on the exceptional scales.
+Not in Lean: Theorems~\ref{thm:light} and~\ref{thm:lightlog} and everything in Section~\ref{sec:light}; Lemma~\ref{lem:ta} for the site model with changing laws, where a weaker statement is enough (that $J\le(1+\epsilon)J'$ for small $a$, with $J'$ the critical coupling of the law with $\mu$ lowered by $tJa^2$); and the covariance of the limit, if $t\,\mathsf S_0$ does not tend to 0 or the law changes, and on the exceptional scales.
 
 \subsection{Anti-de Sitter space}
 \begin{itemize}\setlength\itemsep{1pt}
@@ -1690,16 +2083,18 @@ Not in Lean: Lemma~\ref{lem:ta} for the site model with changing laws, where a w
 \item \emph{Theorem~\ref{thm:refl},} for $\phi^4$ on lattice sets only. \emph{The inequality (I1) at four points,} for finite systems; this is the four-point case of the proof in~\cite{CJNerr}. So Corollary~\ref{cor:ads} does not depend on that preprint being right.
 \item \emph{Proposition~\ref{prop:wall}} and~\eqref{wallphi} on finite lattices. \emph{Corollary~\ref{cor:wall},} and the criterion after~\eqref{wallphi} for a fixed $\phi^4$ law, as equivalences. That either side holds is not shown.
 \item \emph{Theorem~\ref{thm:weakads}} for every $\alpha>-\frac12$, with other proofs of Lemmas~\ref{lem:wk1} and~\ref{lem:wk2}, which do not use Delmotte's theorem. The limit covariance is an explicit integral there, which is shown to be $G_\Delta$ by its differential equation, its short-distance behaviour and its decay.
+\item \emph{Theorem~\ref{thm:BF}} with (BD) as a hypothesis, for changing laws and all couplings $0<J_n\le J_c$ (\texttt{StatementAdSBF.lean}). The case of Shlosman's inequality $U_6\ge0$ that it needs is proved there too. (BD) itself is open at a fixed critical coupling, and it fails at a fixed coupling below the critical one.
+\item \emph{Theorem~\ref{thm:wall}(a)} (\texttt{StatementAdSSmall.lean}), for changing laws and finite regions of height at most $H$ that exhaust the half-space, with $\kappa(1+\log(1+H))^2\le c_0$. (BD) is proved there for every $1<q<2$, with $c_0$ and $K$ depending on $q$. For $tK\le\theta<1$, with universal $c_0$ and $K$, all limits are Gaussian, and they are not zero for $f\ge0$, $f\not\equiv0$. The formal proof uses Lemma~\ref{lem:rsl} for finite sets, and then differs from the written one. Proposition~\ref{prop:exit} is proved only for small $\kappa\log^2L$, and of Lemma~\ref{lem:ratio} only a lower bound of order $j^2$ for $N_j$.
 \item \emph{Theorem~\ref{thm:curved}} for a fixed law (\texttt{StatementCurved.lean}), on the sphere for $t=0$ and with other normalisations. The independence of $\phi_1$ and $\phi_2$ in (b), the boundary value of the two-point function at two real points when the supports overlap, and the energy on Fock space are not separate statements there.
 \end{itemize}
-Not in Lean: Theorem~\ref{thm:BF}; everything in Section~\ref{sec:decay}; and Theorem~\ref{thm:gauss} for general regions, where only the comparison step is there.
+Not in Lean: Theorem~\ref{thm:wall}(b), Lemma~\ref{lem:walldecay} and Proposition~\ref{prop:wallcond}; and Theorem~\ref{thm:gauss} for general regions, where only the comparison step is there.
 
 \subsection{How the files and the text were checked}
 Instances of the AI system that had not written the files, apart from three short lemmas on Minkowski space and parts of the proof about the decay of the two propagators on $\HH^4$, rebuilt them from source; the commit above differs from the last one that was rebuilt only in comments and documentation. They found no unproved statement among the main theorems and no axioms beyond the three standard ones of Lean, and a second, independent proof checker accepted the theorems. They read the statements and definitions, but not every proof.
 
-Several elementary statements were also tested by exact computation on small systems, among them Lemmas~\ref{lem:N}, \ref{lem:coarse}, \ref{lem:mono}, \ref{lem:tree} and~\ref{lem:rsl}, Propositions~\ref{prop:growth} and~\ref{prop:wall}, and Theorem~\ref{thm:refl}. These tests do not concern the four-dimensional estimates.
+Several elementary statements were also tested by exact computation on small systems, among them Lemmas~\ref{lem:N}, \ref{lem:coarse}, \ref{lem:mono}, \ref{lem:tree} and~\ref{lem:rsl}, Propositions~\ref{prop:growth} and~\ref{prop:wall}, and Theorem~\ref{thm:refl}, and by numerical integration Lemmas~\ref{lem:walk4} and~\ref{lem:source}. These tests do not concern the four-dimensional estimates.
 
-\emph{Where a specialist should look first:} (i) Theorem~\ref{thm:box}, Lemma~\ref{lem:strict}, and the comparison with a fixed supercritical model in Lemmas~\ref{lem:ta} and~\ref{lem:theta}; (ii) Lemmas~\ref{lem:cont} and~\ref{lem:conv} and Section~\ref{sec:strong}; (iii) Lemma~\ref{lem:N} and Step 1 of Proposition~\ref{prop:one}, where averaging replaces reflection positivity; (iv) the splitting in Theorem~\ref{thm:tree}; (v) the five points on~\cite{ADC} in Section~\ref{sec:new}; (vi) Theorem~\ref{thm:dSheavy} and the proof of~\eqref{cmp}; (vii) Steps 5 and 9 in the proof of Theorem~\ref{thm:curved}; (viii) the written proofs of Lemmas~\ref{lem:wk1} and~\ref{lem:wk2}; (ix) Lemma~\ref{lem:rsl} and the induction in Proposition~\ref{prop:exit}; (x) whether (BD) can be proved at a fixed coupling.
+\emph{Where a specialist should look first:} (i) Theorem~\ref{thm:box}, Lemma~\ref{lem:strict}, and the comparison with a fixed supercritical model in Lemmas~\ref{lem:ta} and~\ref{lem:theta}; (ii) Lemmas~\ref{lem:cont} and~\ref{lem:conv} and Section~\ref{sec:strong}; (iii) Lemma~\ref{lem:N} and Step 1 of Proposition~\ref{prop:one}, where averaging replaces reflection positivity; (iv) the splitting in Theorem~\ref{thm:tree}; (v) the five points on~\cite{ADC} in Section~\ref{sec:new}; (vi) Theorem~\ref{thm:dSheavy} and the proof of~\eqref{cmp}; (vii) Steps 5 and 9 in the proof of Theorem~\ref{thm:curved}; (viii) the written proofs of Lemmas~\ref{lem:wk1} and~\ref{lem:wk2}; (ix) Lemma~\ref{lem:rsl} and the induction in Proposition~\ref{prop:exit}; (x) Section~\ref{sec:light}, above all Lemma~\ref{lem:crit1}, Steps 2 to 5 in the proof of Proposition~\ref{prop:quartic}, and Lemmas~\ref{lem:tv}, \ref{lem:doubling} and~\ref{lem:slowZ}; (xi) whether (BD) can be proved at a fixed coupling.
 
 \begin{thebibliography}{99}\small
 \bibitem{ABBD} O.~Abdelghani, R.~Bauerschmidt, T.~Bodineau and B.~Dagallier, \emph{The Ding--Song--Sun inequality for a class of even ferromagnets}, \arxiv{2609.08980}.
@@ -1712,6 +2107,7 @@ Several elementary statements were also tested by exact computation on small sys
 \bibitem{ADTW} M.~Aizenman, H.~Duminil-Copin, V.~Tassion and S.~Warzel, \emph{Emergent planarity in two-dimensional Ising models with finite-range interactions}, Invent.\ Math.\ \textbf{216} (2019) 661.
 \bibitem{Aizenman82} M.~Aizenman, \emph{Geometric analysis of $\varphi^4$ fields and Ising models}, Commun.\ Math.\ Phys.\ \textbf{86} (1982) 1.
 \bibitem{AIS} S.~J.~Avis, C.~J.~Isham and D.~Storey, \emph{Quantum field theory in anti-de Sitter space-time}, Phys.\ Rev.\ D \textbf{18} (1978) 3565.
+\bibitem{BeMo} M.~Beneke and P.~Moch, \emph{On ``dynamical mass'' generation in Euclidean de Sitter space}, \arxiv{1212.3058}.
 \bibitem{BSS} I.~Bertan, I.~Sachs and E.~Skvortsov, \emph{Quantum $\phi^4$ theory in AdS$_4$ and its CFT dual}, \arxiv{1810.00907}.
 \bibitem{Bodineau} T.~Bodineau, \emph{Slab percolation for the Ising model}, Probab.\ Theory Relat.\ Fields \textbf{132} (2005) 83, \arxiv{math/0309300}. Not used in the proofs.
 \bibitem{BF} P.~Breitenlohner and D.~Z.~Freedman, \emph{Stability in gauged extended supergravity}, Ann.\ Phys.\ \textbf{144} (1982) 249.
@@ -1757,6 +2153,7 @@ Several elementary statements were also tested by exact computation on small sys
 \bibitem{Simon} B.~Simon, \emph{Correlation inequalities and the decay of correlations in ferromagnets}, Commun.\ Math.\ Phys.\ \textbf{77} (1980) 111.
 \bibitem{ST} G.~Slade and A.~Tomberg, \emph{Critical correlation functions for the 4-dimensional weakly self-avoiding walk and $n$-component $|\varphi|^4$ model}, Commun.\ Math.\ Phys.\ \textbf{342} (2016) 675, \arxiv{1412.2668}.
 \bibitem{SY} A.~A.~Starobinsky and J.~Yokoyama, \emph{Equilibrium state of a self-interacting scalar field in the de Sitter background}, Phys.\ Rev.\ D \textbf{50} (1994) 6357.
+\bibitem{Rajaraman} A.~Rajaraman, \emph{On the proper treatment of massless fields in Euclidean de Sitter space}, Phys.\ Rev.\ D \textbf{82} (2010) 123522, \arxiv{1008.1271}.
 \bibitem{Repo} Lean files for this paper, \url{https://github.com/rchristie95/phi4-triviality-in-desitter-and-minkowski}.
 \end{thebibliography}
 \end{document}

@@ -382,3 +382,5 @@ public import DSTriviality.FlatGen
 public import DSTriviality.ModeSph
 public import DSTriviality.StatementSphereModes
 public import DSTriviality.BridgeModes
+public import DSTriviality.StatementSphereLow
+public import DSTriviality.BridgeLow

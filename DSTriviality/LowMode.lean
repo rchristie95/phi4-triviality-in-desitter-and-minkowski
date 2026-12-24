@@ -229,10 +229,10 @@ lemma ne : Nonempty ι := by
   have := L.V0; simp at this
 
 /-- **The lowest mode.** -/
-theorem mode (h1 : e ≤ 1 / 2) (h2 : (Eu B κ V1 V2 + Cu B V2 * V2) * e ≤ V1 / 2) : ∃ (u : ι → ℝ) (θ : ℝ), Mode m G0 A e B κ c V1 V2 u θ := by
+theorem mode_of (h1 : e ≤ 1 / 2) (h2 : (Eu B κ V1 V2 + Cu B V2 * V2) * e ≤ V1 / 2) {u : ι → ℝ} {θ : ℝ} (u0 : ∀ x, 0 ≤ u x) (nu : ∑ x, m x * u x ^ 2 = ∑ x, m x) (ev : ∀ x, ap m G0 u x = θ * u x)
+    (mx : ∀ f : ι → ℝ, ∑ x, m x * (f x * ap m G0 f x) ≤ θ * ∑ x, m x * f x ^ 2) : Mode m G0 A e B κ c V1 V2 u θ := by
   have m0 := L.m0; have V0 := L.V0; have V20 := L.V20; have B0 := L.B0; have C0 := L.Cu0; have k0 := L.k0; have v0 := L.v0; have e0 := L.e0
   have := L.ne
-  obtain ⟨u, θ, u0, nu, ev, mx⟩ := low_ex m0 L.p0 L.s0
   set V := ∑ x, m x with hV
   have rows : ∀ x, ap m G0 (fun _ => 1) x = ∑ z, m z * G0 x z := fun x => by unfold ap; simp only [mul_one]
   have t1 : (1 - e) / 2 ≤ θ := by
@@ -336,7 +336,7 @@ theorem mode (h1 : e ≤ 1 / 2) (h2 : (Eu B κ V1 V2 + Cu B V2 * V2) * e ≤ V1 
         _ ≤ _ := mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left this D0) e0
     calc _ ≤ D * e + D * (V2 * Cu B V2 / V1) * e := by linarith
       _ = _ := by unfold Eu; rw [← hD]; ring
-  refine ⟨u, θ, u0, nu, ev, t1, t2, bd, one, mx, fun x hx => ?_⟩
+  refine ⟨u0, nu, ev, t1, t2, bd, one, mx, fun x hx => ?_⟩
   have lo : V1 / 2 ≤ ∑ z ∈ A, m z * u z := by
     have a := sum_filter_add_sum_filter_not univ (· ∈ A) fun z => m z * u z
     have a1 : univ.filter (· ∈ A) = A := by ext; simp
@@ -365,6 +365,12 @@ theorem mode (h1 : e ≤ 1 / 2) (h2 : (Eu B κ V1 V2 + Cu B V2 * V2) * e ≤ V1 
   have := mul_le_mul_of_nonneg_right (show θ ≤ 1 by linarith) (u0 x)
   have := mul_pos L.c0 v0
   linarith
+
+/-- A lowest mode exists. -/
+theorem mode (h1 : e ≤ 1 / 2) (h2 : (Eu B κ V1 V2 + Cu B V2 * V2) * e ≤ V1 / 2) : ∃ (u : ι → ℝ) (θ : ℝ), Mode m G0 A e B κ c V1 V2 u θ := by
+  have := L.ne
+  obtain ⟨u, θ, u0, nu, ev, mx⟩ := low_ex L.m0 L.p0 L.s0
+  exact ⟨u, θ, L.mode_of h1 h2 u0 nu ev mx⟩
 
 /-- The constant of `inv`. -/
 noncomputable def _root_.DSTriviality.Light1.CI (B κ V2 : ℝ) : ℝ := 2 * (κ * 14 + 13 * (Cu B V2 + 1))

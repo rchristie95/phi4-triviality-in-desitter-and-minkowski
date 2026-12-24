@@ -4315,3 +4315,6 @@ import DSTriviality
 #print axioms FlatTriviality.low_Gs
 #print axioms FlatTriviality.tent_small
 #print axioms FlatTriviality.light_modes
+#print axioms DSTriviality.Light1.Low.mode_of
+#print axioms FlatTriviality.hold_t
+#print axioms FlatTriviality.low_unif

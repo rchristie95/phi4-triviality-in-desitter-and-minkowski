@@ -52,7 +52,7 @@
 Aizenman and Duminil-Copin proved that the scaling limits of the critical nearest-neighbour Ising and $\phi^4$ models on $\Z^4$ are Gaussian. We ask what remains of this in the three maximally symmetric space-times. Their Euclidean versions, $\R^4$, the sphere $S^4$ and hyperbolic space $\HH^4$, are conformally flat, so all three can be put on the same flat lattice, where curvature enters only through a position-dependent mass term.
 \emph{Flat space.} At the critical coupling and for a fixed single-site law we identify the limit: on most scales, counted logarithmically, it is the massless free field. Its real-time version is the free massless scalar field on Minkowski space.
 \emph{De Sitter space.} On the Euclidean version $S^4$ all scaling limits of averages of the field are Gaussian, for every sequence of bare couplings and for a mass term of any bare strength $t\ge0$ that lowers the mass from the conformally coupled value, as long as the response of the field to a uniform source stays bounded in units of the critical variance. At $t=0$ and fixed law the limit is the free field with $M^2=2H^2$, on most scales. For bare masses at or above that value no condition is needed.
-\emph{Anti-de Sitter space.} On the half-space model of the Euclidean version $\HH^4$, with zero field at the boundary, all limits of fields smeared inside the space are Gaussian for every bare mass$^2$ at or above the conformally coupled value $-2$ (radius one), and they do not vanish if the bare mass is bounded. At the value $-2$ the critical flat model also gives the free fields with boundary dimensions $\Delta=1$ and $\Delta=2$. The free fields found here at the conformally coupled mass, on $S^4$ and in the critical flat model on $\HH^4$, continue to the free scalar fields on de Sitter and anti-de Sitter space in real time.
+\emph{Anti-de Sitter space.} On the half-space model of the Euclidean version $\HH^4$, with zero field at the boundary, all limits of fields smeared inside the space are Gaussian for every bare mass$^2$ at or above the conformally coupled value $-2$ (radius one), and they do not vanish if the bare mass is bounded. At the value $-2$ the critical flat model also gives the free fields with boundary dimensions $\Delta=1$ and $\Delta=2$. The free fields found here at the conformally coupled mass, on $S^4$ and in the critical flat model on $\HH^4$, continue to the free scalar fields on de Sitter and anti-de Sitter space in real time. For lattice $\phi^4$ with a bare coupling that vanishes faster than the lattice spacing, so that the model is close to a free one, and with suitably tuned bare masses, every mass down to the Breitenlohner--Freedman bound $-9/4$ occurs on $\HH^4$, and both boundary conditions where two are possible, again as free fields.
 \emph{Open cases.} Not covered are light fields and the symmetry-broken phase in de Sitter space, masses between the Breitenlohner--Freedman bound $-9/4$ and $-2$ at fixed coupling, other boundary conditions at fixed coupling and the broken phase in anti-de Sitter space, and real time in both curved spaces for all other masses. Large parts of the results, listed in an appendix, have been checked in the proof assistant Lean~4.
 \end{abstract}
 
@@ -72,6 +72,11 @@ We consider the three maximally symmetric space-times: Minkowski, de Sitter and 
 
 \subsection{Results}
 The following table is a summary. The theorems give the exact statements. $M_b$ is always a \emph{bare} mass, a parameter of the lattice action, and $M$ is the mass of a limit. Lengths are measured in units of the curvature radius $1/H$.
+
+``Most scales, counted logarithmically'' means: all lattice spacings $a$ for which $\lfloor\log_2(1/a)\rfloor$ lies outside a set of integers of density zero, which may depend on the model.
+
+The results on $S^4$ and $\HH^4$ are statements about \emph{Euclidean} lattice models. The step to real time is made only where the limit is identified: in flat space at the critical coupling, and on the curved spaces at the conformally coupled mass.
+
 \begin{center}\small\renewcommand{\arraystretch}{1.25}
 \begin{tabular}{>{\raggedright}p{4.9cm}>{\raggedright}p{5.2cm}>{\raggedright\arraybackslash}p{4.4cm}}\toprule
 Case & Result & Rests on\\\midrule
@@ -84,12 +89,10 @@ $S^4$, $M_b^2\ge2$ & limits Gaussian; not zero if $M_b^2$ is bounded (Theorem~\r
 $\HH^4$, $M_b^2\ge-2$, zero field at the boundary & limits Gaussian; not zero if $M_b^2$ is bounded (Corollary~\ref{cor:ads}, Theorem~\ref{thm:nonzero}) & one preprint erratum~\cite{CJNerr}; for fixed laws in Lean, without the preprint\\
 $\HH^4$, whole critical flat model restricted; its even and odd parts & free fields with $M^2=-2$: transparent, $\Delta=1$, $\Delta=2$ (Theorem~\ref{thm:conf}) & Theorem~\ref{thm:crit}; in Lean\\
 De Sitter and anti-de Sitter space in real time, for the limits with $M^2=\pm2$ above & free scalar fields; for the half-space model with zero field at the boundary not shown (Theorem~\ref{thm:curved}) & Theorem~\ref{thm:crit}; in Lean\\
-$\HH^4$, $M_b^2<-2$ & Gaussian for small offsets (Theorem~\ref{thm:BF}) & \textbf{open hypothesis (BD)}\\\bottomrule
+$\HH^4$, $M_b^2<-2$ & Gaussian for small offsets (Theorem~\ref{thm:BF}) & \textbf{open hypothesis (BD)}\\
+$\HH^4$, coupling vanishing faster than the lattice spacing, tuned site-dependent masses, box growing with $1/a$, $\phi^4$ & free field, for every $M^2\ge-\frac94$ with the larger $\Delta$ and every $-\frac94<M^2<-\frac54$ with the smaller $\Delta$ (Theorem~\ref{thm:weakads}) & perturbation of a free model; in Lean for $M^2=-2$, for other masses under two statements on the free lattice model\\\bottomrule
 \end{tabular}
 \end{center}
-``Most scales, counted logarithmically'' means: all lattice spacings $a$ for which $\lfloor\log_2(1/a)\rfloor$ lies outside a set of integers of density zero, which may depend on the model.
-
-The results on $S^4$ and $\HH^4$ are statements about \emph{Euclidean} lattice models. The step to real time is made only where the limit is identified: in flat space at the critical coupling, and on the curved spaces at the conformally coupled mass.
 
 \subsection{What is new}
 Theorem~\ref{thm:flat} is due to Aizenman and Duminil-Copin. The mechanism behind Theorem~\ref{thm:crit}, two families of mirrors that are compatible only with rotation invariance, is due to Qiu~\cite{Qiu}, who proves rotation invariance of two-point functions for bounded spins in three dimensions. For the four-dimensional statement we know of no earlier proof. The reflection inequality in Part~\ref{part:AdS} is contained in work of Duminil-Copin and Panis~\cite{DCP}; we give a different proof. What is new in Part~\ref{part:dS} is listed in Section~\ref{sec:new}. In a search on 23 December 2026 we found no earlier proof of triviality for $\phi^4_4$ in anti-de Sitter space. The model has been studied in perturbation theory, for example~\cite{BSS}. Gottschalk and Thaler~\cite{GT} prove a triviality result of a different kind, for the generating functional of the boundary field in the infinite-volume limit, for exponential interactions at small coupling on $\HH^2$. They report an earlier result of theirs for $\phi^4$ with an ultraviolet cutoff~\cite{GT0}.
@@ -1100,6 +1103,117 @@ and $\g_D(x,x)\le Cs/a^2$. (The last bound is automatic if $s$ stays bounded bel
 \subsection{What is not shown for the half-space model}
 We do not show that the limit is invariant under the symmetries of AdS, or which mass or $\Delta$ belongs to a given $M_b$, not even at $M_b^2=-2$. At a finite cutoff the lattice breaks the symmetry, because the physical spacing is $a/z$: it tends to zero on compact sets, but is of order one next to the wall.
 
+\section{A coupling that vanishes faster than the lattice spacing}\label{sec:weakads}
+Section~\ref{sec:BF} leaves the masses $-\frac94\le M^2<-2$ open at fixed coupling, and a single field with the smaller $\Delta$ was not covered at all. In one very special regime both can be reached: if the bare coupling vanishes faster than the lattice spacing. \emph{The model is then so close to a free one that the interaction is a small perturbation, and the proof is perturbative.} Nothing in this section concerns a fixed coupling, or one that vanishes like $1/\log\frac1a$.
+
+\subsection{The models and the result}
+We use lattice units: the sites are $x=(\mathbf x,z)$ with $\mathbf x\in\Z^3$ and $z=1,2,\dots$, and we write $z_x$ for the height of $x$. Fix $\alpha>-\frac12$, put $h(z)=z^\alpha$ for $z\ge1$ and $h(0)=0$, and $h_x=h(z_x)$. The free model has the quadratic form
+\begin{equation}\label{hform}
+\tfrac12\ip\varphi{\mathsf K\varphi}=\tfrac12\sum_{\{x,y\}}h_xh_y\Bigl(\frac{\varphi_x}{h_x}-\frac{\varphi_y}{h_y}\Bigr)^2,
+\end{equation}
+where the sum runs over pairs of neighbours. Expanding the square one finds the coupling $1$ on every bond and the site term $\frac12(6+V(z))\varphi_x^2$ with $V(z)=(h(z+1)+h(z-1))/h(z)$. Measured from the critical flat value $8$ the bare mass is $V(z)-2=\alpha(\alpha-1)z^{-2}+O(z^{-4})$ for $z\ge2$. With $M^2+2=\alpha(\alpha-1)$ this is the mass term of AdS, and $\Delta=\alpha+1$ solves $\Delta(\Delta-3)=M^2$:
+\begin{itemize}\setlength\itemsep{1pt}
+\item $\alpha\ge\frac12$ gives all $M^2\ge-\frac94$, with the larger root $\Delta\ge\frac32$;
+\item $-\frac12<\alpha<\frac12$ gives all $-\frac94<M^2<-\frac54$, with the smaller root $\frac12<\Delta<\frac32$.
+\end{itemize}
+For the same $M^2$ the choices $\alpha$ and $1-\alpha$ have the same leading mass term away from the wall. They differ at order $z^{-4}$ and in the first layer, where $V(1)-2=2^\alpha-2$. For $\alpha=1$ this is the half-space with zero field outside and no mass term; for $\alpha=0$ it is the free (Neumann) boundary condition, with the mass $-1$ in the first layer. The form~\eqref{hform} is positive by construction, down to the Breitenlohner--Freedman bound.
+
+Let $N$ be an integer and $B_N$ the box $\abs{x_i}\le N$, $1\le z\le N$, with no field outside. Let $\mathsf K_N$ be the restriction of $\mathsf K$ to $B_N$, and $\mathsf C_N=\mathsf K_N^{-1}$. The interacting model has the weight
+\begin{equation}\label{weakmodel}
+\exp\Bigl(-\tfrac12\ip\varphi{\mathsf K_N\varphi}-\sum_{x\in B_N}\bigl[\lambda\varphi_x^4-6\lambda\,\mathsf C_N(x,x)\varphi_x^2\bigr]\Bigr),\qquad\lambda>0 .
+\end{equation}
+The second term in the bracket is the mass counterterm of first order. It depends on the site.
+
+\begin{theorem}\label{thm:weakads}
+Let $\alpha>-\frac12$, $a\to0$, $aN\to\infty$, $\lambda>0$ and $\lambda N\to0$. (Such $N=N_a$ exist if and only if $\lambda_a/a\to0$.) Let $\Phi=z\varphi/a$, with $z$ in physical units. The fields $\Phi(f)$, $f\in C_c(\HH^4)$, converge jointly in law to the free field on $\HH^4$ with $\Delta=\alpha+1$ and $M^2=\Delta(\Delta-3)$, the centred Gaussian field whose covariance is the propagator $G_\Delta$.
+\end{theorem}
+So in this regime the masses below $-2$ and the second boundary condition do occur as lattice limits, and there is no interaction. Three points limit the result. The box grows together with $a\to0$; the infinite volume is not taken first. The bare masses are tuned: they depend on the distance from the wall and have a special value in the first layer. A mass term $\alpha(\alpha-1)/z^2$ alone, without tuning at the wall, is not shown to select the smaller $\Delta$. And Ising spins are not covered. The method is standard, and we have not searched the literature for this statement.
+
+\subsection{The free model}
+Let $\mathsf C=\mathsf K^{-1}\ge0$ on the half-space; $\mathsf C_N\le\mathsf C$. Write $r_*=\max(1,\abs{x-y})$ and
+\[
+\mathsf Q(x,y)=r_*^{-2}\Bigl[\frac{z_xz_y}{\max(z_x,r_*)\max(z_y,r_*)}\Bigr]^\alpha .
+\]
+In this section constants $c,c_0$ depend only on $\alpha$.
+\begin{lemma}\label{lem:wk1}
+$\mathsf C(x,y)\le c_0\,\mathsf Q(x,y)$.
+\end{lemma}
+\begin{proof}
+By~\eqref{hform} $\mathsf C(x,y)/(h_xh_y)$ is the Green function of the random walk with conductances $h_xh_y$. The weights of the sites are comparable to $z^{2\alpha}$. As $2\alpha>-1$, a ball has the weight $\mathsf V(x,r)\asymp r^4\max(z_x,r)^{2\alpha}$. This weight is volume doubling, it satisfies the scale-invariant Poincar\'e inequality (a power weight in one variable), and neighbouring conductances are comparable. The walk is bipartite, so we apply Delmotte's theorem~\cite{Delmotte} to the lazy walk, which stays put with probability $\frac12$ and whose Green function is twice as large. It has Gaussian heat-kernel bounds. So the Green function is at most $c\sum r^2/\mathsf V(x,r)$ over dyadic $r\ge r_*$, which is at most $c\,r_*^{-2}\max(z_x,r_*)^{-2\alpha}$, because $2+2\alpha>0$. Finally $\max(z_x,r_*)\asymp\max(z_y,r_*)$.
+\end{proof}
+\begin{lemma}\label{lem:wk2}
+In physical units $a^{-2}\mathsf C\to(z_xz_y)^{-1}G_\Delta(x,y)$ as $a\to0$, integrated against $f(x)g(y)$ with $f,g\in C_c$ of the open half-space.
+\end{lemma}
+\begin{proof}
+Fix $x$ and let $\tilde g_a(y)$ be $a^{-2}\mathsf C(x,y)/(z_xz_y)^\alpha$ in physical units. By Lemma~\ref{lem:wk1} it is bounded away from $x$, integrable at $x$, and $O(\abs y^{-2-2\alpha})$ at infinity, uniformly in $a$. Let $\tilde g$ be a weak limit. Let $\psi$ be smooth with compact support in $\{z\ge0\}$ and independent of $z$ for $z<\delta$. The lattice operator applied to $\psi$ converges, and the weight $z^{2\alpha}$ is integrable at $0$. So $\int\tilde g\,\partial\cdot(z^{2\alpha}\partial\psi)=-\psi(x)$. The Green function $\tilde g_0$ of the closed form $\int z^{2\alpha}\abs{\partial f}^2$ satisfies the same equation. The difference $D=\tilde g-\tilde g_0$ is a weak solution also at $x$, hence smooth inside. The coefficients do not depend on $\mathbf x$. So after mollifying in $\mathbf x$ the function $z^{2\alpha}\partial_zD$ has a limit at $z=0$. Testing with $\psi$, which need not vanish at $z=0$, shows that this limit is $0$. So $z^{2\alpha}\partial_zD=O(z^{1+2\alpha})$, and Caccioppoli's inequality with a cut-off at radius $R$ gives
+\[
+\int_{\abs y<R}z^{2\alpha}\abs{\partial D}^2\le\frac c{R^2}\int_{R<\abs y<2R}z^{2\alpha}D^2\le c\,R^{-2-2\alpha}\to0 .
+\]
+So $D$ is constant, and it tends to $0$ at infinity. Finally $(z_xz_y)^\alpha\tilde g_0$ is the inverse of $-\partial^2+\alpha(\alpha-1)/z^2$ with the behaviour $z^\alpha$ at the wall. This is $(z_xz_y)^{-1}G_\Delta$.
+\end{proof}
+
+\subsection{Three sums}
+\begin{lemma}\label{lem:wk3}
+Let $N\ge2$, and let the sums run over $w\in B_N$. For $x,y\in B_N$
+\begin{enumerate}\setlength\itemsep{1pt}
+\item[(i)] $\sum_w\mathsf Q(x,w)\mathsf Q(w,y)\le c\,N^2\mathsf Q(x,y)$;
+\item[(ii)] $\sum_w\mathsf Q(x,w)^3\mathsf Q(w,y)\le c\,\mathsf Q(x,y)$;
+\item[(iii)] $\sum_w\mathsf Q(x,w)^2\le c\,\Xi$ with $\Xi=N^{2\max(-\alpha,0)}\log N$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+Write $\mathsf Q(x,y)=h_xh_y\Gamma(x,y)$. Then $\Gamma(x,y)\asymp r^2/\mathsf V(x,r)$ at $r=r_*$, which decreases in $r$ up to constants. The larger of $\abs{x-w}$ and $\abs{w-y}$ is at least $\frac12\abs{x-y}$. So doubling gives
+\begin{equation}\label{gamma3}
+\Gamma(x,w)\Gamma(w,y)\le c\,\Gamma(x,y)\bigl[\Gamma(x,w)+\Gamma(w,y)\bigr].
+\end{equation}
+(i) By~\eqref{gamma3} the sum is at most $c\,\mathsf Q(x,y)\sup_x\sum_wh_w^2\Gamma(x,w)$, and the dyadic shell $\abs{x-w}\sim r$ contributes $c\,r^2$.
+
+(ii) By~\eqref{gamma3} it is enough to bound $h_x^2\sum_wh_w^4\Gamma(x,w)^2[\Gamma(x,w)+\Gamma(w,y)]$ by a constant.
+
+\emph{First term}, shell $\abs{x-w}\sim r$. For $r\le z_x/2$ all heights are comparable, and the shell contributes $c\,r^{-2}$. For $r>z_x/2$ the sum of $h_w^4$ over the shell is at most $c\,r^3\max(r^{4\alpha+1},\log r,1)$. So the contribution is at most $c\,z_x^{2\alpha}\max(r^{-2-2\alpha},r^{-3-6\alpha}\log r,r^{-3-6\alpha})$. This is summable over dyadic $r$: for $\alpha\ge0$ use $z_x\le2r$, for $\alpha<0$ use $z_x^{2\alpha}\le1$ and $\abs\alpha<\frac12$.
+
+\emph{Second term.} If $\abs{w-y}\ge\frac12\abs{w-x}$, then $\Gamma(w,y)\le c\,\Gamma(x,w)$ by doubling, and the first term applies. Otherwise $r=\abs{x-w}$ satisfies $\frac23\abs{x-y}\le r\le2\abs{x-y}$. The factor $h_x^2\Gamma(x,w)^2\asymp z_x^{2\alpha}r^{-4}\max(z_x,r)^{-4\alpha}$ is then fixed. The sum $\sum_wh_w^4\Gamma(w,y)$ over $\abs{w-y}<r/2$ is at most $c\,r^2z_y^{2\alpha}$ if $z_y>r$, and otherwise at most $c\max(r^{2+2\alpha},r^{1-2\alpha},r^2)$, with a logarithm possible at $\alpha=-\frac14$. If $z_x$ or $z_y$ is much larger than $r$, both are comparable, and the product is at most $c\,r^{-2}$. Otherwise it is at most $c\,r^{-2}$ for $\alpha\ge0$, and for $\alpha<0$ at most $c\,r^{-4-4\alpha}r^2=c\,r^{-2+4\abs\alpha}\le c$, since $\abs\alpha<\frac12$.
+
+(iii) The shell contributes $c$ for $r\le z_x$ and $c\,(r/z_x)^{-2\alpha}$ for $r>z_x$.
+\end{proof}
+
+\subsection{The two-point function of the interacting model}
+Let $G$ be the two-point function of~\eqref{weakmodel}, $e_x=G(x,x)-\mathsf C_N(x,x)$ and $u(w,y)=-U_4(w,w,w,y)$. Integration by parts, with $\ev{\varphi_w^3\varphi_y}=3G(w,w)G(w,y)-u(w,y)$, gives
+\begin{equation}\label{wkdyson}
+G(x,y)=\mathsf C_N(x,y)-12\lambda\sum_w\mathsf C_N(x,w)e_wG(w,y)+4\lambda\sum_w\mathsf C_N(x,w)u(w,y),
+\end{equation}
+and by Lemma~\ref{lem:tree}, which allows masses of either sign that depend on the site,
+\begin{equation}\label{wktree}
+0\le u(w,y)\le24\lambda\sum_vG(w,v)^3G(v,y).
+\end{equation}
+\begin{proposition}\label{prop:wk}
+There are $c,\varepsilon_0>0$, depending only on $\alpha$, such that $N\ge2$ and $\lambda N\le\varepsilon_0$ imply $\abs{G-\mathsf C_N}\le c\,\lambda^2N^2\,\mathsf Q$, and so $G\le2c_0\mathsf Q$.
+\end{proposition}
+\begin{proof}
+Fix the box and replace $\lambda$ by $\lambda'\in[0,\lambda]$. $G$ is continuous in $\lambda'$, since $-\lambda'\varphi^4+6\lambda'\mathsf C_N\varphi^2\le9\lambda'\mathsf C_N^2$ gives a dominating function, and $G=\mathsf C_N\le c_0\mathsf Q$ at $\lambda'=0$. Suppose that $G\le2c_0\mathsf Q$ at some $\lambda'$. Let $\eta=12\lambda'\sup_x\abs{e_x}$, which is finite. By~\eqref{wkdyson} at $y=x$, \eqref{wktree} and Lemma~\ref{lem:wk3}(ii), (iii),
+\[
+\eta\le12\lambda'\cdot c\,(\eta+\lambda'^2)\,\Xi .
+\]
+As $2\max(-\alpha,0)<1$, we have $\Xi\le cN$ and $\lambda'\Xi\le c\,\varepsilon_0$. For small $\varepsilon_0$ this gives $\eta\le\lambda'^2$. Now \eqref{wkdyson}, \eqref{wktree} and Lemma~\ref{lem:wk3}(i), (ii) give
+\[
+\abs{G-\mathsf C_N}\le c\,(\eta+\lambda'^2)N^2\mathsf Q\le c\,\lambda'^2N^2\mathsf Q\le c\,\varepsilon_0^2\,\mathsf Q\le\tfrac12c_0\mathsf Q .
+\]
+So the bound $G\le2c_0\mathsf Q$ improves itself to $G\le\frac32c_0\mathsf Q$. By continuity it holds up to $\lambda'=\lambda$.
+\end{proof}
+
+\subsection{Proof of Theorem~\ref{thm:weakads}}
+Put $\chi=\varphi/a$, so $\Phi=z\chi$, and it is enough to treat $\chi(f)=a^4\sum_xf(ax)\chi_x$ with $f\in C_c$ of the open half-space.
+
+\emph{Covariance.} $a^{-2}\mathsf Q(x/a,y/a)$ is, for $\abs{x-y}\ge a$ and up to bounded factors, a locally integrable function $\mathsf Q_{\mathrm c}(x,y)$ that does not depend on $a$. By Proposition~\ref{prop:wk} the covariance of $\chi(f)$ and $\chi(g)$ differs from its value for $\mathsf C_N$ by at most $c\,(\lambda N)^2\iint\abs f\abs g\,\mathsf Q_{\mathrm c}\to0$. Next, $\mathsf C(x,y)-\mathsf C_N(x,y)\le h_xh_y\sup_{w\notin B_N}\mathsf C(w,y)/(h_wh_y)$, by stopping the walk when it leaves the box. In physical units this is $O((aN)^{-2-2\alpha})\to0$. Lemma~\ref{lem:wk2} gives the limit.
+
+\emph{Gaussian limit.} For $f\ge0$ let $H(w)=\int f(x)\mathsf Q_{\mathrm c}(x,w)\dd x\le c_f\,z_w^\alpha(1+\abs w)^{-2-2\alpha}$. Then $\ev{\chi(f)\varphi_w}\le c\,a\,H(aw)$, and Lemma~\ref{lem:tree} gives
+\[
+0\le3\ev{\chi(f)^2}^2-\ev{\chi(f)^4}\le c\,\lambda\sum_wa^4H(aw)^4\le c_f\,\lambda\max\bigl(1,\log\tfrac1a,a^{1+4\alpha}\bigr)\to0,
+\]
+because $1+4\alpha>-1$ and $\lambda=o(a)$. By Newman's theorem $\chi(f)$ is Gaussian in the limit. Functions of both signs and joint laws follow as at the end of the proof of Theorem~\ref{thm:gauss}.\qed
+
+\emph{Why the method stops here.} The inequality~\eqref{wktree} leaves an uncertainty of order $\lambda^2$ in the mass. This is harmless only if $\lambda^2\ll a^2$, so the method cannot reach couplings of order $1/\log\frac1a$. The last step alone uses less: if $\lambda\to0$ at any rate, $\alpha>-\frac14$, and one \emph{assumes} $G\le C\mathsf Q$ with a fixed $C$, then all limits are Gaussian. For such couplings we cannot derive this bound.
+
 \part{Real time on the curved spaces}\label{part:real}
 \section{The conformally coupled fields in real time}\label{sec:curved}
 For the limits that are identified in Theorems~\ref{thm:dSconf} and~\ref{thm:conf}(a), (b) the step to real time can be made as in Section~\ref{sec:mink}. Free fields on de Sitter and anti-de Sitter space are well known~\cite{AIS,BM,BEM}. We only have to show that they are what the lattice limits continue to. At the conformally coupled mass everything can be reduced to the massless field on Minkowski space.
@@ -1210,12 +1324,10 @@ At Euclidean points $-b=\cosh d$, so these are the two propagators in~\eqref{pro
 \item \emph{Masses $-\frac94\le M^2<-2$.} At a fixed coupling nothing is proved. Theorem~\ref{thm:BF} needs the open bound (BD), and even with it the theorem is expected to reach only $M^2=-2$, because of the renormalisation of $\phi^2$.
 \item \emph{The half-space limit at $M_b^2=-2$.} Is it the free field with $\Delta=2$? Corollary~\ref{cor:wall} says what has to be shown for Ising spins.
 \item \emph{Invariance.} For no value of $M_b$ is it shown that the limits of the half-space model are invariant under the symmetries of AdS.
-\item \emph{The other boundary condition.} A single field with the smaller $\Delta$, possible for $-\frac94<M^2<-\frac54$, is not treated.
+\item \emph{The other boundary condition.} A single field with the smaller $\Delta$, possible for $-\frac94<M^2<-\frac54$, is not treated at fixed coupling.
 \item \emph{The symmetry-broken phase,} and \emph{correlation functions at the boundary}.
 \end{enumerate}
-\begin{remark}[Rapidly vanishing coupling]
-The first and the fourth problem are about fixed coupling. For lattice $\phi^4$ on the half-space, in a box that grows while the spacing goes to zero, with a bare coupling that vanishes faster than the lattice spacing and with explicit bare masses that depend on the distance from the wall, including a special value in the first layer, one can show by perturbation theory with error bounds that the scaling limit is the free field on $\HH^4$, for every $M^2\ge-\frac94$ with the larger $\Delta$ and every $-\frac94<M^2<-\frac54$ with the smaller $\Delta$. The model is then so close to a free one that the interaction is a small perturbation. The proof is not given here and is not in Lean. It says nothing about fixed couplings, or about couplings that vanish like $1/\log\frac1a$.
-\end{remark}
+The first and the fourth problem are about fixed coupling. For a bare coupling that vanishes faster than the lattice spacing, both cases are settled by Theorem~\ref{thm:weakads}. That regime is close to a free theory and settles nothing at fixed coupling, or for couplings that vanish like $1/\log\frac1a$.
 
 \subsection{Real time in the curved spaces}
 Theorem~\ref{thm:curved} covers only $M^2=2$ in de Sitter space, and $M^2=-2$ in anti-de Sitter space for the whole-lattice model. For all other masses, for the half-space model with zero field at the boundary, for couplings below $J_c$, and on the scales in $\cE$ the step to real time is open. There even the symmetry that it needs is not shown for the Euclidean limit.
@@ -1267,7 +1379,7 @@ T_u-G(x,u)G(u,y)=\tfrac12U_4(x,y,u,u)=-12\sum_k\lambda_kG(x,k)G(k,y)G(k,u)^2+O(\
 so there is equality at first order.\qed
 
 \section{Status, checks and what has been verified in Lean}\label{app:status}
-The arguments were developed by an AI system in working notes and two earlier drafts, one on the sphere and one on hyperbolic space, which are combined here. Both drafts and the note behind Theorem~\ref{thm:crit} were read step by step by further instances of the system that had not written them. They found no error in the theorems, and their corrections are made here. New in this text are Theorem~\ref{thm:dSheavy}, the written proof of Theorem~\ref{thm:mink}, the proof of~\eqref{cmp} in full, and the written proof of Theorem~\ref{thm:curved}. A further instance read this text, compared it with its sources, and found no error in the theorems; its corrections are made here. No human expert has read any version.
+The arguments were developed by an AI system in working notes and two earlier drafts, one on the sphere and one on hyperbolic space, which are combined here. Both drafts and the note behind Theorem~\ref{thm:crit} were read step by step by further instances of the system that had not written them. They found no error in the theorems, and their corrections are made here. New in this text are Theorem~\ref{thm:dSheavy}, the written proof of Theorem~\ref{thm:mink}, the proof of~\eqref{cmp} in full, and the written proof of Theorem~\ref{thm:curved}. Theorem~\ref{thm:weakads} was added later from a working note, which had been read in the same way. A further instance read this text, compared it with its sources, and found no error in the theorems; its corrections are made here. No human expert has read any version.
 
 \subsection{Lean: flat space and Minkowski space}
 The statements below are proved in the proof assistant Lean~4, without hypotheses on the models, for a \emph{fixed} single-site law, Ising or $\phi^4$. The files are public~\cite{Repo}; the commit is named at the end.
@@ -1337,19 +1449,21 @@ For fixed single-site laws, lattice $\phi^4$ with the mass as a site term or Isi
 \item \emph{Theorem~\ref{thm:refl},} for $\phi^4$ on lattice sets only, for Ising also on general finite graphs.
 \item \emph{The inequality (I1) at four points,} for finite Ising and $\phi^4$ systems. This is not a new proof; it is the four-point case of the proof in~\cite{CJNerr}. So for fixed laws Corollary~\ref{cor:ads} no longer depends on that preprint being right.
 \end{itemize}
-Not in Lean: Theorem~\ref{thm:BF}; Proposition~\ref{prop:wall}, Corollary~\ref{cor:wall} and~\eqref{wallphi}; laws that change with the spacing; non-zero limits for unbounded bare mass; the exceptional scales; $\phi^4$ with the mass in the bonds. For the general regions of Theorem~\ref{thm:gauss} only the comparison step is there, for one test function and with the flat result as a hypothesis.
+Not in Lean, for the statements above: Theorem~\ref{thm:BF}; Proposition~\ref{prop:wall}, Corollary~\ref{cor:wall} and~\eqref{wallphi}; laws that change with the spacing; non-zero limits for unbounded bare mass; the exceptional scales; $\phi^4$ with the mass in the bonds. For the general regions of Theorem~\ref{thm:gauss} only the comparison step is there, for one test function and with the flat result as a hypothesis.
+
+\emph{Rapidly vanishing coupling.} The step from Lemmas~\ref{lem:wk1} and~\ref{lem:wk2} to Theorem~\ref{thm:weakads} is proved in Lean for every $\alpha>-\frac12$, with the statements of the two lemmas, for the model in the box, as hypotheses (\texttt{weak\_free}). For $\alpha=1$ and $\alpha=0$, that is $M^2=-2$ with $\Delta=2$ and $\Delta=1$, these hypotheses are proved in Lean too, and the theorem holds there without hypotheses (\texttt{weak\_free1}, \texttt{weak\_free0}). There the formal proof uses reflection in the wall in place of Delmotte's theorem. For all other masses the two lemmas rest on the written proofs. The formal statements concern the same models: $\phi^4$ in a box with $aN\to\infty$ and $\lambda N\to0$.
 
 \subsection{Lean: real time on the curved spaces}
 Theorem~\ref{thm:curved} is proved in Lean for a fixed single-site law at $J=J_c$, on most scales, without hypotheses on the models. The convergence of the lattice fields is the statement on Theorems~\ref{thm:dSconf} and~\ref{thm:conf}(a), (b) described above. The file \texttt{State\allowbreak ment\allowbreak Curved.lean} states that the limits continue to free fields: the one-particle space with the representation of $\mathcal I$, the two-point functions, the Klein--Gordon equation, the reconstruction from the Euclidean field, Fock space, the only invariant vector, and the Weyl operators with covariance, locality and cyclic vacuum. In anti-de Sitter space the one-particle energies are at least $\Delta$; the energy on Fock space is not a separate statement. Two further parts of Theorem~\ref{thm:curved} are not separate statements there: that the field of the whole-lattice model is $(\phi_1+\phi_2)/\sqrt2$ with independent $\phi_1$ and $\phi_2$ (Lean has the theory whose two-point function is half the sum of the two), and the boundary value of the two-point function at two real points when the supports overlap (Lean has one real point, or two at spacelike separation). For the sphere the convergence is proved in Lean at $t=0$. The fields are normalised differently, which multiplies each two-point function by a fixed positive constant. The written proof in Section~\ref{sec:curved} has the same structure as the formal one, but was written separately. Not in Lean, and not claimed: other masses, the half-space model with zero field at the boundary, the universal cover of anti-de Sitter space, thermal properties of the vacuum in de Sitter space, and unbounded field operators.
 
 \subsection{Where the files are, and how they were checked}
 This appendix describes commit
-\begin{center}\small\nolinkurl{fc2a7af8ce81dd7977edb9e37f6976ac2258b4c8}\end{center}
+\begin{center}\small\nolinkurl{83f84d80c6e5147353ab84068d82db0e1426c1a1}\end{center}
 of the public repository~\cite{Repo}. There the file \texttt{STATEMENTS.md} lists the statements with their hypotheses. Instances of the AI system that had not written the files, apart from three short lemmas on Minkowski space and parts of the proof about the decay of the two propagators on $\HH^4$, rebuilt them from source; the commit above differs from the ones that were rebuilt only in comments and documentation. They found no unproved statement among the main theorems and no axioms beyond the three standard ones of Lean, and a second, independent proof checker accepted the theorems. They read the statements and definitions, but not every proof. No human expert has read the files.
 
-\emph{Numerical checks.} Some elementary statements were tested by exact computation on small systems: the mean in Lemma~\ref{lem:N}, Lemma~\ref{lem:coarse}, the removal of sources in Section~\ref{sec:tree}, Lemma~\ref{lem:mono}, Lemma~\ref{lem:tree}, the inequality behind Lemma~\ref{lem:wells}, Proposition~\ref{prop:growth}, Theorem~\ref{thm:refl}, Proposition~\ref{prop:wall} and, for Ising spins, \eqref{wallphi}. It was also checked numerically that the propagators~\eqref{props} solve their equation. None of these tests concerns the four-dimensional estimates.
+\emph{Numerical checks.} Some elementary statements were tested by exact computation on small systems: the mean in Lemma~\ref{lem:N}, Lemma~\ref{lem:coarse}, the removal of sources in Section~\ref{sec:tree}, Lemma~\ref{lem:mono}, Lemma~\ref{lem:tree}, the inequality behind Lemma~\ref{lem:wells}, Proposition~\ref{prop:growth}, Theorem~\ref{thm:refl}, Proposition~\ref{prop:wall} and, for Ising spins, \eqref{wallphi}. It was also checked numerically that the propagators~\eqref{props} solve their equation, and, at finite size, that the free model of Section~\ref{sec:weakads} is close to its limit and that the bounds of Lemmas~\ref{lem:wk1} and~\ref{lem:wk3} are plausible. Apart from the last ones, none of these tests concerns the four-dimensional estimates, and those are tests at finite size only.
 
-\emph{Where a specialist should look first:} (i) Lemma~\ref{lem:strict}, and the use of (G1) at fixed $J$ with a changed $\mu$, and of (G1$'$) in a cube; (ii) Lemmas~\ref{lem:cont} and~\ref{lem:conv} and Section~\ref{sec:strong}; (iii) Lemma~\ref{lem:N} and Step 1 of Proposition~\ref{prop:one}, where averaging replaces reflection positivity; (iv) the splitting in Theorem~\ref{thm:tree}; (v) the corrigendum~\cite{ADCcorr}, which has to be compared with the parts of~\cite{ADC} used here; (vi) Theorem~\ref{thm:dSheavy} and the proof of~\eqref{cmp}; (vii) Steps 5 and 9 in the proof of Theorem~\ref{thm:curved}; (viii) whether the hypothesis (BD) can be proved.
+\emph{Where a specialist should look first:} (i) Lemma~\ref{lem:strict}, and the use of (G1) at fixed $J$ with a changed $\mu$, and of (G1$'$) in a cube; (ii) Lemmas~\ref{lem:cont} and~\ref{lem:conv} and Section~\ref{sec:strong}; (iii) Lemma~\ref{lem:N} and Step 1 of Proposition~\ref{prop:one}, where averaging replaces reflection positivity; (iv) the splitting in Theorem~\ref{thm:tree}; (v) the corrigendum~\cite{ADCcorr}, which has to be compared with the parts of~\cite{ADC} used here; (vi) Theorem~\ref{thm:dSheavy} and the proof of~\eqref{cmp}; (vii) Steps 5 and 9 in the proof of Theorem~\ref{thm:curved}; (viii) Lemmas~\ref{lem:wk1} and~\ref{lem:wk2} for $\alpha\ne0,1$; (ix) whether the hypothesis (BD) can be proved.
 
 \begin{thebibliography}{99}\small
 \bibitem{ABBD} O.~Abdelghani, R.~Bauerschmidt, T.~Bodineau and B.~Dagallier, \emph{The Ding--Song--Sun inequality for a class of even ferromagnets}, \arxiv{2609.08980}.
@@ -1371,6 +1485,7 @@ of the public repository~\cite{Repo}. There the file \texttt{STATEMENTS.md} list
 \bibitem{BFS1} D.~Brydges, J.~Fr\"ohlich and T.~Spencer, \emph{The random walk representation of classical spin systems and correlation inequalities}, Commun.\ Math.\ Phys.\ \textbf{83} (1982) 123.
 \bibitem{CJNerr} F.~Camia, J.~Jiang and C.~M.~Newman, erratum to~\cite{CJN}, with a corrected proof of the theorem, \arxiv{2611.09151}.
 \bibitem{CJN} F.~Camia, J.~Jiang and C.~M.~Newman, \emph{Monotonicity of Ursell functions in the Ising model}, Commun.\ Math.\ Phys.\ \textbf{401} (2023) 2459, \arxiv{2207.12247}.
+\bibitem{Delmotte} T.~Delmotte, \emph{Parabolic Harnack inequality and estimates of Markov chains on graphs}, Rev.\ Mat.\ Iberoam.\ \textbf{15} (1999) 181.
 \bibitem{DSS} J.~Ding, J.~Song and R.~Sun, \emph{A new correlation inequality for Ising models with external fields}, Probab.\ Theory Relat.\ Fields \textbf{186} (2023) 477, \arxiv{2107.09243}.
 \bibitem{DCP} H.~Duminil-Copin and R.~Panis, \emph{New lower bounds for the (near) critical Ising and $\varphi^4$ models' two-point functions}, Commun.\ Math.\ Phys.\ \textbf{406} (2025) 56, \href{https://doi.org/10.1007/s00220-025-05236-2}{doi:10.1007/s00220-025-05236-2}, \arxiv{2404.05700}. Not used for Theorems~\ref{thm:main} to~\ref{thm:tune}.
 \bibitem{FSS} J.~Fr\"ohlich, B.~Simon and T.~Spencer, \emph{Infrared bounds, phase transitions and continuous symmetry breaking}, Commun.\ Math.\ Phys.\ \textbf{50} (1976) 79.

@@ -299,3 +299,11 @@ public import DSTriviality.WallPhi
 public import DSTriviality.StatementWallIsing
 public import DSTriviality.WallGin
 public import DSTriviality.WallIsing
+public import DSTriviality.StatementWallLim
+public import DSTriviality.WallBox
+public import DSTriviality.WallLim
+public import DSTriviality.MassSite
+public import DSTriviality.MassPath
+public import DSTriviality.MassCont
+public import DSTriviality.StatementMass
+public import DSTriviality.BridgeMass

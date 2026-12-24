@@ -516,7 +516,7 @@ On the sphere of radius one, a field with bare mass² near 0 is light. Its avera
 
 **To check this claim, read `DSTriviality/StatementSphereLight.lean`**, two pages that use the definitions of `StatementSphere2.lean`, and the types of `FlatTriviality.light_mean : LightMean` and `FlatTriviality.light_exist : LightExist`.
 
-The models are φ⁴ models on aℤ⁴ in stereographic coordinates, with the critical nearest-neighbour coupling J of flat space, and λ = 4l/J². The regions Λ_n are finite, lie in cubes of side N_n, and contain every fixed ball of the chart in the end. The condition on the coupling is λ(1 + log(1 + N))² → 0.
+The models are φ⁴ models on aℤ⁴ in stereographic coordinates, with the critical nearest-neighbour coupling J of flat space, and λ = 4l/J². The regions Λ_n are finite, lie in cubes [−N_n, N_n]⁴, and contain every fixed ball of the chart in the end. The condition on the coupling is λ(1 + log(1 + N))² → 0.
 Y = λ^¼ V⁻¹∫χ is the rescaled average of the field over Λ_n.
 
 | Statement | In Lean |
@@ -531,7 +531,7 @@ Y = λ^¼ V⁻¹∫χ is the rescaled average of the field over Λ_n.
 **What is not proved here.** Anything at a fixed coupling, or for couplings that vanish like 1/log² or more slowly, or for Ising spins. The model on the infinite lattice: the regions are finite, with free boundary conditions. The paper takes the lowest mode u of the lattice, and here it is the plain average.
 The other modes of the field: that they converge to a free massless field independent of Y (part (b) of the theorem) is not in Lean. The masses M²_n are not computed: only M²_n → 0 is proved. There is no rate.
 
-The 11 files of this section (from `RiemG.lean` to `BridgeLight.lean`) were checked before their conversion by a second AI session, which had not written them. It rebuilt the project, passed the new files through leanchecker and the 4093 theorems then listed in `CheckAxioms.lean` through nanoda, found only the three standard axioms, and found that no older statement had changed. It read the statement, the definitions it uses, and the proofs in `Cjn.lean`, `SphLight.lean` and `BridgeLight.lean`, but not the other proofs. The converted files have not been checked independently yet.
+The 11 files of this section (from `RiemG.lean` to `BridgeLight.lean`) were checked before their conversion by a second AI session, which had not written them. It rebuilt the project, passed the new files through leanchecker and the 4093 theorems then listed in `CheckAxioms.lean` through nanoda, found only the three standard axioms, and found that no older statement had changed. It read the statement, the definitions it uses, and the proofs in `Cjn.lean`, `SphLight.lean` and `BridgeLight.lean`, but not the other proofs. The same session also checked the converted files (commit a487a04): it rebuilt the project, compared the 11 new files with the earlier version, found only the three standard axioms, passed the 11 files through leanchecker and the 4104 theorems then listed in `CheckAxioms.lean` through nanoda, and found no error.
 
 ## Euclidean anti-de Sitter space
 

@@ -694,7 +694,7 @@ The paper takes a compactness argument instead.
 
 **What is not proved here.** Anything at a fixed coupling, or for Ising spins. The infinite half-space at fixed spacing. A rate. K is not computed and it is large, so the masses are close to −2; nothing is said about masses near −9/4.
 
-The ten files of this section (from `RatioTwo.lean` to `BridgeCov.lean`) were checked before their conversion by a second AI session, which had not written them. It rebuilt the project, passed the new files through leanchecker and the 4008 theorems then listed in `CheckAxioms.lean` through nanoda, and found only the three standard axioms. The converted files have not been checked independently yet.
+The ten files of this section (from `RatioTwo.lean` to `BridgeCov.lean`) were checked before their conversion by a second AI session, which had not written them. It rebuilt the project, passed the new files through leanchecker and the 4008 theorems then listed in `CheckAxioms.lean` through nanoda, and found only the three standard axioms. The same session also checked the converted files (commit ca1b0e9): it rebuilt the project, compared the ten new files with the earlier version, found only the three standard axioms, passed the ten files through leanchecker and the 4019 theorems then listed in `CheckAxioms.lean` through nanoda, and found no error.
 
 ## Anti-de Sitter space with a coupling that vanishes faster than the spacing 
 

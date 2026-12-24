@@ -51,9 +51,9 @@
 \begin{abstract}\noindent
 Aizenman and Duminil-Copin proved that the scaling limits of the critical nearest-neighbour Ising and $\phi^4$ models on $\Z^4$ are Gaussian. We ask what remains of this in the three maximally symmetric space-times. Their Euclidean versions, $\R^4$, the sphere $S^4$ and hyperbolic space $\HH^4$, are conformally flat, so all three can be put on the same flat lattice, where curvature enters only through a position-dependent mass term.
 \emph{Flat space.} At the critical coupling and for a fixed single-site law we identify the limit: on most scales, counted logarithmically, it is the massless free field. Its real-time version is the free massless scalar field on Minkowski space.
-\emph{De Sitter space, Euclidean version only.} On $S^4$ all scaling limits of averages of the field are Gaussian, for every sequence of bare couplings and for a mass term of any bare strength $t\ge0$ that lowers the mass from the conformally coupled value, as long as the response of the field to a uniform source stays bounded in units of the critical variance. At $t=0$ and fixed law the limit is the free field with $M^2=2H^2$, on most scales. For bare masses at or above that value no condition is needed.
-\emph{Anti-de Sitter space, Euclidean version only.} On the half-space model of $\HH^4$, with zero field at the boundary, all limits of fields smeared inside the space are Gaussian for every bare mass$^2$ at or above the conformally coupled value $-2$ (radius one), and they do not vanish if the bare mass is bounded. At the value $-2$ the critical flat model also gives the free fields with boundary dimensions $\Delta=1$ and $\Delta=2$.
-\emph{Open cases.} Not covered are light fields and the symmetry-broken phase in de Sitter space, masses between the Breitenlohner--Freedman bound $-9/4$ and $-2$ at fixed coupling, other boundary conditions at fixed coupling and the broken phase in anti-de Sitter space, and real time in both curved spaces. Large parts of the results, listed in an appendix, have been checked in the proof assistant Lean~4.
+\emph{De Sitter space.} On the Euclidean version $S^4$ all scaling limits of averages of the field are Gaussian, for every sequence of bare couplings and for a mass term of any bare strength $t\ge0$ that lowers the mass from the conformally coupled value, as long as the response of the field to a uniform source stays bounded in units of the critical variance. At $t=0$ and fixed law the limit is the free field with $M^2=2H^2$, on most scales. For bare masses at or above that value no condition is needed.
+\emph{Anti-de Sitter space.} On the half-space model of the Euclidean version $\HH^4$, with zero field at the boundary, all limits of fields smeared inside the space are Gaussian for every bare mass$^2$ at or above the conformally coupled value $-2$ (radius one), and they do not vanish if the bare mass is bounded. At the value $-2$ the critical flat model also gives the free fields with boundary dimensions $\Delta=1$ and $\Delta=2$. The free fields found here at the conformally coupled mass, on $S^4$ and in the critical flat model on $\HH^4$, continue to the free scalar fields on de Sitter and anti-de Sitter space in real time.
+\emph{Open cases.} Not covered are light fields and the symmetry-broken phase in de Sitter space, masses between the Breitenlohner--Freedman bound $-9/4$ and $-2$ at fixed coupling, other boundary conditions at fixed coupling and the broken phase in anti-de Sitter space, and real time in both curved spaces for all other masses. Large parts of the results, listed in an appendix, have been checked in the proof assistant Lean~4.
 \end{abstract}
 
 \tableofcontents
@@ -83,18 +83,19 @@ $S^4$, $M_b^2=2$, fixed law & free field with $M^2=2$, on most scales (Theorem~\
 $S^4$, $M_b^2\ge2$ & limits Gaussian; not zero if $M_b^2$ is bounded (Theorem~\ref{thm:dSheavy}) & one preprint erratum~\cite{CJNerr}; for fixed laws in Lean, without the preprint\\\midrule
 $\HH^4$, $M_b^2\ge-2$, zero field at the boundary & limits Gaussian; not zero if $M_b^2$ is bounded (Corollary~\ref{cor:ads}, Theorem~\ref{thm:nonzero}) & one preprint erratum~\cite{CJNerr}; for fixed laws in Lean, without the preprint\\
 $\HH^4$, whole critical flat model restricted; its even and odd parts & free fields with $M^2=-2$: transparent, $\Delta=1$, $\Delta=2$ (Theorem~\ref{thm:conf}) & Theorem~\ref{thm:crit}; in Lean\\
+De Sitter and anti-de Sitter space in real time, for the limits with $M^2=\pm2$ above & free scalar fields; for the half-space model with zero field at the boundary not shown (Theorem~\ref{thm:curved}) & Theorem~\ref{thm:crit}; in Lean\\
 $\HH^4$, $M_b^2<-2$ & Gaussian for small offsets (Theorem~\ref{thm:BF}) & \textbf{open hypothesis (BD)}\\\bottomrule
 \end{tabular}
 \end{center}
 ``Most scales, counted logarithmically'' means: all lattice spacings $a$ for which $\lfloor\log_2(1/a)\rfloor$ lies outside a set of integers of density zero, which may depend on the model.
 
-The results on $S^4$ and $\HH^4$ are statements about \emph{Euclidean} lattice models. Only in flat space do we make the step to real time.
+The results on $S^4$ and $\HH^4$ are statements about \emph{Euclidean} lattice models. The step to real time is made only where the limit is identified: in flat space at the critical coupling, and on the curved spaces at the conformally coupled mass.
 
 \subsection{What is new}
 Theorem~\ref{thm:flat} is due to Aizenman and Duminil-Copin. The mechanism behind Theorem~\ref{thm:crit}, two families of mirrors that are compatible only with rotation invariance, is due to Qiu~\cite{Qiu}, who proves rotation invariance of two-point functions for bounded spins in three dimensions. For the four-dimensional statement we know of no earlier proof. The reflection inequality in Part~\ref{part:AdS} is contained in work of Duminil-Copin and Panis~\cite{DCP}; we give a different proof. What is new in Part~\ref{part:dS} is listed in Section~\ref{sec:new}. In a search on 23 December 2026 we found no earlier proof of triviality for $\phi^4_4$ in anti-de Sitter space. The model has been studied in perturbation theory, for example~\cite{BSS}. Gottschalk and Thaler~\cite{GT} prove a triviality result of a different kind, for the generating functional of the boundary field in the infinite-volume limit, for exponential interactions at small coupling on $\HH^2$. They report an earlier result of theirs for $\phi^4$ with an ultraviolet cutoff~\cite{GT0}.
 
 \subsection{How to read the paper}
-Sections~\ref{sec:setup} and~\ref{sec:inputs} contain the common setup and everything that is taken from the literature. Section~\ref{sec:flatspace} treats flat space, Section~\ref{sec:mink} Minkowski space, Section~\ref{sec:cmp} the comparison theorem for heavier fields. Part~\ref{part:dS} is on de Sitter space. Its results are in Section~\ref{sec:dSresults}, and its long proof fills the sections after it. Part~\ref{part:AdS} on anti-de Sitter space uses only Part~I. Section~\ref{sec:open} at the end lists what is open. Appendix~\ref{app:status} says which statements have been checked in Lean and how the text was checked.
+Sections~\ref{sec:setup} and~\ref{sec:inputs} contain the common setup and everything that is taken from the literature. Section~\ref{sec:flatspace} treats flat space, Section~\ref{sec:mink} Minkowski space, Section~\ref{sec:cmp} the comparison theorem for heavier fields. Part~\ref{part:dS} is on de Sitter space. Its results are in Section~\ref{sec:dSresults}, and its long proof fills the sections after it. Part~\ref{part:AdS} on anti-de Sitter space uses only Part~I. Part~\ref{part:real} goes to real time on both curved spaces, at the conformally coupled mass. Section~\ref{sec:open} at the end lists what is open. Appendix~\ref{app:status} says which statements have been checked in Lean and how the text was checked.
 
 \section{Setup}\label{sec:setup}
 \subsection{Three conformally flat spaces}
@@ -1099,6 +1100,91 @@ and $\g_D(x,x)\le Cs/a^2$. (The last bound is automatic if $s$ stays bounded bel
 \subsection{What is not shown for the half-space model}
 We do not show that the limit is invariant under the symmetries of AdS, or which mass or $\Delta$ belongs to a given $M_b$, not even at $M_b^2=-2$. At a finite cutoff the lattice breaks the symmetry, because the physical spacing is $a/z$: it tends to zero on compact sets, but is of order one next to the wall.
 
+\part{Real time on the curved spaces}\label{part:real}
+\section{The conformally coupled fields in real time}\label{sec:curved}
+For the limits that are identified in Theorems~\ref{thm:dSconf} and~\ref{thm:conf}(a), (b) the step to real time can be made as in Section~\ref{sec:mink}. Free fields on de Sitter and anti-de Sitter space are well known~\cite{AIS,BM,BEM}. We only have to show that they are what the lattice limits continue to. At the conformally coupled mass everything can be reduced to the massless field on Minkowski space.
+
+\subsection{The spaces and the result}
+Let $\epsilon=1$ for de Sitter space and $\epsilon=-1$ for anti-de Sitter space. For $X,Y\in\R^5$ put
+\[
+X\cdot Y=-X_0Y_0+X_1Y_1+X_2Y_2+X_3Y_3+\epsilon X_4Y_4,\qquad X^2=X\cdot X .
+\]
+Both spaces are hyperboloids of radius one, $\mathcal M=\{X\in\R^5:X^2=\epsilon\}$, with the invariant volume $\dd\sigma$. In anti-de Sitter space time is the angle in the plane of $X_0$ and $X_4$, with period $2\pi$. We work on the hyperboloid and not on its universal cover, which is possible because $\Delta$ is an integer here. $\mathcal I$ is the group of linear isometries that preserve the direction of time: $\Lambda\in O(1,4)$ with $\Lambda_{00}>0$ for de Sitter space, and $\Lambda\in O(2,3)$ with $\Lambda_{00}\Lambda_{44}-\Lambda_{04}\Lambda_{40}>0$ for anti-de Sitter space. Two sets are \emph{spacelike} to each other if $(X-Y)^2>0$ for all $X$ in the first and $Y$ in the second.
+
+Euclidean points are complex points of these spaces. A point $p=(p_0,\dots,p_4)$ of $S^4\subset\R^5$ corresponds to $Z=(ip_0,p_1,\dots,p_4)$. A point $x=(x_0,x_1,x_2,z)$ of $\HH^4$ corresponds to
+\begin{equation}\label{pthalf}
+Z=\frac1z\Bigl(ix_0,\,x_1,\,x_2,\,\frac{1-\abs x^2}2,\,\frac{1+\abs x^2}2\Bigr).
+\end{equation}
+The Euclidean time is $p_0$ or $x_0$, and $\vartheta$ is its reflection.
+
+\begin{theorem}\label{thm:curved}
+Let the law be fixed, $J=J_c(\rho)$, and let $a\to0$ along scales as in Theorem~\ref{thm:crit}(a), for example with $\lfloor\log_2(1/a)\rfloor\notin\cE$. The following limits, normalised by $\zeta_a^{-1/2}$, are Gaussian fields whose theories in real time are free scalar fields.
+\begin{enumerate}\setlength\itemsep{1pt}
+\item[(a)] \emph{De Sitter space.} The limit on $S^4$ in Theorem~\ref{thm:dSconf} gives the free field with $M^2=2$ and two-point function $\dfrac1{4\pi^2(X-Y)^2}$.
+\item[(b)] \emph{Anti-de Sitter space, whole-lattice model.} The odd and the even part under $z\to-z$ in Theorem~\ref{thm:conf}(b) give the free fields $\phi_2$ and $\phi_1$ with $M^2=-2$ and $\Delta=2$, $\Delta=1$. The restricted field in Theorem~\ref{thm:conf}(a) gives $(\phi_1+\phi_2)/\sqrt2$ with $\phi_1$ and $\phi_2$ independent, with two-point function $\dfrac1{4\pi^2(X-Y)^2}$.
+\end{enumerate}
+In each case there are a one-particle space $K$ with a strongly continuous unitary representation $U$ of $\mathcal I$, and unitary operators $e^{i\phi(f)}$, $f\in C_c^\infty(\mathcal M)$ real, on the Fock space over $K$, such that the following holds. The Fock space is the Hilbert space reconstructed from the functionals $e^{i\Phi(f)}$ of the Euclidean field with $f$ supported at positive times. The operators are covariant under $\mathcal I$, they commute if the supports are spacelike to each other, their vacuum expectations are Gaussian, and the vacuum is cyclic for them. The vacuum is, up to factors, the only vector invariant under $\mathcal I$. In anti-de Sitter space the energy of one particle takes only integer values, which are at least $\Delta$ for $\phi_\Delta$; so the energy is non-negative.
+\end{theorem}
+The two-point functions are boundary values from the domain $\cT_+$ defined below. The half-space model with zero field at the boundary is \emph{not} covered, since its limit is not identified (Section~\ref{sec:wall}). Nothing is shown for any other mass, for $J<J_c$, or for the scales in $\cE$. We do not discuss the thermal properties of the vacuum in de Sitter space.
+
+\subsection{Proof}
+\emph{Step 1: the complex domain.} Let $\cT_+$ be the set of $Z=X+iY\in\mathbb C^5$ with $Z\cdot Z=\epsilon$, $Y^2<0$, and $Y_0>0$ (de Sitter) or $\operatorname{Im}(Z_0\bar Z_4)>0$ (anti-de Sitter). In real terms $X\cdot Y=0$ and $X^2=\epsilon+Y^2$. The set is connected. For de Sitter space $Y=s\eta$ with $0<s\le1$ and $\eta$ a timelike unit vector pointing to the future, and $X=\sqrt{1-s^2}\,e$ with a spacelike unit vector $e\perp\eta$. For anti-de Sitter space $X$ and $Y$ are orthogonal and both timelike, and the last condition fixes the orientation of the plane they span. Every $\Lambda\in\mathcal I$ maps $\cT_+$ to itself. Euclidean points with positive time lie in $\cT_+$, and $\overline{Z(p)}=Z(\vartheta p)$.
+
+\emph{Step 2: the map to Minkowski space.} In this section $x^2=-x_0^2+x_1^2+x_2^2+x_3^2$ for $x\in\mathbb C^4$, and $T_+$ is the set of $x\in\mathbb C^4$ whose imaginary part is timelike and points to the future. Put
+\[
+\begin{aligned}
+\text{de Sitter:}\quad&\omega=1+Z_4,&x&=(Z_0,Z_1,Z_2,Z_3)/\omega;\\
+\text{anti-de Sitter:}\quad&\omega=Z_3+Z_4,&x&=(Z_0,Z_1,Z_2,1)/\omega .
+\end{aligned}
+\]
+At Euclidean points this gives the charts of Section~\ref{sec:setup}, with $(ix_0,x_1,x_2,x_3)$ or $(ix_0,x_1,x_2,z)$ in place of $x$, and $\omega$ is the conformal factor $\Om$. A direct computation gives, for two complex points of the space,
+\begin{equation}\label{confsq}
+(Z-V)^2=\omega(Z)\,\omega(V)\,(x_Z-x_V)^2 .
+\end{equation}
+\emph{$\omega\ne0$ on $\cT_+$.} For de Sitter space let $S=(0,0,0,0,-1)$. Then $2\omega(Z)=(Z-S)^2$, and $Z-S$ has the timelike imaginary part $Y$. If $(A+iY)^2=0$, then $A\cdot Y=0$ and $A^2=Y^2<0$. But a vector orthogonal to a timelike one is spacelike or zero, a contradiction. For anti-de Sitter space $\omega(Z)=Z\cdot N$ with $N=(0,0,0,1,-1)$, $N^2=0$. If $\omega(Z)=0$, then $N$ is orthogonal to $X$ and $Y$. These span a plane on which the form is negative definite. So the form is positive definite on its orthogonal complement, and $N=0$, a contradiction.
+
+\emph{$x_Z\in T_+$ for $Z\in\cT_+$.} With $V=\bar Z$, \eqref{confsq} gives $-4Y^2=-4\abs{\omega(Z)}^2(\operatorname{Im}x_Z)^2$. So $\operatorname{Im}x_Z$ is timelike. At Euclidean points of positive time it points to the future, and $\cT_+$ is connected. In the same way the complex conjugate of $\cT_+$ is mapped into that of $T_+$.
+
+\emph{Step 3: one particle.} For $x\in T_+$ let $\kappa_x(p)=(2\pi)^{-3/2}e^{i(x_0\abs p-\mathbf x\cdot p)}$, an element of $L^2(\R^3,\frac{\dd^3p}{2\abs p})$. By the formula at the beginning of the proof of Theorem~\ref{thm:mink} and analytic continuation $\ip{\kappa_y}{\kappa_x}=1/(4\pi^2(x-\bar y)^2)$. Put $k(Z)=\omega(Z)^{-1}\kappa_{x_Z}$ for $Z\in\cT_+$. By~\eqref{confsq}
+\begin{equation}\label{kk}
+\ip{k(V)}{k(Z)}=\frac1{4\pi^2(Z-\bar V)^2}=:F(Z\cdot\bar V),\qquad F(b)=\frac1{8\pi^2(\epsilon-b)} .
+\end{equation}
+The vectors $k(Z)$ are total, even if $Z$ runs only over the Euclidean points of positive time. For if $\psi$ is orthogonal to these, the holomorphic function $x\mapsto\ip\psi{\kappa_x}$ on the convex set $T_+$ vanishes at all points $(ix_0,x_1,x_2,x_3)$ with $x_0>0$, and $x_3>0$ in the second case. So it vanishes identically, and $\psi=0$. Take $K=L^2(\R^3,\frac{\dd^3p}{2\abs p})$. The right side of~\eqref{kk} is invariant under $\mathcal I$. So $U(\Lambda)k(Z)=k(\Lambda Z)$ defines a unitary representation, and it is strongly continuous because the inner products~\eqref{kk} are continuous.
+
+The function $F$ satisfies the Klein--Gordon equation. On functions of $b=X\cdot Y$ the wave operator is $\epsilon\bigl((1-b^2)\partial_b^2-4b\,\partial_b\bigr)$, and both $F(b)$ and $F(-b)$ are eigenfunctions with eigenvalue $2\epsilon=M^2$.
+
+\emph{Step 4: the Euclidean limit.} For $f$ supported at positive Euclidean time put $q(f)=\int f(p)\,k(Z(p))\dd\sigma(p)$. By~\eqref{kk} and $\overline{Z(p)}=Z(\vartheta p)$,
+\[
+\ip{q(f)}{q(g)}=\iint\frac{f(p)\,g(p')}{4\pi^2(Z(p')-Z(\vartheta p))^2}\dd\sigma\,\dd\sigma .
+\]
+On the sphere $(Z(p')-Z(\vartheta p))^2=\abs{p'-\vartheta p}^2$, and on $\HH^4$ it is $\abs{x'-\vartheta x}^2/(zz')$ by~\eqref{confsq}. These are the covariances in Theorem~\ref{thm:dSconf} and in Theorem~\ref{thm:conf}(a), by~\eqref{props}. So $\ip{q(f)}{q(g)}$ is the reflected covariance, and the $q(f)$ are total by Step~3. As in the proof of Theorem~\ref{thm:mink}, the Hilbert space reconstructed from the Euclidean field is the Fock space over $K$, and the vector of $e^{i\Phi(f)}$ is a multiple of the exponential vector of $i\,q(f)$.
+
+\emph{Step 5: real test functions.} Let first $f\in C_c^\infty(\mathcal M)$ be real and supported where $\omega>0$. There $X\mapsto x$ is a diffeomorphism onto an open set of Minkowski space, and $\dd\sigma=\omega^4\dd^4x$. Put $h=\omega^3f$ as a function of $x$, and $w(f)=\int h(x)\kappa_x\dd^4x$, which is the vector $wh$ in the proof of Theorem~\ref{thm:mink}. It is the limit in norm, as $\delta\downarrow0$, of the same integral with $x+i\delta e_0$ in place of $x$. For small $\delta$ and $x$ in the support of $h$, the complex point $X_\delta$ of the space that belongs to $x+i\delta e_0$ lies in $\cT_+$: by~\eqref{confsq} its imaginary part is timelike, and if $X_\delta$ were in the complex conjugate of $\cT_+$, then $x+i\delta e_0$ would not be in $T_+$. So
+\begin{equation}\label{wlim}
+w(f)=\lim_{\delta\downarrow0}\int f(X)\,k(X_\delta)\dd\sigma(X),\qquad\ip{k(Z)}{w(f)}=\int f(X)\,F(X\cdot\bar Z)\dd\sigma(X)\quad(Z\in\cT_+).
+\end{equation}
+The first formula holds because the two integrands differ by the factor $\omega(X)/\omega(X_\delta)$, which tends to $1$ uniformly with all derivatives. In the second $(X-\bar Z)^2\ne0$: in~\eqref{confsq} the two factors $\omega$ are not zero, and the square of a vector in $\mathbb C^4$ with timelike imaginary part is not zero, by the argument in Step~2. For general $f$ use a partition of unity. The group $\mathcal I$ acts transitively on $\mathcal M$, so every point has a neighbourhood that some $\Lambda\in\mathcal I$ moves into $\{\omega>0\}$, and for $f$ supported there we put $w(f)=U(\Lambda)^{-1}w(f\circ\Lambda^{-1})$. By the second formula in~\eqref{wlim} and totality this does not depend on the choices, and $U(\Lambda)w(f)=w(f\circ\Lambda^{-1})$ for all $f$ and $\Lambda$. The $w(f)$ are total: if $\psi$ is orthogonal to all of them, the holomorphic function $\ip\psi{\kappa_x}$ on $T_+$ has boundary value zero on an open set, so it vanishes by the edge-of-the-wedge theorem.
+
+\emph{Step 6: the field.} Let $e^{i\phi(f)}$ be the Weyl operator on Fock space with one-particle vector $w(f)$, as in the proof of Theorem~\ref{thm:mink}. Covariance, the Gaussian vacuum expectations and the cyclic vacuum follow from Step~5. Two of these operators commute up to the factor $\exp(-2i\operatorname{Im}\ip{w(f)}{w(g)})$. Let the supports of $f$ and $g$ be spacelike to each other. After a partition of unity~\eqref{wlim} applies to both functions, up to isometries: for a piece $f$ that $\Lambda$ moves into $\{\omega>0\}$, it is applied to $f\circ\Lambda^{-1}$, and the approximating points are $X_\delta=\Lambda^{-1}(\Lambda X)_\delta$, which lie in $\cT_+$ and tend to $X$. By~\eqref{kk} the inner product is the limit of integrals of $f(X)g(Y)\,F(Y_{\delta'}\cdot\overline{X_\delta})$. As $(X-Y)^2\ne0$ on the supports, this converges uniformly to $f(X)g(Y)\,F(X\cdot Y)$, which is real. So the operators commute.
+
+\emph{Step 7: energy in anti-de Sitter space.} Let $R_t$ be the rotation $X_0\to X_0\cos t+X_4\sin t$, $X_4\to X_4\cos t-X_0\sin t$, and $\xi_\pm(Z)=Z_4\pm iZ_0$. Then $R_t$ multiplies $\xi_\pm$ by $e^{\pm it}$. In these coordinates $\cT_+$ is the set of points of the complex hyperboloid with
+\[
+\tfrac12\bigl(\abs{\xi_+}^2+\abs{\xi_-}^2\bigr)>1+\abs{Z_1}^2+\abs{Z_2}^2+\abs{Z_3}^2,\qquad\abs{\xi_-}>\abs{\xi_+},
+\]
+because $Z\cdot\bar Z=X^2+Y^2=-1+2Y^2$ and $\abs{\xi_-}^2-\abs{\xi_+}^2=4\operatorname{Im}(Z_0\bar Z_4)$. The map $\xi_+\to q\,\xi_+$, $\xi_-\to q^{-1}\xi_-$ with $0<\abs q\le1$ preserves both conditions. So for $V,Z\in\cT_+$ the function $\ip{k(V)}{U(R_t)k(Z)}$ is the value at $q=e^{it}$ of
+\begin{equation}\label{qexp}
+\frac{q}{4\pi^2\bigl(B-2(1+D)q+Aq^2\bigr)},\quad A=\xi_+(Z)\overline{\xi_+(V)},\ B=\xi_-(Z)\overline{\xi_-(V)},\ D=\sum_{i=1}^3Z_i\bar V_i .
+\end{equation}
+For $0<\abs q\le1$ the denominator is $4\pi^2q\,(Z_q-\bar V)^2\ne0$ by~\eqref{kk} with $Z_q\in\cT_+$, and at $q=0$ it is $4\pi^2B\ne0$. So~\eqref{qexp} is holomorphic near the closed unit disc and vanishes at $q=0$. Its power series contains only $q^n$ with $n\ge1$. As the $k(Z)$ are total, the one-particle energy, the generator of $U(R_t)$, has only the eigenvalues $1,2,3,\dots$ in $K$.
+
+\emph{Step 8: the parts with $\Delta=1$ and $\Delta=2$.} In anti-de Sitter space $-1\in\mathcal I$. $U(-1)$ is a unitary involution that commutes with $U$. So $K=K_2\oplus K_1$, where $U(-1)=1$ on $K_2$ and $U(-1)=-1$ on $K_1$, with projections $P_2$ and $P_1$. Put $k_\Delta(Z)=\sqrt2P_\Delta k(Z)$. With $b=Z\cdot\bar V$ the inner products are
+\[
+\ip{k_2(V)}{k_2(Z)}=F(b)+F(-b)=\frac1{4\pi^2(b^2-1)},\quad\ip{k_1(V)}{k_1(Z)}=F(b)-F(-b)=\frac{-b}{4\pi^2(b^2-1)} .
+\]
+At Euclidean points $-b=\cosh d$, so these are the two propagators in~\eqref{props}. Steps 3 to 6 hold for them with $\sqrt2P_\Delta w(f)$ and $\sqrt2P_\Delta q(f)$ as one-particle vectors. For locality note that $X\cdot Y<-1$ if $X$ and $Y$ are spacelike to each other, so $F(-X\cdot Y)$ is regular and real as well. This gives $\phi_1$ and $\phi_2$, and since $w(f)=\frac1{\sqrt2}(\sqrt2P_1w(f)+\sqrt2P_2w(f))$ with orthogonal terms, the field of Step 6 is $(\phi_1+\phi_2)/\sqrt2$. In Theorem~\ref{thm:conf}(b) the even part has $\Delta=1$ and the odd part $\Delta=2$. For $F(-b)$ one has to replace $V$ by $-V\in\cT_+$ in~\eqref{qexp}, which changes the signs of $A$, $B$ and $D$. In $F(b)+F(-b)$ the terms of order $q$ cancel, so on $K_2$ the energies are at least $2$.
+
+\emph{Step 9: the vacuum.} In anti-de Sitter space the energy of $n$ particles is at least $n$, so a vector invariant under $R_t$ is a multiple of the vacuum. For de Sitter space use the chart of flat slices, $v=Z_0+Z_4$ and $x'=(-1,Z_1,Z_2,Z_3)/v$. Again $(Z-V)^2=v(Z)v(V)(x'_Z-x'_V)^2$. For $Z\in\cT_+$ the imaginary part of $v$ is $Y_0+Y_4>0$, and as in Step~2 it follows that $x'_Z\in T_+$; the direction of time is seen at $Z=(i,0,0,0,0)$, where $x'_Z=(i,0,0,0)$. So $k(Z)\mapsto v(Z)^{-1}\kappa_{x'_Z}$ preserves inner products and extends to an isometry from $K$ into $L^2(\R^3,\frac{\dd^3p}{2\abs p})$. The translations of $(x'_1,x'_2,x'_3)$ are isometries in $\mathcal I$, and they act there as multiplication by $e^{-i\mathbf b\cdot p}$. No non-zero vector in this space or in one of its symmetric powers is invariant under all of them.\qed
+
 \part{Open problems}
 \section{What stays open}\label{sec:open}
 \subsection{Flat space}
@@ -1132,7 +1218,7 @@ The first and the fourth problem are about fixed coupling. For lattice $\phi^4$ 
 \end{remark}
 
 \subsection{Real time in the curved spaces}
-The results on $S^4$ and $\HH^4$ are Euclidean. A free field on $S^4$ or $\HH^4$ has a well-known version in real time. For the limits identified in Theorems~\ref{thm:dSconf} and~\ref{thm:conf}(b) one expects the conformally coupled free fields on de Sitter and anti-de Sitter space. We do not carry out this step. For the other limits even the symmetry that it needs is not shown.
+Theorem~\ref{thm:curved} covers only $M^2=2$ in de Sitter space, and $M^2=-2$ in anti-de Sitter space for the whole-lattice model. For all other masses, for the half-space model with zero field at the boundary, for couplings below $J_c$, and on the scales in $\cE$ the step to real time is open. There even the symmetry that it needs is not shown for the Euclidean limit.
 
 \appendix
 \section{Proof of Proposition~\ref{prop:growth}}\label{app:growth}
@@ -1181,7 +1267,7 @@ T_u-G(x,u)G(u,y)=\tfrac12U_4(x,y,u,u)=-12\sum_k\lambda_kG(x,k)G(k,y)G(k,u)^2+O(\
 so there is equality at first order.\qed
 
 \section{Status, checks and what has been verified in Lean}\label{app:status}
-The arguments were developed by an AI system in working notes and two earlier drafts, one on the sphere and one on hyperbolic space, which are combined here. Both drafts and the note behind Theorem~\ref{thm:crit} were read step by step by further instances of the system that had not written them. They found no error in the theorems, and their corrections are made here. New in this text are Theorem~\ref{thm:dSheavy}, the written proof of Theorem~\ref{thm:mink}, and the proof of~\eqref{cmp} in full. A further instance read this text, compared it with its sources, and found no error in the theorems; its corrections are made here. No human expert has read any version.
+The arguments were developed by an AI system in working notes and two earlier drafts, one on the sphere and one on hyperbolic space, which are combined here. Both drafts and the note behind Theorem~\ref{thm:crit} were read step by step by further instances of the system that had not written them. They found no error in the theorems, and their corrections are made here. New in this text are Theorem~\ref{thm:dSheavy}, the written proof of Theorem~\ref{thm:mink}, the proof of~\eqref{cmp} in full, and the written proof of Theorem~\ref{thm:curved}. A further instance read this text, compared it with its sources, and found no error in the theorems; its corrections are made here. No human expert has read any version.
 
 \subsection{Lean: flat space and Minkowski space}
 The statements below are proved in the proof assistant Lean~4, without hypotheses on the models, for a \emph{fixed} single-site law, Ising or $\phi^4$. The files are public~\cite{Repo}; the commit is named at the end.
@@ -1228,7 +1314,7 @@ None of these is stronger than what is cited or proved in this paper. For $\phi^
 \item \emph{Larger $t$.} $W/\mathsf S^2\to0$, and with it (a) and (b), is proved from~\eqref{R} and $t_na_n\to0$. Nothing else is assumed. In particular (iii) is proved, without (G1), (G1$'$) or (G2): the formal proof bounds $G-G_0$ by the sum $\sum_{u,w}G_0(x,u)\,v_{uw}\,G(w,y)$, where $v\ge0$ are the couplings and site terms added by $t$. The condition $t_na_n\to0$ is stronger than $t_na_n^2\to0$, which is what Lemmas~\ref{lem:ta} and~\ref{lem:theta} give, and we have not derived it from~\eqref{R}.
 \item \emph{With $t_na_n^2\to0$ only}, the formal proof needs~\eqref{R} and one more statement, that the critical flat two-point function is continuous from the right in the coupling, or in the site model from the left in $\mu$. It follows from (C1) and (G2), as shown after Lemma~\ref{lem:conv} and at the end of Section~\ref{sec:strong}, but this is not in Lean.
 \end{itemize}
-The second case must not be read as a statement on a range of masses. The number $t_0$ is not computed, and $t$ is a bare parameter. At $t=0$ the model is the critical one, with the classical mass $M^2=2$, in units where the sphere has radius 1. It is not shown that a fixed $t\in(0,t_0]$ changes the mass of the limit. So the part without assumptions may cover only $M^2=2$. It says nothing about light fields or the broken phase, and nothing about real time in de Sitter space.
+The second case must not be read as a statement on a range of masses. The number $t_0$ is not computed, and $t$ is a bare parameter. At $t=0$ the model is the critical one, with the classical mass $M^2=2$, in units where the sphere has radius 1. It is not shown that a fixed $t\in(0,t_0]$ changes the mass of the limit. So the part without assumptions may cover only $M^2=2$. It says nothing about light fields or the broken phase.
 
 \emph{What is not formalised for the sphere.} Apart from the cases $t=0$ and small $t$ just described, Theorems~\ref{thm:main} and~\ref{thm:bond} are not formalised without conditions. Not proved in Lean are:
 \begin{itemize}\setlength\itemsep{1pt}
@@ -1253,14 +1339,17 @@ For fixed single-site laws, lattice $\phi^4$ with the mass as a site term or Isi
 \end{itemize}
 Not in Lean: Theorem~\ref{thm:BF}; Proposition~\ref{prop:wall}, Corollary~\ref{cor:wall} and~\eqref{wallphi}; laws that change with the spacing; non-zero limits for unbounded bare mass; the exceptional scales; $\phi^4$ with the mass in the bonds. For the general regions of Theorem~\ref{thm:gauss} only the comparison step is there, for one test function and with the flat result as a hypothesis.
 
+\subsection{Lean: real time on the curved spaces}
+Theorem~\ref{thm:curved} is proved in Lean for a fixed single-site law at $J=J_c$, on most scales, without hypotheses on the models. The convergence of the lattice fields is the statement on Theorems~\ref{thm:dSconf} and~\ref{thm:conf}(a), (b) described above. The file \texttt{State\allowbreak ment\allowbreak Curved.lean} states that the limits continue to free fields: the one-particle space with the representation of $\mathcal I$, the two-point functions, the Klein--Gordon equation, the reconstruction from the Euclidean field, Fock space, the only invariant vector, and the Weyl operators with covariance, locality and cyclic vacuum. In anti-de Sitter space the one-particle energies are at least $\Delta$; the energy on Fock space is not a separate statement. Two further parts of Theorem~\ref{thm:curved} are not separate statements there: that the field of the whole-lattice model is $(\phi_1+\phi_2)/\sqrt2$ with independent $\phi_1$ and $\phi_2$ (Lean has the theory whose two-point function is half the sum of the two), and the boundary value of the two-point function at two real points when the supports overlap (Lean has one real point, or two at spacelike separation). For the sphere the convergence is proved in Lean at $t=0$. The fields are normalised differently, which multiplies each two-point function by a fixed positive constant. The written proof in Section~\ref{sec:curved} has the same structure as the formal one, but was written separately. Not in Lean, and not claimed: other masses, the half-space model with zero field at the boundary, the universal cover of anti-de Sitter space, thermal properties of the vacuum in de Sitter space, and unbounded field operators.
+
 \subsection{Where the files are, and how they were checked}
 This appendix describes commit
-\begin{center}\small\nolinkurl{eb048f78cdb315540ebacfd041fa72f40e0849a8}\end{center}
+\begin{center}\small\nolinkurl{fc2a7af8ce81dd7977edb9e37f6976ac2258b4c8}\end{center}
 of the public repository~\cite{Repo}. There the file \texttt{STATEMENTS.md} lists the statements with their hypotheses. Instances of the AI system that had not written the files, apart from three short lemmas on Minkowski space and parts of the proof about the decay of the two propagators on $\HH^4$, rebuilt them from source; the commit above differs from the ones that were rebuilt only in comments and documentation. They found no unproved statement among the main theorems and no axioms beyond the three standard ones of Lean, and a second, independent proof checker accepted the theorems. They read the statements and definitions, but not every proof. No human expert has read the files.
 
 \emph{Numerical checks.} Some elementary statements were tested by exact computation on small systems: the mean in Lemma~\ref{lem:N}, Lemma~\ref{lem:coarse}, the removal of sources in Section~\ref{sec:tree}, Lemma~\ref{lem:mono}, Lemma~\ref{lem:tree}, the inequality behind Lemma~\ref{lem:wells}, Proposition~\ref{prop:growth}, Theorem~\ref{thm:refl}, Proposition~\ref{prop:wall} and, for Ising spins, \eqref{wallphi}. It was also checked numerically that the propagators~\eqref{props} solve their equation. None of these tests concerns the four-dimensional estimates.
 
-\emph{Where a specialist should look first:} (i) Lemma~\ref{lem:strict}, and the use of (G1) at fixed $J$ with a changed $\mu$, and of (G1$'$) in a cube; (ii) Lemmas~\ref{lem:cont} and~\ref{lem:conv} and Section~\ref{sec:strong}; (iii) Lemma~\ref{lem:N} and Step 1 of Proposition~\ref{prop:one}, where averaging replaces reflection positivity; (iv) the splitting in Theorem~\ref{thm:tree}; (v) the corrigendum~\cite{ADCcorr}, which has to be compared with the parts of~\cite{ADC} used here; (vi) Theorem~\ref{thm:dSheavy} and the proof of~\eqref{cmp}; (vii) whether the hypothesis (BD) can be proved.
+\emph{Where a specialist should look first:} (i) Lemma~\ref{lem:strict}, and the use of (G1) at fixed $J$ with a changed $\mu$, and of (G1$'$) in a cube; (ii) Lemmas~\ref{lem:cont} and~\ref{lem:conv} and Section~\ref{sec:strong}; (iii) Lemma~\ref{lem:N} and Step 1 of Proposition~\ref{prop:one}, where averaging replaces reflection positivity; (iv) the splitting in Theorem~\ref{thm:tree}; (v) the corrigendum~\cite{ADCcorr}, which has to be compared with the parts of~\cite{ADC} used here; (vi) Theorem~\ref{thm:dSheavy} and the proof of~\eqref{cmp}; (vii) Steps 5 and 9 in the proof of Theorem~\ref{thm:curved}; (viii) whether the hypothesis (BD) can be proved.
 
 \begin{thebibliography}{99}\small
 \bibitem{ABBD} O.~Abdelghani, R.~Bauerschmidt, T.~Bodineau and B.~Dagallier, \emph{The Ding--Song--Sun inequality for a class of even ferromagnets}, \arxiv{2609.08980}.
@@ -1276,6 +1365,8 @@ of the public repository~\cite{Repo}. There the file \texttt{STATEMENTS.md} list
 \bibitem{BSS} I.~Bertan, I.~Sachs and E.~Skvortsov, \emph{Quantum $\phi^4$ theory in AdS$_4$ and its CFT dual}, \arxiv{1810.00907}.
 \bibitem{Bodineau} T.~Bodineau, \emph{Slab percolation for the Ising model}, Probab.\ Theory Relat.\ Fields \textbf{132} (2005) 83, \arxiv{math/0309300}. Numbers refer to the arXiv version.
 \bibitem{BF} P.~Breitenlohner and D.~Z.~Freedman, \emph{Stability in gauged extended supergravity}, Ann.\ Phys.\ \textbf{144} (1982) 249.
+\bibitem{BEM} J.~Bros, H.~Epstein and U.~Moschella, \emph{Towards a general theory of quantized fields on the anti-de Sitter space-time}, Commun.\ Math.\ Phys.\ \textbf{231} (2002) 481, \arxiv{hep-th/0111255}.
+\bibitem{BM} J.~Bros and U.~Moschella, \emph{Two-point functions and quantum fields in de Sitter universe}, Rev.\ Math.\ Phys.\ \textbf{8} (1996) 327, \arxiv{gr-qc/9511019}.
 \bibitem{BFS2} D.~C.~Brydges, J.~Fr\"ohlich and A.~D.~Sokal, \emph{The random-walk representation of classical spin systems and correlation inequalities. II. The skeleton inequalities}, Commun.\ Math.\ Phys.\ \textbf{91} (1983) 117.
 \bibitem{BFS1} D.~Brydges, J.~Fr\"ohlich and T.~Spencer, \emph{The random walk representation of classical spin systems and correlation inequalities}, Commun.\ Math.\ Phys.\ \textbf{83} (1982) 123.
 \bibitem{CJNerr} F.~Camia, J.~Jiang and C.~M.~Newman, erratum to~\cite{CJN}, with a corrected proof of the theorem, \arxiv{2611.09151}.

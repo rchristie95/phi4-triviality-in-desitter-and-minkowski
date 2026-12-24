@@ -232,56 +232,22 @@ By Griffiths' inequality such a bound holds in every free box too. Its sum over 
 \end{proof}
 This is not long-range order, for which $X_n$ would be at least a multiple of $n^4$. That stronger statement is known, by percolation arguments: for Ising spins it follows from the theorem of Bodineau on slabs~\cite{Bodineau}, and for $\phi^4$ from the preprint~\cite{GPPS2}. We do not use these results. The proof below needs no percolation. It is in three parts: two halves of a box that are weakly correlated become correlated quickly as $J$ increases; this carries a large value of $X$ from one scale to all larger ones; and a first scale exists at $J_c$.
 
-\begin{proof}[Proof of Theorem~\ref{thm:box}]
-All correlations are non-negative, and they increase with $J$ and with the set, by Griffiths' inequality. We use the following bound for the correlations of four fields $\varphi_1,\dots,\varphi_4$ at any sites:
-\begin{equation}\label{fbw}
-\ev{\varphi_1\varphi_2\varphi_3\varphi_4}-\ev{\varphi_1\varphi_2}\ev{\varphi_3\varphi_4}\ge\bigl|\ev{\varphi_1\varphi_3}\ev{\varphi_2\varphi_4}-\ev{\varphi_1\varphi_4}\ev{\varphi_2\varphi_3}\bigr|.
-\end{equation}
-It says that $U_4\ge-2\ev{\varphi_1\varphi_4}\ev{\varphi_2\varphi_3}$ and $U_4\ge-2\ev{\varphi_1\varphi_3}\ev{\varphi_2\varphi_4}$, which for Ising spins follows from the random current formula for $U_4$~\cite{Aizenman82}, and for $\phi^4$ from the approximation by blocks~\cite{GS}. Each of the two bounds is linear in every field. So~\eqref{fbw} holds also if $\varphi_1$ and $\varphi_2$ are replaced by sums of fields with non-negative coefficients.
+\begin{proof}[Sketch of the proof of Theorem~\ref{thm:box}; formal proof in \texttt{BridgeFree.lean}]
+All correlations are non-negative, and they increase with $J$ and with the set, by Griffiths' inequality.
 
-\emph{Step 1: two halves of a box.} Let $Q$ be a box with $2l$ layers in one direction, the \emph{cut direction}, numbered $1-l,\dots,l$. Let $T$ be the layers $1,\dots,l$ and $Q\setminus T$ the lower half, and let $\theta$ be the reflection $k\mapsto1-k$ of the layers. Put
+\emph{Step 1: two halves of a box.} Let $Q$ be a box with $2l$ layers in one direction, $T$ its upper half, $\theta$ the reflection that exchanges the halves, and $S_T$, $S_B$ the sums of $\varphi$ over the upper and the lower half. Put $P=\ev{S_T^2}_{Q,J}$, $Y=\ev{S_TS_B}_{Q,J}$ and $a_u=\ev{\varphi_uS_T}_{Q,J}$. For four fields at any sites
 \[
-S_T=\sum_{x\in T}\varphi_x,\quad S_B=\sum_{x\in Q\setminus T}\varphi_x,\quad P=\ev{S_T^2}_{Q,J},\quad Y=\ev{S_TS_B}_{Q,J},\quad a_u=\ev{\varphi_uS_T}_{Q,J}.
+\ev{\varphi_1\varphi_2\varphi_3\varphi_4}-\ev{\varphi_1\varphi_2}\ev{\varphi_3\varphi_4}\ge\bigl|\ev{\varphi_1\varphi_3}\ev{\varphi_2\varphi_4}-\ev{\varphi_1\varphi_4}\ev{\varphi_2\varphi_3}\bigr| ,
 \]
-Then $\ev{\varphi_uS_B}=a_{\theta u}$. By the inequality of Messager and Miracle-Sol\'e~\cite{MMS}, $\ev{\varphi_{\theta u}\varphi_w}\le\ev{\varphi_u\varphi_w}$ for $u,w\in T$, so $a_{\theta u}\le a_u$ for $u\in T$. Also $a_u\ge\ev{\varphi_u^2}>0$ for $u\in T$.
-
-\emph{Claim: let $u,v\in T$ lie on one line in the cut direction, $u$ in the layer $i$ and $v$ in the layer $j\le i$. Then}
-\begin{equation}\label{fb1}
-a_u\le9\,a_v .
-\end{equation}
-Let first $i-j$ be odd, and let $\vartheta$ be the reflection $k\mapsto i+j-k$, whose plane lies midway between two layers. Call the side of $v$ near and the side of $u=\vartheta v$ far. As $i+j-l\ge1-l$, the far part of $Q$ is mapped into $Q$; the near part may have more sites. In the variables $\psi^\pm_y=(\varphi_y\pm\varphi_{\vartheta y})/\sqrt2$, for near $y$ with $\vartheta y\in Q$, and $\varphi_y$ for the other near sites, all couplings are non-negative except for the terms $-\frac12J(\psi^-_y)^2$ from bonds cut by the plane, and the single-site laws and these terms are even in each variable. So all moments of these variables are non-negative, as in the proof of Lemma~\ref{lem:mono}. Hence $\ev{\varphi_u\varphi_w}\le\ev{\varphi_v\varphi_w}$ for near $w$, because $\ev{\psi_v^-\varphi_w}\ge0$. And $\ev{\varphi_u\varphi_w}\le\ev{\varphi_v\varphi_{\vartheta w}}$ for far $w$, because with $w'=\vartheta w$ the difference is $\ev{\psi^+_v\psi^-_{w'}+\psi^-_v\psi^+_{w'}}\ge0$. Sum over $w\in T$. The near $w$ give at most $a_v$, and so do the far $w$ with $\vartheta w\in T$. For the far $w$ with $\vartheta w\notin T$ we have $\ev{\varphi_v\varphi_{\vartheta w}}\le\ev{\varphi_v\varphi_{\theta\vartheta w}}$ with $\theta\vartheta w\in T$, and they too give at most $a_v$. So $a_u\le3a_v$. If $i-j$ is even and positive, go through the layer $i-1$. This proves the claim.
-
-\emph{Growth of $Y$.} We show
-\begin{equation}\label{fb2}
+by the random current formula for $U_4$~\cite{Aizenman82} and the approximation of $\phi^4$ by blocks~\cite{GS}. With $S_T,S_B$ in place of $\varphi_1,\varphi_2$ this bounds $\dd Y/\dd J$ from below by the sum of $\abs{a_ua_{\theta v}-a_va_{\theta u}}$ over the bonds $\{u,v\}$. Keep the bonds in the direction of the cut. Reflections in planes between two layers show that $a_u\le9a_v$ if $u,v\in T$ lie on one line in this direction and $v$ is nearer to the cut. So the sum over the bonds of a line controls $(a_u-a_{\theta u})^2$ at each of its sites, and the Cauchy--Schwarz inequality gives
+\[
 \frac{\dd Y}{\dd J}\ge\frac{(P-Y)^2}{81\,l\,\abs T}.
-\end{equation}
-By~\eqref{fbw} with $S_T,S_B$ in place of $\varphi_1,\varphi_2$,
-\[
-\frac{\dd Y}{\dd J}=\sum_{\{u,v\}}\bigl(\ev{S_TS_B\varphi_u\varphi_v}-\ev{S_TS_B}\ev{\varphi_u\varphi_v}\bigr)\ge\sum_{\{u,v\}}W_{uv},\qquad W_{uv}=\abs{a_ua_{\theta v}-a_va_{\theta u}},
 \]
-with sums over the bonds in $Q$. Keep only the bonds in the cut direction. On a line in this direction let $a_k$ be the value of $a$ in the layer $k$, and $r_k=a_{1-k}/a_k\le1$ for $1\le k\le l$. The bond between the layers 0 and 1 has $W=a_1^2-a_0^2\ge a_1^2(1-r_1)$, and the bond between $k\ge1$ and $k+1$ has $W=a_ka_{k+1}\abs{r_{k+1}-r_k}$. Let $1\le i\le l$. By~\eqref{fb1} the products $a_1^2$ and $a_ka_{k+1}$, $k<i$, are at least $a_i^2/81$. So $a_i^2(1-r_i)\le81\,W_{\mathrm{line}}$, where $W_{\mathrm{line}}$ is the sum of $W$ over the bonds of the line. As $0\le r_i\le1$, also $(a_i-a_{1-i})^2\le a_i^2(1-r_i)$. Summing over $T$ we get $\sum_{u\in T}(a_u-a_{\theta u})^2\le81\,l\sum W_{uv}$. By the Cauchy--Schwarz inequality the left side is at least $(P-Y)^2/\abs T$.
+Two weakly correlated halves therefore become correlated quickly.
 
-\emph{Step 2: doubling one side.} \emph{Let $J_1<J_2=J_1+\delta$. If $X=X_T(J_1)\ge162\,l/\delta$, then $X_Q(J_2)\ge\frac32X$.} Put $p=P/\abs T$ and $y=Y/\abs T$, so that $X_Q=p+y$. On $[J_1,J_2]$ we have $p\ge X$ by Griffiths. If $X_Q(J_2)<\frac32X$, then $p+y<\frac32X$ on the whole interval, so $y<\frac12X$ and $p-y>\frac12X$. By~\eqref{fb2} $\dd y/\dd J\ge X^2/(324\,l)$. Hence $y(J_2)\ge\delta X^2/(324\,l)\ge\frac12X$, a contradiction.
+\emph{Step 2: doubling.} By integration, if $X_T(J_1)\ge162\,l/\delta$, then $X_Q(J_1+\delta)\ge\frac32X_T(J_1)$. Double the four sides of a cube one after the other. This multiplies $X$ by $(\frac32)^4>5$, and the square of the side only by $4$. The increases of $J$ can be chosen as a geometric series with the sum $\delta=J-J_c$. So $X_n(J)/n^2\to\infty$, if there is one cube with $X_m(J_c)\ge1296\,m/\delta$.
 
-\emph{Step 3: from one scale to all larger ones.} \emph{If $X_m(J_1)\ge1296\,m/\delta$ for some $m\ge1$, then $X_{2^km}(J_1+\delta)\ge5^kX_m(J_1)$ for all $k\ge0$.} Pass from the cube of side $2^km$ to that of side $2^{k+1}m$ by doubling the four sides one after the other, each time with an increase of the coupling by $\delta/(4\cdot2^{k+1})$. All these increases add up to $\delta$. Step 2 with $l=2^km$ requires $X\ge162\cdot8\cdot4^km/\delta=1296\cdot4^km/\delta$. This holds, because by induction $X\ge5^kX_m(J_1)$ at this point, and $X$ increases in each of the four steps. They give the factor $(\frac32)^4>5$.
-
-So $X_{2^km}/(2^km)^2\ge(\frac54)^kX_m(J_1)/m^2$ at $J_1+\delta$. For $2^km\le n<2^{k+1}m$ Griffiths' inequality gives $X_n\ge\frac1{16}X_{2^km}$. Hence $X_n/n^2\to\infty$ at $J_1+\delta$. For the theorem we take $J_1=J_c$ and $\delta=J-J_c$, and it remains to find one $m$ with $X_m(J_c)\ge1296\,m/\delta$.
-
-\emph{Step 4: the first scale.} \emph{At $J=J_c$ we have $\sup_mX_m/m=\infty$.} Let $G_0$ be the critical two-point function on $\Z^4$, $\chi_s=\sum_{\abs y\le s}G_0(y)$, and $G_r$ the two-point function of the free box $\Lam_r$ at $J_c$. In this step $C$, $c$ may depend on the law. By (C4) $\chi_r/r^2\le C\chi_s/s^2$ for $1\le s\le r$. By (C3) $G_0(v)\le C\abs v^{-4}\chi_{\abs v}$ for $v\ne0$. By the lower bound $G_0(v)\ge c/(\abs v^2\log\abs v)$ of Duminil-Copin and Panis~\cite{DCP}, for large $\abs v$, we have $\chi_s\ge cs^2/\log s$ for large $s$.
-
-Suppose that $X_m\le Am$ for all $m\ge1$. Each $x\in\Lam_R$ has $x+\Lam_R\subset\Lam_{2R}$, so $\sum_{\abs y\le R}G_R(0,y)\le CX_{4R+1}\le CAR$. Put
-\[
-Y_r=J_c\sum_{u\in\Lam_r,\,v\notin\Lam_r,\,u\sim v}G_r(0,u).
-\]
-As $G_r\le G_R$ for $r\le R$, and every $u$ has at most four neighbours outside $\Lam_{\abs u}$, $\sum_{R/2\le r\le R}Y_r\le CAR$. So there is $r\in[R/2,R]$ with $Y_r\le C_1$, where $C_1$ depends on $A$ and the law, but not on $R$. By the Simon--Lieb inequality, for $y\in\Lam_r$,
-\[
-G_0(y)\le G_r(0,y)+J_c\sum_{u\in\Lam_r,\,v\notin\Lam_r,\,u\sim v}G_r(0,u)\,G_0(v-y).
-\]
-Let $1\le s\le r/2$ and $\abs y\le s$. Then $\abs{v-y}\ge r/2\ge s$, and the two upper bounds above give $G_0(v-y)\le C\abs{v-y}^{-2}\chi_s/s^2\le C\chi_s/(s^2r^2)$. Sum over $\abs y\le s$:
-\[
-\chi_s\le\sum_{\abs y\le s}G_r(0,y)+C\,C_1\frac{s^2}{r^2}\,\chi_s .
-\]
-Take $s=\lfloor\epsilon r\rfloor$ with $\epsilon>0$ so small that the last term is at most $\frac12\chi_s$. Here $\epsilon$ does not depend on $R$. Then $cs^2/\log s\le\chi_s\le2\sum_{\abs y\le R}G_R(0,y)\le CAR$, with $s\ge c\epsilon R$. This is false for large $R$.
+\emph{Step 3: the first scale.} Such a cube exists because $\sup_mX_m(J_c)/m=\infty$. Suppose that $X_m(J_c)\le Am$ for all $m$. Then for every $R$ there is $r\in[R/2,R]$ such that the sum of the free two-point function of $\Lam_r$ over the boundary is bounded, uniformly in $R$. The Simon--Lieb inequality and (C3), (C4) give $\sum_{\abs y\le\epsilon r}G_0(y)\le CAR$ for a small fixed $\epsilon$. But by the lower bound $G_0(v)\ge c/(\abs v^2\log\abs v)$ of Duminil-Copin and Panis~\cite{DCP} this sum is at least $c\,\epsilon^2R^2/\log R$, a contradiction for large $R$.
 \end{proof}
 
 \subsection{Uniqueness of the Gibbs state}
@@ -290,6 +256,8 @@ Take $s=\lfloor\epsilon r\rfloor$ with $\epsilon>0$ so small that the last term 
 \end{enumerate}
 
 \subsection{Status of the sources}
+Some proofs are given here as sketches, because the statements have been proved in Lean: those of Theorems~\ref{thm:box}, \ref{thm:nonzero}, \ref{thm:weakads} and~\ref{thm:curved} and of Propositions~\ref{prop:growth} and~\ref{prop:wall}. Section~\ref{app:status} says how the formal statements differ. The full written proofs are in the version of this paper at commit \texttt{f4a9061a} of the repository~\cite{Repo}, under the same section numbers. The proof of Theorem~\ref{thm:lightlog}, which is \emph{not} in Lean, is also written out in full only there.
+
 All results that the proofs depend on are published, with two exceptions. The erratum~\cite{CJNerr} is a preprint. It is used for (I1), and so in Sections~\ref{sec:cmp}, \ref{sec:dSheavy} and~\ref{sec:light} and in Part~\ref{part:AdS}, but not in Theorems~\ref{thm:main} to~\ref{thm:dSconf}; at four points (I1) has also been checked in Lean, for Ising spins and for every $\phi^4$ law. The preprint~\cite{Qiu} is used in the proof of Proposition~\ref{prop:rot}, on which no theorem rests. The inequality (I2) is published~\cite{DSS}, and has further proofs for $\phi^4$ in the preprints~\cite{ABBD,Ho}.
 
 We used arXiv version 4 of~\cite{ADC}, version 2 of~\cite{GPPS} and version 2 of~\cite{Panis}. The bound (C4) follows from~\cite{ADC} with the argument given in~\cite{Panis}. The corrigendum~\cite{ADCcorr} corrects (1.26), (6.45), (6.47) and (7.2) of~\cite{ADC} for functions of both signs. We use (7.2) only in (F) of Section~\ref{sec:flatspace}, for $f\ge0$, where the correction changes nothing. For functions of both signs Theorem~\ref{thm:flat} is proved in Lean, and it also follows from the case $f\ge0$ as at the end of the proof of Theorem~\ref{thm:gauss}. For the inequalities of~\cite{BFS2} and~\cite{MSW} we give proofs. The lower bound $JG_0(v)\ge c/(\abs v^2\log\abs v)$ of Duminil-Copin and Panis~\cite{DCP} is used in Theorem~\ref{thm:crit} and in Theorem~\ref{thm:box}, and so in everything that rests on them.
@@ -1006,50 +974,21 @@ $L$ need not grow with $1/a$. Fix $R$ and a large $L$, put $\eta=(\log L)^{-C_1}
 The left side does not depend on $R$ and $L$, which may now tend to infinity. This avoids the choice of $L(a)$ and the further subsequence for $\mathsf S_0$. The subsequence along which $\kappa_n$ converges is still needed, for Proposition~\ref{prop:flat}.
 \end{remark}
 \section{Proof of Proposition~\ref{prop:growth}}\label{app:growth}
-\emph{Step 1: Ising spins.} Take a finite graph with couplings $K_{kl}\ge0$ and spins $\sigma$. For currents $\n_1,\n_2$ let $C(x)$ be the cluster of $x$ in $\n_1+\n_2$, and $\ev\cdot_{C^c}$ the state on the sites outside $C$. A correlation with a site inside $C$ counts as 0, also when its two sites coincide. $Z$ is the sum of the weights of the sourceless currents, and $\{x\}\triangle\{u\}$ is empty if $x=u$. Put
-\[
-A_{uv}(x,y)=Z^{-2}\sum_{\partial\n_1=\{x\}\triangle\{u\},\ \partial\n_2=\emptyset}w(\n_1)w(\n_2)\,\ev{\sigma_v\sigma_y}_{C(x)^c}.
-\]
-This is the weight of ``$x$ is joined to $u$, $y$ is joined to $v$, and the two clusters are disjoint''. Two facts follow from the switching lemma, see~\cite[Lemma 3.3]{AF}. First, $\ev{\sigma_x\sigma_y;\sigma_u\sigma_v}=A_{uv}(x,y)+A_{vu}(x,y)$. Second, exploring the cluster of $y$ instead of that of $x$ gives the same number:
-\begin{equation}\label{explore}
-A_{uv}(x,y)=Z^{-2}\sum_{\partial\n_1=\{y\}\triangle\{v\},\ \partial\n_2=\emptyset}w(\n_1)w(\n_2)\,\ev{\sigma_x\sigma_u}_{C(y)^c}.
+This is a sketch; the formal proof is in \texttt{Growth.lean}.
+
+\emph{Step 1: Ising spins.} Take a finite graph with couplings $K_{kl}\ge0$ and spins $\sigma$. For random currents $\n_1,\n_2$ with $\partial\n_1=\{x\}\triangle\{u\}\triangle\{y\}\triangle\{v\}$ and $\partial\n_2=\emptyset$, let $A_{uv}(x,y)$ be the weight of ``$x$ is joined to $u$, $y$ is joined to $v$, and the two clusters are disjoint''. The switching lemma gives $\ev{\sigma_x\sigma_y;\sigma_u\sigma_v}=A_{uv}(x,y)+A_{vu}(x,y)$, see~\cite[Lemma 3.3]{AF}, and one may explore either of the two clusters first. The inequality to prove is, with the sum over ordered pairs,
+\begin{equation}\label{agineq}
+\begin{aligned}
+A_{uv}(x,y)&+\sum_{k,l}K_{kl}\ev{\sigma_l\sigma_u}\ev{\sigma_l\sigma_v}A_{lk}(x,y)\\
+&+\ev{\sigma_x\sigma_y}\ev{\sigma_y\sigma_u}\ev{\sigma_y\sigma_v}\ge\ev{\sigma_x\sigma_u}\ev{\sigma_v\sigma_y}.
+\end{aligned}
 \end{equation}
-\begin{lemma}\label{lem:AG}
-With the sum over ordered pairs $(k,l)$,
-\[
-A_{uv}(x,y)+\sum_{k,l}K_{kl}\ev{\sigma_l\sigma_u}\ev{\sigma_l\sigma_v}A_{lk}(x,y)+\ev{\sigma_x\sigma_y}\ev{\sigma_y\sigma_u}\ev{\sigma_y\sigma_v}\ge\ev{\sigma_x\sigma_u}\ev{\sigma_v\sigma_y}.
-\]
-\end{lemma}
-\begin{proof}
-Let $C=C(x)$. If $y\notin C$, the Simon--Lieb inequality for the complement of $C$ gives, whether or not $v\in C$,
-\[
-\ev{\sigma_v\sigma_y}-\ev{\sigma_v\sigma_y}_{C^c}\le\sum_{k\notin C,\ l\in C}\ev{\sigma_y\sigma_k}_{C^c}K_{kl}\ev{\sigma_l\sigma_v}.
-\]
-Multiply by the weights of the currents with $\partial\n_1=\{x\}\triangle\{u\}$, $\partial\n_2=\emptyset$ and sum. If $y\in C$, the loss is at most $\ev{\sigma_v\sigma_y}$ times the weight of ``$y\in C(x)$'', which is $\ev{\sigma_x\sigma_y}\ev{\sigma_y\sigma_u}$ by the switching lemma. This is the last term on the left. If $y\notin C$, we need the sum of $w(\n_1)w(\n_2)\1[l\in C(x)]\ev{\sigma_y\sigma_k}_{C(x)^c}$. As $l$ is joined to $x$, switching changes the sources to $\partial\n_1=\{x\}\triangle\{l\}$, $\partial\n_2=\{l\}\triangle\{u\}$. The sum is then the weight of ``$y$ is joined to $k$, and its cluster is disjoint from the one of $x,l,u$''. Explore the cluster of $y$ instead. This gives
-\[
-Z^{-2}\sum_{\partial\n_1=\{y\}\triangle\{k\},\ \partial\n_2=\emptyset}w(\n_1)w(\n_2)\,\ev{\sigma_x\sigma_l}_{C(y)^c}\ev{\sigma_l\sigma_u}_{C(y)^c}\le\ev{\sigma_l\sigma_u}A_{lk}(x,y),
-\]
-by Griffiths' inequality and~\eqref{explore}.
-\end{proof}
+To see this, let $C$ be the cluster of $x$. The difference between the right side and $A_{uv}(x,y)$ is the sum of $\ev{\sigma_v\sigma_y}-\ev{\sigma_v\sigma_y}_{C^c}$ over the currents with $\partial\n_1=\{x\}\triangle\{u\}$ and $\partial\n_2=\emptyset$, with their normalised weights. If $y\in C$, it is at most $\ev{\sigma_v\sigma_y}$, and the switching lemma gives the last term on the left. If $y\notin C$, the Simon--Lieb inequality bounds it by a sum over the bonds $\{k,l\}$ that leave $C$. There $l$ is joined to $x$. So we may switch the sources, explore the cluster of $y$ instead, and use Griffiths' inequality. This gives the middle term.
 
-\emph{Step 2: from Ising spins to $\phi^4$.} By~\cite{GS} $\varphi_x$ is the limit $b\to\infty$ of $Q_x\sum_{i\le b}\sigma_{x,i}$ with $Q_x=c_xb^{-3/4}$, couplings $J_{xx'}Q_xQ_{x'}$ between blocks and $K_x=b^{-1}(1+O(b^{-1/2}))$ inside a block. All moments converge. At leading order the block sum $M$ has the weight $\exp(-M^4/(12b^3))$, so $\varphi_x^4$ appears with the coefficient $1/(12c_x^4)$. Hence $c_x^{-4}=12\lambda_x$. The value of $\mu_x$ enters only through the correction to $K_x$.
-
-Sum Lemma~\ref{lem:AG} over all spins of the blocks of $x$ and $y$, and over $u,v$ in the same block $u$, with the weight $Q_xQ_yQ_u^2$. For different blocks $\ev{\sigma\sigma'}=G/(QQ'b^2)=O(b^{-1/2})$. Inside a block it has the same order, except that it is 1 on the diagonal.
-\begin{itemize}\setlength\itemsep{1pt}
-\item The first term tends to $T_u(x,y)$, because the sum of $A_{uv}+A_{vu}$ over ordered pairs is $\ev{\varphi_x\varphi_y;\varphi_u^2}$. The right side tends to $G(x,u)G(u,y)$.
-\item The second term, with $k,l$ in the same block $k$, tends to
+\emph{Step 2: from Ising spins to $\phi^4$.} By~\cite{GS} $\varphi_x$ is the limit $b\to\infty$ of $c_xb^{-3/4}\sum_{i\le b}\sigma_{x,i}$, with a coupling $b^{-1}(1+O(b^{-1/2}))$ inside each block, and $c_x^{-4}=12\lambda_x$. Sum~\eqref{agineq} over the spins of the blocks of $x$ and $y$, and over $u,v$ in the block of $u$. The first term tends to $T_u(x,y)$ and the right side to $G(x,u)G(u,y)$. The second term with $k,l$ in the same block $k$ tends to $12\lambda_kG(k,u)^2T_k(x,y)$. The third term, and the second for $k,l$ in different blocks, are $O(b^{-1/2})$. This proves~\eqref{growth}. The constant is the best one, because for $\lambda\to0$
 \[
-K_k\cdot\frac{T_k(x,y)}{Q_k^2}\cdot Q_u^2b^2\Bigl(\frac{G(k,u)}{Q_kQ_ub^2}\Bigr)^2\longrightarrow c_k^{-4}G(k,u)^2T_k(x,y)=12\lambda_kG(k,u)^2T_k(x,y),
+T_u-G(x,u)G(u,y)=\tfrac12U_4(x,y,u,u)=-12\sum_k\lambda_kG(x,k)G(k,y)G(k,u)^2+O(\lambda^2).\qed
 \]
-since $Q_k^{-4}b^{-2}K_k=c_k^{-4}b^{3}b^{-2}b^{-1}(1+o(1))$. For $k,l$ in different blocks, and for the diagonal terms $l=u$ or $l=v$, the contribution is $O(b^{-1/2})$.
-\item The third term is $O(b^{-1/2})$.
-\end{itemize}
-This proves~\eqref{growth}. For $\lambda\to0$
-\[
-T_u-G(x,u)G(u,y)=\tfrac12U_4(x,y,u,u)=-12\sum_k\lambda_kG(x,k)G(k,y)G(k,u)^2+O(\lambda^2),
-\]
-so there is equality at first order.\qed
-
 
 \part{Anti-de Sitter space: hyperbolic space $\HH^4$}\label{part:AdS}
 
@@ -1094,29 +1033,12 @@ For the free field the first inequality is an equality: the method of images.
 \begin{theorem}\label{thm:nonzero}
 On $\HH^4$ with zero field at the boundary let $0\le M_b(a)^2+2\le T$, with any bare couplings. For every $0\le f\in C_c(\HH^4)$, $f\not\equiv0$, there is $c>0$, depending only on $f$ and $T$, with $\Var\chi(f)\ge cs$ for small $a$. So $\chi(f)$, divided by its own standard deviation, converges to a standard Gaussian.
 \end{theorem}
-\begin{proof}
-Let $f\ge c_0>0$ on a neighbourhood of a point $p$. By a dilation, which changes $a$ and constants only, $p$ has height 1. (If $p$ has height $h$, the scale $r$ below is $rh$ in the old units. We take $rh\le1$, so that $s(rh)\ge cs$ by~\eqref{sfacts}.) Let $B$ be the ball of radius $r\le\frac18$ around $p$, inside this neighbourhood. By Griffiths' inequality $\Var\chi(f)\ge c_0^2S$, where $S=S(\tau)$ is the variance of $\chi(\1_B)$ in the model on $\{z>\frac12\}$ with offset $\tau/z^2$, $\tau=M_b^2+2$. (Take the plane through sites nearest to $z=\frac12$.)
-
-\emph{$\tau=0$.} By \eqref{refl} for this plane
+\begin{proof}[Sketch of the proof]
+The formal proof is in \texttt{BridgeAdS2.lean} and, with one constant for all $\phi^4$ laws, in \texttt{LawSeq.lean}. By a dilation let $f\ge c_0>0$ on a ball $B$ of small radius $r$ around a point of height $1$. By Griffiths' inequality $\Var\chi(f)\ge c_0^2S(\tau)$, where $S(\tau)$ is the variance of $\chi(\1_B)$ in the model on $\{z>\frac12\}$ with offset $\tau/z^2$, $\tau=M_b^2+2$. For $\tau=0$ use~\eqref{refl} for the plane $z=\frac12$. The first term gives at least $c_1r^6s(r)$ and the reflected one at most $Cr^8s(r)$, by~\eqref{sfacts}. So $S(0)\ge\frac12c_1r^6s(r)$ for small $r$. For $\tau>0$ Lebowitz' inequality and monotonicity give
 \[
-S(0)\ge\int_B\!\int_B\gz(x-y)-\int_B\!\int_B\gz(x-\theta y).
+-S'(\tau)\le\int_{z>1/2}z^{-2}\ev{\chi_u\chi(\1_B)}_{\tau=0}^2\dd u\le Cr^8s(r)\log\tfrac1r .
 \]
-The first term is at least $cr^4\int_{\abs v\le r/2}\gz(0,v)$ $\ge c_1r^6s(r)$ by~\eqref{sfacts}. In the second $\abs{x-\theta y}\ge\frac12$, so $\gz\le Cs(r)$, and the term is at most $Cr^8s(r)$. For small $r$ we get $S(0)\ge\frac12c_1r^6s(r)$.
-
-\emph{$\tau>0$.} Let $\varrho_\tau(u)=\ev{\chi_u\chi(\1_B)}$. By Lebowitz' inequality and monotonicity
-\[
--S'(\tau)=\tfrac12\int_{z>1/2}z^{-2}\ev{\chi(\1_B)^2;\chi_u^2}\,\dd u\le\int_{z>1/2}z^{-2}\varrho_\tau(u)^2\dd u\le\int_{z>1/2}z^{-2}\varrho_0(u)^2\dd u=:A .
-\]
-Bound $\varrho_0$ by its value for $\gz$. For $\abs{u-p}\le2r$ it is at most $\int_{\abs v\le3r}\gz\le Cr^2s(r)$. For $\abs{u-p}\ge2r$ it is at most $Cr^4\abs{u-p}^{-2}s(r)$. As $\int_{z>1/2,\,\abs{u-p}>2r}z^{-2}\abs{u-p}^{-4}\dd u\le C\log\frac1r$, we get $A\le Cr^8s(r)^2\log\frac1r\le C'r^8s(r)\log\frac1r$. So $S(\tau)\ge S(0)-TA\ge\frac14c_1r^6s(r)$ for $\tau\le T$ if $r$ is small, depending on $T$. Fix this $r$. By~\eqref{sfacts} $s(r)\ge cs$. The last statement is Theorem~\ref{thm:gauss}.
-
-\emph{Bond form.} For small $a$ the maximum plays no role in $z>\frac12$, as $\tau\le T$. The derivative is now a sum over bonds, and Lebowitz' inequality gives
-\[
--S'(\tau)=\sum_{\{x,y\}}\frac{a^4}{8x_zy_z}\ev{\chi(\1_B)^2;\chi_x\chi_y}\le\sum_{\{x,y\}}\frac{a^4}{4x_zy_z}\varrho_\tau(x)\varrho_\tau(y)
-\]
-\[
-\le\sum_{\{x,y\}}\frac{a^4}8\Bigl(\frac{\varrho_\tau(x)^2}{x_z^2}+\frac{\varrho_\tau(y)^2}{y_z^2}\Bigr)\le\int_{z>1/2}\!\!z^{-2}\varrho_\tau^2 ,
-\]
-because each site lies in at most eight bonds. This is the bound used above, and the rest is unchanged.
+In the bond form the derivative is a sum over bonds, and the same bound follows because each site lies in at most eight bonds. So $S(\tau)\ge\frac14c_1r^6s(r)$ for $\tau\le T$, if $r$ is small, depending on $T$. Fix this $r$; then $s(r)\ge cs$ by~\eqref{sfacts}. The last statement is Theorem~\ref{thm:gauss}.
 \end{proof}
 If $M_b^2\to\infty$, Theorem~\ref{thm:gauss} still applies. As $\Var\chi(f)$ is continuous in $M_b^2$ at every $a$ (for $\phi^4$) and tends to $0$ as $M_b^2\to\infty$ at fixed $a$, every ratio $\Var\chi(f)/\Var_{M_b^2=-2}\chi(f)\in(0,1]$ is reached. Every sequence with this ratio fixed has non-zero Gaussian limits. 
 
@@ -1160,12 +1082,8 @@ where $\n_1$ is a current on $\Lam$ with sources $x,y$, and $\n_2$ an independen
 \begin{proposition}\label{prop:wall}
 $\ev{\sigma_x\sigma_y}_S=G(x,y)-G(x,\theta y)+A(x,y)+B(x,y)$, with $A\ge0$ and $B\ge0$.
 \end{proposition}
-\begin{proof}
-By the switching lemma $\ev{\sigma_x\sigma_y}_S=G(x,y)\,\P[x\leftrightarrow y\text{ in }S]$. If the backbone of $\n_1$ stays in $S$, then $x\leftrightarrow y$ in $S$. So $\ev{\sigma_x\sigma_y}_S=G(x,y)\,\P[\text{the backbone stays in }S]+B$. A backbone from $x$ to $y$ that leaves $S$ has a first wall bond before it reaches $y$, so
-\[
-G(x,y)\,\P[\text{the backbone stays in }S]=G(x,y)-\sum_{\gamma\in\Gamma,\,y\notin\gamma}\rho(\gamma)\ev{\sigma_{v'}\sigma_y}_{\Lam\setminus\gamma}.
-\]
-A backbone from $x$ to $\theta y$ must use a wall bond, so $G(x,\theta y)=\sum_{\gamma\in\Gamma}\rho(\gamma)\ev{\sigma_{v'}\sigma_{\theta y}}_{\Lam\setminus\gamma}$. This gives the formula. For $A\ge0$ it suffices that $\ev{\sigma_{v'}\sigma_{\theta y}}\ge\ev{\sigma_{v'}\sigma_y}$ in $\Lam\setminus\gamma$. This graph has all bonds inside $\theta S$, some of those inside $S$, and some wall bonds. For $u\in S$ put $\tau_u=\sigma_u+\sigma_{\theta u}$ and $\delta_u=\sigma_{\theta u}-\sigma_u$. A pair of mirror bonds $\{u,w\}$, $\{\theta u,\theta w\}$ with strengths $K_+\le K$ in $S$ and $\theta S$ contributes $\frac12K_+(\tau_u\tau_w+\delta_u\delta_w)+\frac14(K-K_+)(\tau_u+\delta_u)(\tau_w+\delta_w)$ to the exponent, and a wall bond a function of $\tau_u^2$ and $\delta_u^2$ at one site. All coefficients of mixed monomials are non-negative, and the law of $(\tau_u,\delta_u)$ at one site is even in each of them. So all monomials have non-negative mean. Finally $\sigma_{v'}(\sigma_{\theta y}-\sigma_y)=\frac12(\tau_w+\delta_w)\delta_y$ with $w=\theta v'$.
+\begin{proof}[Sketch of the proof; formal proof in \texttt{WallIsing.lean}]
+By the switching lemma $\ev{\sigma_x\sigma_y}_S=G(x,y)\,\P[x\leftrightarrow y\text{ in }S]$. This is $B$ plus $G(x,y)$ times the probability that the backbone stays in $S$. A backbone from $x$ to $y$ that leaves $S$ has a first wall bond before it reaches $y$, and a backbone from $x$ to $\theta y$ always has one. Summing over the first piece gives the formula. $A\ge0$ follows from Ginibre's method in the variables $\sigma_{\theta u}\pm\sigma_u$, because $\Lam\setminus\gamma$ has all bonds inside $\theta S$ and only some of those inside $S$.
 \end{proof}
 \begin{corollary}\label{cor:wall}
 Let $a\to0$ along scales as in Theorem~\ref{thm:conf}, for Ising spins. The half-space limit at $M_b^2=-2$ is the free field with $\Delta=2$ if and only if for all smooth $f,g\ge0$ with compact support in the half-space
@@ -1264,60 +1182,29 @@ Let $\alpha>-\frac12$, $a\to0$, $aN\to\infty$, $\lambda>0$ and $\lambda N\to0$. 
 \end{theorem}
 So in this regime the masses below $-2$ and the second boundary condition do occur as lattice limits, and there is no interaction. Three points limit the result. The box grows together with $a\to0$; the infinite volume is not taken first. The bare masses are tuned: they depend on the distance from the wall and have a special value in the first layer. A mass term $\alpha(\alpha-1)/z^2$ alone, without tuning at the wall, is not shown to select the smaller $\Delta$. And Ising spins are not covered. The method is standard, and we have not searched the literature for this statement.
 
-\subsection{The free model}
-Let $\mathsf C=\mathsf K^{-1}\ge0$ on the half-space; $\mathsf C_N\le\mathsf C$. Write $r_*=\max(1,\abs{x-y})$ and
+\subsection{Sketch of the proof}
+The formal proof is in \texttt{LightLim.lean} and the files it uses; its proofs of the first two lemmas differ from those given here. Let $\mathsf C=\mathsf K^{-1}\ge0$ on the half-space, so $\mathsf C_N\le\mathsf C$. Write $r_*=\max(1,\abs{x-y})$ and
 \[
 \mathsf Q(x,y)=r_*^{-2}\Bigl[\frac{z_xz_y}{\max(z_x,r_*)\max(z_y,r_*)}\Bigr]^\alpha .
 \]
-In this section constants $c,c_0$ depend only on $\alpha$.
+Constants $c,c_0$ depend only on $\alpha$.
 \begin{lemma}\label{lem:wk1}
 $\mathsf C(x,y)\le c_0\,\mathsf Q(x,y)$.
 \end{lemma}
-\begin{proof}
-By~\eqref{hform} $\mathsf C(x,y)/(h_xh_y)$ is the Green function of the random walk with conductances $h_xh_y$. The weights of the sites are comparable to $z^{2\alpha}$. As $2\alpha>-1$, a ball has the weight $\mathsf V(x,r)\asymp r^4\max(z_x,r)^{2\alpha}$. This weight is volume doubling, it satisfies the scale-invariant Poincar\'e inequality (a power weight in one variable), and neighbouring conductances are comparable. The walk is bipartite, so we apply Delmotte's theorem~\cite{Delmotte} to the lazy walk, which stays put with probability $\frac12$ and whose Green function is twice as large. It has Gaussian heat-kernel bounds. So the Green function is at most $c\sum r^2/\mathsf V(x,r)$ over dyadic $r\ge r_*$, which is at most $c\,r_*^{-2}\max(z_x,r_*)^{-2\alpha}$, because $2+2\alpha>0$. Finally $\max(z_x,r_*)\asymp\max(z_y,r_*)$.
-\end{proof}
-The formal proof in Lean does not use Delmotte's theorem. It compares $\mathsf C_N$ with an explicit function, a smeared form of the continuum propagator, by a barrier function and the maximum principle (Section~\ref{app:status}).
+By~\eqref{hform} $\mathsf C(x,y)/(h_xh_y)$ is the Green function of the random walk with conductances $h_xh_y$. The weight of a ball is comparable to $r^4\max(z_x,r)^{2\alpha}$, because $2\alpha>-1$. It is volume doubling and satisfies the Poincar\'e inequality. So Delmotte's theorem~\cite{Delmotte} gives Gaussian bounds for the heat kernel of the lazy walk, and the sum over the scales $r\ge r_*$ gives the lemma. The formal proof uses a barrier function and the maximum principle instead.
 \begin{lemma}\label{lem:wk2}
 In physical units $a^{-2}\mathsf C\to(z_xz_y)^{-1}G_\Delta(x,y)$ as $a\to0$, integrated against $f(x)g(y)$ with $f,g\in C_c$ of the open half-space.
 \end{lemma}
-\begin{proof}
-Fix $x$ and let $\tilde g_a(y)$ be $a^{-2}\mathsf C(x,y)/(z_xz_y)^\alpha$ in physical units. By Lemma~\ref{lem:wk1} it is bounded away from $x$, integrable at $x$, and $O(\abs y^{-2-2\alpha})$ at infinity, uniformly in $a$. Let $\tilde g$ be a weak limit. Let $\psi$ be smooth with compact support in $\{z\ge0\}$ and independent of $z$ for $z<\delta$. The lattice operator applied to $\psi$ converges, and the weight $z^{2\alpha}$ is integrable at $0$. So $\int\tilde g\,\partial\cdot(z^{2\alpha}\partial\psi)=-\psi(x)$. The Green function $\tilde g_0$ of the closed form $\int z^{2\alpha}\abs{\partial f}^2$ satisfies the same equation. The difference $D=\tilde g-\tilde g_0$ is a weak solution also at $x$, hence smooth inside. The coefficients do not depend on $\mathbf x$. So after mollifying in $\mathbf x$ the function $z^{2\alpha}\partial_zD$ has a limit at $z=0$. Testing with $\psi$, which need not vanish at $z=0$, shows that this limit is $0$. So $z^{2\alpha}\partial_zD=O(z^{1+2\alpha})$, and Caccioppoli's inequality with a cut-off at radius $R$ gives
-\[
-\int_{\abs y<R}z^{2\alpha}\abs{\partial D}^2\le\frac c{R^2}\int_{R<\abs y<2R}z^{2\alpha}D^2\le c\,R^{-2-2\alpha}\to0 .
-\]
-So $D$ is constant, and it tends to $0$ at infinity. Finally $(z_xz_y)^\alpha\tilde g_0$ is the inverse of $-\partial^2+\alpha(\alpha-1)/z^2$ with the behaviour $z^\alpha$ at the wall. This is $(z_xz_y)^{-1}G_\Delta$.
-\end{proof}
-
-\subsection{Three sums}
+By Lemma~\ref{lem:wk1} the functions $a^{-2}\mathsf C(x,\cdot)/(z_x\,\cdot\,)^\alpha$ have weak limits, which solve $-\partial\cdot(z^{2\alpha}\partial\tilde g)=\delta_x$ with no flux through the wall and decay at infinity. By Caccioppoli's inequality there is only one such function. Multiplied by $(z_xz_y)^\alpha$ it is the inverse of $-\partial^2+\alpha(\alpha-1)/z^2$ with the behaviour $z^\alpha$ at the wall, which is $(z_xz_y)^{-1}G_\Delta$.
 \begin{lemma}\label{lem:wk3}
-Let $N\ge2$, and let the sums run over $w\in B_N$. For $x,y\in B_N$
-\begin{enumerate}\setlength\itemsep{1pt}
-\item[(i)] $\sum_w\mathsf Q(x,w)\mathsf Q(w,y)\le c\,N^2\mathsf Q(x,y)$;
-\item[(ii)] $\sum_w\mathsf Q(x,w)^3\mathsf Q(w,y)\le c\,\mathsf Q(x,y)$;
-\item[(iii)] $\sum_w\mathsf Q(x,w)^2\le c\,\Xi$ with $\Xi=N^{2\max(-\alpha,0)}\log N$.
-\end{enumerate}
+For $N\ge2$, $x,y\in B_N$ and sums over $w\in B_N$: $\sum_w\mathsf Q(x,w)\mathsf Q(w,y)\le c\,N^2\mathsf Q(x,y)$, $\sum_w\mathsf Q(x,w)^3\mathsf Q(w,y)\le c\,\mathsf Q(x,y)$, and $\sum_w\mathsf Q(x,w)^2\le c\,\Xi$ with $\Xi=N^{2\max(-\alpha,0)}\log N$.
 \end{lemma}
-\begin{proof}
-Write $\mathsf Q(x,y)=h_xh_y\Gamma(x,y)$. Then $\Gamma(x,y)\asymp r^2/\mathsf V(x,r)$ at $r=r_*$, which decreases in $r$ up to constants. The larger of $\abs{x-w}$ and $\abs{w-y}$ is at least $\frac12\abs{x-y}$. So doubling gives
-\begin{equation}\label{gamma3}
-\Gamma(x,w)\Gamma(w,y)\le c\,\Gamma(x,y)\bigl[\Gamma(x,w)+\Gamma(w,y)\bigr].
-\end{equation}
-(i) By~\eqref{gamma3} the sum is at most $c\,\mathsf Q(x,y)\sup_x\sum_wh_w^2\Gamma(x,w)$, and the dyadic shell $\abs{x-w}\sim r$ contributes $c\,r^2$.
+These are sums over dyadic shells. The second one converges because $\abs\alpha<\frac12$ if $\alpha<0$.
 
-(ii) By~\eqref{gamma3} it is enough to bound $h_x^2\sum_wh_w^4\Gamma(x,w)^2[\Gamma(x,w)+\Gamma(w,y)]$ by a constant.
-
-\emph{First term}, shell $\abs{x-w}\sim r$. For $r\le z_x/2$ all heights are comparable, and the shell contributes $c\,r^{-2}$. For $r>z_x/2$ the sum of $h_w^4$ over the shell is at most $c\,r^3\max(r^{4\alpha+1},\log r,1)$. So the contribution is at most $c\,z_x^{2\alpha}\max(r^{-2-2\alpha},r^{-3-6\alpha}\log r,r^{-3-6\alpha})$. This is summable over dyadic $r$: for $\alpha\ge0$ use $z_x\le2r$, for $\alpha<0$ use $z_x^{2\alpha}\le1$ and $\abs\alpha<\frac12$.
-
-\emph{Second term.} If $\abs{w-y}\ge\frac12\abs{w-x}$, then $\Gamma(w,y)\le c\,\Gamma(x,w)$ by doubling, and the first term applies. Otherwise $r=\abs{x-w}$ satisfies $\frac23\abs{x-y}\le r\le2\abs{x-y}$. The factor $h_x^2\Gamma(x,w)^2\asymp z_x^{2\alpha}r^{-4}\max(z_x,r)^{-4\alpha}$ is then fixed. The sum $\sum_wh_w^4\Gamma(w,y)$ over $\abs{w-y}<r/2$ is at most $c\,r^2z_y^{2\alpha}$ if $z_y>r$, and otherwise at most $c\max(r^{2+2\alpha},r^{1-2\alpha},r^2)$, with a logarithm possible at $\alpha=-\frac14$. If $z_x$ or $z_y$ is much larger than $r$, both are comparable, and the product is at most $c\,r^{-2}$. Otherwise it is at most $c\,r^{-2}$ for $\alpha\ge0$, and for $\alpha<0$ at most $c\,r^{-4-4\alpha}r^2=c\,r^{-2+4\abs\alpha}\le c$, since $\abs\alpha<\frac12$.
-
-(iii) The shell contributes $c$ for $r\le z_x$ and $c\,(r/z_x)^{-2\alpha}$ for $r>z_x$.
-\end{proof}
-
-\subsection{The two-point function of the interacting model}
-Let $G$ be the two-point function of~\eqref{weakmodel}, $e_x=G(x,x)-\mathsf C_N(x,x)$ and $u(w,y)=-U_4(w,w,w,y)$. Integration by parts, with $\ev{\varphi_w^3\varphi_y}=3G(w,w)G(w,y)-u(w,y)$, gives
-\begin{equation}\label{wkdyson}
+\emph{The two-point function.} Let $G$ be the two-point function of~\eqref{weakmodel}, $e_x=G(x,x)-\mathsf C_N(x,x)$ and $u(w,y)=-U_4(w,w,w,y)$. Integration by parts gives
+\[
 G(x,y)=\mathsf C_N(x,y)-12\lambda\sum_w\mathsf C_N(x,w)e_wG(w,y)+4\lambda\sum_w\mathsf C_N(x,w)u(w,y),
-\end{equation}
+\]
 and by Lemma~\ref{lem:tree}, which allows masses of either sign that depend on the site,
 \begin{equation}\label{wktree}
 0\le u(w,y)\le24\lambda\sum_vG(w,v)^3G(v,y).
@@ -1325,28 +1212,13 @@ and by Lemma~\ref{lem:tree}, which allows masses of either sign that depend on t
 \begin{proposition}\label{prop:wk}
 There are $c,\varepsilon_0>0$, depending only on $\alpha$, such that $N\ge2$ and $\lambda N\le\varepsilon_0$ imply $\abs{G-\mathsf C_N}\le c\,\lambda^2N^2\,\mathsf Q$, and so $G\le2c_0\mathsf Q$.
 \end{proposition}
-\begin{proof}
-Fix the box and replace $\lambda$ by $\lambda'\in[0,\lambda]$. $G$ is continuous in $\lambda'$, since $-\lambda'\varphi^4+6\lambda'\mathsf C_N\varphi^2\le9\lambda'\mathsf C_N^2$ gives a dominating function, and $G=\mathsf C_N\le c_0\mathsf Q$ at $\lambda'=0$. Suppose that $G\le2c_0\mathsf Q$ at some $\lambda'$. Let $\eta=12\lambda'\sup_x\abs{e_x}$, which is finite. By~\eqref{wkdyson} at $y=x$, \eqref{wktree} and Lemma~\ref{lem:wk3}(ii), (iii),
-\[
-\eta\le12\lambda'\cdot c\,(\eta+\lambda'^2)\,\Xi .
-\]
-As $2\max(-\alpha,0)<1$, we have $\Xi\le cN$ and $\lambda'\Xi\le c\,\varepsilon_0$. For small $\varepsilon_0$ this gives $\eta\le\lambda'^2$. Now \eqref{wkdyson}, \eqref{wktree} and Lemma~\ref{lem:wk3}(i), (ii) give
-\[
-\abs{G-\mathsf C_N}\le c\,(\eta+\lambda'^2)N^2\mathsf Q\le c\,\lambda'^2N^2\mathsf Q\le c\,\varepsilon_0^2\,\mathsf Q\le\tfrac12c_0\mathsf Q .
-\]
-So the bound $G\le2c_0\mathsf Q$ improves itself to $G\le\frac32c_0\mathsf Q$. By continuity it holds up to $\lambda'=\lambda$.
-\end{proof}
+Raise the coupling from $0$ to $\lambda$. As long as $G\le2c_0\mathsf Q$, the last two formulas at $x=y$ and Lemma~\ref{lem:wk3} give $\eta\le c\lambda\Xi(\eta+\lambda^2)$ for $\eta=12\lambda\sup_x\abs{e_x}$. Since $\Xi\le cN$ and $\lambda N$ is small, this implies $\eta\le\lambda^2$. The same formulas for general $x,y$ then give $\abs{G-\mathsf C_N}\le c\,\lambda^2N^2\mathsf Q\le\frac12c_0\mathsf Q$. So the assumed bound improves itself, and by continuity it holds up to $\lambda$.
 
-\subsection{Proof of Theorem~\ref{thm:weakads}}
-Put $\chi=\varphi/a$, so $\Phi=z\chi$, and it is enough to treat $\chi(f)=a^4\sum_xf(ax)\chi_x$ with $f\in C_c$ of the open half-space.
-
-\emph{Covariance.} $a^{-2}\mathsf Q(x/a,y/a)$ is, for $\abs{x-y}\ge a$ and up to bounded factors, a locally integrable function $\mathsf Q_{\mathrm c}(x,y)$ that does not depend on $a$. By Proposition~\ref{prop:wk} the covariance of $\chi(f)$ and $\chi(g)$ differs from its value for $\mathsf C_N$ by at most $c\,(\lambda N)^2\iint\abs f\abs g\,\mathsf Q_{\mathrm c}\to0$. Next, $\mathsf C(x,y)-\mathsf C_N(x,y)\le h_xh_y\sup_{w\notin B_N}\mathsf C(w,y)/(h_wh_y)$, by stopping the walk when it leaves the box. In physical units this is $O((aN)^{-2-2\alpha})\to0$. Lemma~\ref{lem:wk2} gives the limit.
-
-\emph{Gaussian limit.} For $f\ge0$ let $H(w)=\int f(x)\mathsf Q_{\mathrm c}(x,w)\dd x\le c_f\,z_w^\alpha(1+\abs w)^{-2-2\alpha}$. Then $\ev{\chi(f)\varphi_w}\le c\,a\,H(aw)$, and Lemma~\ref{lem:tree} gives
+\emph{The theorem.} Put $\chi=\varphi/a$, so $\Phi=z\chi$. By Proposition~\ref{prop:wk} the covariance of $\chi(f)$ and $\chi(g)$ differs from its value for $\mathsf C_N$ by $O((\lambda N)^2)$, and replacing $\mathsf C_N$ by $\mathsf C$ costs $O((aN)^{-2-2\alpha})$. So Lemma~\ref{lem:wk2} gives the limit. For $f\ge0$ Lemma~\ref{lem:tree} gives
 \[
-0\le3\ev{\chi(f)^2}^2-\ev{\chi(f)^4}\le c\,\lambda\sum_wa^4H(aw)^4\le c_f\,\lambda\max\bigl(1,\log\tfrac1a,a^{1+4\alpha}\bigr)\to0,
+0\le3\ev{\chi(f)^2}^2-\ev{\chi(f)^4}\le c_f\,\lambda\max\bigl(1,\log\tfrac1a,a^{1+4\alpha}\bigr)\to0,
 \]
-because $1+4\alpha>-1$ and $\lambda=o(a)$. By Newman's theorem $\chi(f)$ is Gaussian in the limit. Functions of both signs and joint laws follow as at the end of the proof of Theorem~\ref{thm:gauss}.\qed
+because $1+4\alpha>-1$ and $\lambda=o(a)$. Newman's theorem gives a Gaussian limit. Functions of both signs and joint laws follow as at the end of the proof of Theorem~\ref{thm:gauss}.\qed
 
 \emph{Why the method stops here.} The inequality~\eqref{wktree} leaves an uncertainty of order $\lambda^2$ in the mass. This is harmless only if $\lambda^2\ll a^2$, so the method cannot reach couplings of order $1/\log\frac1a$. The last step alone uses less: if $\lambda\to0$ at any rate, $\alpha>-\frac14$, and one \emph{assumes} $G\le C\mathsf Q$ with a fixed $C$, then all limits are Gaussian. For such couplings we cannot derive this bound. For $\alpha=1$ and couplings below $c/\log^2\frac1a$ the next section proves a weaker one by a different method.
 
@@ -1559,63 +1431,38 @@ In each case there are a one-particle space $K$ with a strongly continuous unita
 \end{theorem}
 The two-point functions are boundary values from the domain $\cT_+$ defined below. The half-space model with zero field at the boundary is \emph{not} covered, since its limit is not identified (Section~\ref{sec:wall}). Nothing is shown for any other mass, for $J<J_c$, or for the scales in $\cE$. We do not discuss the thermal properties of the vacuum in de Sitter space.
 
-\subsection{Proof}
-\emph{Step 1: the complex domain.} Let $\cT_+$ be the set of $Z=X+iY\in\mathbb C^5$ with $Z\cdot Z=\epsilon$, $Y^2<0$, and $Y_0>0$ (de Sitter) or $\operatorname{Im}(Z_0\bar Z_4)>0$ (anti-de Sitter). In real terms $X\cdot Y=0$ and $X^2=\epsilon+Y^2$. The set is connected. For de Sitter space $Y=s\eta$ with $0<s\le1$ and $\eta$ a timelike unit vector pointing to the future, and $X=\sqrt{1-s^2}\,e$ with a spacelike unit vector $e\perp\eta$. For anti-de Sitter space $X$ and $Y$ are orthogonal and both timelike, and the last condition fixes the orientation of the plane they span. Every $\Lambda\in\mathcal I$ maps $\cT_+$ to itself. Euclidean points with positive time lie in $\cT_+$, and $\overline{Z(p)}=Z(\vartheta p)$.
+\subsection{Sketch of the proof}
+The formal proof is in \texttt{BridgeCurved.lean}. Section~\ref{app:status} lists the parts of the theorem that are not stated there; for these the argument is given below.
 
-\emph{Step 2: the map to Minkowski space.} In this section $x^2=-x_0^2+x_1^2+x_2^2+x_3^2$ for $x\in\mathbb C^4$, and $T_+$ is the set of $x\in\mathbb C^4$ whose imaginary part is timelike and points to the future. Put
-\[
-\begin{aligned}
-\text{de Sitter:}\quad&\omega=1+Z_4,&x&=(Z_0,Z_1,Z_2,Z_3)/\omega;\\
-\text{anti-de Sitter:}\quad&\omega=Z_3+Z_4,&x&=(Z_0,Z_1,Z_2,1)/\omega .
-\end{aligned}
-\]
-At Euclidean points this gives the charts of Section~\ref{sec:setup}, with $(ix_0,x_1,x_2,x_3)$ or $(ix_0,x_1,x_2,z)$ in place of $x$, and $\omega$ is the conformal factor $\Om$. A direct computation gives, for two complex points of the space,
+\emph{The complex domain.} Let $\cT_+$ be the set of $Z=X+iY\in\mathbb C^5$ with $Z\cdot Z=\epsilon$, $Y^2<0$, and $Y_0>0$ (de Sitter) or $\operatorname{Im}(Z_0\bar Z_4)>0$ (anti-de Sitter). It is connected, every $\Lambda\in\mathcal I$ maps it to itself, Euclidean points $Z(p)$ with positive time lie in it, and $\overline{Z(p)}=Z(\vartheta p)$.
+
+\emph{The map to Minkowski space.} In this section $x^2=-x_0^2+x_1^2+x_2^2+x_3^2$ for $x\in\mathbb C^4$, and $T_+$ is the set of $x\in\mathbb C^4$ whose imaginary part is timelike and points to the future. Put $\omega=1+Z_4$, $x=(Z_0,Z_1,Z_2,Z_3)/\omega$ for de Sitter space, and $\omega=Z_3+Z_4$, $x=(Z_0,Z_1,Z_2,1)/\omega$ for anti-de Sitter space. At Euclidean points these are the charts of Section~\ref{sec:setup}, with $ix_0$ in place of $x_0$. For two complex points of the space
 \begin{equation}\label{confsq}
 (Z-V)^2=\omega(Z)\,\omega(V)\,(x_Z-x_V)^2 .
 \end{equation}
-\emph{$\omega\ne0$ on $\cT_+$.} For de Sitter space let $S=(0,0,0,0,-1)$. Then $2\omega(Z)=(Z-S)^2$, and $Z-S$ has the timelike imaginary part $Y$. If $(A+iY)^2=0$, then $A\cdot Y=0$ and $A^2=Y^2<0$. But a vector orthogonal to a timelike one is spacelike or zero, a contradiction. For anti-de Sitter space $\omega(Z)=Z\cdot N$ with $N=(0,0,0,1,-1)$, $N^2=0$. If $\omega(Z)=0$, then $N$ is orthogonal to $X$ and $Y$. These span a plane on which the form is negative definite. So the form is positive definite on its orthogonal complement, and $N=0$, a contradiction.
+On $\cT_+$ one has $\omega\ne0$, because a vector orthogonal to a timelike vector (de Sitter) or to a plane of timelike vectors (anti-de Sitter) is spacelike or zero. With $V=\bar Z$, \eqref{confsq} shows that $x_Z\in T_+$.
 
-\emph{$x_Z\in T_+$ for $Z\in\cT_+$.} With $V=\bar Z$, \eqref{confsq} gives $-4Y^2=-4\abs{\omega(Z)}^2(\operatorname{Im}x_Z)^2$. So $\operatorname{Im}x_Z$ is timelike. At Euclidean points of positive time it points to the future, and $\cT_+$ is connected. In the same way the complex conjugate of $\cT_+$ is mapped into that of $T_+$.
-
-\emph{Step 3: one particle.} For $x\in T_+$ let $\kappa_x(p)=(2\pi)^{-3/2}e^{i(x_0\abs p-\mathbf x\cdot p)}$, an element of $L^2(\R^3,\frac{\dd^3p}{2\abs p})$. By the formula at the beginning of the proof of Theorem~\ref{thm:mink} and analytic continuation $\ip{\kappa_y}{\kappa_x}=1/(4\pi^2(x-\bar y)^2)$. Put $k(Z)=\omega(Z)^{-1}\kappa_{x_Z}$ for $Z\in\cT_+$. By~\eqref{confsq}
+\emph{One particle.} For $x\in T_+$ let $\kappa_x(p)=(2\pi)^{-3/2}e^{i(x_0\abs p-\mathbf x\cdot p)}$ in $K=L^2(\R^3,\frac{\dd^3p}{2\abs p})$, the one-particle space of Theorem~\ref{thm:mink}, and $k(Z)=\omega(Z)^{-1}\kappa_{x_Z}$ for $Z\in\cT_+$. Then by~\eqref{confsq}
 \begin{equation}\label{kk}
-\ip{k(V)}{k(Z)}=\frac1{4\pi^2(Z-\bar V)^2}=:F(Z\cdot\bar V),\qquad F(b)=\frac1{8\pi^2(\epsilon-b)} .
+\ip{k(V)}{k(Z)}=\frac1{4\pi^2(Z-\bar V)^2}=F(Z\cdot\bar V),\qquad F(b)=\frac1{8\pi^2(\epsilon-b)} .
 \end{equation}
-The vectors $k(Z)$ are total, even if $Z$ runs only over the Euclidean points of positive time. For if $\psi$ is orthogonal to these, the holomorphic function $x\mapsto\ip\psi{\kappa_x}$ on the convex set $T_+$ vanishes at all points $(ix_0,x_1,x_2,x_3)$ with $x_0>0$, and $x_3>0$ in the second case. So it vanishes identically, and $\psi=0$. Take $K=L^2(\R^3,\frac{\dd^3p}{2\abs p})$. The right side of~\eqref{kk} is invariant under $\mathcal I$. So $U(\Lambda)k(Z)=k(\Lambda Z)$ defines a unitary representation, and it is strongly continuous because the inner products~\eqref{kk} are continuous.
+These vectors are total, even for Euclidean $Z$ only, by analytic continuation. The right side is invariant under $\mathcal I$. So $U(\Lambda)k(Z)=k(\Lambda Z)$ defines a unitary representation. $F$ satisfies the Klein--Gordon equation with $M^2=2\epsilon$.
 
-The function $F$ satisfies the Klein--Gordon equation. On functions of $b=X\cdot Y$ the wave operator is $\epsilon\bigl((1-b^2)\partial_b^2-4b\,\partial_b\bigr)$, and both $F(b)$ and $F(-b)$ are eigenfunctions with eigenvalue $2\epsilon=M^2$.
+\emph{The Euclidean limit and the field.} For $f$ supported at positive Euclidean time put $q(f)=\int f(p)\,k(Z(p))\dd\sigma(p)$. By~\eqref{kk} $\ip{q(f)}{q(g)}$ is the reflected covariance of the limit in Theorem~\ref{thm:dSconf} or~\ref{thm:conf}(a). As in the proof of Theorem~\ref{thm:mink}, the reconstructed Hilbert space is the Fock space over $K$. For a real test function $f$ on $\mathcal M$ the vector $w(f)$ is the limit of $\int f(X)\,k(X_\delta)\dd\sigma(X)$ as $X_\delta\in\cT_+$ tends to $X$. This limit exists where $\omega>0$, since there it is the vector $wh$ of Theorem~\ref{thm:mink} with $h=\omega^3f$. As $\mathcal I$ acts transitively, a partition of unity gives it for all $f$. This also expresses the two-point function as a boundary value from $\cT_+$, with overlapping supports too. Let $e^{i\phi(f)}$ be the Weyl operator with the one-particle vector $w(f)$. The $w(f)$ are total by the edge-of-the-wedge theorem, so the vacuum is cyclic. If the supports of $f$ and $g$ are spacelike to each other, then $\ip{w(f)}{w(g)}$ is the integral of $f(X)g(Y)F(X\cdot Y)$, which is real, so the operators commute.
 
-\emph{Step 4: the Euclidean limit.} For $f$ supported at positive Euclidean time put $q(f)=\int f(p)\,k(Z(p))\dd\sigma(p)$. By~\eqref{kk} and $\overline{Z(p)}=Z(\vartheta p)$,
+\emph{Energy.} In anti-de Sitter space let $R_t$ be the rotation of the plane of $X_0$ and $X_4$ by the angle $t$. By~\eqref{kk} $\ip{k(V)}{U(R_t)k(Z)}$ is the value at $q=e^{it}$ of a function of the form
 \[
-\ip{q(f)}{q(g)}=\iint\frac{f(p)\,g(p')}{4\pi^2(Z(p')-Z(\vartheta p))^2}\dd\sigma\,\dd\sigma .
+\frac{q}{4\pi^2\bigl(B-2(1+D)q+Aq^2\bigr)},
 \]
-On the sphere $(Z(p')-Z(\vartheta p))^2=\abs{p'-\vartheta p}^2$, and on $\HH^4$ it is $\abs{x'-\vartheta x}^2/(zz')$ by~\eqref{confsq}. These are the covariances in Theorem~\ref{thm:dSconf} and in Theorem~\ref{thm:conf}(a), by~\eqref{props}. So $\ip{q(f)}{q(g)}$ is the reflected covariance, and the $q(f)$ are total by Step~3. As in the proof of Theorem~\ref{thm:mink}, the Hilbert space reconstructed from the Euclidean field is the Fock space over $K$, and the vector of $e^{i\Phi(f)}$ is a multiple of the exponential vector of $i\,q(f)$.
+where $A$, $B$ and $D$ depend on $V$ and $Z$. The denominator has no zero for $\abs q\le1$, since $Z_4\pm iZ_0\to q^{\pm1}(Z_4\pm iZ_0)$ with $0<\abs q\le1$ maps $\cT_+$ to itself, and since $B\ne0$, because $\abs{Z_4-iZ_0}>\abs{Z_4+iZ_0}$ on $\cT_+$. So the power series contains only $q^n$ with $n\ge1$, and the energy of one particle takes only the values $1,2,3,\dots$. On Fock space the energies add up.
 
-\emph{Step 5: real test functions.} Let first $f\in C_c^\infty(\mathcal M)$ be real and supported where $\omega>0$. There $X\mapsto x$ is a diffeomorphism onto an open set of Minkowski space, and $\dd\sigma=\omega^4\dd^4x$. Put $h=\omega^3f$ as a function of $x$, and $w(f)=\int h(x)\kappa_x\dd^4x$, which is the vector $wh$ in the proof of Theorem~\ref{thm:mink}. It is the limit in norm, as $\delta\downarrow0$, of the same integral with $x+i\delta e_0$ in place of $x$. For small $\delta$ and $x$ in the support of $h$, the complex point $X_\delta$ of the space that belongs to $x+i\delta e_0$ lies in $\cT_+$: by~\eqref{confsq} its imaginary part is timelike, and if $X_\delta$ were in the complex conjugate of $\cT_+$, then $x+i\delta e_0$ would not be in $T_+$. So
-\begin{equation}\label{wlim}
-w(f)=\lim_{\delta\downarrow0}\int f(X)\,k(X_\delta)\dd\sigma(X),\qquad\ip{k(Z)}{w(f)}=\int f(X)\,F(X\cdot\bar Z)\dd\sigma(X)\quad(Z\in\cT_+).
-\end{equation}
-The first formula holds because the two integrands differ by the factor $\omega(X)/\omega(X_\delta)$, which tends to $1$ uniformly with all derivatives. In the second $(X-\bar Z)^2\ne0$: in~\eqref{confsq} the two factors $\omega$ are not zero, and the square of a vector in $\mathbb C^4$ with timelike imaginary part is not zero, by the argument in Step~2. For general $f$ use a partition of unity. The group $\mathcal I$ acts transitively on $\mathcal M$, so every point has a neighbourhood that some $\Lambda\in\mathcal I$ moves into $\{\omega>0\}$, and for $f$ supported there we put $w(f)=U(\Lambda)^{-1}w(f\circ\Lambda^{-1})$. By the second formula in~\eqref{wlim} and totality this does not depend on the choices, and $U(\Lambda)w(f)=w(f\circ\Lambda^{-1})$ for all $f$ and $\Lambda$. The $w(f)$ are total: if $\psi$ is orthogonal to all of them, the holomorphic function $\ip\psi{\kappa_x}$ on $T_+$ has boundary value zero on an open set, so it vanishes by the edge-of-the-wedge theorem.
-
-\emph{Step 6: the field.} Let $e^{i\phi(f)}$ be the Weyl operator on Fock space with one-particle vector $w(f)$, as in the proof of Theorem~\ref{thm:mink}. Covariance, the Gaussian vacuum expectations and the cyclic vacuum follow from Step~5. Two of these operators commute up to the factor $\exp(-2i\operatorname{Im}\ip{w(f)}{w(g)})$. Let the supports of $f$ and $g$ be spacelike to each other. After a partition of unity~\eqref{wlim} applies to both functions, up to isometries: for a piece $f$ that $\Lambda$ moves into $\{\omega>0\}$, it is applied to $f\circ\Lambda^{-1}$, and the approximating points are $X_\delta=\Lambda^{-1}(\Lambda X)_\delta$, which lie in $\cT_+$ and tend to $X$. By~\eqref{kk} the inner product is the limit of integrals of $f(X)g(Y)\,F(Y_{\delta'}\cdot\overline{X_\delta})$. As $(X-Y)^2\ne0$ on the supports, this converges uniformly to $f(X)g(Y)\,F(X\cdot Y)$, which is real. So the operators commute.
-
-\emph{Step 7: energy in anti-de Sitter space.} Let $R_t$ be the rotation $X_0\to X_0\cos t+X_4\sin t$, $X_4\to X_4\cos t-X_0\sin t$, and $\xi_\pm(Z)=Z_4\pm iZ_0$. Then $R_t$ multiplies $\xi_\pm$ by $e^{\pm it}$. In these coordinates $\cT_+$ is the set of points of the complex hyperboloid with
+\emph{The parts with $\Delta=1$ and $\Delta=2$.} In anti-de Sitter space $-1\in\mathcal I$, and $U(-1)$ is a unitary involution that commutes with $U$. Let $K_2$ and $K_1$ be its eigenspaces for $1$ and $-1$, with projections $P_2$, $P_1$. The vectors $\sqrt2P_2k(Z)$ and $\sqrt2P_1k(Z)$ have the inner products
 \[
-\tfrac12\bigl(\abs{\xi_+}^2+\abs{\xi_-}^2\bigr)>1+\abs{Z_1}^2+\abs{Z_2}^2+\abs{Z_3}^2,\qquad\abs{\xi_-}>\abs{\xi_+},
+F(b)+F(-b)=\frac1{4\pi^2(b^2-1)},\qquad F(b)-F(-b)=\frac{-b}{4\pi^2(b^2-1)},\qquad b=Z\cdot\bar V .
 \]
-because $Z\cdot\bar Z=X^2+Y^2=-1+2Y^2$ and $\abs{\xi_-}^2-\abs{\xi_+}^2=4\operatorname{Im}(Z_0\bar Z_4)$. The map $\xi_+\to q\,\xi_+$, $\xi_-\to q^{-1}\xi_-$ with $0<\abs q\le1$ preserves both conditions. So for $V,Z\in\cT_+$ the function $\ip{k(V)}{U(R_t)k(Z)}$ is the value at $q=e^{it}$ of
-\begin{equation}\label{qexp}
-\frac{q}{4\pi^2\bigl(B-2(1+D)q+Aq^2\bigr)},\quad A=\xi_+(Z)\overline{\xi_+(V)},\ B=\xi_-(Z)\overline{\xi_-(V)},\ D=\sum_{i=1}^3Z_i\bar V_i .
-\end{equation}
-For $0<\abs q\le1$ the denominator is $4\pi^2q\,(Z_q-\bar V)^2\ne0$ by~\eqref{kk} with $Z_q\in\cT_+$, and at $q=0$ it is $4\pi^2B\ne0$. So~\eqref{qexp} is holomorphic near the closed unit disc and vanishes at $q=0$. Its power series contains only $q^n$ with $n\ge1$. As the $k(Z)$ are total, the one-particle energy, the generator of $U(R_t)$, has only the eigenvalues $1,2,3,\dots$ in $K$.
+At Euclidean points $-b=\cosh d$, so these are the propagators~\eqref{props} for $\Delta=2$ and $\Delta=1$. This gives $\phi_2$ and $\phi_1$. They are independent because $K_1\perp K_2$, and the field above is $(\phi_1+\phi_2)/\sqrt2$. They are local too, because $X\cdot Y<-1$ for spacelike points, so $F(-X\cdot Y)$ is real and regular. In $F(b)+F(-b)$ the terms of order $q$ cancel, so on $K_2$ the energies are at least $2$.
 
-\emph{Step 8: the parts with $\Delta=1$ and $\Delta=2$.} In anti-de Sitter space $-1\in\mathcal I$. $U(-1)$ is a unitary involution that commutes with $U$. So $K=K_2\oplus K_1$, where $U(-1)=1$ on $K_2$ and $U(-1)=-1$ on $K_1$, with projections $P_2$ and $P_1$. Put $k_\Delta(Z)=\sqrt2P_\Delta k(Z)$. With $b=Z\cdot\bar V$ the inner products are
-\[
-\ip{k_2(V)}{k_2(Z)}=F(b)+F(-b)=\frac1{4\pi^2(b^2-1)},\quad\ip{k_1(V)}{k_1(Z)}=F(b)-F(-b)=\frac{-b}{4\pi^2(b^2-1)} .
-\]
-At Euclidean points $-b=\cosh d$, so these are the two propagators in~\eqref{props}. Steps 3 to 6 hold for them with $\sqrt2P_\Delta w(f)$ and $\sqrt2P_\Delta q(f)$ as one-particle vectors. For locality note that $X\cdot Y<-1$ if $X$ and $Y$ are spacelike to each other, so $F(-X\cdot Y)$ is regular and real as well. This gives $\phi_1$ and $\phi_2$, and since $w(f)=\frac1{\sqrt2}(\sqrt2P_1w(f)+\sqrt2P_2w(f))$ with orthogonal terms, the field of Step 6 is $(\phi_1+\phi_2)/\sqrt2$. In Theorem~\ref{thm:conf}(b) the even part has $\Delta=1$ and the odd part $\Delta=2$. For $F(-b)$ one has to replace $V$ by $-V\in\cT_+$ in~\eqref{qexp}, which changes the signs of $A$, $B$ and $D$. In $F(b)+F(-b)$ the terms of order $q$ cancel, so on $K_2$ the energies are at least $2$.
-
-\emph{Step 9: the vacuum.} In anti-de Sitter space the energy of $n$ particles is at least $n$, so a vector invariant under $R_t$ is a multiple of the vacuum. For de Sitter space use the chart of flat slices, $v=Z_0+Z_4$ and $x'=(-1,Z_1,Z_2,Z_3)/v$. Again $(Z-V)^2=v(Z)v(V)(x'_Z-x'_V)^2$. For $Z\in\cT_+$ the imaginary part of $v$ is $Y_0+Y_4>0$, and as in Step~2 it follows that $x'_Z\in T_+$; the direction of time is seen at $Z=(i,0,0,0,0)$, where $x'_Z=(i,0,0,0)$. So $k(Z)\mapsto v(Z)^{-1}\kappa_{x'_Z}$ preserves inner products and extends to an isometry from $K$ into $L^2(\R^3,\frac{\dd^3p}{2\abs p})$. The translations of $(x'_1,x'_2,x'_3)$ are isometries in $\mathcal I$, and they act there as multiplication by $e^{-i\mathbf b\cdot p}$. No non-zero vector in this space or in one of its symmetric powers is invariant under all of them.\qed
+\emph{The vacuum.} In anti-de Sitter space a state of $n$ particles has energy at least $n$, so a vector invariant under $R_t$ is a multiple of the vacuum. In de Sitter space use the chart of flat slices, $v=Z_0+Z_4$ and $x'=(-1,Z_1,Z_2,Z_3)/v$. As above, it maps $K$ isometrically into $L^2(\R^3,\frac{\dd^3p}{2\abs p})$. The translations of $(x'_1,x'_2,x'_3)$ belong to $\mathcal I$ and act there as multiplication by $e^{-i\mathbf b\cdot p}$. No non-zero vector in this space, or in one of its symmetric powers, is invariant under all of them.\qed
 
 \part{Light fields in de Sitter space}\label{part:light}
 \section{Light fields at a vanishing coupling}\label{sec:light}
@@ -1942,65 +1789,13 @@ Take $\phi^4$ on $S^4$ in the setting of Section~\ref{sec:lightresult}, and let 
 \item[(b)] There are numbers $m_a$, not depending on $\varsigma$, such that for $M_b^2=m_a+b\sqrt\lambda$ with any fixed $b\in\R$ the limit is the law with this $b$.
 \end{enumerate}
 \end{theorem}
-This is weaker than Theorem~\ref{thm:light} in two respects. Nothing is said about the other modes, for which we need $\kappa\log^2\frac1a\to0$. And we do not show that $M_b^2\to0$: here ``light'' refers to the size of the average and not to the bare mass. The proof gives $m_a=2-(2+o(1))/\zeta$, where $\zeta\in(0,C]$ is the strength of the critical flat field at distance one, defined below. One expects $\zeta\to1$. The bare coupling still vanishes, there is no rate, and the theorem is not in Lean. We do not claim that it is new.
+This is weaker than Theorem~\ref{thm:light} in two respects. Nothing is said about the other modes, for which we need $\kappa\log^2\frac1a\to0$. And we do not show that $M_b^2\to0$: here ``light'' refers to the size of the average and not to the bare mass. The bare coupling still vanishes, and there is no rate. We do not claim that the theorem is new.
 
-\emph{The critical two-point function.} We use lattice units with $J=1$. Let $\mathsf f(n)=G_0(ne_1)$, extended to real arguments by rounding, and $\abs v_1=\sum_i\abs{v_i}$. By the monotonicity in the proof of Lemma~\ref{lem:crit1}, $G_0(v)\le\mathsf f(\abs v)$, and $G_0(w)\ge\mathsf f(n)$ if $\abs w_1\le n$. Let $N_a=\lceil1/a\rceil$ and $\epsilon_a=\kappa(1+\log N_a)\to0$. As $\kappa\log N_a^K\le K\epsilon_a$, we may use scales up to $N_a^K$ for every fixed $K$. Let $E_\rho$ be the exit weights $E_{B_\rho(0)}(0,\cdot)$. By~\eqref{phige} and Proposition~\ref{prop:exit} their sum $\phi_\rho$ satisfies $1\le\phi_\rho\le1+C\epsilon_a$. If the closed cube $Q$ of radius $\rho$ around $v$ does not contain $0$, then Lemma~\ref{lem:rsl} with $D=\Z^4$, and~\eqref{erre}, give
-\begin{equation}\label{Hh}
-0\le\sum_zE_\rho(z)G_0(v+z)-G_0(v)\le C\epsilon_a\sup_QG_0 .
-\end{equation}
-All statements below are for small $a$, depending on $K$ where it appears.
-\begin{lemma}\label{lem:doubling}
-There is a universal constant $D$ with $\mathsf f(n)\le D\,\mathsf f(4n)$ for $1\le n\le N_a^K$.
-\end{lemma}
-\begin{proof}
-For bounded $n$ this holds because $G_0\to C_0$ pointwise, by the first case in the proof of Lemma~\ref{lem:crit1}, which uses only $\kappa\to0$. Let $m$ be large. Start at $w_0=2me_1$ and take steps with the weights $E_\rho$, $\rho=\lfloor m/64\rfloor$, until $\abs w_1\le m/2$. Before that $\abs w\ge\frac14\abs w_1>m/8$. $E_\rho$ is invariant under permutations and reflections of the coordinates, and it lives on $\abs\xi=\rho$. So with a weight of at least $\frac1{384}$ the step satisfies $w\cdot\xi\le-\abs w\rho$. For such steps $\norm{w+\xi}^2\le\norm w^2-2\abs w\rho+4\rho^2\le\norm w^2-c_1m^2$. As $\norm{w_0}^2=4m^2$, at most $k_0$ such steps lead to $\abs w_1\le m/2$, with $k_0$ universal. Iterate~\eqref{Hh} at most $k_0$ times and drop all other paths, whose contribution is non-negative. All cubes that are used lie in $\abs v\ge m/10$. So
-\[
-\mathsf f(2m)\ge c\,\mathsf f(m/2)-C\epsilon_a\,\mathsf f(m/10),\qquad c=384^{-k_0}.
-\]
-Let $D=2/c$ and suppose that the claim holds for all $n<m/2$. Two applications give $\mathsf f(m/10)\le D^2\mathsf f(1.6\,m)\le D^2\mathsf f(m/2)$. So $\mathsf f(2m)\ge(c-C\epsilon_aD^2)\mathsf f(m/2)\ge D^{-1}\mathsf f(m/2)$ for small $\epsilon_a$, which is the claim for $n=m/2$.
-\end{proof}
-\begin{lemma}\label{lem:slowZ}
-Put $\mathsf Z(n)=4\pi^2n^2\mathsf f(n)$, and let $K$ be fixed.
-\begin{enumerate}\setlength\itemsep{1pt}
-\item[(i)] If $n\to\infty$ with $n\le N_a^K$, then $G_0(nx)/\mathsf f(n)\to\norm x^{-2}$, uniformly on compact subsets of $\R^4\setminus\{0\}$.
-\item[(ii)] For every $\varepsilon>0$ there is $C_\varepsilon$ such that $\mathsf Z(r)\le C_\varepsilon(n/r)^\varepsilon\mathsf Z(n)$ and $\mathsf Z(n)\le C_\varepsilon(n/r)^\varepsilon\mathsf Z(r)$ for $1\le r\le n\le N_a^K$.
-\item[(iii)] $\mathsf Z(N)\le C\,\mathsf Z(n)$ for $1\le n\le N_a$ and all $N\ge n$.
-\end{enumerate}
-\end{lemma}
-\begin{proof}
-(i) By Lemma~\ref{lem:doubling} and monotonicity the functions $G_0(nx)/\mathsf f(n)$ are bounded above and below on compact subsets of $\R^4\setminus\{0\}$. By~\eqref{Hh} every weak limit $\mathsf h$ is harmonic there, as in the proof of Theorem~\ref{thm:wall}(b). It is positive, so $\mathsf h=\alpha+(1-\alpha)\norm x^{-2}$ with $0\le\alpha\le1$, by B\^ocher's theorem at $0$ and, after inversion, at $\infty$. The convergence is locally uniform by the averaging over two cubes in the proof of Lemma~\ref{lem:crit1}. It remains to show $\alpha=0$. Suppose $\alpha\ge\varepsilon_0>0$ along a sequence of scales $n\le N_a^K$. In the limit $\mathsf f(2n)/\mathsf f(n)=\alpha+\frac14(1-\alpha)$, and the share of the constant at the scale $2n$ is $\alpha'=4\alpha/(1+3\alpha)$. By compactness both relations hold up to $o(1)$, uniformly for all scales between $n$ and $N_a^{K'}$, for any fixed $K'>K$. The map $\alpha\mapsto\alpha'$ has the attracting fixed point 1, where its derivative is $\frac14$. So after a bounded number of doublings the share stays so close to 1 that $\mathsf f(2n)/\mathsf f(n)\ge2^{-1/2}$ at every later scale up to $N_a^{K'}$. With Lemma~\ref{lem:doubling} for the scales up to $N_a^K$ we get $\mathsf f(N_a^{K'})\ge cN_a^{-K'/2-AK}$, where $A$ is universal. But $\mathsf f(N)\le CN^{-2}$ by (C1). For $K'>AK$ this is a contradiction.
+We give only the idea of the proof. The full proof is in Section S25.7 of the version of this paper at commit \texttt{f4a9061a} of~\cite{Repo}; it is not in Lean.
 
-(ii) By (i) for every $\varepsilon'>0$ there is $r_0$ such that $\abs{\mathsf Z(2r)/\mathsf Z(r)-1}\le\varepsilon'$ for small $a$ and all $r_0\le r\le N_a^K$. For $r\le r_0$ the values $\mathsf Z(r)$ converge to those of $C_0$. Multiply over dyadic scales and use that $\mathsf f$ is monotone.
+\emph{Slow variation.} Let $J=1$ and $\mathsf Z(n)=4\pi^2n^2G_0(ne_1)$. Exit from cubes of radius $\rho\le a^{-K}$ has the total weight $1+O(\kappa\log\frac1a)$ by Proposition~\ref{prop:exit}. So by Lemma~\ref{lem:rsl} $G_0$ is almost harmonic at these scales. Following the walk from $2me_1$ towards the origin for a bounded number of steps one finds $G_0(ne_1)\le D\,G_0(4ne_1)$ with a universal $D$. So the functions $G_0(nx)/G_0(ne_1)$ have limits along subsequences as $n\to\infty$, $n\le a^{-K}$, and these are positive and harmonic outside the origin. By B\^ocher's theorem they have the form $\alpha+(1-\alpha)\norm x^{-2}$. If $\alpha>0$, the share of the constant would grow from scale to scale, against the infrared bound at the scale $a^{-K}$ with a large $K$. So $\alpha=0$, and $\mathsf Z(2n)/\mathsf Z(n)\to1$.
 
-(iii) By monotonicity $\mathsf f(N)\le CN^{-4}\sum_{\abs w_1\le N}G_0(w)$, and by (C4) this is at most $CN^{-2}n^{-2}\sum_{\abs w\le n}G_0(w)$. By (ii) with $\varepsilon=1$ the last sum is at most $C(1+\sum_{r\le n}r^3\mathsf f(r))\le Cn^2\mathsf Z(n)$, where the term 1 is absorbed because $n^2\mathsf Z(n)\ge cn$, again by (ii).
-\end{proof}
-Put $\zeta=\mathsf Z(\lfloor1/a\rfloor)$, and on the sphere $G_0'=G_0/\zeta$. By (C1) $\zeta\le C$. With $d$, $\ell$ and $R$ as in Section~\ref{sec:lightcrit} we claim, for every $\varepsilon\in(0,\frac12)$,
-\begin{equation}\label{Upp}
-G_0'(x,y)\le C_\varepsilon\,d(x,y)^{-2-\varepsilon},\qquad\lambda\zeta^2G_0'(x,y)^2=\lambda G_0(x,y)^2\le C\lambda\,d(x,y)^{-4},
-\end{equation}
-and that \eqref{U2}, the convergence in norm, and the statements on eigenvalues and on $u$ in Lemma~\ref{lem:U} hold for $G_0'$ in place of $G_0$. The second bound is (C1). For the first let $r=\norm{x-y}$. For $r\ge1$ use Lemma~\ref{lem:slowZ}(iii), and for $a\le r\le1$ use (ii), which gives $G_0'\le C_\varepsilon r^{-\varepsilon}d^{-2}$, and $d\le Cr$. For $x=y$ use $\zeta^{-1}\le C_\varepsilon a^{-\varepsilon}$. By Lemma~\ref{lem:slowZ}(i) $G_0'\to R$ away from the diagonal, uniformly for $x,y$ in compact subsets of the chart, and the rest is dominated by~\eqref{Upp}. So the proof of Lemma~\ref{lem:U} applies, since $d^{-2-\varepsilon}$ has small row sums near the diagonal and its three-fold products are bounded.
-
-\begin{proof}[Proof of Theorem~\ref{thm:lightlog}]
-Put $\Phi'=\Phi/\sqrt\zeta$ and $\lambda'=\lambda\zeta^2$. Then $\lambda'\Phi'^4=\lambda\Phi^4$, the critical model has the two-point function $G_0'$, and the mass term is $\frac{t'}2\int\Phi'^2$ with $t'=\zeta t=2-m'^2$. The variables $Y$, $U$ and $X$ of Section~\ref{sec:lighttwo} do not change, and the measure depends on $\beta'=m'^2/\sqrt{\lambda'}$ through $e^{-\beta'U/2}$. The inequalities of Lemma~\ref{lem:walk4} keep their form. We go through Sections~\ref{sec:lighttwo} and~\ref{sec:lightlaw} for the primed quantities, with $d^{-2-\varepsilon}$ in place of $d^{-2}$. Row sums and three-fold products of this kernel are bounded.
-
-The logarithms need care. Wherever $\int d(w,x)^{-4}\dd x\le C\ell(w)$ was used, there was a product of two propagators at the same pair of points. By~\eqref{SL}, iterated, $G'\le G_0'+C(d^{-2\varepsilon}+1+\sigma'^2)$, and $\int G_0'd^{-2\varepsilon}$ is bounded. So only
-\[
-\ell'(w)=\int G_0'(w,x)^2\dd x,\qquad\lambda'\ell'(w)\le C\lambda\,\ell(w),
-\]
-appears, and in every estimate there is a factor $\lambda'$ for each factor $\ell'$. In detail:
-\begin{enumerate}\setlength\itemsep{1pt}
-\item[(1)] In~\eqref{lavg} $\bar\delta\le C\lambda'(1+\sigma'^2+\int\ell')(1+\sigma'^2)$, so $\bar\delta/(1+\sigma'^2)\le C(\sqrt{\lambda'}+\lambda L)\to0$. So the mass with $\ev{Y^2}=\varsigma$ exists, and $m'^2\to0$.
-\item[(2)] In Lemma~\ref{lem:const} the convergence in $L^2$ follows from $\lambda'\iint G_0'^2\le C\lambda L\to0$.
-\item[(3)] In Lemma~\ref{lem:four} the errors are at most $C\lambda'^2(1+\sigma'^2)^2(1+\sigma'^2+\int\ell')\le C(\sqrt{\lambda'}+\lambda L)$.
-\item[(4)] In Step 2 of Proposition~\ref{prop:quartic} the trace of $\delta$ is at most
-\[
-C\lambda'^{3/2}\int(\lambda'^{-1/2}+K+K\sqrt{\lambda'}\,\ell')\Bigl(\frac1{K\lambda'}+\frac1{\sqrt{\lambda'}}+K+\ell'\Bigr)\dd w\le\frac CK+C_K\bigl(\sqrt{\lambda'}+\lambda L+(\lambda L)^2\bigr),
-\]
-and the bound for $v$ has a further error of relative size $\lambda L$.
-\item[(5)] Steps 3 to 6 use only bounds for $\varsigma$ and $\mathsf u$, the Lee--Yang property and the tilt $e^{-hU/2}$.
-\end{enumerate}
-So $Y$ has the quartic limit law, and the number $c_a'=\beta'_a-b$ does not depend on $\varsigma$, up to $o(1)$. As before $\bar\Phi$ may be replaced by $\tilde\Phi$. Finally $M_b^2=2-t=2-(2-m'^2)/\zeta$, and $m'^2/\zeta=\beta'\sqrt{\lambda'}/\zeta=\beta'\sqrt\lambda$. So (b) holds with $m_a=2-2/\zeta+c_a'\sqrt\lambda$, where $c'_a\sqrt\lambda=o(1)/\zeta$.
-\end{proof}
+\emph{Rescaling.} Put $\zeta=\mathsf Z(\lfloor1/a\rfloor)\le C$, $\Phi'=\Phi/\sqrt\zeta$ and $\lambda'=\lambda\zeta^2$. The critical two-point function of $\Phi'$ is at most $C_\varepsilon\,d(x,y)^{-2-\varepsilon}$ for every small $\varepsilon>0$, and it converges to that of the free field. With this bound the steps of Sections~\ref{sec:lighttwo} and~\ref{sec:lightlaw} can be repeated for $\Phi'$ and $\lambda'$. Each integral that contains a logarithm comes with a factor $\lambda'$, and $\lambda'G_0'^2=\lambda G_0^2\le C\lambda\,d^{-4}$. So all errors are of order $\sqrt{\lambda'}+\lambda\log\frac1a$. The proof gives $m_a=2-(2+o(1))/\zeta$. One expects $\zeta\to1$.
 
 \subsection{Why the proof stops at vanishing couplings}\label{sec:lightstop}
 The proof expands in the \emph{bare} coupling. Its errors are of order $\lambda\log\frac1a$ for the average and $\lambda\log^2\frac1a$ for the other modes, and at a fixed coupling they tend to infinity. One expects that $\lambda$ should be replaced by a running coupling of order $1/\log\frac1a$, but the inequalities do not see this. For a small fixed coupling one can hope to combine Park's method~\cite{Park} with a mass term that depends on the position; we have no complete proof.
@@ -2094,7 +1889,7 @@ Instances of the AI system that had not written the files, apart from three shor
 
 Several elementary statements were also tested by exact computation on small systems, among them Lemmas~\ref{lem:N}, \ref{lem:coarse}, \ref{lem:mono}, \ref{lem:tree} and~\ref{lem:rsl}, Propositions~\ref{prop:growth} and~\ref{prop:wall}, and Theorem~\ref{thm:refl}, and by numerical integration Lemmas~\ref{lem:walk4} and~\ref{lem:source}. These tests do not concern the four-dimensional estimates.
 
-\emph{Where a specialist should look first:} (i) Theorem~\ref{thm:box}, Lemma~\ref{lem:strict}, and the comparison with a fixed supercritical model in Lemmas~\ref{lem:ta} and~\ref{lem:theta}; (ii) Lemmas~\ref{lem:cont} and~\ref{lem:conv} and Section~\ref{sec:strong}; (iii) Lemma~\ref{lem:N} and Step 1 of Proposition~\ref{prop:one}, where averaging replaces reflection positivity; (iv) the splitting in Theorem~\ref{thm:tree}; (v) the five points on~\cite{ADC} in Section~\ref{sec:new}; (vi) Theorem~\ref{thm:dSheavy} and the proof of~\eqref{cmp}; (vii) Steps 5 and 9 in the proof of Theorem~\ref{thm:curved}; (viii) the written proofs of Lemmas~\ref{lem:wk1} and~\ref{lem:wk2}; (ix) Lemma~\ref{lem:rsl} and the induction in Proposition~\ref{prop:exit}; (x) Section~\ref{sec:light}, above all Lemma~\ref{lem:crit1}, Steps 2 to 5 in the proof of Proposition~\ref{prop:quartic}, and Lemmas~\ref{lem:tv}, \ref{lem:doubling} and~\ref{lem:slowZ}; (xi) whether (BD) can be proved at a fixed coupling.
+\emph{Where a specialist should look first:} (i) the full proof of Theorem~\ref{thm:box}, Lemma~\ref{lem:strict}, and the comparison with a fixed supercritical model in Lemmas~\ref{lem:ta} and~\ref{lem:theta}; (ii) Lemmas~\ref{lem:cont} and~\ref{lem:conv} and Section~\ref{sec:strong}; (iii) Lemma~\ref{lem:N} and Step 1 of Proposition~\ref{prop:one}, where averaging replaces reflection positivity; (iv) the splitting in Theorem~\ref{thm:tree}; (v) the five points on~\cite{ADC} in Section~\ref{sec:new}; (vi) Theorem~\ref{thm:dSheavy} and the proof of~\eqref{cmp}; (vii) Steps 5 and 9 in the full proof of Theorem~\ref{thm:curved}; (viii) the full written proofs of Lemmas~\ref{lem:wk1} and~\ref{lem:wk2}; (ix) Lemma~\ref{lem:rsl} and the induction in Proposition~\ref{prop:exit}; (x) Section~\ref{sec:light}, above all Lemma~\ref{lem:crit1}, Steps 2 to 5 in the proof of Proposition~\ref{prop:quartic}, and Lemma~\ref{lem:tv}, and the full proof of Theorem~\ref{thm:lightlog}; (xi) whether (BD) can be proved at a fixed coupling.
 
 \begin{thebibliography}{99}\small
 \bibitem{ABBD} O.~Abdelghani, R.~Bauerschmidt, T.~Bodineau and B.~Dagallier, \emph{The Ding--Song--Sun inequality for a class of even ferromagnets}, \arxiv{2609.08980}.

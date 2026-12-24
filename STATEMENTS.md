@@ -510,7 +510,7 @@ identified: only the bounds in `FlatTriviality.AdsConf` (c) are known. For de Si
 of one particle are stated), and the universal cover, where time is not periodic. The unbounded operators φ(f) and their products. At overlapping supports the inner products of
 the vectors `w f` are determined by the conditions, but they are not stated as the boundary value of W (the iε formula), unlike in the part "Minkowski space" of `Statement.lean`.
 
-The files of this section were checked, before their conversion to the module system, by a second AI session, which had not written them. It rebuilt the project, passed the 17 new files through leanchecker and the 2376 theorems then listed in `CheckAxioms.lean` through nanoda, and compared the statements and definitions with the claim. It did not read every proof, and no human expert has read any of it. The converted files have not been checked independently yet.
+The files of this section were checked, before their conversion to the module system, by a second AI session, which had not written them. It rebuilt the project, passed the 17 new files through leanchecker and the 2376 theorems then listed in `CheckAxioms.lean` through nanoda, and compared the statements and definitions with the claim. It did not read every proof, and no human expert has read any of it. That session also checked the converted files (commit a64f2ae): it rebuilt the project, compared every statement and definition with the earlier version, found only the three standard axioms, passed the 17 new files through leanchecker and the 2294 theorems then listed in `CheckAxioms.lean` through nanoda, and found no error.
 
 ## How (S) avoids the monotonicity of |U₄|
 

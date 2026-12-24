@@ -358,3 +358,14 @@ public import DSTriviality.ResSmall
 public import DSTriviality.CovSmall
 public import DSTriviality.StatementAdSCov
 public import DSTriviality.BridgeCov
+public import DSTriviality.RiemG
+public import DSTriviality.FlatCmp
+public import DSTriviality.FlatPt
+public import DSTriviality.SphSum
+public import DSTriviality.Cjn
+public import DSTriviality.GapFin
+public import DSTriviality.SphRow
+public import DSTriviality.RefSph
+public import DSTriviality.StatementSphereLight
+public import DSTriviality.SphLight
+public import DSTriviality.BridgeLight

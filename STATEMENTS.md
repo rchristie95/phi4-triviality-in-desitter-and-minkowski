@@ -4,7 +4,7 @@ Lean 4.37.0, Mathlib v4.37.0. The overview is in [README.md](README.md). Theorem
 a second table covers another draft, `sphere_paper.tex`. Neither draft is in this repository. The files were written with AI.
 A clean `lake build` succeeds. Apart from the placeholders in `Challenge.lean` (ten) and `ChallengeMinkowski.lean` (six), which `Solution.lean` and `SolutionMinkowski.lean` prove, there is no `sorry`, and there is no added axiom: `CheckAxioms.lean` lists only `propext`,
 `Classical.choice` and `Quot.sound` for every main statement.
-A second AI session, which had not written the code, checked the files of the first version on 23 December 2026: it rebuilt all 126 files from source, found only these three axioms in every constant of the project, and passed all 1051 theorems listed in `CheckAxioms.lean` through the separate checker nanoda. After that the files were converted to the module system of Lean (headers, a few added Mathlib imports, one namespace renamed) and `Exist.lean` was added. The same session later checked the converted version (commit a31ff8f): it rebuilt it, compared every old statement with the earlier version, read `Challenge.lean`, and passed the 1062 theorems then listed in `CheckAxioms.lean` and the ten in `Solution.lean` through nanoda. It found no error. The files on real time, the critical coupling, Minkowski space and the sphere at the critical coupling (sections below) were added later; that session checked them before their conversion to the module system. The same session checked the converted version (commit 3b7a0fa): it rebuilt it, compared every statement with the earlier version, read `ChallengeMinkowski.lean`, found only the three standard axioms, and passed the 1774 theorems then listed in `CheckAxioms.lean` and the 16 in the two solution files through nanoda. It read the statements and definitions, not every proof. The files on anti-de Sitter space and on the sphere with bare mass² at or above 2 are newer; what was checked is said in their sections. No human expert has reviewed the files.
+A second AI session, which had not written the code, checked the files of the first version on 23 December 2026: it rebuilt all 126 files from source, found only these three axioms in every constant of the project, and passed all 1051 theorems listed in `CheckAxioms.lean` through the separate checker nanoda. After that the files were converted to the module system of Lean (headers, a few added Mathlib imports, one namespace renamed) and `Exist.lean` was added. The same session later checked the converted version (commit a31ff8f): it rebuilt it, compared every old statement with the earlier version, read `Challenge.lean`, and passed the 1062 theorems then listed in `CheckAxioms.lean` and the ten in `Solution.lean` through nanoda. It found no error. The files on real time, the critical coupling, Minkowski space and the sphere at the critical coupling (sections below) were added later; that session checked them before their conversion to the module system. The same session checked the converted version (commit 3b7a0fa): it rebuilt it, compared every statement with the earlier version, read `ChallengeMinkowski.lean`, found only the three standard axioms, and passed the 1774 theorems then listed in `CheckAxioms.lean` and the 16 in the two solution files through nanoda. It read the statements and definitions, not every proof. The files on anti-de Sitter space, on the sphere with bare mass² at or above 2, and on real time in curved spaces are newer; what was checked is said in their sections. No human expert has reviewed the files.
 
 **To check the claim on flat space, read `DSTriviality/Statement.lean`.** Its first part states the theorem on one page with Mathlib only (`FlatTriviality.LimitsGaussian`), and that session wrote it without using the project's definitions. `Bridge.lean` derives it from the project's theorems, for Ising spins (`FlatTriviality.adc_ising`) and for every φ⁴ model with l > 0 (`FlatTriviality.adc_phi`).
 
@@ -370,7 +370,7 @@ For their variances the region \|y\| ≤ R is the flat theorem `Flat.crit_free`,
 integration by parts in the chart whose origin is opposite to q.
 
 **What is not proved here.** Anything about the scales in E. Anything about offsets t ≠ 0, so also about other masses. The normalisation is the variance of the total average, and its size is not identified:
-before this normalisation the two-point function may carry a factor that tends to zero. A theory in de Sitter space in real time is not constructed.
+before this normalisation the two-point function may carry a factor that tends to zero. The theory in real time is in the section "De Sitter and anti-de Sitter space in real time".
 For φ⁴ the sum over the lattice in `sphField` converges for almost every field (`Phi4.good_ae`); this is not part of `SphereFree`.
 
 The sphere files were checked, before their conversion, by a second AI session, which had not written them; it also passed all 1568 theorems then listed in `CheckAxioms.lean` through nanoda.
@@ -424,7 +424,7 @@ Camia, Jiang and Newman (arXiv:2611.09151), written out with double currents; fo
 
 **What is not proved here.** A limit may be zero; the next section excludes this for bounded bare masses. The parameters l and b of the φ⁴ measure are fixed. The spacing is 1/L in the coordinates of the half-space, so
 a/z in the metric of AdS, and L is an integer. M² is the bare mass in the action; the mass of a limit is not identified. For Ising the mass is in the couplings, J·max(0, 1 − (M²+2)/(8x₃y₃)).
-Nothing is said about M² < −2, the other boundary condition, the broken phase, correlations at the boundary, invariance under the symmetries of AdS, or real time.
+Nothing is said about M² < −2, the other boundary condition, the broken phase, correlations at the boundary, invariance under the symmetries of AdS, or real time for these limits.
 
 The files of this section were checked, before their conversion to the module system, by a second AI session, which had not written them. It rebuilt the project, passed the files through leanchecker and the 1871 theorems then listed
 in `CheckAxioms.lean` through nanoda. It read the statements and definitions, and checked `Current.six_le` and `Current.six_nonneg` by hand. It did not read every proof, and no human expert has read any of it. The same session also checked the converted files (commit fceb1a4): it rebuilt the project, compared every statement and definition with the earlier version, found only the three standard axioms, passed the new files through leanchecker and the 1882 theorems then listed in `CheckAxioms.lean` through nanoda, and found no error. Since then, in `BridgeAdS.lean`, the proof of `ads_gauss` goes through `gauss_var`, which also gives lower bounds for the variance of the limit. The hypothesis `CJN` in the first table has not been replaced by the inequality proved here.
@@ -476,6 +476,41 @@ reflection inequality of the section above and Griffiths' second inequality, wit
 Δ = 2 is not proved**, only the two bounds; nor is it proved that its limits are invariant under the symmetries of AdS. For (a) and (b) the invariance is not a separate statement in Lean; it follows because the
 covariances depend only on the distance. Nothing is said about other bare masses, or about scales in the exceptional set.
 The files of this section and of the previous one were checked, before their conversion to the module system, by a second AI session, which had not written them. It rebuilt the project, passed the new statement files and the proofs of the main theorems through leanchecker and the 1968 theorems then listed in `CheckAxioms.lean` through nanoda, read the statements and definitions, and followed the main proof steps by hand. It did not read every proof, and no human expert has read any of it. The same session also checked the converted files (commit 1ad62c2): it rebuilt the project, compared every statement and definition with the earlier version, found only the three standard axioms, passed the new files and the two changed ones through leanchecker and the 1979 theorems then listed in `CheckAxioms.lean` through nanoda, and found no error.
+
+## De Sitter and anti-de Sitter space in real time
+
+**To check this claim, read `DSTriviality/StatementCurved.lean`**, which uses only Mathlib and the earlier statement files. `FlatTriviality.DeSitterFree` and `FlatTriviality.AntiDeSitterFree` are `FlatTriviality.de_sitter_free` and
+`FlatTriviality.anti_de_sitter_free`, without hypotheses. They say that the theories in real time which belong to four Euclidean covariances are free scalar fields:
+
+| Euclidean limit | Field in real time | Two-point function, b = X·Y, up to a constant factor |
+|---|---|---|
+| The sphere at the critical coupling and zero offset (`FlatTriviality.SphereFree`) | De Sitter space, M² = 2H² | 1/(8π²(1 − b)) |
+| The even part of the whole-lattice model, seen in x₃ > 0 (`FlatTriviality.AdsConf` (b)) | Anti-de Sitter space, M² = −2, Δ = 1, energies ≥ 1 | −b/(4π²(b² − 1)) |
+| The odd part of the same model (`FlatTriviality.AdsConf` (b)) | Anti-de Sitter space, M² = −2, Δ = 2, energies ≥ 2 | 1/(4π²(b² − 1)) |
+| The same model without the split (`FlatTriviality.AdsConf` (a)) | (φ₁ + φ₂)/√2 with the two independent fields above | half the sum |
+
+For each of them Lean has the following.
+
+| Statement | In Lean |
+|---|---|
+| Both spaces are conformal to parts of Minkowski space, and their complex domains (Z = X + iY, Y timelike, to the future) map into the forward tube | `Mink.ch_tube`, `Mink.hc_tube` |
+| A strongly continuous unitary representation of the isometries that preserve the direction of time: of O(1,4) for de Sitter space, of O(2,3) for anti-de Sitter space | `Mink.US_iso`, `Mink.US_mul`, `Mink.US_cont` |
+| The vectors of real test functions in space-time: existence, covariance, totality | `Mink.exists_isV`, `Mink.wS_cov`, `Mink.wS_total` |
+| At separated supports their inner products are the integrals of the two-point function, so fields at spacelike separation commute | `Mink.local_ip`, `Mink.pair_ww` |
+| Euclidean points at positive time are points of the complex domain; their inner products are the reflected Euclidean covariance, and they generate the whole space | `Mink.sphere_orth`, `Mink.half_orth`, `Mink.particle` |
+| Positive energy in anti-de Sitter space | `Mink.energy_ker` |
+| Fock space: it is the space reconstructed from the Euclidean Gaussian field; unique vacuum, Weyl operators exp(iφ(f)), covariance, locality, cyclic vacuum | `Mink.free_theory` |
+| The two-point functions solve the Klein–Gordon equation with M² = 2 and M² = −2 away from the light cones | `Mink.ws_wave` |
+
+**Which masses and scales this covers.** Only the coupling J = J_c, fixed parameters of the single-spin law, and most scales, counted logarithmically, because the Euclidean limits are known only there. De Sitter
+space: only M² = 2H², the conformally coupled mass. Anti-de Sitter space: only M² = −2, for the critical model on the whole lattice ℤ⁴ seen in the half-space, and its even and odd parts.
+
+**What is not proved here.** Other masses, the light fields and the broken phase; J_n < J_c; the scales in E. The model on the half-space with zero field at the boundary, whose limit at bare M² = −2 is not
+identified: only the bounds in `FlatTriviality.AdsConf` (c) are known. For de Sitter space, that the vacuum is a thermal state for a freely falling observer. For anti-de Sitter space, the energy on the Fock space (only the energies
+of one particle are stated), and the universal cover, where time is not periodic. The unbounded operators φ(f) and their products. At overlapping supports the inner products of
+the vectors `w f` are determined by the conditions, but they are not stated as the boundary value of W (the iε formula), unlike in the part "Minkowski space" of `Statement.lean`.
+
+The files of this section were checked, before their conversion to the module system, by a second AI session, which had not written them. It rebuilt the project, passed the 17 new files through leanchecker and the 2376 theorems then listed in `CheckAxioms.lean` through nanoda, and compared the statements and definitions with the claim. It did not read every proof, and no human expert has read any of it. The converted files have not been checked independently yet.
 
 ## How (S) avoids the monotonicity of |U₄|
 
@@ -589,5 +624,10 @@ So W_rt ≤ W is never needed; see `second_order`. In (L) it is needed, because 
 - `HalfSum.lean`, `LowEst.lean`: a sum over the half-space, and the estimate of the three terms.
 - `StatementAdS3.lean`, `BridgeAdS3.lean`: the free fields at bare mass² −2 in anti-de Sitter space, on one page, and the derivation.
 - `AdSGreen.lean`: the covariances of these free fields, by the method of images.
+- `StatementCurved.lean`, `BridgeCurved.lean`: the free fields in real time on de Sitter and anti-de Sitter space, and the derivation.
+- `CurvKernel.lean`, `CurvQuad.lean`, `CurvVec.lean`: plane waves at complex points, the complex domains of both spaces, and the representation of the isometries.
+- `CurvVol.lean`, `CurvWave.lean`, `CurvField.lean`, `CurvTotal.lean`, `CurvLocal.lean`: the invariant volume, the vectors of test functions in real time, totality, locality.
+- `CurvEuclid.lean`, `CurvPart.lean`, `CurvEnergy.lean`, `CurvFock.lean`, `CurvCont.lean`: Euclidean points, the one-particle spaces with the split into Δ = 1 and Δ = 2, the energy, the Fock space.
+- `CurvSphere.lean`, `CurvHalf.lean`: the link with the limits on the sphere and in the half-space.
 - `Challenge.lean`, `Solution.lean` (root folder): the statements on flat space with Mathlib only, and their proofs, for `lake comparator`.
 - `ChallengeMinkowski.lean`, `SolutionMinkowski.lean` (root folder): the same for the massless free field at the critical coupling and on Minkowski space.

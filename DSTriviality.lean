@@ -258,3 +258,5 @@ public import DSTriviality.StatementSphere3
 public import DSTriviality.SphOffset
 public import DSTriviality.StatementTune
 public import DSTriviality.Tune
+public import DSTriviality.StatementGrowth
+public import DSTriviality.Growth

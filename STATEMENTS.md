@@ -4,7 +4,7 @@ Lean 4.37.0, Mathlib v4.37.0. The overview is in [README.md](README.md). Theorem
 a second table covers another draft, `sphere_paper.tex`. Neither draft is in this repository. The files were written with AI.
 A clean `lake build` succeeds. Apart from the placeholders in `Challenge.lean` (ten) and `ChallengeMinkowski.lean` (six), which `Solution.lean` and `SolutionMinkowski.lean` prove, there is no `sorry`, and there is no added axiom: `CheckAxioms.lean` lists only `propext`,
 `Classical.choice` and `Quot.sound` for every main statement.
-A second AI session, which had not written the code, checked the files of the first version on 23 December 2026: it rebuilt all 126 files from source, found only these three axioms in every constant of the project, and passed all 1051 theorems listed in `CheckAxioms.lean` through the separate checker nanoda. After that the files were converted to the module system of Lean (headers, a few added Mathlib imports, one namespace renamed) and `Exist.lean` was added. The same session later checked the converted version (commit a31ff8f): it rebuilt it, compared every old statement with the earlier version, read `Challenge.lean`, and passed the 1062 theorems then listed in `CheckAxioms.lean` and the ten in `Solution.lean` through nanoda. It found no error. The files on real time, the critical coupling, Minkowski space and the sphere at the critical coupling (sections below) were added later; that session checked them before their conversion to the module system. The same session checked the converted version (commit 3b7a0fa): it rebuilt it, compared every statement with the earlier version, read `ChallengeMinkowski.lean`, found only the three standard axioms, and passed the 1774 theorems then listed in `CheckAxioms.lean` and the 16 in the two solution files through nanoda. It read the statements and definitions, not every proof. The files on anti-de Sitter space, on the sphere with bare mass² at or above 2, on real time in curved spaces, on a rapidly vanishing coupling, on the broken phase, on small offsets on the sphere, and on the growth inequality are newer; what was checked is said in their sections. No human expert has reviewed the files.
+A second AI session, which had not written the code, checked the files of the first version on 23 December 2026: it rebuilt all 126 files from source, found only these three axioms in every constant of the project, and passed all 1051 theorems listed in `CheckAxioms.lean` through the separate checker nanoda. After that the files were converted to the module system of Lean (headers, a few added Mathlib imports, one namespace renamed) and `Exist.lean` was added. The same session later checked the converted version (commit a31ff8f): it rebuilt it, compared every old statement with the earlier version, read `Challenge.lean`, and passed the 1062 theorems then listed in `CheckAxioms.lean` and the ten in `Solution.lean` through nanoda. It found no error. The files on real time, the critical coupling, Minkowski space and the sphere at the critical coupling (sections below) were added later; that session checked them before their conversion to the module system. The same session checked the converted version (commit 3b7a0fa): it rebuilt it, compared every statement with the earlier version, read `ChallengeMinkowski.lean`, found only the three standard axioms, and passed the 1774 theorems then listed in `CheckAxioms.lean` and the 16 in the two solution files through nanoda. It read the statements and definitions, not every proof. The files on anti-de Sitter space, on the sphere with bare mass² at or above 2, on real time in curved spaces, on a rapidly vanishing coupling, on the broken phase, on small offsets on the sphere, on the growth inequality, and on continuity at the critical point are newer; what was checked is said in their sections. No human expert has reviewed the files.
 
 **To check the claim on flat space, read `DSTriviality/Statement.lean`.** Its first part states the theorem on one page with Mathlib only (`FlatTriviality.LimitsGaussian`), and that session wrote it without using the project's definitions. `Bridge.lean` derives it from the project's theorems, for Ising spins (`FlatTriviality.adc_ising`) and for every φ⁴ model with l > 0 (`FlatTriviality.adc_phi`).
 
@@ -135,7 +135,7 @@ model. For all large n, `IsingInp` holds at the spacing a_n with constants that 
 | `R` | (R), in the form ⟨Φ(x)X⟩ ≤ Σ S₀ Ω(x) for all x, with one Σ for all n | Hypothesis of the main theorems |
 | `C1`, `C1'`, `C2`, `C3`, `C4`, `crit` | (C1) to (C6) for the flat Ising model, as above. They hold only at or near the critical coupling | Cited |
 | `flt` | First half of `prop:flat`: G/G₀ → 1, uniformly at each fixed distance | Proved there, from cited uniqueness results. For a coupling J that does not depend on n, `ising_triv'` replaces it by the next two rows |
-| `rc : RightCont J` | The two-point function G₀(v) of the flat Ising model is continuous from the right in the coupling, at J, for each v. It concerns the flat model only | Not stated separately. At the critical coupling it follows from the uniqueness of the Gibbs state, which the paper cites |
+| `rc : RightCont J` | The two-point function G₀(v) of the flat Ising model is continuous from the right in the coupling, at J, for each v. It concerns the flat model only | Not stated separately. Proved at the critical coupling (`Flat.ising_right`), see the end of this section |
 | `ta` | t a² → 0 | Second half of `prop:flat` |
 | `t2` | t a² ≤ 2 | Follows for small a from t a² → 0 |
 | `pos`, `t0` | a > 0, t ≥ 0 | Set-up |
@@ -150,8 +150,8 @@ satisfied together is now checked in Lean: at the critical coupling, for a small
 |---|---|
 | `R`, `C1`, `C1'`, `C2`, `C3`, `C4`, `crit` | The same statements for the φ⁴ model. (C1) to (C6) are cited in the paper for φ⁴ too, with universal constants |
 | `flt` | First half of `prop:flat` for the sequence l_n, μ_n, J_n, for the model in question. The paper proves it for all sequences, by compactness and with Ising limits at strong coupling. This is not in Lean |
-| `rc : RightCont l mu J` (bond model) | Replaces `flt`, with t a² → 0, only if l, μ and J do not depend on n (`phi_triv'`). Not stated separately in the paper. At the critical coupling it follows from the uniqueness of the tempered Gibbs state, (G2) in the paper, with a uniform bound on fourth moments. This argument was worked out and checked in the project outside Lean; it is not in Lean |
-| `mc : MassCont l mu J` (site model) | The two-point function G₀(v) of the flat model is continuous from the left in μ, at μ, for each v. Replaces `flt`, with t a² → 0, only if l, μ and J do not depend on n (`site_triv'`). Same status as `RightCont` |
+| `rc : RightCont l mu J` (bond model) | Replaces `flt`, with t a² → 0, only if l, μ and J do not depend on n (`phi_triv'`). Not stated separately in the paper. Proved at the critical coupling of each φ⁴ model (`Flat.phi_right`), see the end of this section |
+| `mc : MassCont l mu J` (site model) | The two-point function G₀(v) of the flat model is continuous from the left in μ, at μ, for each v. Replaces `flt`, with t a² → 0, only if l, μ and J do not depend on n (`site_triv'`). Proved at the critical coupling (`Flat.phi_mass`) |
 | `t2` | t₁ a² ≤ 2. Empty for the site model |
 | `ta` | The same statement, with a different status. For φ⁴ the paper derives it from (R) with the theorem (G1) on supercritical boxes, arXiv 2501.05353, which is known to us only as a preprint, and for the site model also with its own `lem:strict` and `prop:growth`. For Ising spins it rests on published results. Of all this only `prop:growth` is in Lean, on finite sets, see the end of this section |
 | `pos`, `t0` | None |
@@ -174,16 +174,16 @@ For fixed l, μ at the critical coupling and a small offset t, the hypotheses of
 *Differences from the paper in consequence (a).* The test functions are bounded functions on the lattice, which may depend on n; restrictions of continuous
 functions on S⁴ are a special case. For test functions of both signs the paper uses that joint moments are polynomials in the coefficients. The Lean proof
 (`diff_gauss`) instead continues the moment generating function analytically. In (b) the paper takes h continuous and not
-identically zero; then h ≥ δ on some ball, so the condition here is met. (C1) to (C6) are proved at the critical coupling for fixed l and μ (`Flat.facts_ising`, `Flat.facts_phi`), with constants that depend on l and μ. Not in Lean: `RightCont` for the critical model; t a² → 0 for large t. The choice of t for a prescribed response (Theorem `thm:tune`) is proved, see the end of this section. For small t all three are avoided, see below.
+identically zero; then h ≥ δ on some ball, so the condition here is met. (C1) to (C6) are proved at the critical coupling for fixed l and μ (`Flat.facts_ising`, `Flat.facts_phi`), with constants that depend on l and μ. `RightCont` and `MassCont` are proved at the critical coupling too. Not in Lean: t a² → 0 for large t. The choice of t for a prescribed response (Theorem `thm:tune`) is proved, see the end of this section. For small t this is not needed, see below.
 
 **The same theorems at the critical coupling, with (C1) to (C6) proved** (`CritSphere.lean`). Here J = J_c, and l > 0 and μ are fixed. The conclusions are W/S² → 0 and with it the
 consequences (a) (`ising_vec`, `ising_tight`, `phi_vec`, `phi_tight`) and (b). These are **proved conditionally**; the table lists all that is assumed about the models.
 
 | Model | W/S² → 0 | (b) | Still assumed |
 |---|---|---|---|
-| Ising, bond | `Flat.ising_sphere_triv` | `Flat.ising_sphere_b` | (R) (`IsingR`), t a² → 0, `RightCont` at J_c |
-| φ⁴, bond | `Flat.bond_sphere_triv` | `Flat.phi_sphere_b` | (R) (`PhiR`), t a² → 0, `RightCont` at J_c |
-| φ⁴, site | `Flat.site_sphere_triv` | `Flat.phi_sphere_b` | (R) (`PhiR`), t a² → 0, `MassCont` at J_c |
+| Ising, bond | `Flat.ising_sphere_triv` | `Flat.ising_sphere_b` | (R) (`IsingR`), t a² → 0, `RightCont` at J_c. The last one is proved: without it, `Flat.ising_sphere` and `Flat.ising_sphere_gauss` |
+| φ⁴, bond | `Flat.bond_sphere_triv` | `Flat.phi_sphere_b` | (R) (`PhiR`), t a² → 0, `RightCont` at J_c. The last one is proved: without it, `Flat.bond_sphere` and `Flat.bond_sphere_gauss` |
+| φ⁴, site | `Flat.site_sphere_triv` | `Flat.phi_sphere_b` | (R) (`PhiR`), t a² → 0, `MassCont` at J_c. The last one is proved: without it, `Flat.site_sphere` and `Flat.site_sphere_gauss` |
 
 **Small offsets, and no continuity assumption** (`CritSmall.lean`). The setting is the same: J = J_c, with l > 0 and μ fixed.
 
@@ -213,6 +213,20 @@ The proof is that of the paper: an inequality for Ising spins from random curren
 The paper uses this inequality for `lem:strict`, which is not in Lean.
 
 The two files on the growth inequality were checked before their conversion by a second AI session, which had not written them. It rebuilt the project, passed both files through leanchecker and the 2939 theorems then listed in `CheckAxioms.lean` through nanoda, compared the statement with the paper, and read the proof, but not the earlier lemmas it uses. No human expert has read any of it. The same session also checked the converted files (commit 8aee96a): it rebuilt the project, compared every statement and definition with the earlier version, found only the three standard axioms, passed both new files through leanchecker and the 2950 theorems then listed in `CheckAxioms.lean` through nanoda, and found no error.
+
+**Continuity at the critical point (`RightCont`, `MassCont`).** To check it, read `DSTriviality/StatementRight.lean`, one page. With free boundary conditions and at zero field, the infinite-volume two-point function ⟨φ_0 φ_x⟩ on ℤ⁴ is, for each x,
+continuous in the coupling at the critical coupling, from both sides, for Ising spins (`FlatTriviality.cont_ising`) and for every φ⁴ model with l > 0 (`FlatTriviality.cont_phi`). For φ⁴ with the coupling fixed at its critical value it is also continuous in the mass parameter there (`FlatTriviality.cont_mass`).
+Nothing is assumed about the models, and uniqueness of the Gibbs state is not used. There is no rate and no uniformity in x or in the law.
+
+With this, W/S² → 0 and consequence (b) at the critical coupling and fixed l, μ need only (R) and t a² → 0. That t a² → 0 is still an assumption for large t.
+
+The proof is a variant of that of M. Aizenman and R. Fernández, *On the critical behavior of the magnetization in high-dimensional Ising models*, J. Stat. Phys. 44 (1986). The steps are:
+1. An inequality for the curvature of the magnetization in the field, on a finite set, from random currents with a ghost spin (`Current.field_ineq`, `Current.ising_field`); on a torus for Ising spins (`GS.ising_hom`), and for φ⁴ by blocks of Ising spins (`GS.blk_hom`, `GS.phi_hom`).
+2. Below the critical coupling, a bound for the susceptibility that is not much larger than the inverse distance to the critical point (`Flat.susc`), from the growth inequality on a torus (`GS.ising_grow`, `GS.phi_grow`), the infrared bound, and a comparison of large tori with ℤ⁴ (`Flat.sum_torus`, `Flat.sq_torus`).
+3. From these two, the magnetization on large tori at the critical coupling is small in a small field (`MagCore.crit_zero`, `Flat.ising_mag`, `Flat.phi_mag`).
+4. From the inequality of Griffiths, Hurst and Sherman, a small magnetization gives the continuity (`Src.fin_step`, `Flat.right_cont`).
+
+The 17 files on continuity at the critical point were checked before their conversion by a second AI session, which had not written them. It rebuilt the project, passed the files through leanchecker and the 3209 theorems then listed in `CheckAxioms.lean` through nanoda, and read the statements and definitions, the real analysis, and the derivation of the continuity from the magnetization. It read only a part of the proofs of the inequalities from random currents and of their versions for blocks and tori. No human expert has read any of it. The converted files have not been checked independently yet.
 
 ## The theorem of Aizenman and Duminil-Copin on flat space
 
@@ -746,5 +760,9 @@ So W_rt ≤ W is never needed; see `second_order`. In (L) it is needed, because 
 - `SrcCum.lean`, `SrcMix.lean`, `Transport1.lean`: Theorem A of the broken-phase notes and Theorem 1 of the transport notes. `OdeGlob.lean`, `SrcPath.lean`, `Transport2.lean`, `CumReal.lean`, `Transport3.lean`: the path, the identity, Theorem 2 and the expansion of Proposition 3 for one lattice.
 - `BrokenC.lean`: Theorem C. `PlusLaw.lean`, `BrokenB.lean`: the law of the random source, and Theorem B.
 - `Vit.lean`, `GaussChar.lean`, `SeqGauss.lean`, `GaussConv.lean`: Gaussian limits from generating functions. `SeqLim.lean`, `PropThree.lean`, `StatementBroken.lean`: the theorems along sequences, and their statements for φ⁴ and Ising.
+- `StatementRight.lean`, `BridgeRight.lean`: continuity of the two-point function at the critical point, on one page, and the derivation, with the theorems on the sphere that use it.
+- `FieldCur.lean`, `FieldIneq.lean`, `FieldGhost.lean`: the inequality for Ising spins in a field. `Homog.lean`, `BlockField.lean`, `HomIneq.lean`, `PhiHom.lean`: homogeneous systems, blocks, and φ⁴.
+- `MagCore.lean`, `SuscPower.lean`: the real analysis. `TorBox.lean`, `Susc.lean`, `HomGrow.lean`: tori and boxes, the susceptibility near the critical point.
+- `CritTor.lean`, `CritPhi.lean`, `RightCrit.lean`: the magnetization at the critical point for Ising spins and φ⁴, and the continuity.
 - `Challenge.lean`, `Solution.lean` (root folder): the statements on flat space with Mathlib only, and their proofs, for `lake comparator`.
 - `ChallengeMinkowski.lean`, `SolutionMinkowski.lean` (root folder): the same for the massless free field at the critical coupling and on Minkowski space.

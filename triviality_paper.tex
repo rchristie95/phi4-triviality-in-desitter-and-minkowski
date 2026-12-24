@@ -1399,6 +1399,8 @@ T_u-G(x,u)G(u,y)=\tfrac12U_4(x,y,u,u)=-12\sum_k\lambda_kG(x,k)G(k,y)G(k,u)^2+O(\
 \]
 so there is equality at first order.\qed
 
+Proposition~\ref{prop:growth} is also proved in Lean, along these lines (Appendix~\ref{app:status}). That the constant 12 is the best one is not part of the formal statement.
+
 \section{Status, checks and what has been verified in Lean}\label{app:status}
 The arguments were developed by an AI system in working notes and two earlier drafts, one on the sphere and one on hyperbolic space, which are combined here. Both drafts and the note behind Theorem~\ref{thm:crit} were read step by step by further instances of the system that had not written them. They found no error in the theorems, and their corrections are made here. New in this text are Theorem~\ref{thm:dSheavy}, the written proof of Theorem~\ref{thm:mink}, the proof of~\eqref{cmp} in full, and the written proof of Theorem~\ref{thm:curved}. Theorem~\ref{thm:weakads} was added later from a working note, which had been read in the same way. A further instance read this text, compared it with its sources, and found no error in the theorems; its corrections are made here. No human expert has read any version.
 
@@ -1438,7 +1440,7 @@ In this step $G$, $-U_4$ and $G_0$ are any functions with certain properties: (R
 \item[(iii)] The first half of Proposition~\ref{prop:flat}, that is $G/G_0\to1$ at every fixed number of lattice steps, uniformly over all $t\ge0$, and for $\phi^4$ also over all $\kappa\ge\kappa_0$, that satisfy~\eqref{R}, for each $\kappa_0>0$. This follows from the proposition as it is stated here: otherwise there would be a sequence $a_n\to0$ with $\kappa_n\ge\kappa_0$ that violates it, and a subsequence along which $\kappa_n$ converges in $[\kappa_0,\infty]$.
 \item[(iv)] In the bond models, $ta^2\le2$ for small $a$, with the same uniformity, so that $J_{xy}\le2J$. This follows in the same way from the second half of Proposition~\ref{prop:flat}.
 \end{enumerate}
-None of these is stronger than what is cited or proved in this paper. For $\phi^4$, (iii) and (iv) rest, among others, on the theorem (G1), which is known to us only as a preprint~\cite{GPPS2}; in the site model they also rest on Lemma~\ref{lem:strict}, and so on Proposition~\ref{prop:growth}. For Ising spins they rest on published theorems, (G1$'$) and (G2).
+None of these is stronger than what is cited or proved in this paper. For $\phi^4$, (iii) and (iv) rest, among others, on the theorem (G1), which is known to us only as a preprint~\cite{GPPS2}; in the site model they also rest on Lemma~\ref{lem:strict}, and so on Proposition~\ref{prop:growth}. The proposition is proved in Lean, the lemma is not. For Ising spins they rest on published theorems, (G1$'$) and (G2).
 
 \emph{Formal proofs, 5: fixed bare coupling.} Let the single-site law be fixed, that is Ising spins or $\phi^4$ with fixed $\lambda_0>0$ and $\mu\in\R$, and let $J$ be its critical coupling, defined as the supremum of all couplings with finite susceptibility. For these models (C1) to (C6) are \emph{proved} in Lean, with constants that depend on the law. By Lemma~\ref{lem:same} this includes the site model with $\mu=\mu_c(J,\lambda_0)$. What is then still assumed depends on the size of $t$.
 \begin{itemize}\setlength\itemsep{1pt}
@@ -1454,12 +1456,14 @@ The third case, small $t$, must not be read as a statement on a range of masses.
 \emph{What is not formalised for the sphere.} Apart from the cases $t=0$, $t_n\mathsf S_0\to0$ and small $t$ just described, Theorems~\ref{thm:main} and~\ref{thm:bond} are not formalised without conditions. Not proved in Lean are:
 \begin{itemize}\setlength\itemsep{1pt}
 \item (C1) to (C6) with constants common to all critical models, which the statement on the supremum and all sequences with varying $\kappa_n$ need;
-\item Proposition~\ref{prop:flat} in general, and with it Lemma~\ref{lem:strict}, Proposition~\ref{prop:growth}, $ta^2\to0$ for large $t$, the two continuity statements, and the step from convergent $\kappa_n$ to the uniform form in (iii) and (iv);
+\item Proposition~\ref{prop:flat} in general, and with it Lemma~\ref{lem:strict}, $ta^2\to0$ for large $t$, the two continuity statements, and the step from convergent $\kappa_n$ to the uniform form in (iii) and (iv);
 \item Theorem~\ref{thm:tune} with a universal constant $\Sigma_0$, and so for laws that change with $a$;
 \item Theorem~\ref{thm:dSheavy}, on heavier fields, for laws that change with $a$;
 \item which free field is the limit if $t\mathsf S_0$ does not tend to 0, for couplings that change with $a$, and on the exceptional scales at $t=0$;
 \item that the assumptions (i) to (iv) can hold together for all $\kappa$ with common constants. This rests on the cited theorems and on Section~\ref{sec:tune}. At a fixed bare coupling and small $t$ they do hold together, by the third case above.
 \end{itemize}
+\emph{Proposition~\ref{prop:growth}} is proved in Lean as it is stated, with the constant 12, for finite sets and for $\lambda_x>0$ and $\mu_x\in\R$ that depend on the site, without hypotheses from the literature (\texttt{growth}, in the file \texttt{State\allowbreak ment\allowbreak Growth.lean}). The formal proof follows Appendix~\ref{app:growth}. It uses blocks for one coefficient of $\phi^4$ only, and obtains the general case by rescaling each $\varphi_x$.
+
 \emph{Formal proofs, 6: heavier fields.} Both parts of Theorem~\ref{thm:dSheavy} are proved in Lean for a \emph{fixed} single-site law, for $\phi^4$ in the site form and in the bond form and for Ising spins in the bond form. Nothing is assumed about the models. The spacings $a_n\to0$ are arbitrary real numbers, and no scales are excluded. The bare masses $M_b(a_n)^2\ge2$ are arbitrary in (a), and at most $2+T$ in (b). Tightness is proved in the form that limits exist along subsequences. The comparison of fourth cumulants is proved as well, so for fixed laws the theorem does not depend on the preprint~\cite{CJNerr}. The constant $c$ in (b), and how small $a$ has to be, depend there on the law as well as on $h$ and $T$. For (b) the formal proof uses a reflection inequality in place of the derivative in the mass. For laws that change with $a$ the theorem rests on the written proof and on~\cite{CJNerr}. Which Gaussian field the limit is, its mass and its symmetries are not part of the theorem. The statements are in the file \texttt{State\allowbreak ment\allowbreak Sphere2.lean}.
 
 \subsection{Lean: anti-de Sitter space}
@@ -1484,7 +1488,7 @@ The three statements in the remark in Section~\ref{sec:open} are proved in Lean 
 
 \subsection{Where the files are, and how they were checked}
 This appendix describes commit
-\begin{center}\small\nolinkurl{5e5d68bc28ca14c27ad182739b6024a7ffdd57d9}\end{center}
+\begin{center}\small\nolinkurl{75a44f51330a3740e1ffff18f4a7e23069bd06b9}\end{center}
 of the public repository~\cite{Repo}. There the file \texttt{STATEMENTS.md} lists the statements with their hypotheses. Instances of the AI system that had not written the files, apart from three short lemmas on Minkowski space and parts of the proof about the decay of the two propagators on $\HH^4$, rebuilt them from source; the commit above differs from the last one that was rebuilt only in comments and documentation. They found no unproved statement among the main theorems and no axioms beyond the three standard ones of Lean, and a second, independent proof checker accepted the theorems. They read the statements and definitions, but not every proof. No human expert has read the files.
 
 \emph{Numerical checks.} Some elementary statements were tested by exact computation on small systems: the mean in Lemma~\ref{lem:N}, Lemma~\ref{lem:coarse}, the removal of sources in Section~\ref{sec:tree}, Lemma~\ref{lem:mono}, Lemma~\ref{lem:tree}, the inequality behind Lemma~\ref{lem:wells}, Proposition~\ref{prop:growth}, Theorem~\ref{thm:refl}, Proposition~\ref{prop:wall} and, for Ising spins, \eqref{wallphi}. It was also checked numerically that the propagators~\eqref{props} solve their equation, and, at finite size, that the free model of Section~\ref{sec:weakads} is close to its limit and that the bounds of Lemmas~\ref{lem:wk1} and~\ref{lem:wk3} are plausible. Apart from the last ones, none of these tests concerns the four-dimensional estimates, and those are tests at finite size only.

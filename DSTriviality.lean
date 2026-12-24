@@ -369,3 +369,16 @@ public import DSTriviality.RefSph
 public import DSTriviality.StatementSphereLight
 public import DSTriviality.SphLight
 public import DSTriviality.BridgeLight
+public import DSTriviality.SrcWalk
+public import DSTriviality.SrcGhs
+public import DSTriviality.LowMode
+public import DSTriviality.ModeG
+public import DSTriviality.ModeTv
+public import DSTriviality.ModeCond
+public import DSTriviality.ModeMix
+public import DSTriviality.ModeLim
+public import DSTriviality.ModeFull
+public import DSTriviality.FlatGen
+public import DSTriviality.ModeSph
+public import DSTriviality.StatementSphereModes
+public import DSTriviality.BridgeModes

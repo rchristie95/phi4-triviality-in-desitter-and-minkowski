@@ -187,8 +187,8 @@ lemma vol_ev {η : ℝ} (η0 : 0 < η) : ∃ R a₀ : ℝ, 0 < R ∧ 0 < a₀ �
   exact ⟨h1 a a0 (ha.trans (min_le_left _ _)) s, h2 a a0 (ha.trans (min_le_right _ _)) s⟩
 
 /-- **All hypotheses on the reference propagator**, with an error that tends to zero. -/
-theorem ok_ev {C : ℝ} (I : ∀ {l : ℝ}, 0 < l → ∀ mu, IR l mu (Jc (nphi l mu)) C) : ∃ B κ e₀ : ℝ, 0 ≤ B ∧ 0 ≤ κ ∧ 0 < e₀ ∧ ∀ η, 0 < η → η ≤ e₀ → ∃ K κ0 a₀ : ℝ, 0 < κ0 ∧ 0 < a₀ ∧ ∀ {l mu a : ℝ} {V : Finset Z4} {N : ℕ}, 0 < l → 0 < a → a ≤ a₀ →
-      l / (Jc (nphi l mu) : ℝ) ^ 2 * (1 + Real.log (1 + 2 * N)) ^ 2 ≤ κ0 → V ⊆ zb N → (∀ x : Z4, a * nrm x ≤ K → x ∈ V) → ∃ ρ : V → ℝ, Ok B κ (I4 / 2) (I4 + 1) l mu (Jc (nphi l mu)) a V (2 * η) ρ := by
+theorem ok_ev1 {C : ℝ} (I : ∀ {l : ℝ}, 0 < l → ∀ mu, IR l mu (Jc (nphi l mu)) C) : ∃ B κ e₀ : ℝ, 0 ≤ B ∧ 0 ≤ κ ∧ 0 < e₀ ∧ ∀ η, 0 < η → η ≤ e₀ → ∃ K κ0 a₀ : ℝ, 0 < κ0 ∧ 0 < a₀ ∧ ∀ {l mu a : ℝ} {V : Finset Z4} {N : ℕ}, 0 < l → 0 < a → a ≤ a₀ →
+      l / (Jc (nphi l mu) : ℝ) ^ 2 * (1 + Real.log (1 + 2 * N)) ^ 2 ≤ κ0 → V ⊆ zb N → (∀ x : Z4, a * nrm x ≤ K → x ∈ V) → ∃ ρ : V → ℝ, (∀ x, ρ x ≤ 1) ∧ Ok B κ (I4 / 2) (I4 + 1) l mu (Jc (nphi l mu)) a V (2 * η) ρ := by
   have I0 := I4_pos
   obtain ⟨S, aS, S0, aS0, aS1, hS⟩ := pow_sum (C := C)
   set v := I4 / 2 with hv
@@ -305,7 +305,7 @@ theorem ok_ev {C : ℝ} (I : ∀ {l : ℝ}, 0 < l → ∀ mu, IR l mu (Jc (nphi 
       · rw [ite_eq_right h, ite_eq_left h]; have := mul_nonneg η0.le p; linarith
     rw [Finset.sum_add_distrib, ← Finset.mul_sum, ← Finset.sum_filter] at this
     linarith
-  refine ⟨ρ, ⟨by positivity, by linarith, ?_, fun x => by have := upp x; linarith, row, sm, ?_, ?_, by linarith, by linarith⟩⟩
+  refine ⟨ρ, fun x => by simp only [hρ]; split_ifs <;> linarith, ⟨by positivity, by linarith, ?_, fun x => by have := upp x; linarith, row, sm, ?_, ?_, by linarith, by linarith⟩⟩
   · have : l / (J : ℝ) ^ 2 * 1 ≤ l / (J : ℝ) ^ 2 * (1 + Real.log (1 + 2 * N)) ^ 2 := by
       have : 0 ≤ Real.log (1 + 2 * N) := Real.log_nonneg (by linarith)
       exact mul_le_mul_of_nonneg_left (one_le_pow₀ (by linarith)) (by positivity)
@@ -320,5 +320,14 @@ theorem ok_ev {C : ℝ} (I : ∀ {l : ℝ}, 0 < l → ∀ mu, IR l mu (Jc (nphi 
       simp only [hρ]; rw [ite_eq_right this]
     · have := hlow hl a0 ha5 hk4 hV reg4 x.1 z.1 (Finset.mem_filter.1 hx).2 (Finset.mem_filter.1 hz).2
       rw [hc]; linarith
+
+theorem ok_ev {C : ℝ} (I : ∀ {l : ℝ}, 0 < l → ∀ mu, IR l mu (Jc (nphi l mu)) C) : ∃ B κ e₀ : ℝ, 0 ≤ B ∧ 0 ≤ κ ∧ 0 < e₀ ∧ ∀ η, 0 < η → η ≤ e₀ → ∃ K κ0 a₀ : ℝ, 0 < κ0 ∧ 0 < a₀ ∧ ∀ {l mu a : ℝ} {V : Finset Z4} {N : ℕ}, 0 < l → 0 < a → a ≤ a₀ →
+      l / (Jc (nphi l mu) : ℝ) ^ 2 * (1 + Real.log (1 + 2 * N)) ^ 2 ≤ κ0 → V ⊆ zb N → (∀ x : Z4, a * nrm x ≤ K → x ∈ V) → ∃ ρ : V → ℝ, Ok B κ (I4 / 2) (I4 + 1) l mu (Jc (nphi l mu)) a V (2 * η) ρ := by
+  obtain ⟨B, κ, e₀, h1, h2, h3, h⟩ := ok_ev1 I
+  refine ⟨B, κ, e₀, h1, h2, h3, fun η η0 hη => ?_⟩
+  obtain ⟨K, κ0, a₀, k1, k2, H⟩ := h η η0 hη
+  refine ⟨K, κ0, a₀, k1, k2, fun {l mu a V N} hl a0 ha hκ hV reg => ?_⟩
+  obtain ⟨ρ, -, hρ⟩ := H hl a0 ha hκ hV reg
+  exact ⟨ρ, hρ⟩
 
 end FlatTriviality

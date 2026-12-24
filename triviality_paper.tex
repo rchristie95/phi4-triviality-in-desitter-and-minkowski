@@ -17,6 +17,7 @@
 \newcommand{\ev}[1]{\langle #1\rangle}
 \newcommand{\ip}[2]{\langle #1,#2\rangle}
 \newcommand{\abs}[1]{\lvert #1\rvert}
+\newcommand{\norm}[1]{\lVert #1\rVert}
 \newcommand{\E}{\mathbf E}
 \renewcommand{\P}{\mathbf P}
 \newcommand{\Z}{\mathbb Z}
@@ -56,7 +57,7 @@
 Aizenman and Duminil-Copin proved that the scaling limits of the critical nearest-neighbour Ising and $\phi^4$ models on $\Z^4$ are Gaussian. We ask what remains of this in the three maximally symmetric space-times. Their Euclidean versions, $\R^4$, the sphere $S^4$ and hyperbolic space $\HH^4$, are conformally flat, so all three can be put on the same flat lattice, where curvature enters only through a position-dependent mass term.
 \emph{Flat space.} At the critical coupling and for a fixed single-site law we identify the limit: on most scales, counted logarithmically, it is the massless free field. Its real-time version is the free massless scalar field on Minkowski space.
 \emph{De Sitter space.} On the Euclidean version $S^4$ all scaling limits of averages of the field are Gaussian, for every sequence of bare couplings and for a mass term of any bare strength $t\ge0$ that lowers the mass from the conformally coupled value, as long as the response of the field to a uniform source stays bounded in units of the critical variance. At $t=0$ and fixed law the limit is the free field with $M^2=2H^2$, on most scales. For bare masses at or above that value no condition is needed.
-\emph{Anti-de Sitter space.} On the half-space model of the Euclidean version $\HH^4$, with zero field at the boundary, all limits of fields smeared inside the space are Gaussian for every bare mass$^2$ at or above the conformally coupled value $-2$ (radius one), and they do not vanish if the bare mass is bounded. At the value $-2$ the critical flat model also gives the free fields with boundary dimensions $\Delta=1$ and $\Delta=2$. The free fields found here at the conformally coupled mass, on $S^4$ and in the critical flat model on $\HH^4$, continue to the free scalar fields on de Sitter and anti-de Sitter space in real time. For lattice $\phi^4$ with a bare coupling that vanishes faster than the lattice spacing, so that the model is close to a free one, and with suitably tuned bare masses, every mass down to the Breitenlohner--Freedman bound $-9/4$ occurs on $\HH^4$, and both boundary conditions where two are possible, again as free fields.
+\emph{Anti-de Sitter space.} On the half-space model of the Euclidean version $\HH^4$, with zero field at the boundary, all limits of fields smeared inside the space are Gaussian for every bare mass$^2$ at or above the conformally coupled value $-2$ (radius one), and they do not vanish if the bare mass is bounded. At the value $-2$ the critical flat model also gives the free fields with boundary dimensions $\Delta=1$ and $\Delta=2$. The free fields found here at the conformally coupled mass, on $S^4$ and in the critical flat model on $\HH^4$, continue to the free scalar fields on de Sitter and anti-de Sitter space in real time. For lattice $\phi^4$ with a bare coupling that vanishes faster than the lattice spacing, so that the model is close to a free one, and with suitably tuned bare masses, every mass down to the Breitenlohner--Freedman bound $-9/4$ occurs on $\HH^4$, and both boundary conditions where two are possible, again as free fields. If the coupling only vanishes faster than $1/\log^2\frac1a$, with a constant bare mass and a box that grows as $a\to0$, we obtain the free field for every mass$^2$ in a small interval below and including $-2$, with the larger $\Delta$.
 \emph{Open cases.} Not covered are light fields and the symmetry-broken phase in de Sitter space, masses between the Breitenlohner--Freedman bound $-9/4$ and $-2$ at fixed coupling, other boundary conditions at fixed coupling and the broken phase in anti-de Sitter space, and real time in both curved spaces for all other masses. Large parts of the results, listed in an appendix, have been checked in the proof assistant Lean~4.
 \end{abstract}
 
@@ -71,7 +72,7 @@ The continuum limit of a $\phi^4$ theory or of the Ising model in four dimension
 We consider the three maximally symmetric space-times: Minkowski, de Sitter and anti-de Sitter space. Their Euclidean versions are $\R^4$, $S^4$ and $\HH^4$. All three are conformally flat. After a rescaling of the field they become the flat lattice model with one additional term, a mass term that depends on the position (Section~\ref{sec:setup}). Compared with the critical flat model this term makes the field heavier or lighter, and this decides which method applies.
 \begin{itemize}\setlength\itemsep{1pt}
 \item \emph{Heavier, or equal.} The model arises from the critical flat one by lowering ferromagnetic couplings. The connected four-point function is then bounded by that of the flat model, by a theorem of Camia, Jiang and Newman~\cite{CJN,CJNerr}, and triviality follows from the flat theorem (Section~\ref{sec:cmp}). This covers bare masses at or above the conformally coupled value, in all three spaces.
-\item \emph{Lighter.} The comparison has the wrong sign. For the sphere we adapt the multi-scale argument of~\cite{ADC} to a system without translation invariance (Part~\ref{part:dS}). For hyperbolic space we have only a conditional result (Section~\ref{sec:BF}).
+\item \emph{Lighter.} The comparison has the wrong sign. For the sphere we adapt the multi-scale argument of~\cite{ADC} to a system without translation invariance (Part~\ref{part:dS}). For hyperbolic space we have only a conditional result (Section~\ref{sec:BF}), whose hypothesis we can prove for couplings that vanish faster than $1/\log^2\frac1a$, in a growing box (Section~\ref{sec:decay}).
 \end{itemize}
 
 \subsection{Results}
@@ -94,7 +95,8 @@ $\HH^4$, $M_b^2\ge-2$, zero field at the boundary & limits Gaussian; not zero if
 $\HH^4$, whole critical flat model restricted; its even and odd parts & free fields with $M^2=-2$: transparent, $\Delta=1$, $\Delta=2$ (Theorem~\ref{thm:conf}) & Theorem~\ref{thm:crit}; in Lean\\
 De Sitter and anti-de Sitter space in real time, for the limits with $M^2=\pm2$ above & free scalar fields; for the half-space model with zero field at the boundary not shown (Theorem~\ref{thm:curved}) & Theorem~\ref{thm:crit}; in Lean\\
 $\HH^4$, $M_b^2<-2$ & Gaussian for small offsets (Theorem~\ref{thm:BF}) & \textbf{open hypothesis (BD)}\\
-$\HH^4$, coupling vanishing faster than the lattice spacing, tuned site-dependent masses, box growing with $1/a$, $\phi^4$ & free field, for every $M^2\ge-\frac94$ with the larger $\Delta$ and every $-\frac94<M^2<-\frac54$ with the smaller $\Delta$ (Theorem~\ref{thm:weakads}) & perturbation of a free model; in Lean\\\bottomrule
+$\HH^4$, coupling vanishing faster than the lattice spacing, tuned site-dependent masses, box growing with $1/a$, $\phi^4$ & free field, for every $M^2\ge-\frac94$ with the larger $\Delta$ and every $-\frac94<M^2<-\frac54$ with the smaller $\Delta$ (Theorem~\ref{thm:weakads}) & perturbation of a free model; in Lean\\
+$\HH^4$, coupling vanishing faster than $1/\log^2\frac1a$, bare mass$^2$ $-2-t$ with $0\le t\le t_1$ fixed, growing box, $\phi^4$ & free field with $M^2=-2-t$ and the larger $\Delta$; $t_1>0$ is not computed (Theorem~\ref{thm:wall}) & published theorems; not in Lean\\\bottomrule
 \end{tabular}
 \end{center}
 
@@ -1171,7 +1173,7 @@ $(-\Delta_{\HH}-2)\,\omega^q\ge(q(3-q)-2)\,\omega^q$, and (BD) holds for the con
 \end{equation}
 and $\g_D(x,x)\le Cs/a^2$. (The last bound is automatic if $s$ stays bounded below.) The diagonal term $y=x$ of the lattice sum then contributes at most $Csa^2/x_z^2\le Cs$ times $x_z^{-1}\omega(x)^q$. Off the diagonal $x_zy_z\g_D\le s\,k(d)$ with $k(d)\le C\min(d^{-2},e^{-(1+\alpha)d})$ up to bounded changes of $d$ inside lattice cells. By the formula above and Sturm comparison, the average of $\omega^q$ over the sphere of radius $R$ around $x$ is at most $\omega(x)^q$ times the radial solution of $\Delta_\HH\phi=-q(3-q)\phi$, $\phi(0)=1$, which is $O(e^{-(3-q)R})$. The integral over $R$ converges if $1+\alpha>q$. This allows $q$ slightly above $\frac32$ exactly when $\alpha>\frac12$. 
 
-\emph{Status.} For the free field $\alpha=1$. For the interacting critical model at its ordinary boundary one expects $\alpha=1$ up to logarithms. We know no proof for Ising or $\phi^4$ in four dimensions, at large or at small coupling. For critical percolation in $d>6$ a bound of this type with $\alpha=1$ is a theorem of Panis and Schapira~\cite{PS}, given the bulk decay; an earlier bound for spread-out percolation has an unspecified small exponent (quoted there as (2.8)), which would not be enough here. The infrared bound gives only $\alpha=0$, which is not enough: then $\int\g_D(x,y)y_z^{-3}\omega^q$ need not even be bounded as $a\to0$. Inequality \eqref{refl} goes in the wrong direction. There is a physical reason for care. Near the wall $\ev{\varphi^2}$ is smaller than in the bulk. In first order this gives an attractive potential $-3\lambda/(4\pi^2z^2)$ (for an interaction $\lambda\chi^4$), of the same form as the BF term. It is expected to vanish only logarithmically with the running coupling. So the exact constant $4$ cannot be expected at finite $a$ near the wall.
+\emph{Status.} For the free field $\alpha=1$. For the interacting critical model at its ordinary boundary one expects $\alpha=1$ up to logarithms. We know no proof for Ising or $\phi^4$ in four dimensions at a fixed coupling, large or small. For a coupling below $c/\log^2\frac1a$ and in a box we prove~\eqref{alpha} with $\alpha=\frac45$ in Section~\ref{sec:decay}. For critical percolation in $d>6$ a bound of this type with $\alpha=1$ is a theorem of Panis and Schapira~\cite{PS}, given the bulk decay; an earlier bound for spread-out percolation has an unspecified small exponent (quoted there as (2.8)), which would not be enough here. The infrared bound gives only $\alpha=0$, which is not enough: then $\int\g_D(x,y)y_z^{-3}\omega^q$ need not even be bounded as $a\to0$. Inequality \eqref{refl} goes in the wrong direction. There is a physical reason for care. Near the wall $\ev{\varphi^2}$ is smaller than in the bulk. In first order this gives an attractive potential $-3\lambda/(4\pi^2z^2)$ (for an interaction $\lambda\chi^4$), of the same form as the BF term. It is expected to vanish only logarithmically with the running coupling. So the exact constant $4$ cannot be expected at finite $a$ near the wall.
 
 \subsection{What is not shown for the half-space model}
 We do not show that the limit is invariant under the symmetries of AdS, or which mass or $\Delta$ belongs to a given $M_b$, not even at $M_b^2=-2$. At a finite cutoff the lattice breaks the symmetry, because the physical spacing is $a/z$: it tends to zero on compact sets, but is of order one next to the wall.
@@ -1286,7 +1288,189 @@ Put $\chi=\varphi/a$, so $\Phi=z\chi$, and it is enough to treat $\chi(f)=a^4\su
 \]
 because $1+4\alpha>-1$ and $\lambda=o(a)$. By Newman's theorem $\chi(f)$ is Gaussian in the limit. Functions of both signs and joint laws follow as at the end of the proof of Theorem~\ref{thm:gauss}.\qed
 
-\emph{Why the method stops here.} The inequality~\eqref{wktree} leaves an uncertainty of order $\lambda^2$ in the mass. This is harmless only if $\lambda^2\ll a^2$, so the method cannot reach couplings of order $1/\log\frac1a$. The last step alone uses less: if $\lambda\to0$ at any rate, $\alpha>-\frac14$, and one \emph{assumes} $G\le C\mathsf Q$ with a fixed $C$, then all limits are Gaussian. For such couplings we cannot derive this bound.
+\emph{Why the method stops here.} The inequality~\eqref{wktree} leaves an uncertainty of order $\lambda^2$ in the mass. This is harmless only if $\lambda^2\ll a^2$, so the method cannot reach couplings of order $1/\log\frac1a$. The last step alone uses less: if $\lambda\to0$ at any rate, $\alpha>-\frac14$, and one \emph{assumes} $G\le C\mathsf Q$ with a fixed $C$, then all limits are Gaussian. For such couplings we cannot derive this bound. For $\alpha=1$ and couplings below $c/\log^2\frac1a$ the next section proves a weaker one by a different method.
+
+\section{Decay at the wall at a slowly vanishing coupling}\label{sec:decay}
+For the masses just below $-2$ the coupling may be much larger than in Section~\ref{sec:weakads}, and the mass need not be tuned at the wall. We prove the bound (BD) of Section~\ref{sec:BF} for lattice $\phi^4$ in a growing box, if the bare coupling vanishes faster than $1/\log^2\frac1a$. \emph{This is still not a fixed coupling, for which (BD) is open.} At the end we give a condition under which (BD) would hold at any coupling.
+
+\subsection{Results}
+Let $\kappa=\lambda_0/J^2$ be the bare coupling and $J=J_c(\rho)$, as before. For an integer $N$ let $V_a$ be the part of $D_a$ with $\abs{x_i}\le aN$ $(i\le3)$ and $z\le aN$, with no field outside, and $\g_V$ its two-point function at $M_b^2=-2$.
+\begin{theorem}\label{thm:wall}
+Take $\phi^4$ in $V_a$ with bare mass$^2$ $-2-t$ in the site form, $t\ge0$, and let $a\to0$ and $aN\to\infty$. There are universal constants $c_0,c_1,t_1>0$ with the following properties.
+\begin{enumerate}\setlength\itemsep{1pt}
+\item[(a)] If $\kappa\log^2N\le c_0$, then $s\ge c_1$, and for every $q\in(\frac32,\frac95)$ there is $K=K(q)$ such that {\rm(BD)} holds for $\g_V$, with $x$ and $y$ in $V_a$. So the conclusion of Theorem~\ref{thm:BF} holds in $V_a$, without an open hypothesis, for all $t=t_a$ with $\limsup tKs<1$.
+\item[(b)] If $\kappa\log^2N\to0$ and $0\le t\le t_1$ is fixed, then the fields $\Phi(f)$, $\Phi=z\chi$, $f\in C_c(\HH^4)$, converge jointly in law to the free field on $\HH^4$ with $M^2=-2-t$ and the larger dimension $\Delta=\frac32+\sqrt{\frac14-t}$.
+\end{enumerate}
+\end{theorem}
+For $t=0$ the limit has $\Delta=2$: in this regime the question left open after Theorem~\ref{thm:conf}(c) has the expected answer. Four things limit the result. The coupling vanishes. The box is finite for each $a$, although $N$ may grow faster than every power of $1/a$ if $\kappa$ is small enough. The constant $t_1$ is not computed, so nothing is said about masses close to $-\frac94$. And Ising spins are not covered. The proof is perturbative in the sense that the interaction changes the critical two-point function only little up to the size of the box.
+
+\emph{The method is not new.} Its core is a reversed form of the Simon--Lieb inequality with an error term, which is summed over the end point and divided by the susceptibility. Duminil-Copin and Panis use it in this way for spread-out percolation in $d>6$~\cite[Lemma~2.1, Prop.~3.3]{DCPperc} and for weakly self-avoiding walk in $d>4$~\cite{DCPsaw}, and obtain bounds for half-spaces. There the sum that bounds the error converges. Here it diverges logarithmically, which is the reason for the condition on $\kappa$. We have not found Lemma~\ref{lem:rsl} in this form for $\phi^4$, but it is close to the skeleton inequalities of~\cite{BFS2}, and we do not claim that it is new.
+
+\subsection{Two inequalities}
+From here to the end of Section~\ref{sec:wallphi} we use lattice units with $J=1$ and the weight $\exp(\sum\varphi_x\varphi_y-\sum_x(\frac12\mu\varphi_x^2+\kappa\varphi_x^4))$, $0<\kappa\le1$, where $\mu=\mu_c$ is critical for the model on $\Z^4$. $G_D$ is the two-point function in $D\subset\Z^4$, with no field outside, and $G_0=G_{\Z^4}$. $\abs\cdot$ is the maximum norm and $\norm\cdot$ the Euclidean norm. $B_j(x)=\{\abs{v-x}<j\}$. For a finite set $B$, $x\in B$ and $z'\notin B$ let
+\[
+E_B(x,z')=\sum_{y'\in B,\,y'\sim z'}G_B(x,y'),\qquad\phi_B(x)=\sum_{z'\notin B}E_B(x,z'),\qquad\phi_j=\phi_{B_j(0)}(0).
+\]
+For $B\subset D$, $v\in B$ and $y\in D$ put $X(v,y)=\sum_{z'\in D\setminus B}E_B(v,z')G_D(z',y)$, $\delta(v)=X(v,v)$, and $G_B(v,y)=0$ if $y\notin B$.
+\begin{lemma}\label{lem:rsl}
+$G_B(x,y)+X(x,y)-\mathrm{Err}\le G_D(x,y)\le G_B(x,y)+X(x,y)$ with
+\[
+\mathrm{Err}=\kappa\sum_{v\in B}G_B(x,v)\,\delta(v)\bigl[4G_B(v,y)+4X(v,y)+8G_D(v,y)\bigr].
+\]
+\end{lemma}
+\begin{proof}
+The upper bound is the Simon--Lieb inequality. Let $D$ be finite first. We use the random walk representation as in the proof of Lemma~\ref{lem:tree}: $G_D(x,y)=\sum_{\omega:x\to y}\int\dd\nu_\omega(\tau)\,z_D(\tau)$, where $z_D(\tau)=Z_D(\tau)/Z_D$ and
+\[
+z_D(\tau)=e^{-\mu\sum\tau_v-4\kappa\sum\tau_v^2}\,\bigl\langle e^{-4\kappa\sum\tau_v\varphi_v^2}\bigr\rangle_D .
+\]
+Let $\ev\cdot_{D,\tau}$ be the state with the additional exponent $-4\kappa\sum\tau_v\varphi_v^2$ and $G_{D,\tau}\le G_D$ its two-point function. We need five facts.
+\begin{enumerate}\setlength\itemsep{1pt}
+\item[(i)] $\sum_{\omega:z'\to y}\int\dd\nu_\omega(\tau'')z_D(\tau'+\tau'')=z_D(\tau')G_{D,\tau'}(z',y)\le z_D(\tau')G_D(z',y)$.
+\item[(ii)] $z_D(\tau)\le z_B(\tau)$ for $\tau$ supported in $B$, because $\ev{\varphi_v^2}$ increases with the set.
+\item[(iii)] $z_D(\tau)\ge z_B(\tau)\exp(-4\kappa\sum_v\tau_v\delta(v))$ for such $\tau$. To see this, split a walk that leaves $B$ at its first step out of $B$. By (i) and (ii) this gives the upper bound of the lemma. It holds in the same way with the additional exponent, so $\ev{\varphi_v^2}_{D,\tau}-\ev{\varphi_v^2}_{B,\tau}\le\delta(v)$ by Griffiths' inequality. Integrate the derivative of $\log(z_D(r\tau)/z_B(r\tau))$ over $r\in[0,1]$.
+\item[(iv)] $z_D(\tau'+\tau'')\ge\exp(-8\kappa\sum_v\tau'_v\tau''_v)\,z_D(\tau')z_D(\tau'')$, by Griffiths' second inequality.
+\item[(v)] $\sum_{\omega:x\to y}\int\dd\nu_\omega(\tau)\,\tau_v\,z_B(\tau)\le G_B(x,v)G_B(v,y)$, and the same for $D$. This was shown in the proof of Lemma~\ref{lem:tree}.
+\end{enumerate}
+A walk from $x$ to $y$ that leaves $B$ consists of a walk in $B$ with local times $\tau'$, a step from $B$ to some $z'$, and a walk in $D$ with local times $\tau''$. By (iii), (iv) and $e^{-r}\ge1-r$ its weight is at least
+\[
+z_B(\tau')\,z_D(\tau'')\Bigl(1-4\kappa\sum_v\tau'_v\delta(v)-8\kappa\sum_v\tau'_v\tau''_v\Bigr).
+\]
+For a walk that stays in $B$ use (iii). By (v) the terms with $4\kappa$ and with $8\kappa$ are at most
+\begin{gather*}
+4\kappa\sum_vG_B(x,v)\delta(v)[G_B(v,y)+X(v,y)]\quad\text{and}\\
+8\kappa\sum_vG_B(x,v)\bigl[\sum_{z'}E_B(v,z')G_D(z',v)\bigr]G_D(v,y) .
+\end{gather*}
+For infinite $D$ let finite sets grow; all terms are monotone.
+\end{proof}
+By (C1) $G_0(0)\le C$ and $G_0(v)\le C\abs v^{-2}$. Also
+\begin{equation}\label{phige}
+\phi_j\ge1\qquad(j\ge1).
+\end{equation}
+Otherwise $\phi_j<1$ also for a slightly smaller $\mu$, and the upper bound, iterated, makes the susceptibility finite there.
+
+In the following lemma $D$ is a box, that is a product of four intervals, which may be infinite, and $h(x)\ge1$ is the distance of $x\in D$ from the complement of $D$ in the direction of one chosen face.
+\begin{lemma}\label{lem:walldecay}
+Let $\alpha\in(0,1]$, $\eta>0$, and suppose $\phi_j\,(6+2^\alpha)/8\le1-\eta$ for all $j\le I$. Then, with $C$ depending on $\alpha$ and $\eta$, for $x,y\in D$ with $1\le\abs{x-y}\le8I$,
+\[
+G_D(x,y)\le C\abs{x-y}^{-2}\min\Bigl(1,\frac{h(x)}{\abs{x-y}}\Bigr)^\alpha\min\Bigl(1,\frac{h'(y)}{\abs{x-y}}\Bigr)^\alpha ,
+\]
+where $h$ and $h'$ may belong to different faces.
+\end{lemma}
+\begin{proof}
+Let $R=\abs{x_0-y}\le16I$ and let $S$ be the supremum of $G_D(x,y)$ over $\abs{x-x_0}\le R/2$. We show
+\begin{equation}\label{onefactor}
+G_D(x_0,y)\le C\,S\,(h(x_0)/R)^\alpha .
+\end{equation}
+This is trivial if $h(x_0)\ge R/16$. Otherwise iterate the upper bound of Lemma~\ref{lem:rsl} for the function $G_D(\cdot,y)$ with the sets $D\cap B_{h(x)}(x)$. Exits from $D$ count zero, and by Griffiths' inequality the other exits have at most the weight that they have for the full cube. Stop when $h\ge R/16$, or when the distance $r$ from $x_0$ along the face is at least $R/4$. The radii are at most $R/16\le I$, the points stay in $\abs{x-x_0}\le R/2$, and $y$ is in none of the cubes. Let $\epsilon>0$ be small, and $V=(h+\epsilon(r-R/8)_+)^\alpha$. By symmetry each of the eight faces of the cube $B_h(x)$ carries the weight $\phi_h/8$. On the lower face the height is 0. On the upper face it is $2h$. On the six others its law is symmetric about $h$, and $V$ is concave in $h$. And $r$ changes by at most $h$. So one step multiplies $V$ in the mean by at most
+\[
+(1+\epsilon)^\alpha\,\phi_h\,\frac{6+2^\alpha}8\le1-\frac\eta2 .
+\]
+When the iteration stops, $V\ge(cR)^\alpha$. At the start $V=h(x_0)^\alpha$. The part that has not stopped after $n$ steps tends to zero, because $V\ge1$. This gives~\eqref{onefactor}.
+
+By (C1) $S\le CR^{-2}$. So $G_D(x,y)\le CR^{-2}(h'(y)/R)^\alpha$ for $\abs{x-y}=R\le16I$, after exchanging $x$ and $y$. For $R\le8I$ insert this bound in $S$; the points there have distance between $R/2$ and $3R/2\le16I$ from $y$. Now~\eqref{onefactor} gives both factors.
+\end{proof}
+
+\subsection{The exit weight of a cube}\label{sec:wallphi}
+\begin{proposition}\label{prop:exit}
+There are universal $c,C$ such that $\kappa\log(2L)\le c$ implies $\phi_j\le1+C\kappa\log(2j)\le1.03$ for $1\le j\le L$.
+\end{proposition}
+\begin{proof}
+\emph{A bound for one cube.} Let $B=B_j(0)$ and $\delta(v)=\sum_{z'}E_B(v,z')G_0(z',v)$. Then
+\begin{equation}\label{exitbound}
+\phi_j\le1+\kappa\sum_{v\in B}G_B(0,v)\,\delta(v)\,(4\phi_B(v)+8).
+\end{equation}
+To see this, take $\mu>\mu_c$ first and $D=\Z^4$, $x=0$ in Lemma~\ref{lem:rsl}, and sum over $y\notin B$. Let $\chi$ be the susceptibility. The sum of $G(z',y)$ over $y\notin B$ lies between $\chi-\abs BG(0,0)$ and $\chi$. So $\phi_j(\chi-\abs BG(0,0))\le\chi+\kappa\sum_vG_B(0,v)\delta(v)(4\phi_B(v)+8)\chi$. Divide by $\chi$ and let $\mu\downarrow\mu_c$. Then $\chi\to\infty$, and the functions converge.
+
+\emph{Induction.} Let $2\le j\le L$ and suppose $\phi_i\le1.03$ for $i<j$. For $\alpha=\frac45$ we have $1.03\,(6+2^\alpha)/8<0.997$, so Lemma~\ref{lem:walldecay} applies with $I=j-1$. For $v\in B$ let $\ell(v)=j-\abs v$ be the distance to the outside.
+\begin{enumerate}\setlength\itemsep{1pt}
+\item[(1)] $\phi_B(v)\le C$. For $v\ne0$ one face of $B_{\ell(v)}(v)$ lies outside $B$, so the upper bound of Lemma~\ref{lem:rsl} gives $\phi_B(v)\le1.03\,(\frac18+\frac78\max\phi_B)$. For $v=0$ use the cube of radius $\lceil j/2\rceil$ for $j\ge3$: $\phi_B(0)\le1.03\max_{v\ne0}\phi_B(v)$. As $1.03^2\cdot\frac78<1$, the maximum is bounded. For $j\le2$ the claim is clear from (C1).
+\item[(2)] $\delta(v)\le\phi_B(v)\,C\ell(v)^{-2}\le C\ell(v)^{-2}$, by (C1).
+\item[(3)] $\sum_{\ell(v)=\ell}G_B(0,v)\le C\ell$ for $\ell<j/4$. The layer $\ell(v)=\ell$ is where the cube $B_{j-\ell}(0)$ is left. So $G_B(0,v)\le\sum_zE_{B_{j-\ell}(0)}(0,z)G_B(z,v)$ with $z$ in the same layer. By Lemma~\ref{lem:walldecay} in the cube $B$, $G_B(z,v)\le Cr^{-2}(\ell/r)^{8/5}$ for $r=\abs{z-v}\ge\ell$, and $G_B(z,v)\le Cr^{-2}$ for $1\le r\le\ell$. The layer has at most $Cr^2$ sites at distance $r$ from $z$. As $\frac85>1$, the sum over $r$ is at most $C\ell$.
+\item[(4)] The $v$ with $\ell(v)\ge j/4$ contribute at most $Cj^{-2}\sum_{\abs v<j}G_0(v)\le C$ to $\sum_vG_B(0,v)\delta(v)$.
+\end{enumerate}
+So the sum in~\eqref{exitbound} is at most $C+C\sum_{\ell<j}\ell\cdot\ell^{-2}\le C\log(2j)$, with a universal constant that does not depend on the step of the induction. For small $c$ this gives $\phi_j\le1.03$, and the induction goes on. For $j=1$, \eqref{exitbound} gives $\phi_1\le1+C\kappa$ directly.
+\end{proof}
+From now on let $\kappa\log(2L)\le c$. The bounds (1) to (4) were shown for the centre of a cube. We note the consequence, for a cube $Q$ of radius $\ell\le L$ with centre $x$, inside any $D$:
+\begin{equation}\label{erre}
+\sum_{v\in Q}G_Q(x,v)\,\delta(v)\le C\log(2\ell),\qquad\phi_Q\le C .
+\end{equation}
+
+\emph{A lower bound.} Let $N_j=\sum_vG_{B_j(0)}(0,v)$ and $m_j=\sum_zE_{B_j(0)}(0,z)\norm z^2$. By~\eqref{phige} $m_j\ge j^2$, and $m_j,N_j\le Cj^2$ for $j\le L$. For the free field $N_j/m_j=\frac18$, and $N_1/m_1=\frac18$ in general.
+\begin{lemma}\label{lem:ratio}
+$\abs{N_j/m_j-\frac18}\le C\kappa\log^2(2j)$ for $j\le L$.
+\end{lemma}
+\begin{proof}
+Let $j\ge2$, $B=B_j(0)$ and $\varepsilon=C\kappa\log(2j)j^2$, with a constant $C$ that may change. For $x\in B$ put $\mathsf n(x)=\sum_yG_B(x,y)$ and $\mathsf d(x)=\sum_zE_B(x,z)\norm z^2-\norm x^2$, and let both be zero outside $B$. Let $Q$ be the cube with centre $x$ and radius $\ell=\min(j-\abs x,\lceil j/2\rceil)$; it lies in $B$. Lemma~\ref{lem:rsl} with $Q$ and $B$ in place of $B$ and $D$, summed over $y$, and~\eqref{erre} give
+\[
+\Bigl|N_\ell+\sum_zE_Q(x,z)\,\mathsf n(z)-\mathsf n(x)\Bigr|\le\varepsilon .
+\]
+By symmetry $\sum_zE_Q(x,z)\norm z^2=\phi_\ell\norm x^2+m_\ell$. So the same lemma, summed over the steps from $y\in B$ out of $B$ with the weight $\norm{z}^2$, gives together with $0\le\phi_\ell-1\le C\kappa\log(2j)$
+\[
+\Bigl|m_\ell+\sum_zE_Q(x,z)\,\mathsf d(z)-\mathsf d(x)\Bigr|\le\varepsilon .
+\]
+Let $n$ be the minimum of $N_i/m_i$ over $i\le\lceil j/2\rceil$; it is at most $\frac18$. Then $\mathsf f=\mathsf n-n\mathsf d$ satisfies $\mathsf f(x)\ge\sum_zE_Q(x,z)\mathsf f(z)-2\varepsilon$. Iterate this. If $\abs x\ge j/2$, one face of $Q$ lies outside $B$, so the step stays in $B$ with weight at most $1.03\cdot\frac78$. If $\abs x<j/2$, then $\ell=\lceil j/2\rceil$, and in each of the four directions the face on the side of the sign of $x_i$ leads to $\abs z\ge j/2$. So at least half of the weight goes to such points or out of $B$, and the next step loses a face. Two steps have together a weight of at most $1.03^2(1-\frac1{16})<1$. Hence $\mathsf f\ge-C\varepsilon$, and at $x=0$ this is $N_j-nm_j\ge-C\varepsilon$. As $m_j\ge j^2$, the minimum decreases by at most $C\kappa\log(2j)$ when $\lceil j/2\rceil$ is replaced by $j$. Add this over the at most $C\log(2j)$ halvings that lead from $j$ to 1. The upper bound is proved in the same way with the maximum.
+\end{proof}
+
+\subsection{Proof of Theorem~\ref{thm:wall}}
+\emph{(a).} Let $c_0$ be so small that Proposition~\ref{prop:exit} applies with $L=2N$ and that Lemma~\ref{lem:ratio} gives $N_L\ge\frac1{16}m_L\ge\frac1{16}L^2$ for all $L\le2N$. As $aN\to\infty$, we may take $L=\lfloor1/a\rfloor$ here, and $s\ge cL^{-2}\sum_{\abs v\le L}G_0(v)\ge c_1$. By Lemma~\ref{lem:walldecay} with $\alpha=\frac45$ in the box $V_a$, which has a face at the wall,
+\begin{equation}\label{wallbound}
+\g_V(x,y)\le\frac C{\abs{x-y}^2}\min\Bigl(1,\frac{x_z}{\abs{x-y}}\Bigr)^{4/5}\min\Bigl(1,\frac{y_z}{\abs{x-y}}\Bigr)^{4/5}
+\end{equation}
+for $x\ne y$ in $V_a$. As $s\ge c_1$, this is~\eqref{alpha}. The derivation of (BD) from~\eqref{alpha} in Section~\ref{sec:BF} uses only pairs of points in the set at hand and works for $q<1+\frac45$. The proof of Theorem~\ref{thm:BF} is written for finite $V$. It uses (BD) only for points in $V$, and at the end $V\uparrow D_a$ is replaced by $V=V_a$.
+
+\emph{(b) for the covariance at $t=0$.} Let $\kappa\log^2N\to0$, let $y_a\to y_0\in\HH^4$ with $y_a\in V_a$, and let $u$ be a weak limit of $x\mapsto\g_V(x,y_a)$ along a subsequence. By~\eqref{wallbound} $0\le u(x)\le C\abs{x-y_0}^{-2}$, and $u$ tends to zero at the wall and at infinity.
+
+\emph{$u$ is harmonic away from $y_0$.} Let $r>0$ be small. For $x$ at a distance of at least $2r$ from $y_0$ and from the wall use Lemma~\ref{lem:rsl} with the cube $B$ of physical radius about $r$ around $x$. By~\eqref{erre} and~\eqref{wallbound} the difference between $\g_V(x,y_a)$ and the mean of $\g_V(\cdot,y_a)$ over the exit weights of $B$ is at most $C_r\,\kappa\log\frac1a\to0$. By~\eqref{phige} and Proposition~\ref{prop:exit} the exit weights have total mass tending to one. Let $\pi_r$ be a limit law of the exit displacement, in physical units. It is invariant under the symmetries of the cube and supported on $\abs\xi=r$. Move the displacement onto a smooth test function $f$ with support away from $y_0$ and the wall. Then $\int u\,(f*\pi_r-f)=0$, and by symmetry $f*\pi_r-f=c_r\Delta f+O(r^4)$ with $c_r=\frac18\int\norm\xi^2\dd\pi_r\ge\frac18r^2$. Divide by $c_r$ and let $r\to0$: $\int u\,\Delta f=0$. So $u$ is harmonic.
+
+\emph{Identification.} By B\^ocher's theorem $u=c_*\norm{x-y_0}^{-2}$ plus a harmonic function near $y_0$. By the maximum principle $u=c_*\bigl(\norm{x-y_0}^{-2}-\norm{x-\theta y_0}^{-2}\bigr)$.
+
+\emph{The constant.} The same argument on $\R^4$ shows that $\gz(x)\to c_*'\norm x^{-2}$ along a further subsequence. By the upper bound in Lemma~\ref{lem:rsl}, with a cube around $x$, $0\le\gz(x-y_a)-\g_V(x,y_a)$ is bounded for $x$ near $y_0$. So $c_*'=c_*$. Now let $f$ be smooth on $\R^4$ with compact support and $f=1$ near $0$, let $\epsilon>0$ be small, $i=\lceil\epsilon/a\rceil$, and $f_a(y)=f(ay)$ for $y\in\Z^4$. Use Lemma~\ref{lem:rsl} with $D=\Z^4$, the cube $B_i(y)$ and the end point $0$, multiply by $f_a(y)$ and sum over $y$. By~\eqref{erre} and $\sum G_0\le Ca^{-2}$ over sets of diameter $C/a$ the error is $O(\kappa\log\frac1a)\,a^{-2}$. So
+\[
+\sum_yG_0(y)\Bigl[f_a(y)-\sum_zE_{B_i(0)}(0,z)f_a(y+z)\Bigr]=N_i+o(a^{-2}).
+\]
+By a Taylor expansion and symmetry the bracket is $-\frac18m_ia^2(\Delta f)(ay)+O(\epsilon^4)+O(\phi_i-1)$, for $y$ in a set of diameter $C/a$, and zero elsewhere. As $a^2\sum_yG_0(y)(\Delta f)(ay)=\int\gz\,\Delta f\to c_*\int\norm x^{-2}\Delta f=-4\pi^2c_*$, we get
+\[
+4\pi^2c_*\,\tfrac18m_i=N_i+O(\epsilon^4a^{-2})+o(a^{-2}).
+\]
+Divide by $\frac18m_i\ge\frac18\epsilon^2a^{-2}$. By Lemma~\ref{lem:ratio} $4\pi^2c_*=1+O(\epsilon^2)+o(1)$. Let $a\to0$ and then $\epsilon\to0$. So $c_*=\frac1{4\pi^2}$. The limit does not depend on the subsequence, and by~\eqref{props} $x_zy_z\,\g_V(x,y)\to G_{\Delta=2}$, weakly in $x$ for $y=y_a\to y_0$.
+
+\emph{Smeared functions.} For $f\in C_c(\HH^4)$, extended by zero, the functions $y\mapsto\int f(x)\g_V(x,y)\dd x$ converge locally uniformly in $\HH^4$, because they converge along every sequence $y_a\to y_0$ and the limit is continuous.
+
+\emph{(b) for the covariance at $t>0$.} We write products of kernels with the sum over the inner point and the factor $a^4$, and $v=z^{-2}$. By~\eqref{wallbound} $x_zy_z\,\g_V\le C\min(d^{-2},e^{-9d/5})$, for $d$ at least of the order of $a/x_z$ and with $d^{-2}$ replaced by $(x_z/a)^2$ at $x=y$. Fix $q\in(\frac32,\frac95)$ and put $h_q=\min(d^{-2},e^{-qd})$, with the same convention. The bound for averages over hyperbolic spheres in Section~\ref{sec:BF} gives
+\[
+\int\min(d^{-2},e^{-9d/5})(x,u)\,h_q(u,y)\dd\sigma(u)\le C_qh_q(x,y).
+\]
+So for $t\le t_1$ small the series $R^t=\sum_nt^n(\g_Vv)^n\g_V$ converges and $x_zy_zR^t(x,y)\le Ch_q$. By the first bound in~\eqref{cmp}, whose proof uses only $\mathsf W\ge0$, $\g_V^{(t)}\le R^t$.
+
+Let $E=R^t-\g_V^{(t)}\ge0$. By the formula for $\partial_tg$ in the proof of Theorem~\ref{thm:BF}
+\[
+\partial_tE=EvR^t+\g_V^{(t)}vE+T,\qquad T(x,y)=\tfrac12\int v(u)\,\mathsf W(x,y,u,u)\dd u .
+\]
+By Lemma~\ref{lem:tree} $\mathsf W(x_1,\dots,x_4)\le24\kappa\int \prod_{i\le4}R^t(x_i,w)\,\dd w$, and
+\[
+\int v(u)R^t(u,w)^2\dd u\le Cw_z^{-2}\int h_q(u,w)^2\dd\sigma(u)\le C\,v(w)\log N ,
+\]
+because $2q>3$ and $h_q^2\sim d^{-4}$ for $d$ between $a/w_z$ and one, where $w_z\le aN$. So $T\le\varepsilon'\,R^tvR^t$ with $\varepsilon'=C\kappa\log N\to0$, and $\partial_tE\le EvR^t+R^tvE+\varepsilon'R^tvR^t$ with $E=0$ at $t=0$. The solution of the corresponding equation is $\varepsilon'tR^tvR^t$. All coefficients are non-negative, so $0\le E\le\varepsilon'tR^tvR^t$. Smeared with test functions this tends to zero, by the bound on $R^t$.
+
+It remains to find the limit of $R^t$. For $f\in C_c(\HH^4)$ the functions $y\mapsto\int f(x)\g_V(x,y)\dd x$ converge locally uniformly, by the last step at $t=0$, and are bounded by the majorant, which controls the regions near the wall and far away. By induction the same holds with $(\g_Vv)^n\g_V$ in place of $\g_V$. So every term of the series converges when it is smeared, and the majorant allows to sum. In terms of $\Phi=z\chi$ the limit of $R^t$ is $\sum_nt^nG_{\Delta=2}^{n+1}$, with products taken with respect to $\dd\sigma$. This is the inverse of $-\Delta_\HH-2-t$ that is bounded by $Ch_q$ with $q>\frac32$, that is, the propagator with the larger $\Delta$.
+
+\emph{(b), Gaussian limit.} For $0\le f\in C_c(\HH^4)$ we have $\int f(x)R^t(x,w)\dd x\le C_fw_z^{-1}\omega(w)^q$, with $\omega$ from Section~\ref{sec:BF}. So Lemma~\ref{lem:tree} gives $W(f)\le C_f\kappa\int w_z^{-4}\omega(w)^{4q}\dd w\le C_f'\kappa\to0$, while the variance converges to a positive number. By Newman's theorem $\chi(f)$ is Gaussian in the limit. Functions of both signs and joint laws follow as at the end of the proof of Theorem~\ref{thm:gauss}.\qed
+
+This part of the proof does not use Theorem~\ref{thm:flat} or (I1). It rests on the infrared bound, Griffiths' and Lebowitz' inequalities, Newman's theorem and Lemmas~\ref{lem:tree} and~\ref{lem:rsl}.
+
+\subsection{A condition for (BD) at any coupling}\label{sec:wallcond}
+\begin{proposition}\label{prop:wallcond}
+Take $\phi^4$ or Ising spins at the critical coupling, $J=1$, with any laws. Suppose that
+\begin{enumerate}\setlength\itemsep{1pt}
+\item[(i)] $\limsup_{j\to\infty}\phi_j<\dfrac8{6+\sqrt2}=1.0790\ldots$, uniformly in the laws, and
+\item[(ii)] $s\ge c_1>0$ as $a\to0$.
+\end{enumerate}
+Then~\eqref{alpha} holds for some $\alpha>\frac12$, and so does {\rm(BD)}.
+\end{proposition}
+\begin{proof}
+The upper bound in Lemma~\ref{lem:rsl} also holds for Ising spins~\cite{Lieb}. Choose $\alpha>\frac12$, $\eta>0$ and $j_0$ with $\phi_j(6+2^\alpha)/8\le1-\eta$ for $j\ge j_0$. In the proof of~\eqref{onefactor}, for $D$ the half-space, measure the height from a wall that lies $j_0$ lower: use $h+j_0$ in place of $h$, in the radii of the cubes, in the stopping rule and in $V$, and keep the function zero below height 1. Then only cubes of radius at least $j_0$ are used. The result is the bound of Lemma~\ref{lem:walldecay}, for all distances, with an additional factor of at most $(1+j_0)^{2\alpha}$. In place of (C1) use $\gz(v)\le C\abs v^{-2}s(\abs v)$ from~\eqref{sfacts}, where $s(\abs v)\le Cs$ for $\abs v\ge1$, and $s(\abs v)\le C\le(C/c_1)s$ for $\abs v<1$. This is~\eqref{alpha}, and (BD) follows as in Section~\ref{sec:BF}.
+\end{proof}
+By~\eqref{phige} $\phi_j\ge1$ always. Condition (ii) cannot be dropped: (BD) at a point $x$ of height $a$ gives, from the term $y=x$ alone and $8J\ev{\varphi_x^2}\ge\phi_1\ge1$, that $Ks\ge\frac18$. We do not know whether (i) implies (ii), and we do not know whether either holds at a fixed coupling. The estimate~\eqref{exitbound} gives only $\phi_j-1\le C\kappa\log(2j)$. The logarithm comes from the layers at distance $\ell$ from the surface of the cube: each dyadic scale of $\ell$ contributes the same amount. One expects that $\kappa$ can be replaced there by a running coupling of order $1/\log\ell$, but the proof does not see this.
 
 \part{Real time on the curved spaces}\label{part:real}
 \section{The conformally coupled fields in real time}\label{sec:curved}
@@ -1421,7 +1605,7 @@ One expects (E), because $\varphi_x^2$ should answer a slowly varying source lik
 \item \emph{The other boundary condition.} A single field with the smaller $\Delta$, possible for $-\frac94<M^2<-\frac54$, is not treated at fixed coupling.
 \item \emph{The symmetry-broken phase,} and \emph{correlation functions at the boundary}.
 \end{enumerate}
-The first and the fourth problem are about fixed coupling. For a bare coupling that vanishes faster than the lattice spacing, both cases are settled by Theorem~\ref{thm:weakads}. That regime is close to a free theory and settles nothing at fixed coupling, or for couplings that vanish like $1/\log\frac1a$.
+The first and the fourth problem are about fixed coupling. For a bare coupling that vanishes faster than the lattice spacing, both cases are settled by Theorem~\ref{thm:weakads}. That regime is close to a free theory and settles nothing at fixed coupling, or for couplings that vanish like $1/\log\frac1a$. For couplings that vanish faster than $1/\log^2\frac1a$, and in a box that grows as $a\to0$, Theorem~\ref{thm:wall} answers the second question, and the first for an interval $-2-t_1\le M^2<-2$ whose length is not computed. At fixed coupling Proposition~\ref{prop:wallcond} reduces (BD) to two statements about the critical flat model: a bound on the exit weight of large cubes, and a lower bound on $s$. Both are open.
 
 \subsection{Real time in the curved spaces}
 Theorem~\ref{thm:curved} covers only $M^2=2$ in de Sitter space, and $M^2=-2$ in anti-de Sitter space for the whole-lattice model. For all other masses, for the half-space model with zero field at the boundary, for couplings below $J_c$, and on the scales in $\cE$ the step to real time is open. There even the symmetry that it needs is not shown for the Euclidean limit.
@@ -1475,7 +1659,7 @@ so there is equality at first order.\qed
 Proposition~\ref{prop:growth} is also proved in Lean, along these lines (Appendix~\ref{app:status}). That the constant 12 is the best one is not part of the formal statement.
 
 \section{Status, checks and what has been verified in Lean}\label{app:status}
-The arguments were developed by an AI system in working notes and two earlier drafts, one on the sphere and one on hyperbolic space, which are combined here. Both drafts and the note behind Theorem~\ref{thm:crit} were read step by step by further instances of the system that had not written them. They found no error in the theorems, and their corrections are made here. New in this text are Theorem~\ref{thm:dSheavy}, the written proof of Theorem~\ref{thm:mink}, the proof of~\eqref{cmp} in full, and the written proof of Theorem~\ref{thm:curved}. Theorem~\ref{thm:weakads} was added later from a working note, which had been read in the same way. A further instance read this text, compared it with its sources, and found no error in the theorems; its corrections are made here. No human expert has read any version.
+The arguments were developed by an AI system in working notes and two earlier drafts, one on the sphere and one on hyperbolic space, which are combined here. Both drafts and the note behind Theorem~\ref{thm:crit} were read step by step by further instances of the system that had not written them. They found no error in the theorems, and their corrections are made here. New in this text are Theorem~\ref{thm:dSheavy}, the written proof of Theorem~\ref{thm:mink}, the proof of~\eqref{cmp} in full, and the written proof of Theorem~\ref{thm:curved}. Theorem~\ref{thm:weakads} and Section~\ref{sec:decay} were added later from working notes, which had been read in the same way. A further instance read this text, compared it with its sources, and found no error in the theorems; its corrections are made here. No human expert has read any version.
 
 \subsection{Lean: flat space and Minkowski space}
 The statements below are proved in the proof assistant Lean~4, without hypotheses on the models, for a \emph{fixed} single-site law, Ising or $\phi^4$. The exceptions are Theorem~\ref{thm:weakads}, where the coupling of $\phi^4$ tends to zero, the remark on the symmetry-broken phase, which has assumptions of its own, and those statements where $\phi^4$ laws that change with the spacing are mentioned, among them Theorems~\ref{thm:main} and~\ref{thm:bond}, which have the condition~\eqref{R} as a hypothesis. Such a law has arbitrary parameters $\lambda_0>0$ and $\mu\in\R$ for each $n$. The files are public~\cite{Repo}; the commit is named at the end.
@@ -1556,6 +1740,8 @@ Not in Lean, for the statements above: Theorem~\ref{thm:BF}; that the half-space
 
 \emph{Rapidly vanishing coupling.} Theorem~\ref{thm:weakads} is proved in Lean for every $\alpha>-\frac12$, without hypotheses on the models (\texttt{weak\_free\_all}). This includes the statements of Lemmas~\ref{lem:wk1} and~\ref{lem:wk2} for the model in the box. Their formal proofs differ from the written ones: the lattice covariance is compared with a smeared form of the continuum propagator by a barrier function and the maximum principle, and Delmotte's theorem is not used. The formal statement concerns the same models: $\phi^4$ in a box with $aN\to\infty$ and $\lambda N\to0$. The covariance of the limit is given there as an explicit integral. It is proved that this function solves the radial equation for $M^2=\Delta(\Delta-3)$, has the short-distance behaviour of the flat propagator, and equals $c\,e^{-\Delta d}+o(e^{-(3-\Delta)d})$ with some $c>0$ as the distance $d\to\infty$. It is also proved that no other function of the distance has these properties (\texttt{greenA\_only}). So the function is $G_\Delta$.
 
+\emph{Slowly vanishing coupling.} Nothing in Section~\ref{sec:decay} is in Lean.
+
 \subsection{Lean: real time on the curved spaces}
 Theorem~\ref{thm:curved} is proved in Lean for a fixed single-site law at $J=J_c$, on most scales, without hypotheses on the models. The convergence of the lattice fields is the statement on Theorems~\ref{thm:dSconf} and~\ref{thm:conf}(a), (b) described above. The file \texttt{State\allowbreak ment\allowbreak Curved.lean} states that the limits continue to free fields: the one-particle space with the representation of $\mathcal I$, the two-point functions, the Klein--Gordon equation, the reconstruction from the Euclidean field, Fock space, the only invariant vector, and the Weyl operators with covariance, locality and cyclic vacuum. In anti-de Sitter space the one-particle energies are at least $\Delta$; the energy on Fock space is not a separate statement. Two further parts of Theorem~\ref{thm:curved} are not separate statements there: that the field of the whole-lattice model is $(\phi_1+\phi_2)/\sqrt2$ with independent $\phi_1$ and $\phi_2$ (Lean has the theory whose two-point function is half the sum of the two), and the boundary value of the two-point function at two real points when the supports overlap (Lean has one real point, or two at spacelike separation). For the sphere the convergence is proved in Lean at $t=0$. The fields are normalised differently, which multiplies each two-point function by a fixed positive constant. The written proof in Section~\ref{sec:curved} has the same structure as the formal one, but was written separately. Not in Lean, and not claimed: other masses, the half-space model with zero field at the boundary, the universal cover of anti-de Sitter space, thermal properties of the vacuum in de Sitter space, and unbounded field operators.
 
@@ -1567,9 +1753,9 @@ This appendix describes commit
 \begin{center}\small\nolinkurl{56481fc57d318d86bf69e2bbccff72cf5d0f7b1e}\end{center}
 of the public repository~\cite{Repo}. There the file \texttt{STATEMENTS.md} lists the statements with their hypotheses. Instances of the AI system that had not written the files, apart from three short lemmas on Minkowski space and parts of the proof about the decay of the two propagators on $\HH^4$, rebuilt them from source; the commit above differs from the last one that was rebuilt only in comments and documentation. They found no unproved statement among the main theorems and no axioms beyond the three standard ones of Lean, and a second, independent proof checker accepted the theorems. They read the statements and definitions, but not every proof. No human expert has read the files.
 
-\emph{Numerical checks.} Some elementary statements were tested by exact computation on small systems: the mean in Lemma~\ref{lem:N}, Lemma~\ref{lem:coarse}, the removal of sources in Section~\ref{sec:tree}, Lemma~\ref{lem:mono}, Lemma~\ref{lem:tree}, the inequality behind Lemma~\ref{lem:wells}, Proposition~\ref{prop:growth}, the inequalities~\eqref{fb1} and~\eqref{fb2} for Ising spins, Theorem~\ref{thm:refl}, Proposition~\ref{prop:wall} and, for Ising spins, \eqref{wallphi}. It was also checked numerically that the propagators~\eqref{props} solve their equation, and, at finite size, that the free model of Section~\ref{sec:weakads} is close to its limit and that the bounds of Lemmas~\ref{lem:wk1} and~\ref{lem:wk3} are plausible. Apart from the last ones, none of these tests concerns the four-dimensional estimates, and those are tests at finite size only.
+\emph{Numerical checks.} Some elementary statements were tested by exact computation on small systems: the mean in Lemma~\ref{lem:N}, Lemma~\ref{lem:coarse}, the removal of sources in Section~\ref{sec:tree}, Lemma~\ref{lem:mono}, Lemma~\ref{lem:tree}, Lemma~\ref{lem:rsl}, the inequality behind Lemma~\ref{lem:wells}, Proposition~\ref{prop:growth}, the inequalities~\eqref{fb1} and~\eqref{fb2} for Ising spins, Theorem~\ref{thm:refl}, Proposition~\ref{prop:wall} and, for Ising spins, \eqref{wallphi}. It was also checked numerically that the propagators~\eqref{props} solve their equation, and, at finite size, that the free model of Section~\ref{sec:weakads} is close to its limit and that the bounds of Lemmas~\ref{lem:wk1} and~\ref{lem:wk3} are plausible. Apart from the last ones, none of these tests concerns the four-dimensional estimates, and those are tests at finite size only.
 
-\emph{Where a specialist should look first:} (i) Theorem~\ref{thm:box}, Lemma~\ref{lem:strict}, and the comparison with a fixed supercritical model in Lemmas~\ref{lem:ta} and~\ref{lem:theta}; (ii) Lemmas~\ref{lem:cont} and~\ref{lem:conv} and Section~\ref{sec:strong}; (iii) Lemma~\ref{lem:N} and Step 1 of Proposition~\ref{prop:one}, where averaging replaces reflection positivity; (iv) the splitting in Theorem~\ref{thm:tree}; (v) the five points on~\cite{ADC} in Section~\ref{sec:new}, which we have not compared with the text printed in the journal; (vi) Theorem~\ref{thm:dSheavy} and the proof of~\eqref{cmp}; (vii) Steps 5 and 9 in the proof of Theorem~\ref{thm:curved}; (viii) the written proofs of Lemmas~\ref{lem:wk1} and~\ref{lem:wk2}, which differ from the formal ones; (ix) whether the hypothesis (BD) can be proved.
+\emph{Where a specialist should look first:} (i) Theorem~\ref{thm:box}, Lemma~\ref{lem:strict}, and the comparison with a fixed supercritical model in Lemmas~\ref{lem:ta} and~\ref{lem:theta}; (ii) Lemmas~\ref{lem:cont} and~\ref{lem:conv} and Section~\ref{sec:strong}; (iii) Lemma~\ref{lem:N} and Step 1 of Proposition~\ref{prop:one}, where averaging replaces reflection positivity; (iv) the splitting in Theorem~\ref{thm:tree}; (v) the five points on~\cite{ADC} in Section~\ref{sec:new}, which we have not compared with the text printed in the journal; (vi) Theorem~\ref{thm:dSheavy} and the proof of~\eqref{cmp}; (vii) Steps 5 and 9 in the proof of Theorem~\ref{thm:curved}; (viii) the written proofs of Lemmas~\ref{lem:wk1} and~\ref{lem:wk2}, which differ from the formal ones; (ix) Lemma~\ref{lem:rsl} and the induction in Proposition~\ref{prop:exit}; (x) whether the hypothesis (BD) can be proved at a fixed coupling.
 
 \begin{thebibliography}{99}\small
 \bibitem{ABBD} O.~Abdelghani, R.~Bauerschmidt, T.~Bodineau and B.~Dagallier, \emph{The Ding--Song--Sun inequality for a class of even ferromagnets}, \arxiv{2609.08980}.
@@ -1595,6 +1781,8 @@ of the public repository~\cite{Repo}. There the file \texttt{STATEMENTS.md} list
 \bibitem{Delmotte} T.~Delmotte, \emph{Parabolic Harnack inequality and estimates of Markov chains on graphs}, Rev.\ Mat.\ Iberoam.\ \textbf{15} (1999) 181.
 \bibitem{DSS} J.~Ding, J.~Song and R.~Sun, \emph{A new correlation inequality for Ising models with external fields}, Probab.\ Theory Relat.\ Fields \textbf{186} (2023) 477, \arxiv{2107.09243}.
 \bibitem{DCP} H.~Duminil-Copin and R.~Panis, \emph{New lower bounds for the (near) critical Ising and $\varphi^4$ models' two-point functions}, Commun.\ Math.\ Phys.\ \textbf{406} (2025) 56, \href{https://doi.org/10.1007/s00220-025-05236-2}{doi:10.1007/s00220-025-05236-2}, \arxiv{2404.05700}.
+\bibitem{DCPperc} H.~Duminil-Copin and R.~Panis, \emph{An alternative approach for the mean-field behaviour of spread-out Bernoulli percolation in dimensions $d>6$}, \arxiv{2410.03647}. Numbers refer to arXiv version 2.
+\bibitem{DCPsaw} H.~Duminil-Copin and R.~Panis, \emph{An alternative approach for the mean-field behaviour of weakly self-avoiding walks in dimensions $d>4$}, \arxiv{2410.03649}.
 \bibitem{FSS} J.~Fr\"ohlich, B.~Simon and T.~Spencer, \emph{Infrared bounds, phase transitions and continuous symmetry breaking}, Commun.\ Math.\ Phys.\ \textbf{50} (1976) 79.
 \bibitem{Frohlich82} J.~Fr\"ohlich, \emph{On the triviality of $\lambda\varphi^4_d$ theories and the approach to the critical point in $d\ge4$ dimensions}, Nucl.\ Phys.\ B \textbf{200} (1982) 281.
 \bibitem{GK} K.~Gaw\eogonek dzki and A.~Kupiainen, \emph{Massless lattice $\varphi^4_4$ theory: rigorous control of a renormalizable asymptotically free model}, Commun.\ Math.\ Phys.\ \textbf{99} (1985) 197.

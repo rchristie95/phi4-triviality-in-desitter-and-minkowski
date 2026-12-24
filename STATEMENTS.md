@@ -672,7 +672,7 @@ the lower bound for the sum of the two-point function over a cube (`DSTriviality
 **What is not proved here.** Part (b) of Theorem `thm:wall`, that is the covariance of the limits and convergence without subsequences. Anything at a fixed coupling, or for Ising spins. The infinite half-space at fixed spacing.
 The constants are not computed, and they are far from optimal. The method is not new, see the references in Section `sec:decay` of the paper.
 
-The 19 files of this section and of the previous one (from `SixComb.lean` to `BridgeSmall.lean` in the list at the end) were checked before their conversion by a second AI session, which had not written them. It rebuilt the project, passed the new files through leanchecker and the 3933 theorems then listed in `CheckAxioms.lean` through nanoda, found only the three standard axioms, and found that no older statement had changed. The converted files have not been checked independently yet.
+The 19 files of this section and of the previous one (from `SixComb.lean` to `BridgeSmall.lean` in the list at the end) were checked before their conversion by a second AI session, which had not written them. It rebuilt the project, passed the new files through leanchecker and the 3933 theorems then listed in `CheckAxioms.lean` through nanoda, found only the three standard axioms, and found that no older statement had changed. The same session also checked the converted files (commit f6f1ee6): it rebuilt the project, compared the 19 new files with the earlier version, found only the three standard axioms, passed the 19 files through leanchecker and the 3944 theorems then listed in `CheckAxioms.lean` through nanoda, and found no error.
 
 ## Anti-de Sitter space with a coupling that vanishes faster than the spacing 
 

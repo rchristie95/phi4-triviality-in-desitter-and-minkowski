@@ -4,7 +4,7 @@ Lean 4.37.0, Mathlib v4.37.0. The overview is in [README.md](README.md). Theorem
 a second table covers another draft, `sphere_paper.tex`. Neither draft is in this repository. The files were written with AI.
 A clean `lake build` succeeds. Apart from the placeholders in `Challenge.lean` (ten) and `ChallengeMinkowski.lean` (six), which `Solution.lean` and `SolutionMinkowski.lean` prove, there is no `sorry`, and there is no added axiom: `CheckAxioms.lean` lists only `propext`,
 `Classical.choice` and `Quot.sound` for every main statement.
-A second AI session, which had not written the code, checked the files of the first version on 23 December 2026: it rebuilt all 126 files from source, found only these three axioms in every constant of the project, and passed all 1051 theorems listed in `CheckAxioms.lean` through the separate checker nanoda. After that the files were converted to the module system of Lean (headers, a few added Mathlib imports, one namespace renamed) and `Exist.lean` was added. The same session later checked the converted version (commit a31ff8f): it rebuilt it, compared every old statement with the earlier version, read `Challenge.lean`, and passed the 1062 theorems then listed in `CheckAxioms.lean` and the ten in `Solution.lean` through nanoda. It found no error. The files on real time, the critical coupling, Minkowski space and the sphere at the critical coupling (sections below) were added later; that session checked them before their conversion to the module system. The same session checked the converted version (commit 3b7a0fa): it rebuilt it, compared every statement with the earlier version, read `ChallengeMinkowski.lean`, found only the three standard axioms, and passed the 1774 theorems then listed in `CheckAxioms.lean` and the 16 in the two solution files through nanoda. It read the statements and definitions, not every proof. The files on anti-de Sitter space, on the sphere with bare mass² at or above 2, on real time in curved spaces, on a rapidly vanishing coupling, and on the broken phase are newer; what was checked is said in their sections. No human expert has reviewed the files.
+A second AI session, which had not written the code, checked the files of the first version on 23 December 2026: it rebuilt all 126 files from source, found only these three axioms in every constant of the project, and passed all 1051 theorems listed in `CheckAxioms.lean` through the separate checker nanoda. After that the files were converted to the module system of Lean (headers, a few added Mathlib imports, one namespace renamed) and `Exist.lean` was added. The same session later checked the converted version (commit a31ff8f): it rebuilt it, compared every old statement with the earlier version, read `Challenge.lean`, and passed the 1062 theorems then listed in `CheckAxioms.lean` and the ten in `Solution.lean` through nanoda. It found no error. The files on real time, the critical coupling, Minkowski space and the sphere at the critical coupling (sections below) were added later; that session checked them before their conversion to the module system. The same session checked the converted version (commit 3b7a0fa): it rebuilt it, compared every statement with the earlier version, read `ChallengeMinkowski.lean`, found only the three standard axioms, and passed the 1774 theorems then listed in `CheckAxioms.lean` and the 16 in the two solution files through nanoda. It read the statements and definitions, not every proof. The files on anti-de Sitter space, on the sphere with bare mass² at or above 2, on real time in curved spaces, on a rapidly vanishing coupling, on the broken phase, and on small offsets on the sphere are newer; what was checked is said in their sections. No human expert has reviewed the files.
 
 **To check the claim on flat space, read `DSTriviality/Statement.lean`.** Its first part states the theorem on one page with Mathlib only (`FlatTriviality.LimitsGaussian`), and that session wrote it without using the project's definitions. `Bridge.lean` derives it from the project's theorems, for Ising spins (`FlatTriviality.adc_ising`) and for every φ⁴ model with l > 0 (`FlatTriviality.adc_phi`).
 
@@ -36,7 +36,7 @@ appears as an explicit hypothesis or in the last column.
 ### Statements of `sphere_paper.tex`
 
 The first rows are lemmas that the paper proves itself. The later rows lead to the main theorems, `thm:main` and `thm:bond`. All statements of these two theorems are proved **conditionally**:
-on (R), on the cited facts (C1) to (C6), on the first half of `prop:flat`, and for the bond models on t a² ≤ 2 for small a. The lists of hypotheses follow the table. `thm:tune` is not in Lean. At the critical coupling, for fixed bare parameters and a small offset t, they are proved without these assumptions (`CritSmall.lean`).
+on (R), on the cited facts (C1) to (C6), on the first half of `prop:flat`, and for the bond models on t a² ≤ 2 for small a. The lists of hypotheses follow the table. `thm:tune` is proved for fixed laws, see below. At the critical coupling, for fixed bare parameters and a small offset t, they are proved without these assumptions (`CritSmall.lean`).
 
 | Statement | Proved in Lean | Hypothesis in Lean, or missing |
 |---|---|---|
@@ -174,7 +174,7 @@ For fixed l, μ at the critical coupling and a small offset t, the hypotheses of
 *Differences from the paper in consequence (a).* The test functions are bounded functions on the lattice, which may depend on n; restrictions of continuous
 functions on S⁴ are a special case. For test functions of both signs the paper uses that joint moments are polynomials in the coefficients. The Lean proof
 (`diff_gauss`) instead continues the moment generating function analytically. In (b) the paper takes h continuous and not
-identically zero; then h ≥ δ on some ball, so the condition here is met. (C1) to (C6) are proved at the critical coupling for fixed l and μ (`Flat.facts_ising`, `Flat.facts_phi`), with constants that depend on l and μ. Not in Lean: `RightCont` for the critical model; t a² → 0 for large t; and the choice of t for a prescribed response (Theorem `thm:tune`). For small t all three are avoided, see below.
+identically zero; then h ≥ δ on some ball, so the condition here is met. (C1) to (C6) are proved at the critical coupling for fixed l and μ (`Flat.facts_ising`, `Flat.facts_phi`), with constants that depend on l and μ. Not in Lean: `RightCont` for the critical model; t a² → 0 for large t. The choice of t for a prescribed response (Theorem `thm:tune`) is proved, see the end of this section. For small t all three are avoided, see below.
 
 **The same theorems at the critical coupling, with (C1) to (C6) proved** (`CritSphere.lean`). Here J = J_c, and l > 0 and μ are fixed. The conclusions are W/S² → 0 and with it the
 consequences (a) (`ising_vec`, `ising_tight`, `phi_vec`, `phi_tight`) and (b). These are **proved conditionally**; the table lists all that is assumed about the models.
@@ -199,7 +199,12 @@ assumption on the response. This covers the conformally coupled field, M² = 2H�
 without assumptions may cover only M² = 2H². For t = 0 the limit is identified for most scales, see the section on the free field with M² = 2H². It says nothing about light fields or the broken phase. The numbers t₀ and τ
 depend on l and μ and are not computed. That (R) holds for small t is implicit in the proof of `thm:tune` in the paper, where τ is universal.
 
-The proof uses G ≤ G₀ + G₀ v G for the added couplings v (`add_ising`, `add_phi`, `add_inf`), the inequality of Simon and Lieb with old and new bonds, from the switching lemma.
+**(R) is a normalisation (Theorem `thm:tune`).** To check it, read `DSTriviality/StatementTune.lean`, one page. For a fixed law at its critical coupling there is a constant Σ₀ such that for every spacing a ≤ 1 and every Σ ≥ Σ₀ some t ≥ 0 gives
+sup_x ⟨Φ(x)Φ(1)⟩ = Σ S₀. `FlatTriviality.Tunable` is proved for φ⁴ with the mass in a site term (`FlatTriviality.tune_phi_site`) or in the bonds (`FlatTriviality.tune_phi_bond`), and for Ising spins with the mass in the bonds (`FlatTriviality.tune_ising`). Nothing is assumed about the models.
+In the paper Σ₀ is universal; here it depends on the law. The argument is that of the paper, with one change: the continuity from the right uses G(t + s) ≤ G(t) + G(t) v G(t + s) and not a differential inequality (`Tune.resp_step`, `Tune.Fam.tune`).
+With Σ fixed and a → 0 this gives sequences of models that satisfy (R). It does not give t a² → 0, which the theorems for large t also need.
+
+The proof for small offsets uses G ≤ G₀ + G₀ v G for the added couplings v (`add_ising`, `add_phi`, `add_inf`), the inequality of Simon and Lieb with old and new bonds, from the switching lemma.
 
 ## The theorem of Aizenman and Duminil-Copin on flat space
 
@@ -369,11 +374,19 @@ For their variances the region \|y\| ≤ R is the flat theorem `Flat.crit_free`,
 Ω(x)Ω(y)\|x − y\|² = \|p − q\|² and dp = Ω⁴dy carry the limit to the sphere (`S4.st_dist`, `S4.st_map`). The equation for 𝒢 follows from Δ(ΩF) = Ω³(Δ_S F − 2F) (`S4.lap_chart`) and an
 integration by parts in the chart whose origin is opposite to q.
 
-**What is not proved here.** Anything about the scales in E. Anything about offsets t ≠ 0, so also about other masses. The normalisation is the variance of the total average, and its size is not identified:
+**Offsets that vanish** (the case t > 0 of the theorem labelled `thm:dSconf` in the [source of the paper](triviality_paper.tex)). Let the bare mass be M² = 2 − t_n with t_n ≥ 0 and t_n S₀ → 0, where S₀ is the second moment of the average over the whole sphere in the critical flat model, for the field √J φ/a. Then the
+limit is the same free field, on the same kind of scales, and the variance of the total average divided by its value at t = 0 tends to one. Nothing is assumed about the models. S₀ is bounded, so t_n → 0 is enough.
+To check it, read `DSTriviality/StatementSphere3.lean`, one page. `FlatTriviality.SphereNear` is proved for φ⁴ with the mass in a site term (`FlatTriviality.near_phi_site`) or in the bonds (`FlatTriviality.near_phi_bond`), and for Ising spins with the mass in the bonds
+(`FlatTriviality.near_ising`). It includes the existence of the states and the bound on S₀. The proof is `Flat.SP_close`: S ≤ S₀(1 + C t S₀), from G ≤ G₀ + G₀vG and (R). In the paper the condition is written with ζ_a. In Lean it is S₀; that the two are
+comparable is a lemma of the paper and is not used.
+
+**What is not proved here.** Anything about the scales in E. The limit for a fixed offset t ≠ 0, so also other masses. The normalisation is the variance of the total average, and its size is not identified:
 before this normalisation the two-point function may carry a factor that tends to zero. The theory in real time is in the section "De Sitter and anti-de Sitter space in real time".
 For φ⁴ the sum over the lattice in `sphField` converges for almost every field (`Phi4.good_ae`); this is not part of `SphereFree`.
 
 The sphere files were checked, before their conversion, by a second AI session, which had not written them; it also passed all 1568 theorems then listed in `CheckAxioms.lean` through nanoda.
+
+The files on small offsets on the sphere, on the choice of the offset and on uniqueness of the covariance were checked before their conversion by a second AI session, which had not written them. It rebuilt the project, passed the five files through leanchecker and the 2923 theorems then listed in `CheckAxioms.lean` through nanoda, and read the statements and definitions and most of the proofs. No human expert has read any of it. The converted files have not been checked independently yet.
 
 ## The sphere with bare mass² at or above 2
 
@@ -492,7 +505,7 @@ critical value 8, except that for α = 0 the first layer has 7.
 
 **To check this claim, read `DSTriviality/StatementWeak.lean`**, two pages that use the definitions of `StatementAdS.lean` and `StatementAdS3.lean`, and the type of `FlatTriviality.weak_free_all`: `WeakFree α (greenA α)` for −1/2 < α. The derivation has two parts.
 `FlatTriviality.weak_free`: for α > −1/2, `GreenBound α` and `GreenLimit α g`, which are Lemma 1 and Lemma 2 of the note and say nothing about the interaction, imply `WeakFree α g`. `FlatTriviality.green_bound_all` and `FlatTriviality.green_limit_all` prove these two statements
-for every α > −1/2, with g = `greenA α`. This g is an explicit integral, and `Light.is_greenA` proves that it has the properties `FlatTriviality.IsGreen` of the covariance with this Δ. That these properties determine the function is proved in Lean only for α = 0 and α = 1; for the other α it follows from the standard theory of the radial equation.
+for every α > −1/2, with g = `greenA α`. This g is an explicit integral, and `Light.is_greenA` proves that it has the properties `FlatTriviality.IsGreen` of the covariance with this Δ. These properties determine the function: `FlatTriviality.greenA_only` proves, for every α > −1/2, that no other function of d > 0 has them. The proof uses the Wronskian of two solutions (`FlatTriviality.green_unique`). For α = 0 and α = 1 it is the elementary function G₁ or G₂ (`FlatTriviality.greenA_zero_one`).
 
 | Statement | In Lean |
 |---|---|
@@ -696,6 +709,8 @@ So W_rt ≤ W is never needed; see `second_order`. In (L) it is needed, because 
 - `StatementSphere.lean`, `BridgeSphere.lean`: the free field with M² = 2H² on the sphere, on two pages, and the derivation.
 - `Stereo.lean`, `SphLap.lean`, `SphGreen.lean`, `SphRot.lean`: S⁴ in the stereographic chart, its surface measure and Laplace operator, the Green function of −Δ + 2, and rotations.
 - `SphCov.lean`: the covariances of the averages on the sphere from the flat theorem.
+- `StatementTune.lean`, `Tune.lean`: every large enough response is reached by some offset, on one page, and the proof.
+- `StatementSphere3.lean`, `SphOffset.lean`: the sphere with bare mass² 2 − t, t S₀ → 0, on one page, and the derivation.
 - `StatementSphere2.lean`, `BridgeSphere2.lean`: the sphere with bare mass² at or above 2, on two pages, and the derivation.
 - `SphTail.lean`, `SphFlat.lean`: Gaussian limits for infinite sums, and the critical flat model with the weight of the sphere.
 - `StatementAdS.lean`, `BridgeAdS.lean`: Gaussian scaling limits in Euclidean anti-de Sitter space, on two pages, and the derivation.
@@ -712,6 +727,7 @@ So W_rt ≤ W is never needed; see `second_order`. In (L) it is needed, because 
 - `LightTay.lean`, `LightInt.lean`, `LightStep.lean`, `LightAlg.lean`, `LightOp.lean`, `LightEq.lean`: the two lemmas for every α > −1/2: Taylor's formula, the integrals over s, and the equation on the lattice with its errors.
 - `LightRat.lean`, `LightBar.lean`, `LightGreen.lean`: the site terms, the function that dominates the errors, and Lemma 1.
 - `LightAsy.lean`, `LightCont.lean`, `LightLat.lean`, `LightLim.lean`: the covariance of the free field at short and long distance, the limits in the continuum, the estimates on the lattice, Lemma 2 and the theorem.
+- `GreenUniq.lean`: the properties `IsGreen` determine the function, for every α > −1/2.
 - `StatementCurved.lean`, `BridgeCurved.lean`: the free fields in real time on de Sitter and anti-de Sitter space, and the derivation.
 - `CurvKernel.lean`, `CurvQuad.lean`, `CurvVec.lean`: plane waves at complex points, the complex domains of both spaces, and the representation of the isometries.
 - `CurvVol.lean`, `CurvWave.lean`, `CurvField.lean`, `CurvTotal.lean`, `CurvLocal.lean`: the invariant volume, the vectors of test functions in real time, totality, locality.

@@ -398,7 +398,7 @@ anti-de Sitter files (`Dom.low_state`) is used again, with a lattice plane at a 
 **What is not proved here.** The paper allows laws that change with a; here the law is fixed, and c and a₀ depend on it. Nothing is said about M_b² < 2, about limits that are not zero for unbounded M_b², or about the covariance, the symmetries
 or the mass of the limits. M_b² is the parameter in the lattice action.
 
-The files of this section were checked, before their conversion to the module system, by a second AI session, which had not written them. It rebuilt the project, passed the new files through leanchecker and the 2015 theorems then listed in `CheckAxioms.lean` through nanoda, compared the statements and definitions with the paper, and followed the main steps of the proofs. It did not read every proof, and no human expert has read any of it. The converted files have not been checked independently yet.
+The files of this section were checked, before their conversion to the module system, by a second AI session, which had not written them. It rebuilt the project, passed the new files through leanchecker and the 2015 theorems then listed in `CheckAxioms.lean` through nanoda, compared the statements and definitions with the paper, and followed the main steps of the proofs. It did not read every proof, and no human expert has read any of it. That session also checked the converted files (commit 7f66907): it rebuilt the project, compared every statement and definition with the earlier version, found only the three standard axioms, passed the new files through leanchecker and the 2026 theorems then listed in `CheckAxioms.lean` through nanoda, and found no error.
 
 ## Euclidean anti-de Sitter space
 

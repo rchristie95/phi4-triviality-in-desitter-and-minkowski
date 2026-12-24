@@ -80,7 +80,7 @@ $\R^4$, critical coupling, fixed law & massless free field, on most scales (Theo
 Minkowski, critical coupling, fixed law & free massless scalar field, on most scales (Theorem~\ref{thm:mink}) & Theorem~\ref{thm:crit}; in Lean\\\midrule
 $S^4$, $M_b^2=2-t$, $t\ge0$, any bare couplings & limits Gaussian if the response is bounded, condition~\eqref{R} (Theorems~\ref{thm:main}, \ref{thm:bond}) & published theorems and, for $\phi^4$, one preprint~\cite{GPPS2}; in Lean under stated assumptions\\
 $S^4$, $M_b^2=2$, fixed law & free field with $M^2=2$, on most scales (Theorem~\ref{thm:dSconf}) & Theorem~\ref{thm:crit}; in Lean\\
-$S^4$, $M_b^2\ge2$ & limits Gaussian; not zero if $M_b^2$ is bounded (Theorem~\ref{thm:dSheavy}) & one preprint erratum~\cite{CJNerr}; not in Lean\\\midrule
+$S^4$, $M_b^2\ge2$ & limits Gaussian; not zero if $M_b^2$ is bounded (Theorem~\ref{thm:dSheavy}) & one preprint erratum~\cite{CJNerr}; for fixed laws in Lean, without the preprint\\\midrule
 $\HH^4$, $M_b^2\ge-2$, zero field at the boundary & limits Gaussian; not zero if $M_b^2$ is bounded (Corollary~\ref{cor:ads}, Theorem~\ref{thm:nonzero}) & one preprint erratum~\cite{CJNerr}; for fixed laws in Lean, without the preprint\\
 $\HH^4$, whole critical flat model restricted; its even and odd parts & free fields with $M^2=-2$: transparent, $\Delta=1$, $\Delta=2$ (Theorem~\ref{thm:conf}) & Theorem~\ref{thm:crit}; in Lean\\
 $\HH^4$, $M_b^2<-2$ & Gaussian for small offsets (Theorem~\ref{thm:BF}) & \textbf{open hypothesis (BD)}\\\bottomrule
@@ -1181,7 +1181,7 @@ T_u-G(x,u)G(u,y)=\tfrac12U_4(x,y,u,u)=-12\sum_k\lambda_kG(x,k)G(k,y)G(k,u)^2+O(\
 so there is equality at first order.\qed
 
 \section{Status, checks and what has been verified in Lean}\label{app:status}
-\emph{To be removed or rewritten before submission.} The arguments were developed by an AI system in working notes and two earlier drafts, one on the sphere and one on hyperbolic space, which are combined here. Both drafts and the note behind Theorem~\ref{thm:crit} were read step by step by further instances of the system that had not written them. They found no error in the theorems, and their corrections are made here. New in this text are Theorem~\ref{thm:dSheavy}, the written proof of Theorem~\ref{thm:mink}, and the proof of~\eqref{cmp} in full. A further instance read this text, compared it with its sources, and found no error in the theorems; its corrections are made here. No human expert has read any version.
+The arguments were developed by an AI system in working notes and two earlier drafts, one on the sphere and one on hyperbolic space, which are combined here. Both drafts and the note behind Theorem~\ref{thm:crit} were read step by step by further instances of the system that had not written them. They found no error in the theorems, and their corrections are made here. New in this text are Theorem~\ref{thm:dSheavy}, the written proof of Theorem~\ref{thm:mink}, and the proof of~\eqref{cmp} in full. A further instance read this text, compared it with its sources, and found no error in the theorems; its corrections are made here. No human expert has read any version.
 
 \subsection{Lean: flat space and Minkowski space}
 The statements below are proved in the proof assistant Lean~4, without hypotheses on the models, for a \emph{fixed} single-site law, Ising or $\phi^4$. The files are public~\cite{Repo}; the commit is named at the end.
@@ -1235,10 +1235,12 @@ The second case must not be read as a statement on a range of masses. The number
 \item (C1) to (C6) with constants common to all critical models, which the statement on the supremum and all sequences with varying $\kappa_n$ need;
 \item Proposition~\ref{prop:flat} in general, and with it Lemma~\ref{lem:strict}, Proposition~\ref{prop:growth}, $ta^2\to0$ for large $t$, the two continuity statements, and the step from convergent $\kappa_n$ to the uniform form in (iii) and (iv);
 \item Theorem~\ref{thm:tune}, that $t$ can be tuned so that~\eqref{R} holds;
-\item Theorem~\ref{thm:dSheavy}, on heavier fields;
+\item Theorem~\ref{thm:dSheavy}, on heavier fields, for laws that change with $a$;
 \item which free field is the limit for $t>0$, for couplings that change with $a$, and on the exceptional scales at $t=0$;
 \item that the assumptions (i) to (iv) can hold together for all $\kappa$ with common constants. This rests on the cited theorems and on Section~\ref{sec:tune}. At a fixed bare coupling and small $t$ they do hold together, by the second case above.
 \end{itemize}
+\emph{Formal proofs, 6: heavier fields.} Both parts of Theorem~\ref{thm:dSheavy} are proved in Lean for a \emph{fixed} single-site law, for $\phi^4$ in the site form and in the bond form and for Ising spins in the bond form. Nothing is assumed about the models. The spacings $a_n\to0$ are arbitrary real numbers, and no scales are excluded. The bare masses $M_b(a_n)^2\ge2$ are arbitrary in (a), and at most $2+T$ in (b). Tightness is proved in the form that limits exist along subsequences. The comparison of fourth cumulants is proved as well, so for fixed laws the theorem does not depend on the preprint~\cite{CJNerr}. The constant $c$ in (b), and how small $a$ has to be, depend there on the law as well as on $h$ and $T$. For (b) the formal proof uses a reflection inequality in place of the derivative in the mass. For laws that change with $a$ the theorem rests on the written proof and on~\cite{CJNerr}. Which Gaussian field the limit is, its mass and its symmetries are not part of the theorem. The statements are in the file \texttt{State\allowbreak ment\allowbreak Sphere2.lean}.
+
 \subsection{Lean: anti-de Sitter space}
 For fixed single-site laws, lattice $\phi^4$ with the mass as a site term or Ising spins with the mass in the bonds, on the half-space with zero field at the boundary, the following is proved in Lean, without hypotheses on the models.
 \begin{itemize}\setlength\itemsep{1pt}
@@ -1253,7 +1255,7 @@ Not in Lean: Theorem~\ref{thm:BF}; Proposition~\ref{prop:wall}, Corollary~\ref{c
 
 \subsection{Where the files are, and how they were checked}
 This appendix describes commit
-\begin{center}\small\nolinkurl{af641a5ad455c8aac3f389b6140fa4343cb93b9f}\end{center}
+\begin{center}\small\nolinkurl{eb048f78cdb315540ebacfd041fa72f40e0849a8}\end{center}
 of the public repository~\cite{Repo}. There the file \texttt{STATEMENTS.md} lists the statements with their hypotheses. Instances of the AI system that had not written the files, apart from three short lemmas on Minkowski space and parts of the proof about the decay of the two propagators on $\HH^4$, rebuilt them from source; the commit above differs from the ones that were rebuilt only in comments and documentation. They found no unproved statement among the main theorems and no axioms beyond the three standard ones of Lean, and a second, independent proof checker accepted the theorems. They read the statements and definitions, but not every proof. No human expert has read the files.
 
 \emph{Numerical checks.} Some elementary statements were tested by exact computation on small systems: the mean in Lemma~\ref{lem:N}, Lemma~\ref{lem:coarse}, the removal of sources in Section~\ref{sec:tree}, Lemma~\ref{lem:mono}, Lemma~\ref{lem:tree}, the inequality behind Lemma~\ref{lem:wells}, Proposition~\ref{prop:growth}, Theorem~\ref{thm:refl}, Proposition~\ref{prop:wall} and, for Ising spins, \eqref{wallphi}. It was also checked numerically that the propagators~\eqref{props} solve their equation. None of these tests concerns the four-dimensional estimates.

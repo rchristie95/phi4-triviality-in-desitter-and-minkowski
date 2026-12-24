@@ -137,7 +137,7 @@ model. For all large n, `IsingInp` holds at the spacing a_n with constants that 
 | `C1`, `C1'`, `C2`, `C3`, `C4`, `crit` | (C1) to (C6) for the flat Ising model, as above. They hold only at or near the critical coupling | Cited |
 | `flt` | First half of `prop:flat`: G/G₀ → 1, uniformly at each fixed distance | Proved there, from cited uniqueness results. For a coupling J that does not depend on n, `ising_triv'` replaces it by the next two rows |
 | `rc : RightCont J` | The two-point function G₀(v) of the flat Ising model is continuous from the right in the coupling, at J, for each v. It concerns the flat model only | Not stated separately. Proved at the critical coupling (`Flat.ising_right`), see the end of this section |
-| `ta` | t a² → 0 | Second half of `prop:flat` |
+| `ta` | t a² → 0 | Second half of `prop:flat`. Proved from (R) at the critical coupling (`Flat.ising_ta`) |
 | `t2` | t a² ≤ 2 | Follows for small a from t a² → 0 |
 | `pos`, `t0` | a > 0, t ≥ 0 | Set-up |
 
@@ -150,7 +150,7 @@ satisfied together is now checked in Lean: at the critical coupling, for a small
 | In Lean | Difference from the Ising table |
 |---|---|
 | `R`, `C1`, `C1'`, `C2`, `C3`, `C4`, `crit` | The same statements for the φ⁴ model. (C1) to (C6) are cited in the paper for φ⁴ too, with universal constants |
-| `flt` | First half of `prop:flat` for the sequence l_n, μ_n, J_n, for the model in question. The paper proves it for all sequences, by compactness and with Ising limits at strong coupling. In Lean it is proved for critical models with (R) if t_n a_n → 0 (`Flat.loc_one`, `Flat.phi_seq_triv`), not in general |
+| `flt` | First half of `prop:flat` for the sequence l_n, μ_n, J_n, for the model in question. The paper proves it for all sequences, by compactness and with Ising limits at strong coupling. In Lean it is proved from (R) for critical models with l_n/J_n² ≥ κ₀, for each κ₀ > 0 (`Flat.flt_bond`, `Flat.flt_site`). For small l_n/J_n² it is not needed for W/S² → 0, because `weak` is used; there it is proved if t_n a_n → 0 (`Flat.loc_one`) |
 | `rc : RightCont l mu J` (bond model) | Replaces `flt`, with t a² → 0, only if l, μ and J do not depend on n (`phi_triv'`). Not stated separately in the paper. Proved at the critical coupling of each φ⁴ model (`Flat.phi_right`), see the end of this section |
 | `mc : MassCont l mu J` (site model) | The two-point function G₀(v) of the flat model is continuous from the left in μ, at μ, for each v. Replaces `flt`, with t a² → 0, only if l, μ and J do not depend on n (`site_triv'`). Proved at the critical coupling (`Flat.phi_mass`) |
 | `t2` | t₁ a² ≤ 2. Empty for the site model |

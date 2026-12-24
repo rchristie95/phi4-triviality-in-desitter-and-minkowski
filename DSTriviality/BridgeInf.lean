@@ -295,7 +295,7 @@ theorem mean_seq {l b J a : ℕ → ℝ} {N : ℕ → ℕ} (s : SeqLight l b J a
       simpa using this
     refine squeeze_zero' (Eventually.of_forall fun n => site_sq (hl n) (J0 n) (a0 n) _ _ _) ?_ t
     filter_upwards [ev0, ev1, Tb] with n h0 h1 h2
-    obtain ⟨r1, r2, -⟩ := reg n h0 h1
+    obtain ⟨r1, -, r2, -⟩ := reg n h0 h1
     have r1 := r1 (fun _ => 1) fun _ => by simp
     have r2 := r2 (fun _ => 1) fun _ => by simp
     have T1 : 0 ≤ 1 + T n := by linarith [h2.2]
@@ -349,7 +349,7 @@ theorem mean_seq {l b J a : ℕ → ℝ} {N : ℕ → ℕ} (s : SeqLight l b J a
       filter_upwards [ev0, ev1, Tb] with n h0 h1 h2
       have v0 : 0 < v n := by linarith [h0.2.2.2.2.1]
       have cn : 0 ≤ c n := div_nonneg (Real.sqrt_nonneg _) v0.le
-      have q := ((reg n h0 h1).2.2 (|r| * c n) (by positivity) _ rfl).2 (fun _ => r * c n) fun x _ => by rw [abs_mul, abs_of_nonneg cn]
+      have q := ((reg n h0 h1).2.2.2 (|r| * c n) (by positivity) _ rfl).2 (fun _ => r * c n) fun x _ => by rw [abs_mul, abs_of_nonneg cn]
       have q := q.1
       have e1 : ∀ φ, Lf (J n) (a n) (zb (N n)) (fun _ => r * c n) φ = Lf (J n) (a n) (Λ n) (fun x => r * if x ∈ cube (N n) then c n else 0) φ := fun φ => by
         rw [Lf_in _ _ (show zb (N n) ⊆ Λ n from sub n)]

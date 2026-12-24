@@ -49,10 +49,26 @@ lemma vol_ok {l b J a : ℕ → ℝ} {N : ℕ → ℕ} (s : SeqLight l b J a N f
 lemma sphLap_zero (p : S4) : sphLap (fun _ => (0:ℝ)) p = 0 := by
   unfold sphLap; simp
 
-/-- **Light fields in all regions that contain a large cube, and in the infinite lattice.** -/
-theorem light_inf : LightInf := by
+/-- The laws in all regions that contain the cubes, for the masses `m`. -/
+structure InfLaw (l b J a : ℕ → ℝ) (N : ℕ → ℕ) (u : ℕ → Site → ℝ) (m : ℕ → ℝ) (κ : ℝ) : Prop where
+  avg : ∀ f : ℝ → ℝ, Continuous f → (∃ C c : ℝ, ∀ y, |f y| ≤ C * Real.exp (c * |y|)) → ∀ ε : ℝ, 0 < ε → ∀ᶠ n in atTop, ∀ Λ : Finset Site, cube (N n) ⊆ Λ →
+    |gibbsK (phiSpin (l n) (b n)) (siteK (J n) (a n) (m n)) Λ (fun φ => f (avgL (l n) (J n) (a n) Λ φ)) - meanL κ f| < ε
+  modes : ∀ F : R5 → ℝ, ContDiff ℝ 3 F → ∀ c s : ℝ,
+    (∀ ε : ℝ, 0 < ε → ∀ᶠ n in atTop, ∀ Λ : Finset Site, cube (N n) ⊆ Λ →
+      |cosL (l n) (b n) (J n) (a n) (m n) (u n) s (fun p => -sphLap F p + c) Λ - Real.exp (-(∫ p : S4, F p * -sphLap F p ∂area) / 2) * meanL κ fun y => Real.cos (s * y)| < ε ∧
+      sinL (l n) (b n) (J n) (a n) (m n) (u n) s (fun p => -sphLap F p + c) Λ = 0) ∧
+    ∃ L : ℕ → ℝ, (∀ᶠ n in atTop, Tendsto (cosL (l n) (b n) (J n) (a n) (m n) (u n) s fun p => -sphLap F p + c) atTop (𝓝 (L n))) ∧
+      Tendsto L atTop (𝓝 (Real.exp (-(∫ p : S4, F p * -sphLap F p ∂area) / 2) * meanL κ fun y => Real.cos (s * y)))
+
+lemma sq_growth : ∃ C c : ℝ, ∀ y : ℝ, |y ^ 2| ≤ C * Real.exp (c * |y|) := ⟨2, 1, fun y => by
+  have h := Real.quadratic_le_exp_of_nonneg (abs_nonneg y)
+  rw [abs_of_nonneg (sq_nonneg y), one_mul, ← sq_abs]; nlinarith [abs_nonneg y]⟩
+
+/-- **From the law of the average in the cubes to all regions**, for all masses. -/
+theorem inf_core {l b J a : ℕ → ℝ} (s : SeqInf l b J a) : ∃ (N : ℕ → ℕ) (u : ℕ → Site → ℝ) (τ : ℕ → ℝ), LowCube l b J a N u τ ∧ SeqLight l b J a N (fun n => cube (N n)) ∧ BigCube l J a N ∧
+    ∀ (κ : ℝ) (m : ℕ → ℝ), Tendsto m atTop (𝓝 0) → (∀ f : ℝ → ℝ, Continuous f → (∃ C c : ℝ, ∀ y, |f y| ≤ C * Real.exp (c * |y|)) →
+      Tendsto (fun n => gibbsK (phiSpin (l n) (b n)) (siteK (J n) (a n) (m n)) (cube (N n)) fun φ => f (avgL (l n) (J n) (a n) (cube (N n)) φ)) atTop (𝓝 (meanL κ f))) → InfLaw l b J a N u m κ := by
   have I0 := I4_pos
-  intro l b J a s
   have J0 : ∀ n, 0 < J n := fun n => (s.crit n).1.1
   have hl := s.quartic
   have a0 := s.pos
@@ -115,7 +131,7 @@ theorem light_inf : LightInf := by
   obtain ⟨N, hN, s1, B1, big⟩ : ∃ N : ℕ → ℕ, (∀ n, N n = szN (l n) (J n) (a n) (g n)) ∧ SeqLight l b J a N (fun n => cube (N n)) ∧ BigCube l J a N ∧ Tendsto (fun n => a n * N n) atTop atTop :=
     ⟨fun n => szN (l n) (J n) (a n) (g n), fun _ => rfl, cube_ok s g1 gt⟩
   have sub01 : ∀ n, cube (szN (l n) (J n) (a n) 1) ⊆ cube (N n) := fun n => by rw [hN]; exact szN_mono (hl n) (J0 n) (a0 n) (g1 n)
-  obtain ⟨u', τ, low, one, modes⟩ := light_modes _ _ _ _ _ _ s1
+  obtain ⟨u', τ, low, one, modes⟩ := modes_of_mean s1
   have τt := (low_unif _ _ _ _ _ _ s1 u' τ low).2.2
   classical
   set u : ℕ → Site → ℝ := fun n x => if x ∈ cube (N n) then u' n x else 0 with hu
@@ -132,42 +148,38 @@ theorem light_inf : LightInf := by
     by_cases hx : x ∈ cube (N n)
     · rw [abs_of_nonneg (h1.nonneg x hx)]; exact hU (hl n) (s.crit n) (a0 n) h3 h2 h1 x hx
     · rw [out n x hx, abs_zero]; exact U0.le
-  refine ⟨N, u, τ, ⟨big, low', out, one.congr fun n => Finset.sum_congr rfl fun x hx => by rw [ue n x hx]⟩, fun κ => ?_⟩
-  obtain ⟨M2, M2t, M2s, M2l⟩ := modes κ
-  refine ⟨M2, M2t, fun θ => ?_⟩
+  refine ⟨N, u, τ, ⟨big, low', out, one.congr fun n => Finset.sum_congr rfl fun x hx => by rw [ue n x hx]⟩, s1, B1, fun κ m mθ law => ?_⟩
   -- the masses
-  have ge : ∀ᶠ n in atTop, M0 n + (κ - 1) * √(lamL (l n) (J n)) ≤ M2 n := by
-    have h := mean0 (κ - 1) (fun n => cube (N n)) sub01 (fun y => y ^ 2) (by fun_prop) ⟨2, 1, fun y => by
-      have h := Real.quadratic_le_exp_of_nonneg (abs_nonneg y)
-      rw [abs_of_nonneg (sq_nonneg y), one_mul, ← sq_abs]; nlinarith [abs_nonneg y]⟩
+  have ge' : ∀ᶠ n in atTop, M0 n + (κ - 1) * √(lamL (l n) (J n)) ≤ m n := by
+    have h := mean0 (κ - 1) (fun n => cube (N n)) sub01 (fun y => y ^ 2) (by fun_prop) sq_growth
+    have h' := law (fun y => y ^ 2) (by fun_prop) sq_growth
     have lt : meanL κ (fun y => y ^ 2) < meanL (0 + (κ - 1)) fun y => y ^ 2 := by
       rw [meanL_eq, meanL_eq]; exact qav_anti I0 (mul_lt_mul_of_pos_right (by linarith) I0)
-    filter_upwards [h.eventually_const_lt lt, M2s, (mt M0t (κ - 1)).eventually_le_const two_pos, vol_ok s1] with n h1 h2 h3 h4
+    obtain ⟨z, z1, z2⟩ := exists_between lt
+    filter_upwards [h.eventually_const_lt z2, h'.eventually_lt_const z1, (mt M0t (κ - 1)).eventually_le_const two_pos, vol_ok s1] with n h1 h2 h3 h4
     by_contra hc
     have v0 : 0 < volL (a n) (cube (N n)) := by linarith [(h4 _ (Finset.Subset.refl _)).1]
-    have k := (site_mass (b := b n) (hl n) (J0 n) (a0 n) (cube (N n)) (A := 2 - (M0 n + (κ - 1) * √(lamL (l n) (J n)))) (A' := 2 - M2 n) (by linarith) (by linarith [not_le.1 hc]) (ρ := fun _ => √√(lamL (l n) (J n)) / volL (a n) (cube (N n))) fun _ => by positivity).1
+    have k := (site_mass (b := b n) (hl n) (J0 n) (a0 n) (cube (N n)) (A := 2 - (M0 n + (κ - 1) * √(lamL (l n) (J n)))) (A' := 2 - m n) (by linarith) (by linarith [not_le.1 hc]) (ρ := fun _ => √√(lamL (l n) (J n)) / volL (a n) (cube (N n))) fun _ => by positivity).1
     simp only [avgL_1, sub_sub_cancel] at k
-    exact absurd h1 (not_lt.2 (k.trans (le_of_eq h2)))
-  have mθ := mt M2t θ
-  have ge' : ∀ᶠ n in atTop, M0 n + (κ - 1 + θ) * √(lamL (l n) (J n)) ≤ M2 n + θ * √(lamL (l n) (J n)) := ge.mono fun n h => by linarith
+    exact absurd (h1.trans_le k) (not_lt.2 h2.le)
   -- second moments
-  have hS : ∀ᶠ n in atTop, gibbsK (phiSpin (l n) (b n)) (siteK (J n) (a n) (M2 n + θ * √(lamL (l n) (J n)))) (cube (N n)) (fun φ => avgL (l n) (J n) (a n) (cube (N n)) φ ^ 2) ≤ meanL (0 + (κ - 1 + θ)) (fun y => y ^ 2) + 1 := by
-    have h := mean0 (κ - 1 + θ) (fun n => cube (N n)) sub01 (fun y => y ^ 2) (by fun_prop) ⟨2, 1, fun y => by
+  have hS : ∀ᶠ n in atTop, gibbsK (phiSpin (l n) (b n)) (siteK (J n) (a n) (m n)) (cube (N n)) (fun φ => avgL (l n) (J n) (a n) (cube (N n)) φ ^ 2) ≤ meanL (0 + (κ - 1)) (fun y => y ^ 2) + 1 := by
+    have h := mean0 (κ - 1) (fun n => cube (N n)) sub01 (fun y => y ^ 2) (by fun_prop) ⟨2, 1, fun y => by
       have h := Real.quadratic_le_exp_of_nonneg (abs_nonneg y)
       rw [abs_of_nonneg (sq_nonneg y), one_mul, ← sq_abs]; nlinarith [abs_nonneg y]⟩
     filter_upwards [h.eventually_le_const (lt_add_one _), ge', mθ.eventually_le_const two_pos, vol_ok s1] with n h1 h2 h3 h4
     have v0 : 0 < volL (a n) (cube (N n)) := by linarith [(h4 _ (Finset.Subset.refl _)).1]
-    have k := (site_mass (b := b n) (hl n) (J0 n) (a0 n) (cube (N n)) (A := 2 - (M2 n + θ * √(lamL (l n) (J n)))) (A' := 2 - (M0 n + (κ - 1 + θ) * √(lamL (l n) (J n)))) (by linarith) (by linarith) (ρ := fun _ => √√(lamL (l n) (J n)) / volL (a n) (cube (N n))) fun _ => by positivity).1
+    have k := (site_mass (b := b n) (hl n) (J0 n) (a0 n) (cube (N n)) (A := 2 - (m n)) (A' := 2 - (M0 n + (κ - 1) * √(lamL (l n) (J n)))) (by linarith) (by linarith) (ρ := fun _ => √√(lamL (l n) (J n)) / volL (a n) (cube (N n))) fun _ => by positivity).1
     simp only [avgL_1, sub_sub_cancel] at k
     exact k.trans h1
   -- exponential moments
-  have hG : ∀ q : ℝ, 0 ≤ q → ∀ᶠ n in atTop, gibbsK (phiSpin (l n) (b n)) (siteK (J n) (a n) (M2 n + θ * √(lamL (l n) (J n)))) (cube (N n)) (fun φ => Real.exp (q * Lf (J n) (a n) (cube (N n)) (fun _ => 1) φ)) ≤ 2 * g n := fun q q0 => by
-    filter_upwards [hk, ge', mθ.eventually_le_const two_pos, kt'.eventually_ge_atTop (max q (1 - κ - θ))] with n h1 h2 h3 h4
+  have hG : ∀ q : ℝ, 0 ≤ q → ∀ᶠ n in atTop, gibbsK (phiSpin (l n) (b n)) (siteK (J n) (a n) (m n)) (cube (N n)) (fun φ => Real.exp (q * Lf (J n) (a n) (cube (N n)) (fun _ => 1) φ)) ≤ 2 * g n := fun q q0 => by
+    filter_upwards [hk, ge', mθ.eventually_le_const two_pos, kt'.eventually_ge_atTop (max q (1 - κ))] with n h1 h2 h3 h4
     have r0 := Real.sqrt_nonneg (lamL (l n) (J n))
-    have k1 : q ≤ (k n : ℝ) + 1 := by linarith [le_max_left q (1 - κ - θ)]
-    have k2 : -(k n : ℝ) ≤ κ - 1 + θ := by linarith [le_max_right q (1 - κ - θ)]
-    have e1 := site_le (b := b n) (hl n) (J0 n) (a0 n) (cube (N n)) (2 - (M2 n + θ * √(lamL (l n) (J n)))) (fun _ => 1) q0 k1
-    have e2 := (site_mass (b := b n) (hl n) (J0 n) (a0 n) (cube (N n)) (A := 2 - (M2 n + θ * √(lamL (l n) (J n)))) (A' := 2 - (M0 n + -(k n : ℝ) * √(lamL (l n) (J n)))) (by linarith)
+    have k1 : q ≤ (k n : ℝ) + 1 := by linarith [le_max_left q (1 - κ)]
+    have k2 : -(k n : ℝ) ≤ κ - 1 := by linarith [le_max_right q (1 - κ)]
+    have e1 := site_le (b := b n) (hl n) (J0 n) (a0 n) (cube (N n)) (2 - (m n)) (fun _ => 1) q0 k1
+    have e2 := (site_mass (b := b n) (hl n) (J0 n) (a0 n) (cube (N n)) (A := 2 - (m n)) (A' := 2 - (M0 n + -(k n : ℝ) * √(lamL (l n) (J n)))) (by linarith)
       (by have := mul_le_mul_of_nonneg_right k2 r0; linarith) (ρ := fun _ => (k n : ℝ) + 1) fun _ => by positivity).2
     have e3 : ∀ φ, Lf (J n) (a n) (cube (N n)) (fun _ => (k n : ℝ) + 1) φ = ((k n : ℝ) + 1) * Lf (J n) (a n) (cube (N n)) (fun _ => 1) φ := fun φ => by rw [← Lf_smul]; simp only [mul_one]
     have e4 := h1 (cube (N n)) (sub01 n)
@@ -203,39 +215,46 @@ theorem light_inf : LightInf := by
     have e : ampL (J n) (a n) (cube (N n)) (u n) φ = ampL (J n) (a n) (cube (N n)) (u' n) φ := by unfold ampL; congr 1; exact Finset.sum_congr rfl fun x hx => by rw [ue n x hx]
     unfold psiL; rw [e]; exact Finset.sum_congr rfl fun x hx => by rw [ue n x hx]
   refine ⟨fun f cf hf ε ε0 => ?_, fun F hF c t => ?_⟩
-  · refine unif (N := N) (F := fun n Λ => gibbsK (phiSpin (l n) (b n)) (siteK (J n) (a n) (M2 n + θ * √(lamL (l n) (J n)))) Λ fun φ => f (avgL (l n) (J n) (a n) Λ φ)) (fun Λ sub => ?_) ε0
-    refine mean_seq s1 B1 mθ (fun f cf hf => ?_) sub cf hf
-    refine law_of_cos hl J0 a0 ?_ ⟨_, hS⟩ (fun r => ?_) cf hf
-    · filter_upwards [mθ.eventually_le_const two_pos, vol_ok s1] with n h1 h2
-      exact ⟨h1, by linarith [(h2 _ (Finset.Subset.refl _)).1]⟩
-    · have h := (M2l θ (fun _ => 0) contDiff_const 0 r).1
-      have z2 : ∀ (J a : ℝ) (V : Finset Site) (u φ : Site → ℝ), psiL J a V u (fun _ => 0) φ = 0 := fun J a V u φ => by unfold psiL; simp
-      simp only [sphLap_zero, neg_zero, z2, add_zero, zero_mul, integral_zero, zero_div, Real.exp_zero, one_mul] at h
-      exact h
+  · refine unif (N := N) (F := fun n Λ => gibbsK (phiSpin (l n) (b n)) (siteK (J n) (a n) (m n)) Λ fun φ => f (avgL (l n) (J n) (a n) Λ φ)) (fun Λ sub => ?_) ε0
+    exact mean_seq s1 B1 mθ law sub cf hf
   · obtain ⟨D, D0, hD⟩ := gLap_bd hF
-    obtain ⟨r1, r2⟩ := modes_seq s1 B1 mθ hS tail hG Gt U0.le ub out (f := fun p => -sphLap F p + c) (D := D + |c|) (by positivity)
+    have r1 := modes_seq s1 B1 mθ hS tail hG Gt U0.le ub out (f := fun p => -sphLap F p + c) (D := D + |c|) (by positivity)
       (fun p => (abs_add_le _ _).trans (add_le_add (by rw [abs_neg]; exact (hD p).2.1) le_rfl)) t
-    set X := Real.exp (-(∫ p : S4, F p * -sphLap F p ∂area) / 2) * meanL (κ + θ) fun y => Real.cos (t * y) with hX
-    have cl : ∀ ε : ℝ, 0 < ε → ∀ᶠ n in atTop, ∀ Λ : Finset Site, cube (N n) ⊆ Λ → |cosL (l n) (b n) (J n) (a n) (M2 n + θ * √(lamL (l n) (J n))) (u n) t (fun p => -sphLap F p + c) Λ - X| < ε := fun ε ε0 => by
-      have h := (M2l θ F hF c t).1
+    have r2 : ∀ᶠ n in atTop, ∃ L : ℝ, Tendsto (cosL (l n) (b n) (J n) (a n) (m n) (u n) t fun p => -sphLap F p + c) atTop (𝓝 L) := by
+      filter_upwards [lim_seq s1 B1 mθ hS U0.le (f := fun p => -sphLap F p + c) (D := D + |c|) (by positivity)
+        (fun p => (abs_add_le _ _).trans (add_le_add (by rw [abs_neg]; exact (hD p).2.1) le_rfl)) t, ub] with n h k using h (u n) k (N n) (out n)
+    set X := Real.exp (-(∫ p : S4, F p * -sphLap F p ∂area) / 2) * meanL (κ) fun y => Real.cos (t * y) with hX
+    have cl : ∀ ε : ℝ, 0 < ε → ∀ᶠ n in atTop, ∀ Λ : Finset Site, cube (N n) ⊆ Λ → |cosL (l n) (b n) (J n) (a n) (m n) (u n) t (fun p => -sphLap F p + c) Λ - X| < ε := fun ε ε0 => by
+      have h := (modes κ m mθ law F hF c t).1
       filter_upwards [r1 (ε / 2) (half_pos ε0), Metric.tendsto_nhds.1 h (ε / 2) (half_pos ε0)] with n h1 h2 Λ hΛ
       have k1 := h1 Λ hΛ
       rw [Real.dist_eq] at h2
       simp only [← psi] at h2
-      have := abs_sub_le (cosL (l n) (b n) (J n) (a n) (M2 n + θ * √(lamL (l n) (J n))) (u n) t (fun p => -sphLap F p + c) Λ) (cosL (l n) (b n) (J n) (a n) (M2 n + θ * √(lamL (l n) (J n))) (u n) t (fun p => -sphLap F p + c) (cube (N n))) X
-      change |cosL (l n) (b n) (J n) (a n) (M2 n + θ * √(lamL (l n) (J n))) (u n) t (fun p => -sphLap F p + c) (cube (N n)) - X| < _ at h2
+      have := abs_sub_le (cosL (l n) (b n) (J n) (a n) (m n) (u n) t (fun p => -sphLap F p + c) Λ) (cosL (l n) (b n) (J n) (a n) (m n) (u n) t (fun p => -sphLap F p + c) (cube (N n))) X
+      change |cosL (l n) (b n) (J n) (a n) (m n) (u n) t (fun p => -sphLap F p + c) (cube (N n)) - X| < _ at h2
       linarith
     refine ⟨fun ε ε0 => (cl ε ε0).mono fun n h Λ hΛ => ⟨h Λ hΛ, ?_⟩, ?_⟩
     · unfold sinL
       simp only [obs]
-      have := site_sin (b := b n) (hl n) (J0 n) (a0 n) Λ (2 - (M2 n + θ * √(lamL (l n) (J n)))) (rhoL (l n) (J n) (a n) Λ (u n) t fun p => -sphLap F p + c)
+      have := site_sin (b := b n) (hl n) (J0 n) (a0 n) Λ (2 - (m n)) (rhoL (l n) (J n) (a n) Λ (u n) t fun p => -sphLap F p + c)
       rwa [sub_sub_cancel] at this
-    · refine ⟨fun n => limUnder atTop (cosL (l n) (b n) (J n) (a n) (M2 n + θ * √(lamL (l n) (J n))) (u n) t fun p => -sphLap F p + c), r2.mono fun n h => tendsto_nhds_limUnder h, Metric.tendsto_nhds.2 fun ε ε0 => ?_⟩
+    · refine ⟨fun n => limUnder atTop (cosL (l n) (b n) (J n) (a n) (m n) (u n) t fun p => -sphLap F p + c), r2.mono fun n h => tendsto_nhds_limUnder h, Metric.tendsto_nhds.2 fun ε ε0 => ?_⟩
       filter_upwards [r2, cl (ε / 2) (half_pos ε0)] with n h1 h2
       have h := ((tendsto_nhds_limUnder h1).sub_const X).abs
       rw [Real.dist_eq]
       refine lt_of_le_of_lt (le_of_tendsto h ?_) (half_lt_self ε0)
       filter_upwards [eventually_ge_atTop (cube (N n))] with Λ hΛ using (h2 Λ hΛ).le
+
+/-- **Light fields in all regions that contain a large cube, and in the infinite lattice.** -/
+theorem light_inf : LightInf := by
+  intro l b J a s
+  obtain ⟨N, u, τ, low, s1, -, core⟩ := inf_core s
+  refine ⟨N, u, τ, low, fun κ => ?_⟩
+  obtain ⟨M2, M2t, -, law⟩ := light_mean.2 _ _ _ _ _ _ s1 κ
+  refine ⟨M2, M2t, fun θ => ?_⟩
+  have rt : Tendsto (fun n => √(lamL (l n) (J n))) atTop (𝓝 0) := by have h := (Real.continuous_sqrt.tendsto 0).comp (inf_lam s).1; rw [Real.sqrt_zero] at h; exact h
+  have H := core (κ + θ) _ (by simpa using M2t.add (rt.const_mul θ)) (law θ)
+  exact ⟨H.avg, H.modes⟩
 
 theorem inf_exist : InfExist := by
   intro a a0 at0

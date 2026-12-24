@@ -202,8 +202,7 @@ theorem modes_seq {l b J a : ℕ → ℝ} {N : ℕ → ℕ} (s : SeqLight l b J 
     (Gt : Tendsto (fun n => 1 / (lamL (l n) (J n) * (a n ^ 2 * N n)) * G n) atTop (𝓝 0))
     {u : ℕ → Site → ℝ} {U : ℝ} (U0 : 0 ≤ U) (hu : ∀ᶠ n in atTop, ∀ x, |u n x| ≤ U) (out : ∀ n, ∀ x ∉ cube (N n), u n x = 0)
     {f : S4 → ℝ} {D : ℝ} (D0 : 0 ≤ D) (hf : ∀ p, |f p| ≤ D) (t : ℝ) :
-    (∀ ε : ℝ, 0 < ε → ∀ᶠ n in atTop, ∀ Λ : Finset Site, cube (N n) ⊆ Λ → |cosL (l n) (b n) (J n) (a n) (m n) (u n) t f Λ - cosL (l n) (b n) (J n) (a n) (m n) (u n) t f (cube (N n))| < ε) ∧
-    ∀ᶠ n in atTop, ∃ L : ℝ, Tendsto (cosL (l n) (b n) (J n) (a n) (m n) (u n) t f) atTop (𝓝 L) := by
+    (∀ ε : ℝ, 0 < ε → ∀ᶠ n in atTop, ∀ Λ : Finset Site, cube (N n) ⊆ Λ → |cosL (l n) (b n) (J n) (a n) (m n) (u n) t f Λ - cosL (l n) (b n) (J n) (a n) (m n) (u n) t f (cube (N n))| < ε) := by
   have J0 : ∀ n, 0 < J n := fun n => (s.crit n).1.1
   have hl := s.quartic
   have a0 := s.pos
@@ -216,13 +215,30 @@ theorem modes_seq {l b J a : ℕ → ℝ} {N : ℕ → ℕ} (s : SeqLight l b J 
   have I0 := I4_pos
   set q := |t| * (2 / I4) + D + D * U * (U * (I4 + 1) * (2 / I4)) with hq
   have q0 : 0 ≤ q := by positivity
-  constructor
   · intro ε ε0
     have x0 : Tendsto (fun n => q ^ 2 * C * (1 / (lamL (l n) (J n) * (a n ^ 2 * N n)))) atTop (𝓝 0) := by simpa using B.big.const_mul (q ^ 2 * C)
     filter_upwards [ev, hu, hG q q0, x0.eventually_le_const one_pos, small_of Gt tail (2 * (q ^ 2 * C)) ((2 * ((|t| * (2 / I4) ^ 2 + D * U * U * (I4 + 1) * (2 / I4) ^ 2) + 1) ^ 2 * (I4 + 1) + 2 * (q + 1) ^ 2) * (216 * 256 * R * C)) ε0]
       with n ⟨h1, h2, _⟩ k1 k2 k3 k4 Λ hΛ
     exact (cube_core (hl n) (J0 n) (a0 n) h1 (B.one n) hΛ (h2 Λ hΛ) C0 R0 U0 k1 (out n) D0 hf t hq rfl k2 k3 (δ := ε / 4) (by positivity)).trans_lt k4
-  · filter_upwards [ev, hu] with n ⟨h1, _, C', Q', G', N', C0', hN', h2⟩ k1
+
+/-- **The infinite lattice** at a fixed `n`, for functions `w` with finite support. -/
+theorem lim_seq {l b J a : ℕ → ℝ} {N : ℕ → ℕ} (s : SeqLight l b J a N fun n => cube (N n)) (B : BigCube l J a N) {m : ℕ → ℝ} (m0 : Tendsto m atTop (𝓝 0)) {K : ℝ}
+    (hS : ∀ᶠ n in atTop, gibbsK (phiSpin (l n) (b n)) (siteK (J n) (a n) (m n)) (cube (N n)) (fun φ => avgL (l n) (J n) (a n) (cube (N n)) φ ^ 2) ≤ K)
+    {U : ℝ} (U0 : 0 ≤ U) {f : S4 → ℝ} {D : ℝ} (D0 : 0 ≤ D) (hf : ∀ p, |f p| ≤ D) (t : ℝ) :
+    ∀ᶠ n in atTop, ∀ w : Site → ℝ, (∀ x, |w x| ≤ U) → ∀ M0 : ℕ, (∀ x ∉ cube M0, w x = 0) → ∃ L : ℝ, Tendsto (cosL (l n) (b n) (J n) (a n) (m n) w t f) atTop (𝓝 L) := by
+  have J0 : ∀ n, 0 < J n := fun n => (s.crit n).1.1
+  have hl := s.quartic
+  have a0 := s.pos
+  have L0 : ∀ n, 0 < lamL (l n) (J n) := fun n => lam_pos (hl n) (J0 n)
+  set A : ℕ → ℝ := fun n => 2 - m n with hA
+  have mA : ∀ n, m n = 2 - A n := fun n => by simp only [hA]; ring
+  have At : Tendsto A atTop (𝓝 2) := by simpa using m0.const_sub 2
+  simp only [mA] at hS ⊢
+  obtain ⟨C, R, Q, C0, R0, ev⟩ := facts s B At hS
+  have I0 := I4_pos
+  set q := |t| * (2 / I4) + D + D * U * (U * (I4 + 1) * (2 / I4)) with hq
+  have q0 : 0 ≤ q := by positivity
+  · filter_upwards [ev] with n ⟨h1, _, C', Q', G', N', C0', hN', h2⟩ w k1 M0 out
     have L1 := L0 n; have p := a0 n
     set g := 2 * Real.exp (q ^ 2 * G') with hg
     have inv : Tendsto (fun M : ℕ => 1 / (M : ℝ)) atTop (𝓝 0) := tendsto_one_div_atTop_nhds_zero_nat
@@ -238,7 +254,7 @@ theorem modes_seq {l b J a : ℕ → ℝ} {N : ℕ → ℕ} (s : SeqLight l b J 
     have x0 : Tendsto (fun M : ℕ => q ^ 2 * C' * (1 / (lamL (l n) (J n) * (a n ^ 2 * M)))) atTop (𝓝 0) := by simpa using t1.const_mul (q ^ 2 * C')
     refine cauchySeq_tendsto_of_complete (Metric.cauchySeq_iff'.2 fun ε ε0 => ?_)
     obtain ⟨M, m1, m2, m3, m4⟩ := ((eventually_ge_atTop (max 1 N')).and ((x0.eventually_le_const one_pos).and ((small_of t2 t3 (2 * (q ^ 2 * C')) ((2 * ((|t| * (2 / I4) ^ 2 + D * U * U * (I4 + 1) * (2 / I4) ^ 2) + 1) ^ 2 * (I4 + 1) + 2 * (q + 1) ^ 2) * (216 * 256 * R * C')) ε0).and
-      (eventually_ge_atTop (N n))))).exists
+      (eventually_ge_atTop M0)))).exists
     obtain ⟨f1, f2⟩ := h2 M ((le_max_right _ _).trans m1)
     refine ⟨cube M, fun Λ hΛ => ?_⟩
     have hΛ' : cube M ⊆ Λ := hΛ
@@ -257,6 +273,7 @@ theorem modes_seq {l b J a : ℕ → ℝ} {N : ℕ → ℕ} (s : SeqLight l b J 
         exact avg_mono' (lin_sm (hl n) (J0 n) (a0 n) _) _ te ta fun φ => Real.exp_le_exp.2 (le_abs_self _)
       exact mono.trans (k.2.trans (mul_le_mul_of_nonneg_left (Real.exp_le_exp.2 (mul_le_mul_of_nonneg_left f2 (sq_nonneg q))) zero_le_two))
     rw [Real.dist_eq]
-    exact (cube_core (hl n) (J0 n) (a0 n) h1 ((le_max_left _ _).trans m1) hΛ' (f1 Λ hΛ') C0' R0 U0 k1 (fun x hx => out n x fun h => hx (zb_sub m4 h)) D0 hf t hq rfl E1 m2 (δ := ε / 4) (by positivity)).trans_lt m3
+    exact (cube_core (hl n) (J0 n) (a0 n) h1 ((le_max_left _ _).trans m1) hΛ' (f1 Λ hΛ') C0' R0 U0 k1 (fun x hx => out x fun h => hx (zb_sub m4 h)) D0 hf t hq rfl E1 m2 (δ := ε / 4) (by positivity)).trans_lt m3
+
 
 end FlatTriviality

@@ -218,6 +218,7 @@ theorem region {C : ℝ} (I : ∀ {l : ℝ}, 0 < l → ∀ mu, IR l mu (Jc (nphi
     ∀ {l b J a A T v : ℝ} {N : ℕ} {V : Finset Z4}, 0 < l → Critical (phiSpin l b) J → 0 < a → a ≤ a₀ → 0 ≤ A → A ≤ 3 → 1 ≤ N → zb N ⊆ V → ∑ x ∈ V \ zb N, ms a x ≤ v → R * v ≤ 1 →
       gibbsK (phiSpin l b) (siteK J a (2 - A)) (zb N) (fun φ => Lf J a (zb N) (fun _ => 1) φ ^ 2) ≤ T → R / (a ^ 2 * N) * (1 + T) ≤ 1 →
         (∀ ρ : Site → ℝ, (∀ x, |ρ x| ≤ 1) → gibbsK (phiSpin l b) (siteK J a (2 - A)) V (fun φ => Lf J a V ρ φ ^ 2) ≤ R * (1 + T)) ∧
+        (∀ ρ : Site → ℝ, (∀ x, |ρ x| ≤ 1) → gibbsK (phiSpin l b) (siteK J a (2 - A)) V (fun φ => Lf J a V ρ φ ^ 2) ≤ (∑ x ∈ V, ms a x * |ρ x|) * (R * (1 + T))) ∧
         (∀ ρ : Site → ℝ, (∀ x, |ρ x| ≤ 1) → gibbsK (phiSpin l b) (siteK J a (2 - A)) V (fun φ => Lf J a (V \ zb N) ρ φ ^ 2) ≤ R * v * (1 + T)) ∧
         ∀ q : ℝ, 0 ≤ q → ∀ E : ℝ, E = Real.exp (q ^ 2 * (R / (a ^ 2 * N)) * (1 + T) ^ 2) →
           gibbsK (phiSpin l b) (siteK J a (2 - A)) V (fun φ => Real.exp (q * Lf J a (zb N) (fun _ => 1) φ)) ≤ E * gibbsK (phiSpin l b) (siteK J a (2 - A)) (zb N) (fun φ => Real.exp (q * Lf J a (zb N) (fun _ => 1) φ)) ∧
@@ -279,13 +280,19 @@ theorem region {C : ℝ} (I : ∀ {l : ℝ}, 0 < l → ∀ mu, IR l mu (Jc (nphi
     refine (Finset.sum_le_sum fun x _ => gz x).trans ?_
     rw [← Finset.sum_mul]
     exact mul_le_mul_of_nonneg_right hW (by positivity)
-  refine ⟨fun ρ hρ => ?_, fun ρ hρ => ?_, fun q q0 E hE => ?_⟩
+  refine ⟨fun ρ hρ => ?_, fun ρ hρ => ?_, fun ρ hρ => ?_, fun q q0 E hE => ?_⟩
   · rw [to_all hl J0 a0]
     simp only [Lf_all hl J0 a0 (Finset.Subset.refl V)]
     refine (mom _ (fun x => ms a x.1) (I4 + 1) (fun x => ?_) (fun x => le_rfl) G.hV).trans ?_
     · have m := ms_pos a0 x.1
       rw [ite_eq_left x.2, abs_mul, abs_of_pos m]; exact mul_le_of_le_one_right m.le (hρ _)
     · have := mul_le_mul_of_nonneg_right R2 T1; linarith
+  · rw [to_all hl J0 a0]
+    simp only [Lf_all hl J0 a0 (Finset.Subset.refl V)]
+    refine (mom _ (fun x => ms a x.1 * |ρ x.1|) (∑ x ∈ V, ms a x * |ρ x|) (fun x => ?_) (fun x => mul_le_of_le_one_right (ms_pos a0 x.1).le (hρ _)) (Finset.sum_coe_sort V fun x => ms a x * |ρ x|).le).trans ?_
+    · rw [ite_eq_left x.2, abs_mul, abs_of_pos (ms_pos a0 x.1)]
+    · refine mul_le_mul_of_nonneg_left ?_ (Finset.sum_nonneg fun x _ => mul_nonneg (ms_pos a0 x).le (abs_nonneg _))
+      have := mul_le_mul_of_nonneg_right R3 T1; linarith
   · rw [to_all hl J0 a0]
     simp only [Lf_all hl J0 a0 (Finset.sdiff_subset : V \ zb N ⊆ V)]
     refine (mom _ (fun x => if x.1 ∈ zb N then 0 else ms a x.1) v (fun x => ?_) (fun x => ?_) G.hv).trans ?_

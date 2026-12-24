@@ -136,12 +136,20 @@ lemma tent_small (κ : ℝ) : Tendsto (fun ε => meanL κ (tent ε)) (𝓝[>] 0)
   rw [zero_div] at this
   exact this.congr fun ε => by rw [meanL_eq]; rfl
 
-/-- **The average and the other modes of a light field on the sphere.** -/
-theorem light_modes : LightModes := by
+/-- **The other modes, for all masses for which the average has a quartic law in the limit.** -/
+theorem modes_of_mean {l b J a : ℕ → ℝ} {N : ℕ → ℕ} {Λ : ℕ → Finset Site} (s : SeqLight l b J a N Λ) : ∃ (u : ℕ → Site → ℝ) (τ : ℕ → ℝ),
+    (∀ᶠ n in atTop, IsLow (l n) (b n) (J n) (a n) (Λ n) (u n) (τ n)) ∧ Tendsto (fun n => ∑ x ∈ Λ n, vS (a n) x * (u n x - 1) ^ 2) atTop (𝓝 0) ∧
+    ∀ (κ : ℝ) (mb : ℕ → ℝ), Tendsto mb atTop (𝓝 0) → (∀ f : ℝ → ℝ, Continuous f → (∃ C c : ℝ, ∀ y, |f y| ≤ C * Real.exp (c * |y|)) →
+        Tendsto (fun n => gibbsK (phiSpin (l n) (b n)) (siteK (J n) (a n) (mb n)) (Λ n) fun φ => f (avgL (l n) (J n) (a n) (Λ n) φ)) atTop (𝓝 (meanL κ f))) →
+      ∀ F : R5 → ℝ, ContDiff ℝ 3 F → ∀ c s : ℝ,
+        Tendsto (fun n => gibbsK (phiSpin (l n) (b n)) (siteK (J n) (a n) (mb n)) (Λ n) fun φ =>
+          Real.cos (s * avgL (l n) (J n) (a n) (Λ n) φ + psiL (J n) (a n) (Λ n) (u n) (fun p => -sphLap F p + c) φ)) atTop
+            (𝓝 (Real.exp (-(∫ p : S4, F p * -sphLap F p ∂area) / 2) * meanL κ fun y => Real.cos (s * y))) ∧
+        Tendsto (fun n => gibbsK (phiSpin (l n) (b n)) (siteK (J n) (a n) (mb n)) (Λ n) fun φ =>
+          Real.sin (s * avgL (l n) (J n) (a n) (Λ n) φ + psiL (J n) (a n) (Λ n) (u n) (fun p => -sphLap F p + c) φ)) atTop (𝓝 0) := by
   have I0 := I4_pos
   obtain ⟨C, I⟩ := ir_unif
   obtain ⟨B, κ₁, e₀, e00, hok⟩ := low_ev I
-  intro l b J a N Λ s
   have c1 : ∀ n, J n = Jc (nphi (l n) (2 * b n)) := fun n => (crit_eq (s.quartic n) (s.crit n)).1
   have c2 : ∀ n, (J n).toNNReal = Jc (nphi (l n) (2 * b n)) := fun n => (crit_eq (s.quartic n) (s.crit n)).2
   have J0 : ∀ n, 0 < J n := fun n => (s.crit n).1.1
@@ -241,17 +249,13 @@ theorem light_modes : LightModes := by
     have h2 := mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right h1 (abs_nonneg ((U n).1 x.1 - 1))) (ms_pos (s.pos n) x.1).le
     rw [abs_mul_abs_self] at h2
     simp only [vS_ms]; linarith
-  obtain ⟨M2, M20, sm, law⟩ := light_mean.2 l b J a N Λ s κ
-  refine ⟨M2, M20, sm, fun θ F hF c r => ?_⟩
-  set t : ℕ → ℝ := fun n => 2 - (M2 n + θ * √(lamL (l n) (J n))) with ht
-  have tt : ∀ n, M2 n + θ * √(lamL (l n) (J n)) = 2 - t n := fun n => by simp only [ht]; ring
+  intro mb M20 law F hF c r
+  set t : ℕ → ℝ := fun n => 2 - mb n with ht
+  have tt : ∀ n, mb n = 2 - t n := fun n => by simp only [ht]; ring
   have t2 : Tendsto t atTop (𝓝 2) := by
-    have h := (Light1.sq0 lam0).const_mul θ
-    have := (M20.add h).const_sub 2
-    simp only [mul_zero, add_zero, sub_zero] at this
-    exact this.congr fun n => by simp only [ht, lamL']
+    simpa using M20.const_sub 2
   -- everything in terms of the finite models
-  have cv : ∀ n (G : ℝ → ℝ → ℝ) (f : S4 → ℝ), gibbsK (phiSpin (l n) (b n)) (siteK (J n) (a n) (M2 n + θ * √(lamL (l n) (J n)))) (Λ n) (fun φ => G (avgL (l n) (J n) (a n) (Λ n) φ) (psiL (J n) (a n) (Λ n) (U n).1 f φ))
+  have cv : ∀ n (G : ℝ → ℝ → ℝ) (f : S4 → ℝ), gibbsK (phiSpin (l n) (b n)) (siteK (J n) (a n) (mb n)) (Λ n) (fun φ => G (avgL (l n) (J n) (a n) (Λ n) φ) (psiL (J n) (a n) (Λ n) (U n).1 f φ))
       = avg (fun x : Λ n => lam n * ms (a n) x.1) (bS (2 * b n) (J n).toNNReal (a n) (Λ n)) (JS (J n).toNNReal (a n) (Λ n) + vb (fun x : Λ n => ms (a n) x.1) (fun x => (U n).1 x.1) (t n) 0)
         fun χ => G (Yp (lam n) (fun x : Λ n => ms (a n) x.1) χ) (ls (fun x : Λ n => ms (a n) x.1 * pr (fun x : Λ n => ms (a n) x.1) (fun x => (U n).1 x.1) (fun z => f (stereo (pt (a n) z.1))) x) χ) := fun n G f => by
     rw [tt, to_avg (s.quartic n) (J0 n) (s.pos n) (Λ n) (t n) fun x => (U n).1 x.1]
@@ -273,8 +277,8 @@ theorem light_modes : LightModes := by
     ⟨HB, lam0.comp sh, lX.comp sh, e2t.comp sh, t2.comp sh⟩
   -- the law of the average
   have lw : ∀ G : ℝ → ℝ, Continuous G → (∃ C c : ℝ, ∀ y, |G y| ≤ C * Real.exp (c * |y|)) → Tendsto (fun m => avg (fun x : Λ (m + n0) => lam (m + n0) * ms (a (m + n0)) x.1) (bS (2 * b (m + n0)) (J (m + n0)).toNNReal (a (m + n0)) (Λ (m + n0))) (JS (J (m + n0)).toNNReal (a (m + n0)) (Λ (m + n0)) + vb (fun x : Λ (m + n0) => ms (a (m + n0)) x.1) (fun x => (U (m + n0)).1 x.1) (t (m + n0)) 0)
-        fun χ => G (Yp (lam (m + n0)) (fun x : Λ (m + n0) => ms (a (m + n0)) x.1) χ)) atTop (𝓝 (meanL (κ + θ) G)) := fun G cG hG =>
-    ((law θ G cG hG).comp sh).congr fun m => cv (m + n0) (fun y _ => G y) 0
+        fun χ => G (Yp (lam (m + n0)) (fun x : Λ (m + n0) => ms (a (m + n0)) x.1) χ)) atTop (𝓝 (meanL κ G)) := fun G cG hG =>
+    ((law G cG hG).comp sh).congr fun m => cv (m + n0) (fun y _ => G y) 0
   -- the test functions
   have F2 : ContDiff ℝ 2 F := hF.of_le (by norm_num)
   obtain ⟨D, D0, hD⟩ := gLap_bd hF
@@ -302,7 +306,7 @@ theorem light_modes : LightModes := by
     exact congrArg (fun w => ms (a (m + n0)) z.1 * (w * gLap F (pt (a (m + n0)) z.1))) (S2S (s.quartic (m + n0)) (J0' (m + n0)) (s.pos (m + n0)) (Λ (m + n0)) x z)
   have fD : ∀ m x, |f m x| ≤ D := fun m x => by simp only [hf]; rw [abs_neg]; exact (hD _).2.1
   have qD : ∀ m x, |q m x| ≤ D := fun m x => (hD _).1
-  have full := S.full (𝓛 := meanL (κ + θ)) (σ := meanL (κ + θ) fun y => y ^ 2) (by rw [meanL_eq]; exact qav_pos I0 _)
+  have full := S.full (𝓛 := meanL κ) (σ := meanL κ fun y => y ^ 2) (by rw [meanL_eq]; exact qav_pos I0 _)
     (fun G cG hG => lw G cG ⟨1, 0, fun y => by simpa using hG y⟩)
     (lw (fun y => y ^ 2) (by fun_prop) ⟨2, 1, fun y => by
       have h := Real.quadratic_le_exp_of_nonneg (abs_nonneg y)
@@ -362,5 +366,21 @@ theorem light_modes : LightModes := by
     · rw [abs_mul, abs_of_pos two_pos]
       refine mul_le_mul_of_nonneg_left ((Finset.abs_sum_le_sum_abs _ _).trans (le_of_eq ?_)) zero_le_two
       exact Finset.sum_congr rfl fun x _ => by rw [abs_mul, abs_of_pos (L.m0 x)]
+
+/-- **The average and the other modes of a light field on the sphere.** -/
+theorem light_modes : LightModes := by
+  intro l b J a N Λ s
+  obtain ⟨u, τ, h1, h2, h3⟩ := modes_of_mean s
+  refine ⟨u, τ, h1, h2, fun κ => ?_⟩
+  obtain ⟨M2, M20, sm, law⟩ := light_mean.2 l b J a N Λ s κ
+  refine ⟨M2, M20, sm, fun θ => h3 (κ + θ) _ ?_ (law θ)⟩
+  have lt : Tendsto (fun n => lamL (l n) (J n)) atTop (𝓝 0) := by
+    refine squeeze_zero (fun n => ?_) (fun n => ?_) (by simpa using s.small.const_mul 4)
+    · have := s.quartic n; unfold lamL; positivity
+    · have q0 : 0 ≤ l n / J n ^ 2 := div_nonneg (s.quartic n).le (sq_nonneg _)
+      have x1 : 1 ≤ (1 + Real.log (1 + (N n : ℝ))) ^ 2 := one_le_pow₀ (le_add_of_nonneg_right (Real.log_nonneg (le_add_of_nonneg_right (Nat.cast_nonneg _))))
+      have : lamL (l n) (J n) = 4 * (l n / J n ^ 2) := by unfold lamL; ring
+      rw [this]; exact mul_le_mul_of_nonneg_left (le_mul_of_one_le_right q0 x1) (by norm_num)
+  simpa using M20.add ((Light1.sq0 lt).const_mul θ)
 
 end FlatTriviality

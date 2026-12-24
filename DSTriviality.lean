@@ -403,3 +403,10 @@ public import DSTriviality.StatementSphereInf
 public import DSTriviality.BridgeInfModes
 public import DSTriviality.BridgeInfMain
 public import DSTriviality.BridgeInfFinal
+public import DSTriviality.RegionMass
+public import DSTriviality.StatementSphereExact
+public import DSTriviality.BridgeExact
+public import DSTriviality.StatementSphereFull
+public import DSTriviality.ModeCompare
+public import DSTriviality.ModeInf
+public import DSTriviality.BridgeFull

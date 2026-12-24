@@ -203,6 +203,7 @@ structure Fk (l b J a A : ℝ) (N : ℕ) (Λ : Finset Site) (C R Q : ℝ) : Prop
   Q0 : 0 ≤ Q
   QC : √(lamL l J) * Q ≤ C
   all : ∀ ρ : Site → ℝ, (∀ x, |ρ x| ≤ 1) → gibbsK (phiSpin l b) (siteK J a (2 - A)) Λ (fun φ => Lf J a Λ ρ φ ^ 2) ≤ R * Q
+  l1 : ∀ ρ : Site → ℝ, (∀ x, |ρ x| ≤ 1) → gibbsK (phiSpin l b) (siteK J a (2 - A)) Λ (fun φ => Lf J a Λ ρ φ ^ 2) ≤ (∑ x ∈ Λ, vS a x * |ρ x|) * (R * Q)
   rest : ∀ ρ : Site → ℝ, (∀ x, |ρ x| ≤ 1) → gibbsK (phiSpin l b) (siteK J a (2 - A)) Λ (fun φ => Lf J a (Λ \ zb N) ρ φ ^ 2) ≤ R * (volL a Λ - volL a (cube N)) * Q
   trig : ∀ q : ℝ, 0 ≤ q → ∀ ρ : Site → ℝ, (∀ x ∈ cube N, |ρ x| ≤ q) →
     |gibbsK (phiSpin l b) (siteK J a (2 - A)) Λ (fun φ => Real.cos (Lf J a (cube N) ρ φ)) - gibbsK (phiSpin l b) (siteK J a (2 - A)) (cube N) fun φ => Real.cos (Lf J a (cube N) ρ φ)|
@@ -292,8 +293,8 @@ lemma facts {l b J a : ℕ → ℝ} {N : ℕ → ℕ} (s : SeqLight l b J a N fu
         rw [e]; linarith
       calc _ ≤ R * (1 / R) := mul_le_mul_of_nonneg_left this R0.le
         _ = 1 := mul_one_div_cancel R0.ne'
-    obtain ⟨g1, g2, g3⟩ := H (T := T) (v := volL (a n) Λ - volL (a n) (cube M)) (hl n) (s.crit n) (a0 n) h1 h3 h4 M1 sub (rest n M Λ sub).le dv hT sm
-    refine ⟨h3, by linarith, by linarith, w2.2, ?_, ?_, by linarith, hC, g1, g2, fun q q0 ρ hρ => ?_⟩
+    obtain ⟨g1, g1', g2, g3⟩ := H (T := T) (v := volL (a n) Λ - volL (a n) (cube M)) (hl n) (s.crit n) (a0 n) h1 h3 h4 M1 sub (rest n M Λ sub).le dv hT sm
+    refine ⟨h3, by linarith, by linarith, w2.2, ?_, ?_, by linarith, hC, g1, fun ρ hρ => by simpa only [vS_ms] using g1' ρ hρ, g2, fun q q0 ρ hρ => ?_⟩
     · rw [← rest n M Λ sub]; exact Finset.sum_nonneg fun x _ => (ms_pos (a0 n) x).le
     · rw [← rest n M Λ sub]; exact vol_tail (a0 n) M1 _
     · refine (((g3 q q0 _ rfl).2 ρ hρ).1).trans (mul_le_mul_of_nonneg_right (sub_le_sub_right (Real.exp_le_exp.2 ?_) 1) ?_)

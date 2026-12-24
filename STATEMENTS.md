@@ -479,37 +479,43 @@ The files of this section and of the previous one were checked, before their con
 
 ## Anti-de Sitter space with a coupling that vanishes faster than the spacing 
 
-For M² = −2 this is proved without hypotheses, for the other masses conditionally. It is the Theorem of a note, `ads_weak_window.md`, which is not in this repository.
+This is the Theorem of a note, `ads_weak_window.md`, which is not in this repository.
 
 Take φ⁴ on the half-space in the box |x_i| ≤ N, 1 ≤ z ≤ N, with spacing a → 0, aN → ∞ and bare coupling l > 0 with lN → 0. Fix α > −1/2. The explicit site terms 6 + (h(z+1) + h(z−1))/h(z), h(z) = z^α, h(0) = 0, give the mass
 M² = Δ(Δ − 3) of anti-de Sitter space with Δ = α + 1, and a special value in the first layer. With the first-order mass counterterm the scaling limit is the free field with this M² and this Δ. The cases −9/4 ≤ M² < −2, and the smaller
 root Δ for −9/4 < M² < −5/4, are included.
 
-**For α = 0 and α = 1 this is proved without hypotheses on the free lattice model** (`FlatTriviality.weak_free0`, `FlatTriviality.weak_free1`). Both have M² = −2, the conformally coupled mass, with Δ = 1 and Δ = 2. The site terms are then the
+**This is proved for every α > −1/2, without hypotheses on the free lattice model** (`FlatTriviality.weak_free_all`). So all M² ≥ −9/4 occur, with the larger root Δ, and with the smaller root for −9/4 < M² < −5/4.
+
+For α = 0 and α = 1 there is a second, separate proof (`FlatTriviality.weak_free0`, `FlatTriviality.weak_free1`), with explicit covariances. Both have M² = −2, the conformally coupled mass, with Δ = 1 and Δ = 2. The site terms are then the
 critical value 8, except that for α = 0 the first layer has 7.
 
-**For the other α > −1/2 it is proved conditionally, from two visible hypotheses on the free lattice model**, `FlatTriviality.GreenBound α` and `FlatTriviality.GreenLimit α g`. They are Lemma 1 and Lemma 2 of the note. In the note, Lemma 1 rests on a theorem of Delmotte on random walks.
-They say nothing about the interaction.
-
-**To check this claim, read `DSTriviality/StatementWeak.lean`**, two pages that use the definitions of `StatementAdS.lean` and `StatementAdS3.lean`. The conditional result is `FlatTriviality.weak_free`: for α > −1/2, `GreenBound α` and `GreenLimit α g` imply
-`WeakFree α g`. For α = 0 and α = 1 the hypotheses are `FlatTriviality.green_bound` and `FlatTriviality.green_limit`, and the results are `WeakFree 0 green1` and `WeakFree 1 green2`.
+**To check this claim, read `DSTriviality/StatementWeak.lean`**, two pages that use the definitions of `StatementAdS.lean` and `StatementAdS3.lean`, and the type of `FlatTriviality.weak_free_all`: `WeakFree α (greenA α)` for −1/2 < α. The derivation has two parts.
+`FlatTriviality.weak_free`: for α > −1/2, `GreenBound α` and `GreenLimit α g`, which are Lemma 1 and Lemma 2 of the note and say nothing about the interaction, imply `WeakFree α g`. `FlatTriviality.green_bound_all` and `FlatTriviality.green_limit_all` prove these two statements
+for every α > −1/2, with g = `greenA α`. This g is an explicit integral, and `Light.is_greenA` proves that it has the properties `FlatTriviality.IsGreen` of the covariance with this Δ. That these properties determine the function is proved in Lean only for α = 0 and α = 1; for the other α it follows from the standard theory of the radial equation.
 
 | Statement | In Lean |
 |---|---|
-| Hypothesis: the covariance C of the free model satisfies C(x,y) ≤ c r⁻²(zz′/(max(z,r) max(z′,r)))^α, r = max(1, \|x − y\|), for all boxes with the same c | `FlatTriviality.GreenBound` |
-| Hypothesis: g is the covariance with this Δ (`FlatTriviality.IsGreen`), and the covariances of the smeared free lattice fields converge to those of g | `FlatTriviality.GreenLimit` |
+| Lemma 1, `FlatTriviality.green_bound_all`: the covariance C of the free model satisfies C(x,y) ≤ c r⁻²(zz′/(max(z,r) max(z′,r)))^α, r = max(1, \|x − y\|), for all boxes with the same c | `FlatTriviality.GreenBound` |
+| Lemma 2, `FlatTriviality.green_limit_all`: g is the covariance with this Δ (`FlatTriviality.IsGreen`), and the covariances of the smeared free lattice fields converge to those of g | `FlatTriviality.GreenLimit` |
 | Conclusion: the characteristic functions of (Φ(f₁), …, Φ(f_k)), Φ = zφ/a, converge at every point to those of the free field with covariance g, and so do the covariances | `FlatTriviality.WeakFree` |
 | In the box, without a limit: \|⟨φ_xφ_y⟩ − C(x,y)\| is at most a constant times (lN)² times the size of C | `Weak4.weak_prop` with `FlatTriviality.ker_box` |
 
 **The argument** is that of the note: integration by parts twice, the tree bound, a bootstrap in the coupling, three sums of the kernel, and Newman's inequalities. The box here has the same half-width N in all directions, and the note's
 condition λR/a → 0 is lN → 0.
 
-**The two hypotheses for α = 0 and α = 1.** They are proved by reflection in the wall, not by the theorem of Delmotte. The function 1/(|v|² + b) is superharmonic on ℤ⁴ for b ≥ 64. Added to or subtracted from its mirror image, a constant multiple of it bounds the
+**The second proof for α = 0 and α = 1.** The two lemmas are proved by reflection in the wall, not by the theorem of Delmotte. The function 1/(|v|² + b) is superharmonic on ℤ⁴ for b ≥ 64. Added to or subtracted from its mirror image, a constant multiple of it bounds the
 covariance of the box from above. With b = ε²/a² it is the covariance smeared over the distance ε, and the limits a → 0 and then ε → 0 give the free field.
 
-**What is not proved here.** The two hypotheses for α other than 0 and 1. Nothing is said about a fixed coupling or one that vanishes like 1/log(1/a), about Ising spins, the broken phase, correlations at the boundary, or real time. The model is close to a free one.
+**The two lemmas for every α > −1/2.** In the note, Lemma 1 rests on a theorem of Delmotte on random walks. The proof here does not use that theorem. The covariance in the continuum is an integral over s ∈ [−1, 1] of powers of
+|x′ − y′|² + z² + z′² + b − 2zz′s with the weight (1 − s²)^α; b = ε²/a² smears it over the distance ε. On the lattice it solves the equation of the free model up to errors that are estimated by Taylor's formula (`Light.FL_op`). Two further
+functions, one of them for the layers near the wall, dominate these errors (`Light.barrier`), and the maximum principle gives the bound and, with a → 0 and then ε → 0, the limit.
+
+**What is not proved here.** Nothing is said about a fixed coupling or one that vanishes like 1/log(1/a), about Ising spins, the broken phase, correlations at the boundary, or real time. The model is close to a free one.
 
 The files of this section were checked, before their conversion to the module system, by a second AI session, which had not written them: first the conditional result, then the two hypotheses for α = 0 and α = 1. It rebuilt the project, passed the new files through leanchecker and the 2439 theorems then listed in `CheckAxioms.lean` through nanoda. It read the statements and definitions, and the proof of the bound by reflection up to its last steps and the final derivation. It did not read every proof, and no human expert has read any of it. That session also checked the converted files (commit 2652da0): it rebuilt the project, compared every statement and definition with the earlier version, found only the three standard axioms, passed the 12 new files through leanchecker and the 2450 theorems then listed in `CheckAxioms.lean` through nanoda, and found no error.
+
+The 13 files that prove the two lemmas for every α > −1/2 (from `LightTay.lean` to `LightLim.lean` in the list at the end) were added later. The same session checked them before their conversion: it rebuilt the project, passed them through leanchecker and the 2592 theorems then listed in `CheckAxioms.lean` through nanoda, and read the statements and definitions, the proof that `greenA α` satisfies `IsGreen (α + 1)`, and the final derivation. It did not read every proof, and no human expert has read any of it. The converted files have not been checked independently yet.
 
 ## De Sitter and anti-de Sitter space in real time
 
@@ -658,9 +664,12 @@ So W_rt ≤ W is never needed; see `second_order`. In (L) it is needed, because 
 - `HalfSum.lean`, `LowEst.lean`: a sum over the half-space, and the estimate of the three terms.
 - `StatementAdS3.lean`, `BridgeAdS3.lean`: the free fields at bare mass² −2 in anti-de Sitter space, on one page, and the derivation.
 - `AdSGreen.lean`: the covariances of these free fields, by the method of images.
-- `StatementWeak.lean`, `WeakModel.lean`, `BridgeWeak.lean`: anti-de Sitter space with a rapidly vanishing coupling, on two pages, the model, and the derivation from two hypotheses.
+- `StatementWeak.lean`, `WeakModel.lean`, `BridgeWeak.lean`: anti-de Sitter space with a rapidly vanishing coupling, on two pages, the model, and the derivation from the two lemmas on the free model.
 - `WeakProp.lean`, `WeakSums.lean`, `WeakField.lean`, `WeakGauss.lean`: the bound on the two-point function in the box, the sums of the kernel, and Gaussian limits of finite models.
-- `FlatKer.lean`, `FlatRiem.lean`, `HalfGreen.lean`, `HalfLim.lean`, `HalfLim2.lean`: the two hypotheses for α = 0 and α = 1: the comparison function, sums that become integrals, the bound by reflection, and the limit.
+- `FlatKer.lean`, `FlatRiem.lean`, `HalfGreen.lean`, `HalfLim.lean`, `HalfLim2.lean`: the two lemmas for α = 0 and α = 1: the comparison function, sums that become integrals, the bound by reflection, and the limit.
+- `LightTay.lean`, `LightInt.lean`, `LightStep.lean`, `LightAlg.lean`, `LightOp.lean`, `LightEq.lean`: the two lemmas for every α > −1/2: Taylor's formula, the integrals over s, and the equation on the lattice with its errors.
+- `LightRat.lean`, `LightBar.lean`, `LightGreen.lean`: the site terms, the function that dominates the errors, and Lemma 1.
+- `LightAsy.lean`, `LightCont.lean`, `LightLat.lean`, `LightLim.lean`: the covariance of the free field at short and long distance, the limits in the continuum, the estimates on the lattice, Lemma 2 and the theorem.
 - `StatementCurved.lean`, `BridgeCurved.lean`: the free fields in real time on de Sitter and anti-de Sitter space, and the derivation.
 - `CurvKernel.lean`, `CurvQuad.lean`, `CurvVec.lean`: plane waves at complex points, the complex domains of both spaces, and the representation of the isometries.
 - `CurvVol.lean`, `CurvWave.lean`, `CurvField.lean`, `CurvTotal.lean`, `CurvLocal.lean`: the invariant volume, the vectors of test functions in real time, totality, locality.

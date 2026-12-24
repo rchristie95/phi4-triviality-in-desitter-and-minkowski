@@ -216,3 +216,16 @@ public import DSTriviality.FlatRiem
 public import DSTriviality.HalfGreen
 public import DSTriviality.HalfLim
 public import DSTriviality.HalfLim2
+public import DSTriviality.LightTay
+public import DSTriviality.LightInt
+public import DSTriviality.LightStep
+public import DSTriviality.LightAlg
+public import DSTriviality.LightOp
+public import DSTriviality.LightEq
+public import DSTriviality.LightRat
+public import DSTriviality.LightBar
+public import DSTriviality.LightGreen
+public import DSTriviality.LightAsy
+public import DSTriviality.LightLat
+public import DSTriviality.LightCont
+public import DSTriviality.LightLim

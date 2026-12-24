@@ -4,7 +4,7 @@ Lean 4.37.0, Mathlib v4.37.0. The overview is in [README.md](README.md). Theorem
 a second table covers another draft, `sphere_paper.tex`. Neither draft is in this repository. The files were written with AI.
 A clean `lake build` succeeds. Apart from the placeholders in `Challenge.lean` (ten) and `ChallengeMinkowski.lean` (six), which `Solution.lean` and `SolutionMinkowski.lean` prove, there is no `sorry`, and there is no added axiom: `CheckAxioms.lean` lists only `propext`,
 `Classical.choice` and `Quot.sound` for every main statement.
-A second AI session, which had not written the code, checked the files of the first version on 23 December 2026: it rebuilt all 126 files from source, found only these three axioms in every constant of the project, and passed all 1051 theorems listed in `CheckAxioms.lean` through the separate checker nanoda. After that the files were converted to the module system of Lean (headers, a few added Mathlib imports, one namespace renamed) and `Exist.lean` was added. The same session later checked the converted version (commit a31ff8f): it rebuilt it, compared every old statement with the earlier version, read `Challenge.lean`, and passed the 1062 theorems then listed in `CheckAxioms.lean` and the ten in `Solution.lean` through nanoda. It found no error. The files on real time, the critical coupling, Minkowski space and the sphere at the critical coupling (sections below) were added later; that session checked them before their conversion to the module system. The same session checked the converted version (commit 3b7a0fa): it rebuilt it, compared every statement with the earlier version, read `ChallengeMinkowski.lean`, found only the three standard axioms, and passed the 1774 theorems then listed in `CheckAxioms.lean` and the 16 in the two solution files through nanoda. It read the statements and definitions, not every proof. The files on anti-de Sitter space are newer; what was checked is said in their sections. No human expert has reviewed the files.
+A second AI session, which had not written the code, checked the files of the first version on 23 December 2026: it rebuilt all 126 files from source, found only these three axioms in every constant of the project, and passed all 1051 theorems listed in `CheckAxioms.lean` through the separate checker nanoda. After that the files were converted to the module system of Lean (headers, a few added Mathlib imports, one namespace renamed) and `Exist.lean` was added. The same session later checked the converted version (commit a31ff8f): it rebuilt it, compared every old statement with the earlier version, read `Challenge.lean`, and passed the 1062 theorems then listed in `CheckAxioms.lean` and the ten in `Solution.lean` through nanoda. It found no error. The files on real time, the critical coupling, Minkowski space and the sphere at the critical coupling (sections below) were added later; that session checked them before their conversion to the module system. The same session checked the converted version (commit 3b7a0fa): it rebuilt it, compared every statement with the earlier version, read `ChallengeMinkowski.lean`, found only the three standard axioms, and passed the 1774 theorems then listed in `CheckAxioms.lean` and the 16 in the two solution files through nanoda. It read the statements and definitions, not every proof. The files on anti-de Sitter space and on the sphere with bare mass² at or above 2 are newer; what was checked is said in their sections. No human expert has reviewed the files.
 
 **To check the claim on flat space, read `DSTriviality/Statement.lean`.** Its first part states the theorem on one page with Mathlib only (`FlatTriviality.LimitsGaussian`), and that session wrote it without using the project's definitions. `Bridge.lean` derives it from the project's theorems, for Ising spins (`FlatTriviality.adc_ising`) and for every φ⁴ model with l > 0 (`FlatTriviality.adc_phi`).
 
@@ -375,6 +375,31 @@ For φ⁴ the sum over the lattice in `sphField` converges for almost every fiel
 
 The sphere files were checked, before their conversion, by a second AI session, which had not written them; it also passed all 1568 theorems then listed in `CheckAxioms.lean` through nanoda.
 
+## The sphere with bare mass² at or above 2
+
+This is the theorem "Masses at or above the conformally coupled value" of the [paper](triviality_paper.pdf), for a fixed single-spin law. On the lattice of the previous section let the bare mass be M_b² ≥ 2. All limits of the averages over the sphere are Gaussian, and they are not zero if M_b² ≤ 2 + T. The single-spin law is fixed, J is its critical
+coupling, and nothing is assumed about the models.
+
+**To check this claim, read `DSTriviality/StatementSphere2.lean`**, two pages that use only the definitions of `StatementSphere.lean` and `StatementAdS.lean`. `FlatTriviality.Heavy` is proved for φ⁴ with l > 0 with the mass in a
+site term (`FlatTriviality.heavy_phi_site`) and in the couplings (`FlatTriviality.heavy_phi_bond`), and for Ising spins with the mass in the couplings (`FlatTriviality.heavy_ising`).
+
+| Statement | In Lean |
+|---|---|
+| (a) For every sequence a_n → 0, every sequence M_b(a_n)² ≥ 2 and all infinite-volume states: every limit in law of S₀^{−1/2}(Φ(h₁), …, Φ(h_k)), with h_i continuous on S⁴, is a centred Gaussian vector, possibly degenerate. S₀ is the variance of Φ(1) in the flat critical model | `FlatTriviality.HeavyGauss` |
+| Without a limit: the variances are bounded, and E exp(iΦ(h)/√S₀) − exp(−Var/2) → 0 | `FlatTriviality.HeavyNear` |
+| The states exist, the sums over the lattice converge almost surely and in L², and limits exist along subsequences | `FlatTriviality.HeavyExist` |
+| (b) If M_b² ≤ 2 + T and h ≥ 0, h ≠ 0, then Var Φ(h) ≥ c S₀ for all a ≤ a₀; c and a₀ depend on the law, h and T only | `FlatTriviality.HeavyLow` |
+| Φ(h) divided by its own standard deviation converges to a standard normal variable, and the limits in (a) are not zero for h ≥ 0, h ≠ 0 | `FlatTriviality.HeavyNormal`, `FlatTriviality.HeavyNonzero` |
+
+**The argument.** (a) is that of the paper: the comparison with the flat critical model of the section on anti-de Sitter space, and W₀ = o(S₀²) for the flat model at t = 0. The sums over the infinite lattice are
+first cut off at a cube that depends on a, with an error that tends to zero in L² (`Dom.tail_core`). For (b) the paper takes a derivative in the mass and uses the inequality of Lebowitz. Here the bound for part of the lattice from the
+anti-de Sitter files (`Dom.low_state`) is used again, with a lattice plane at a distance of order one from the support of h; it uses a reflection inequality, which the proof in the paper does not need.
+
+**What is not proved here.** The paper allows laws that change with a; here the law is fixed, and c and a₀ depend on it. Nothing is said about M_b² < 2, about limits that are not zero for unbounded M_b², or about the covariance, the symmetries
+or the mass of the limits. M_b² is the parameter in the lattice action.
+
+The files of this section were checked, before their conversion to the module system, by a second AI session, which had not written them. It rebuilt the project, passed the new files through leanchecker and the 2015 theorems then listed in `CheckAxioms.lean` through nanoda, compared the statements and definitions with the paper, and followed the main steps of the proofs. It did not read every proof, and no human expert has read any of it. The converted files have not been checked independently yet.
+
 ## Euclidean anti-de Sitter space
 
 Put lattice φ⁴ with fixed parameters l > 0 and b, or Ising spins with the mass in the couplings, on the half-space model of Euclidean AdS₄, with zero field at the boundary. Take any couplings 0 < J_n ≤ J_c, the critical
@@ -554,6 +579,8 @@ So W_rt ≤ W is never needed; see `second_order`. In (L) it is needed, because 
 - `StatementSphere.lean`, `BridgeSphere.lean`: the free field with M² = 2H² on the sphere, on two pages, and the derivation.
 - `Stereo.lean`, `SphLap.lean`, `SphGreen.lean`, `SphRot.lean`: S⁴ in the stereographic chart, its surface measure and Laplace operator, the Green function of −Δ + 2, and rotations.
 - `SphCov.lean`: the covariances of the averages on the sphere from the flat theorem.
+- `StatementSphere2.lean`, `BridgeSphere2.lean`: the sphere with bare mass² at or above 2, on two pages, and the derivation.
+- `SphTail.lean`, `SphFlat.lean`: Gaussian limits for infinite sums, and the critical flat model with the weight of the sphere.
 - `StatementAdS.lean`, `BridgeAdS.lean`: Gaussian scaling limits in Euclidean anti-de Sitter space, on two pages, and the derivation.
 - `UrsellCur.lean`, `UrsellMono.lean`, `UrsellPhi.lean`: the monotonicity of −U₄ in the couplings, for Ising spins and for φ⁴.
 - `DomState.lean`, `DomGauss.lean`: states on a part of ℤ⁴ with smaller couplings and larger masses, and their Gaussian limits by comparison with ℤ⁴.

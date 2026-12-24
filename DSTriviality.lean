@@ -183,3 +183,7 @@ public import DSTriviality.BridgeAdS2
 public import DSTriviality.StatementAdS3
 public import DSTriviality.AdSGreen
 public import DSTriviality.BridgeAdS3
+public import DSTriviality.StatementSphere2
+public import DSTriviality.SphTail
+public import DSTriviality.SphFlat
+public import DSTriviality.BridgeSphere2

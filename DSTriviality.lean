@@ -384,3 +384,11 @@ public import DSTriviality.StatementSphereModes
 public import DSTriviality.BridgeModes
 public import DSTriviality.StatementSphereLow
 public import DSTriviality.BridgeLow
+public import DSTriviality.LayerSum
+public import DSTriviality.ScaleZ
+public import DSTriviality.ScaleProf
+public import DSTriviality.CmpZ
+public import DSTriviality.RowZ
+public import DSTriviality.RefZ
+public import DSTriviality.StatementSphereLog
+public import DSTriviality.BridgeLog

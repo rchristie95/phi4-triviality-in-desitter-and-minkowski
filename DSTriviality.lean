@@ -392,3 +392,14 @@ public import DSTriviality.RowZ
 public import DSTriviality.RefZ
 public import DSTriviality.StatementSphereLog
 public import DSTriviality.BridgeLog
+public import DSTriviality.RegionGks
+public import DSTriviality.RegionStep
+public import DSTriviality.RegionAbs
+public import DSTriviality.RegionSph
+public import DSTriviality.RegionLaw
+public import DSTriviality.BridgeInf
+public import DSTriviality.RegionGrow
+public import DSTriviality.StatementSphereInf
+public import DSTriviality.BridgeInfModes
+public import DSTriviality.BridgeInfMain
+public import DSTriviality.BridgeInfFinal

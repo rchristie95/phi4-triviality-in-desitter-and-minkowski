@@ -277,3 +277,16 @@ public import DSTriviality.CritPhi
 public import DSTriviality.RightCrit
 public import DSTriviality.StatementRight
 public import DSTriviality.BridgeRight
+public import DSTriviality.StatementStrict
+public import DSTriviality.Strict
+public import DSTriviality.StatementPoint
+public import DSTriviality.PointLim
+public import DSTriviality.BridgePoint
+public import DSTriviality.InfraBound
+public import DSTriviality.UnifFacts
+public import DSTriviality.UnifLoc
+public import DSTriviality.UnifSmall
+public import DSTriviality.StatementUnif
+public import DSTriviality.BridgeUnif
+public import DSTriviality.StatementTuneAll
+public import DSTriviality.TuneAll

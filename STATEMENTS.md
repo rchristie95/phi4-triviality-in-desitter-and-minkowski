@@ -4,7 +4,7 @@ Lean 4.37.0, Mathlib v4.37.0. The overview is in [README.md](README.md). Theorem
 a second table covers another draft, `sphere_paper.tex`. Neither draft is in this repository. The files were written with AI.
 A clean `lake build` succeeds. Apart from the placeholders in `Challenge.lean` (ten) and `ChallengeMinkowski.lean` (six), which `Solution.lean` and `SolutionMinkowski.lean` prove, there is no `sorry`, and there is no added axiom: `CheckAxioms.lean` lists only `propext`,
 `Classical.choice` and `Quot.sound` for every main statement.
-A second AI session, which had not written the code, checked the files of the first version on 23 December 2026: it rebuilt all 126 files from source, found only these three axioms in every constant of the project, and passed all 1051 theorems listed in `CheckAxioms.lean` through the separate checker nanoda. After that the files were converted to the module system of Lean (headers, a few added Mathlib imports, one namespace renamed) and `Exist.lean` was added. The same session later checked the converted version (commit a31ff8f): it rebuilt it, compared every old statement with the earlier version, read `Challenge.lean`, and passed the 1062 theorems then listed in `CheckAxioms.lean` and the ten in `Solution.lean` through nanoda. It found no error. The files on real time, the critical coupling, Minkowski space and the sphere at the critical coupling (sections below) were added later; that session checked them before their conversion to the module system. The same session checked the converted version (commit 3b7a0fa): it rebuilt it, compared every statement with the earlier version, read `ChallengeMinkowski.lean`, found only the three standard axioms, and passed the 1774 theorems then listed in `CheckAxioms.lean` and the 16 in the two solution files through nanoda. It read the statements and definitions, not every proof. The files on anti-de Sitter space, on the sphere with bare mass² at or above 2, on real time in curved spaces, on a rapidly vanishing coupling, on the broken phase, on small offsets on the sphere, on the growth inequality, and on continuity at the critical point are newer; what was checked is said in their sections. No human expert has reviewed the files.
+A second AI session, which had not written the code, checked the files of the first version on 23 December 2026: it rebuilt all 126 files from source, found only these three axioms in every constant of the project, and passed all 1051 theorems listed in `CheckAxioms.lean` through the separate checker nanoda. After that the files were converted to the module system of Lean (headers, a few added Mathlib imports, one namespace renamed) and `Exist.lean` was added. The same session later checked the converted version (commit a31ff8f): it rebuilt it, compared every old statement with the earlier version, read `Challenge.lean`, and passed the 1062 theorems then listed in `CheckAxioms.lean` and the ten in `Solution.lean` through nanoda. It found no error. The files on real time, the critical coupling, Minkowski space and the sphere at the critical coupling (sections below) were added later; that session checked them before their conversion to the module system. The same session checked the converted version (commit 3b7a0fa): it rebuilt it, compared every statement with the earlier version, read `ChallengeMinkowski.lean`, found only the three standard axioms, and passed the 1774 theorems then listed in `CheckAxioms.lean` and the 16 in the two solution files through nanoda. It read the statements and definitions, not every proof. The files on anti-de Sitter space, on the sphere with bare mass² at or above 2, on real time in curved spaces, on a rapidly vanishing coupling, on the broken phase, on small offsets on the sphere, on the growth inequality, on continuity at the critical point, and on bounds common to all φ⁴ models are newer; what was checked is said in their sections. No human expert has reviewed the files.
 
 **To check the claim on flat space, read `DSTriviality/Statement.lean`.** Its first part states the theorem on one page with Mathlib only (`FlatTriviality.LimitsGaussian`), and that session wrote it without using the project's definitions. `Bridge.lean` derives it from the project's theorems, for Ising spins (`FlatTriviality.adc_ising`) and for every φ⁴ model with l > 0 (`FlatTriviality.adc_phi`).
 
@@ -36,7 +36,7 @@ appears as an explicit hypothesis or in the last column.
 ### Statements of `sphere_paper.tex`
 
 The first rows are lemmas that the paper proves itself. The later rows lead to the main theorems, `thm:main` and `thm:bond`. All statements of these two theorems are proved **conditionally**:
-on (R), on the cited facts (C1) to (C6), on the first half of `prop:flat`, and for the bond models on t a² ≤ 2 for small a. The lists of hypotheses follow the table. `thm:tune` is proved for fixed laws, see below. At the critical coupling, for fixed bare parameters and a small offset t, they are proved without these assumptions (`CritSmall.lean`).
+on (R), on the cited facts (C1) to (C6), on the first half of `prop:flat`, and for the bond models on t a² ≤ 2 for small a. The lists of hypotheses follow the table. `thm:tune` is proved, for φ⁴ with one constant for all models, see below. At the critical coupling, for fixed bare parameters and a small offset t, they are proved without these assumptions (`CritSmall.lean`).
 
 | Statement | Proved in Lean | Hypothesis in Lean, or missing |
 |---|---|---|
@@ -153,7 +153,7 @@ satisfied together is now checked in Lean: at the critical coupling, for a small
 | `rc : RightCont l mu J` (bond model) | Replaces `flt`, with t a² → 0, only if l, μ and J do not depend on n (`phi_triv'`). Not stated separately in the paper. Proved at the critical coupling of each φ⁴ model (`Flat.phi_right`), see the end of this section |
 | `mc : MassCont l mu J` (site model) | The two-point function G₀(v) of the flat model is continuous from the left in μ, at μ, for each v. Replaces `flt`, with t a² → 0, only if l, μ and J do not depend on n (`site_triv'`). Proved at the critical coupling (`Flat.phi_mass`) |
 | `t2` | t₁ a² ≤ 2. Empty for the site model |
-| `ta` | The same statement, with a different status. For φ⁴ the paper derives it from (R) with the theorem (G1) on supercritical boxes, arXiv 2501.05353, which is known to us only as a preprint, and for the site model also with its own `lem:strict` and `prop:growth`. For Ising spins it rests on published results. Of all this only `prop:growth` is in Lean, on finite sets, see the end of this section |
+| `ta` | The same statement, with a different status. For φ⁴ the paper derives it from (R) with the theorem (G1) on supercritical boxes, arXiv 2501.05353, which is known to us only as a preprint, and for the site model also with its own `lem:strict` and `prop:growth`. For Ising spins it rests on published results. Of all this only `prop:growth`, on finite sets, and `lem:strict` are in Lean, see the end of this section |
 | `pos`, `t0` | None |
 
 **Hypotheses for the supremum statements** (`ising_sup`, `site_sup`, `bond_sup`, `site_sup_all`, `bond_sup_all`, `site_triv_all`, `bond_triv_all`). `IsingAdm`, `SiteAdm` and `BondAdm` say which parameters are admissible: a > 0, t ≥ 0, (R)
@@ -169,12 +169,12 @@ with the given Σ, and for φ⁴ also l > 0, J > 0 and l/J² ≥ κ₀. The mass
 l/J² → 0, which it does not cover: there `weak` is used, as in the paper.
 
 No new cited result is used: the Simon–Griffiths construction, the bound on the moments that does not depend on the volume, and the infinite-volume states are proved.
-For fixed l, μ at the critical coupling and a small offset t, the hypotheses of the φ⁴ table are proved too (`CritSmall.lean`). For the supremum statements this is not checked in Lean.
+For fixed l, μ at the critical coupling and a small offset t, the hypotheses of the φ⁴ table are proved too (`CritSmall.lean`). (C1) to (C6) are proved with common constants for all critical φ⁴ models (`Flat.facts_phi_unif`), and a supremum statement for t a ≤ η without `flt` is `Flat.phi_unif`, see "All critical φ⁴ models at once" below.
 
 *Differences from the paper in consequence (a).* The test functions are bounded functions on the lattice, which may depend on n; restrictions of continuous
 functions on S⁴ are a special case. For test functions of both signs the paper uses that joint moments are polynomials in the coefficients. The Lean proof
 (`diff_gauss`) instead continues the moment generating function analytically. In (b) the paper takes h continuous and not
-identically zero; then h ≥ δ on some ball, so the condition here is met. (C1) to (C6) are proved at the critical coupling for fixed l and μ (`Flat.facts_ising`, `Flat.facts_phi`), with constants that depend on l and μ. `RightCont` and `MassCont` are proved at the critical coupling too. Not in Lean: t a² → 0 for large t. The choice of t for a prescribed response (Theorem `thm:tune`) is proved, see the end of this section. For small t this is not needed, see below.
+identically zero; then h ≥ δ on some ball, so the condition here is met. (C1) to (C6) are proved at the critical coupling for fixed l and μ (`Flat.facts_ising`, `Flat.facts_phi`), and with constants that do not depend on l and μ in `Flat.facts_phi_unif`. `RightCont` and `MassCont` are proved at the critical coupling too. Not in Lean: t a² → 0 for large t. The choice of t for a prescribed response (Theorem `thm:tune`) is proved, see the end of this section. For small t this is not needed, see below.
 
 **The same theorems at the critical coupling, with (C1) to (C6) proved** (`CritSphere.lean`). Here J = J_c, and l > 0 and μ are fixed. The conclusions are W/S² → 0 and with it the
 consequences (a) (`ising_vec`, `ising_tight`, `phi_vec`, `phi_tight`) and (b). These are **proved conditionally**; the table lists all that is assumed about the models.
@@ -197,11 +197,26 @@ consequences (a) (`ising_vec`, `ising_tight`, `phi_vec`, `phi_tight`) and (b). T
 *What the first two rows mean on the sphere.* At the critical coupling with fixed bare parameters, and for a fixed bare offset 0 ≤ t ≤ t₀, all scaling limits of averages of the field on the sphere are Gaussian, with no
 assumption on the response. This covers the conformally coupled field, M² = 2H², and at most a small, unspecified range of masses just below it. It is not shown that a fixed bare t changes the mass of the limit, so the result
 without assumptions may cover only M² = 2H². For t = 0 the limit is identified for most scales, see the section on the free field with M² = 2H². It says nothing about light fields or the broken phase. The numbers t₀ and τ
-depend on l and μ and are not computed. That (R) holds for small t is implicit in the proof of `thm:tune` in the paper, where τ is universal.
+depend on l and μ in these theorems and are not computed; a common t₀ is in the next paragraph. That (R) holds for small t is implicit in the proof of `thm:tune` in the paper, where τ is universal.
+
+**All critical φ⁴ models at once** (`InfraBound.lean`, `UnifFacts.lean`, `UnifLoc.lean`, `UnifSmall.lean`). To check the first part, read `DSTriviality/StatementUnif.lean`, one page. The facts (C1) to (C6) hold at the critical coupling with constants common to Ising spins and to all φ⁴ models
+with l > 0 and μ real (`Flat.facts_unif`, `Flat.facts_phi_unif`, `FlatTriviality.unif_bounds`). Nothing is assumed. The only constant that depended on the law was the bound on J_c ⟨φ_0²⟩. It now comes from a form of the infrared bound of Fröhlich, Simon and Spencer for one reflection, for every even
+single-site law: ⟨(∑ k_x m_x (φ_x − φ_θx))²⟩ ≤ 2 ∑ k_x m_x² (`Spin.dom_finite`), with a worse constant than theirs. The bounds are known; the proof uses one plane and the monotonicity in the momentum in place of a torus.
+
+| Statement, for a → 0 and any l_n > 0, μ_n, with J_n the critical coupling of the model with these parameters; bond t = (t, 0), site t = (0, t) | In Lean | Assumed about the models |
+|---|---|---|
+| W/S² → 0 if t_n a_n → 0 | `Flat.phi_seq_triv` | (R) with one Σ |
+| W/S² ≤ ε for all these models with (R), if a ≤ η and t a ≤ η; η depends on Σ and ε only | `Flat.phi_unif` | (R) |
+| There are t₀ > 0 and Σ, common to all models, such that for a ≤ 1 and 0 ≤ t ≤ t₀ (R) holds | `Flat.phi_R_unif` | Nothing |
+| W/S² → 0 for 0 ≤ t_n ≤ t₀, and the uniform form | `Flat.phi_seq_small`, `Flat.phi_small_unif` | Nothing |
+| Consequence (b), under the conditions of the first row and of the fourth | `Flat.phi_seq_b`, `Flat.phi_seq_small_b` | (R); nothing |
+
+So the bare coupling κ_n = l_n/J_n² may change with the spacing in any way, also κ_n → 0 or κ_n → ∞. `UnifLoc.lean` proves G/G₀ → 1 at fixed distances with bounds that depend only on the constants in (C1), (C2) and (R) (`Flat.loc_one`). *Not proved:* that (R) implies t a → 0 or t a² → 0,
+and anything uniform for t a² → 0 without t a → 0. Within 0 ≤ t ≤ t₀ it is again not shown that a fixed t changes the mass of the limit, and t₀ is not computed.
 
 **(R) is a normalisation (Theorem `thm:tune`).** To check it, read `DSTriviality/StatementTune.lean`, one page. For a fixed law at its critical coupling there is a constant Σ₀ such that for every spacing a ≤ 1 and every Σ ≥ Σ₀ some t ≥ 0 gives
 sup_x ⟨Φ(x)Φ(1)⟩ = Σ S₀. `FlatTriviality.Tunable` is proved for φ⁴ with the mass in a site term (`FlatTriviality.tune_phi_site`) or in the bonds (`FlatTriviality.tune_phi_bond`), and for Ising spins with the mass in the bonds (`FlatTriviality.tune_ising`). Nothing is assumed about the models.
-In the paper Σ₀ is universal; here it depends on the law. The argument is that of the paper, with one change: the continuity from the right uses G(t + s) ≤ G(t) + G(t) v G(t + s) and not a differential inequality (`Tune.resp_step`, `Tune.Fam.tune`).
+In this statement Σ₀ depends on the law. In the paper it is universal, and this is proved too, for all φ⁴ models with l > 0 at once (`DSTriviality/StatementTuneAll.lean`, `FlatTriviality.tune_all_site`, `FlatTriviality.tune_all_bond`). The argument is that of the paper, with one change: the continuity from the right uses G(t + s) ≤ G(t) + G(t) v G(t + s) and not a differential inequality (`Tune.resp_step`, `Tune.Fam.tune`).
 With Σ fixed and a → 0 this gives sequences of models that satisfy (R). It does not give t a² → 0, which the theorems for large t also need.
 
 The proof for small offsets uses G ≤ G₀ + G₀ v G for the added couplings v (`add_ising`, `add_phi`, `add_inf`), the inequality of Simon and Lieb with old and new bonds, from the switching lemma.
@@ -210,7 +225,7 @@ The proof for small offsets uses G ≤ G₀ + G₀ v G for the added couplings v
 G(x,u) G(u,y) ≤ T_u(x,y) + 12 Σ_k λ_k G(k,u)² T_k(x,y), with T_u(x,y) = ½⟨φ_x φ_y; φ_u²⟩. `FlatTriviality.growth` proves this as it stands in the paper, with the constant 12 and without hypotheses from the literature.
 The proof is that of the paper: an inequality for Ising spins from random currents (`Current.growth_cr`), its sum over blocks (`Current.growth_GG`, with every error term written out), and the limit of large blocks
 (`GS.growth_hom`). Blocks are used for one coefficient of φ⁴ only; the general case follows by rescaling each φ_x, with the masses in the diagonal of the couplings. That 12 is the best constant is not in Lean.
-The paper uses this inequality for `lem:strict`, which is not in Lean.
+The paper uses this inequality for `lem:strict`, see below.
 
 The two files on the growth inequality were checked before their conversion by a second AI session, which had not written them. It rebuilt the project, passed both files through leanchecker and the 2939 theorems then listed in `CheckAxioms.lean` through nanoda, compared the statement with the paper, and read the proof, but not the earlier lemmas it uses. No human expert has read any of it. The same session also checked the converted files (commit 8aee96a): it rebuilt the project, compared every statement and definition with the earlier version, found only the three standard axioms, passed both new files through leanchecker and the 2950 theorems then listed in `CheckAxioms.lean` through nanoda, and found no error.
 
@@ -227,6 +242,12 @@ The proof is a variant of that of M. Aizenman and R. Fernández, *On the critica
 4. From the inequality of Griffiths, Hurst and Sherman, a small magnetization gives the continuity (`Src.fin_step`, `Flat.right_cont`).
 
 The 17 files on continuity at the critical point were checked before their conversion by a second AI session, which had not written them. It rebuilt the project, passed the files through leanchecker and the 3209 theorems then listed in `CheckAxioms.lean` through nanoda, and read the statements and definitions, the real analysis, and the derivation of the continuity from the magnetization. It read only a part of the proofs of the inequalities from random currents and of their versions for blocks and tori. No human expert has read any of it. The same session also checked the converted files (commit b2c65be): it rebuilt the project, compared every statement and definition with the earlier version, found only the three standard axioms, passed the 17 new files through leanchecker and the 3220 theorems then listed in `CheckAxioms.lean` through nanoda, and found no error.
+
+**The critical coupling increases strictly with the mass (`lem:strict`).** To check it, read `DSTriviality/StatementStrict.lean`, one page. For φ⁴ on ℤ⁴ with density exp(−l s⁴ − b s²), l > 0, a larger b has a strictly larger critical coupling (`FlatTriviality.strict_mass`). At the critical coupling the
+susceptibility is infinite, for φ⁴ and for Ising spins (`FlatTriviality.inf_phi`, `FlatTriviality.inf_ising`). Nothing is assumed about the models. As in the paper the proof uses the growth inequality on a torus and the infrared bound: at the critical coupling of μ the susceptibility of μ + s is finite for every s > 0 (`Flat.phi_fam`).
+This does not say how much larger the critical coupling is, and the continuity of the critical coupling (`lem:cont`) is not in Lean.
+
+The 13 files on the strict increase of the critical coupling, on the limit point by point, on constants common to all φ⁴ models and on the sphere for parameters that change with the spacing (from `StatementStrict.lean` to `TuneAll.lean`), and changes to the proofs in `CritPoint.lean`, `CritScale.lean` and `Tune.lean`, were checked before their conversion by a second AI session, which had not written them. It rebuilt the project, passed the 16 new or changed files through leanchecker and the 3263 theorems then listed in `CheckAxioms.lean` through nanoda, found only the three standard axioms in every constant, and found that no older statement or definition had changed. No human expert has read any of it. The converted files have not been checked independently yet.
 
 ## The theorem of Aizenman and Duminil-Copin on flat space
 
@@ -340,6 +361,10 @@ Ising spins (`FlatTriviality.crit_free_ising`) and for every φ⁴ model with l 
 θ(k) = 2(1 − cos k) Ĝ(k,0,0,0), which increases in k. By reflection positivity for the coordinate and the diagonal planes, 1/Ĝ is concave in suitable
 variables (`Conc.lean`). At scales where θ varies slowly this forces Ĝ(p) ≈ θ/\|p\|² (`Profile.lean`, `ProfLim.lean`). Since θ(2^{-j}) is bounded, decreasing in j and at least c/(1 + j), it varies
 slowly for all j outside a set of density zero (`BadScale.lean`, `CritScale.lean`).
+
+**Point by point.** To check it, read `DSTriviality/StatementPoint.lean`, one page. On the same kind of scales the critical two-point function G₀ itself satisfies G₀(x_n)/G₀(L_n e₀) → 1/|u|² whenever x_n/L_n → u ≠ 0, for Ising spins (`FlatTriviality.point_ising`) and for every φ⁴ model with l > 0
+(`FlatTriviality.point_phi`). This is part (a) of `thm:crit` on the scales of part (b), with G₀(L_n e₀) in place of the paper's ζ_a. Nothing is assumed about the models. The proof compares G₀(x) with averages over cubes nearer to the origin and farther away, by the inequalities of Messager and Miracle-Solé
+(`Flat.Mon.shift`, `Flat.point_lim`), as in the paper. It says nothing about the size of L² G₀(L e₀).
 
 **What is not proved here.** Anything about the scales in E, or about the size of c in terms of the lattice; the same for J_n < J_c; a rate. No random field (a measure on distributions on ℝ⁴) is constructed, and the infinite volume is taken before L_n → ∞. Lorentz invariance and the field in real time are in the next section.
 
@@ -764,5 +789,11 @@ So W_rt ≤ W is never needed; see `second_order`. In (L) it is needed, because 
 - `FieldCur.lean`, `FieldIneq.lean`, `FieldGhost.lean`: the inequality for Ising spins in a field. `Homog.lean`, `BlockField.lean`, `HomIneq.lean`, `PhiHom.lean`: homogeneous systems, blocks, and φ⁴.
 - `MagCore.lean`, `SuscPower.lean`: the real analysis. `TorBox.lean`, `Susc.lean`, `HomGrow.lean`: tori and boxes, the susceptibility near the critical point.
 - `CritTor.lean`, `CritPhi.lean`, `RightCrit.lean`: the magnetization at the critical point for Ising spins and φ⁴, and the continuity.
+- `StatementStrict.lean`, `Strict.lean`: the critical coupling increases strictly with the mass, on one page, and the proof.
+- `StatementPoint.lean`, `PointLim.lean`, `BridgePoint.lean`: the critical two-point function point by point, on one page, the step from averages to points, and the derivation.
+- `InfraBound.lean`: the infrared bound for one reflection, and J ⟨φ_0²⟩ ≤ C with a constant common to all even laws.
+- `UnifFacts.lean`, `UnifLoc.lean`, `UnifSmall.lean`: (C1) to (C6) with common constants, the comparison with flat space at fixed distances, and the theorems on the sphere for parameters that change with the spacing.
+- `StatementUnif.lean`, `BridgeUnif.lean`: the bounds on the critical two-point function with common constants, on one page, and the derivation.
+- `StatementTuneAll.lean`, `TuneAll.lean`: the choice of the mass for a prescribed response, with one constant for all φ⁴ models, on one page, and the derivation.
 - `Challenge.lean`, `Solution.lean` (root folder): the statements on flat space with Mathlib only, and their proofs, for `lake comparator`.
 - `ChallengeMinkowski.lean`, `SolutionMinkowski.lean` (root folder): the same for the massless free field at the critical coupling and on Minkowski space.

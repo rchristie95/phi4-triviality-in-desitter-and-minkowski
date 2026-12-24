@@ -351,21 +351,28 @@ theorem slide_crit : Slide (fun x => (SS ρ (Jc ρ) x).toReal) cSl := fun ℓ �
   rw [← ENNReal.toReal_sum fun v _ => fin _ v]
   exact ENNReal.toReal_le_of_le_ofReal R0 tot
 
-/-- **(C1) to (C6) at the critical coupling.** -/
-theorem facts_crit : ∃ C₁ c₂ c₄ P c₀ c₅ c₆ : ℝ, 0 < C₁ ∧ 0 < c₂ ∧ 0 < c₄ ∧ 0 ≤ c₆ ∧
-    Facts C₁ c₂ c₄ P c₀ c₅ c₆ (Jc ρ) fun x => (SS ρ (Jc ρ) x).toReal := by
+end crit
+
+/-- **(C1) to (C6) at the critical coupling**, with constants that depend only on a bound for `J_c ⟨φ_0²⟩`. -/
+theorem facts_K {K : ℝ} (K0 : 0 < K) : ∃ C₁ c₂ c₄ P c₀ c₅ c₆ : ℝ, 0 < C₁ ∧ 0 < c₂ ∧ 0 < c₄ ∧ 0 ≤ c₆ ∧
+    ∀ {ρ : Measure ℝ}, Law ρ → LiebLaw ρ → (∀ (J : ℝ≥0) x, SS ρ J x ≠ ∞) → BddAbove (Sub ρ) → Jc ρ * (SS ρ (Jc ρ) 0).toReal ≤ K →
+      Facts C₁ c₂ c₄ P c₀ c₅ c₆ (Jc ρ) fun x => (SS ρ (Jc ρ) x).toReal := by
+  have c1 : 1 ≤ cSl := by unfold cSl; nlinarith [Real.pi_gt_three]
+  have cp := cSl_pos
+  set C₁ : ℝ := 256 * cSl * 81 * K with hC
+  obtain ⟨P, c₀, c₅, P0, c00, c50, C5⟩ := many_unif (c₄ := cSl) (C₁ := C₁) (c₂ := 1 / (8 * 9 ^ 3)) c1 (by positivity) (by norm_num)
+  obtain ⟨c₆, c60, C6⟩ := grow_unif (P := P) c1 c00 c50
+  refine ⟨C₁, 1 / (8 * 9 ^ 3), cSl, P, c₀, c₅, c₆, by positivity, by norm_num, cp, c60, fun {ρ} hρ hL fin bd hK => ?_⟩
   set G : Z4 → ℝ := fun x => (SS ρ (Jc ρ) x).toReal with hG
   have J0 : (0 : ℝ) < Jc ρ := by exact_mod_cast Jc_pos hρ hL fin bd
   have M := mon_of hρ (fin (Jc ρ))
   have m4 : Mono4 G := fun v w h => ENNReal.toReal_mono (fin _ _) (S_four hρ h)
   have h0 : ∀ v, G v ≤ G 0 := fun v => M.mono _ _ fun i => by simp
-  have c1 : 1 ≤ cSl := by unfold cSl; nlinarith [Real.pi_gt_three]
   have sl : Slide G cSl := slide_crit hρ hL fin bd
   have ten : 1 / 8 ≤ (Jc ρ : ℝ) * G 0 := by
     have := low_crit hρ hL fin bd (r := 0) (v := 0) (by rw [nrm_zero])
     norm_num at this; linarith
   have s0 : 0 < (Jc ρ : ℝ) * G 0 := by linarith
-  set C₁ : ℝ := 256 * cSl * 81 * (Jc ρ * G 0) with hC
   have B : Bds G (Jc ρ) C₁ (1 / (8 * 9 ^ 3)) := by
     refine ⟨J0, by norm_num, fun v hv => ?_, ?_, fun v hv => ?_⟩
     · have r1 := nrm_pos hv
@@ -393,8 +400,9 @@ theorem facts_crit : ∃ C₁ c₂ c₄ P c₀ c₅ c₆ : ℝ, 0 < C₁ ∧ 0 <
       have g := le_of_mul_le_mul_left f (by positivity)
       calc _ = (Jc ρ : ℝ) * (G v * r ^ 2) := by ring
         _ ≤ (Jc ρ : ℝ) * (256 * cSl * 81 * G 0) := by gcongr
-        _ = _ := by rw [hC]; ring
-    · rw [hC]; exact le_mul_of_one_le_left s0.le (by linarith)
+        _ = 256 * cSl * 81 * (Jc ρ * G 0) := by ring
+        _ ≤ _ := by rw [hC]; gcongr
+    · rw [hC]; exact hK.trans (le_mul_of_one_le_left K0.le (by linarith))
     · have r1 := nrm_pos hv
       have r0 : (1 : ℝ) ≤ nrm v := by exact_mod_cast r1
       have a := low_crit hρ hL fin bd (r := 4 * nrm v) (v := v) le_rfl
@@ -403,13 +411,15 @@ theorem facts_crit : ∃ C₁ c₂ c₄ P c₀ c₅ c₆ : ℝ, 0 < C₁ ∧ 0 <
       have t : 1 ≤ 8 * (9 * (nrm v : ℝ)) ^ 3 * (Jc ρ * G v) := a.trans (by gcongr)
       rw [div_le_iff₀ (by positivity), div_le_iff₀ (by norm_num)]
       linarith
-  obtain ⟨P, c₀, c₅, P0, c00, c50, C5⟩ := many_unif (c₄ := cSl) (C₁ := C₁) c1 (by positivity) B.c0
-  obtain ⟨c₆, c60, C6⟩ := grow_unif (P := P) c1 c00 c50
   have C5 := C5 M m4 sl B
   have C6 := C6 M.nonneg h0 m4 sl C5
-  have cp := cSl_pos
-  exact ⟨C₁, 1 / (8 * 9 ^ 3), cSl, P, c₀, c₅, c₆, by positivity, by norm_num, cp, c60, B.up, B.up0, B.lo, m4, sl, P0, c00, c50, c60, C5, C6, ten⟩
+  exact ⟨B.up, B.up0, B.lo, m4, sl, P0, c00, c50, c60, C5, C6, ten⟩
 
-end crit
+/-- **(C1) to (C6) at the critical coupling.** -/
+theorem facts_crit {ρ : Measure ℝ} (hρ : Law ρ) (hL : LiebLaw ρ) (fin : ∀ (J : ℝ≥0) x, SS ρ J x ≠ ∞) (bd : BddAbove (Sub ρ)) :
+    ∃ C₁ c₂ c₄ P c₀ c₅ c₆ : ℝ, 0 < C₁ ∧ 0 < c₂ ∧ 0 < c₄ ∧ 0 ≤ c₆ ∧ Facts C₁ c₂ c₄ P c₀ c₅ c₆ (Jc ρ) fun x => (SS ρ (Jc ρ) x).toReal := by
+  have p : (0 : ℝ) ≤ Jc ρ * (SS ρ (Jc ρ) 0).toReal := mul_nonneg (Jc ρ).2 ENNReal.toReal_nonneg
+  obtain ⟨C₁, c₂, c₄, P, c₀, c₅, c₆, h1, h2, h4, h6, F⟩ := facts_K (K := Jc ρ * (SS ρ (Jc ρ) 0).toReal + 1) (by linarith)
+  exact ⟨C₁, c₂, c₄, P, c₀, c₅, c₆, h1, h2, h4, h6, F hρ hL fin bd (by linarith)⟩
 
 end DSTriviality.Flat

@@ -604,7 +604,10 @@ theorem tune_ising : Tunable isingSpin bondK := by
   exact ⟨(inc_emb.measurableEmbedding.integrable_map_iff).2 (show Integrable (fun s : Conf => (s x : ℝ) * s y) (σ' : Measure Conf) from cont_int _ (by fun_prop) _), by
     rw [inc_emb.measurableEmbedding.integral_map]; exact state_two t0 s' x y⟩
 
-lemma tune_phi {l : ℝ} (hl : 0 < l) (m : ℝ) (b : Bool) {K : ℝ → ℝ → ℝ → Site → Site → ℝ} (hK : ∀ (J : ℝ≥0) t a x y, 0 ≤ t → K J a (2 - t) x y = cp J (dr b t) a x y) : Tunable (phiSpin l m) K := by
+lemma tune_phi_from {l : ℝ} (hl : 0 < l) (m : ℝ) (b : Bool) {K : ℝ → ℝ → ℝ → Site → Site → ℝ} (hK : ∀ (J : ℝ≥0) t a x y, 0 ≤ t → K J a (2 - t) x y = cp J (dr b t) a x y)
+    {C₁ c₂ c₄ P c₀ c₅ c₆ : ℝ} (h1 : 0 < C₁) (h2 : 0 < c₂) (h4 : 0 < c₄) (F : Facts C₁ c₂ c₄ P c₀ c₅ c₆ (Jc (GS.nphi l (2 * m))) (Phi4.phG0 l (2 * m) (Jc (GS.nphi l (2 * m))))) :
+    ∀ J a, Critical (phiSpin l m) J → 0 < a → a ≤ 1 → ∀ Sig, (cR c₄ : ℝ) + 1 ≤ Sig → ∃ t, 0 ≤ t ∧ (∃ σ, StateK (phiSpin l m) (K J a (2 - t)) σ) ∧
+      ∀ μ σ, State (phiSpin l m) J μ → StateK (phiSpin l m) (K J a (2 - t)) σ → IsLUB (Set.range (respS J a σ)) (Sig * unitS J a μ) := by
   have g : ∀ J V F, gibbs (GS.nphi l (2 * m)) J V F = gibbs (phiSpin l m) J V F := gibbs_phi hl m
   have cc : ∀ J, Critical (phiSpin l m) J ↔ J = Jc (GS.nphi l (2 * m)) := fun J => by
     rw [← crit_iff (GS.nphi_law hl) (lieb_phi hl _) (fin_phi hl _) (bdd_phi hl _)]
@@ -617,8 +620,7 @@ lemma tune_phi {l : ℝ} (hl : 0 < l) (m : ℝ) (b : Bool) {K : ℝ → ℝ → 
       gibbs_ev _ _ _ _ (cp_flat _), g]
     rfl
   have J0 : 0 < Jc (GS.nphi l (2 * m)) := Jc_pos (GS.nphi_law hl) (lieb_phi hl _) (fin_phi hl _) (bdd_phi hl _)
-  obtain ⟨C₁, c₂, c₄, P, c₀, c₅, c₆, h1, h2, h4, h6, F⟩ := facts_phi hl (2 * m)
-  refine ⟨cR c₄ + 1, by positivity, fun J a hJ a0 a1 Sig hS => ?_⟩
+  intro J a hJ a0 a1 Sig hS
   obtain rfl := (cc J).1 hJ
   set J := Jc (GS.nphi l (2 * m))
   have z : dr b 0 = 0 := by cases b <;> rfl
@@ -652,6 +654,10 @@ lemma tune_phi {l : ℝ} (hl : 0 < l) (m : ℝ) (b : Bool) {K : ℝ → ℝ → 
   rw [cf_Om, resp_int a0 a1 (zero_le_one.trans (GS.MB_pos hl d0)) bd (fun x y => ⟨?_, Phi4.state_two d0 s' x y⟩) x]
   obtain ⟨_, _, _, L⟩ := Phi4.state_lim s' d0
   exact (L (((Phi4.loc_coord x).mono (u := {x, y}) (by simp)).mul ((Phi4.loc_coord y).mono (by simp)))).1
+
+lemma tune_phi {l : ℝ} (hl : 0 < l) (m : ℝ) (b : Bool) {K : ℝ → ℝ → ℝ → Site → Site → ℝ} (hK : ∀ (J : ℝ≥0) t a x y, 0 ≤ t → K J a (2 - t) x y = cp J (dr b t) a x y) : Tunable (phiSpin l m) K := by
+  obtain ⟨C₁, c₂, c₄, P, c₀, c₅, c₆, h1, h2, h4, h6, F⟩ := facts_phi hl (2 * m)
+  exact ⟨cR c₄ + 1, by positivity, tune_phi_from hl m b hK h1 h2 h4 F⟩
 
 /-- **Every large enough response is reached: `φ⁴` with the mass in a site term.** -/
 theorem tune_phi_site {l : ℝ} (hl : 0 < l) (b : ℝ) : Tunable (phiSpin l b) siteK := tune_phi hl b false fun J t a x y _ => siteK_cp J t a x y

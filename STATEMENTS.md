@@ -212,7 +212,7 @@ The proof is that of the paper: an inequality for Ising spins from random curren
 (`GS.growth_hom`). Blocks are used for one coefficient of φ⁴ only; the general case follows by rescaling each φ_x, with the masses in the diagonal of the couplings. That 12 is the best constant is not in Lean.
 The paper uses this inequality for `lem:strict`, which is not in Lean.
 
-The two files on the growth inequality were checked before their conversion by a second AI session, which had not written them. It rebuilt the project, passed both files through leanchecker and the 2939 theorems then listed in `CheckAxioms.lean` through nanoda, compared the statement with the paper, and read the proof, but not the earlier lemmas it uses. No human expert has read any of it. The converted files have not been checked independently yet.
+The two files on the growth inequality were checked before their conversion by a second AI session, which had not written them. It rebuilt the project, passed both files through leanchecker and the 2939 theorems then listed in `CheckAxioms.lean` through nanoda, compared the statement with the paper, and read the proof, but not the earlier lemmas it uses. No human expert has read any of it. The same session also checked the converted files (commit 8aee96a): it rebuilt the project, compared every statement and definition with the earlier version, found only the three standard axioms, passed both new files through leanchecker and the 2950 theorems then listed in `CheckAxioms.lean` through nanoda, and found no error.
 
 ## The theorem of Aizenman and Duminil-Copin on flat space
 

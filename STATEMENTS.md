@@ -463,7 +463,7 @@ Ising spins (`FlatTriviality.sphere_free_ising`) and for every φ⁴ model with 
 critical model, and the sphere enters through the change of variables φ_sphere = φ/Ω. For Ising the spins ±1 are φ, not φ_sphere. Other lattices on the sphere are not covered.
 
 **The argument.** In stereographic coordinates y the averages are sums ∑ Ω³ h φ over aℤ⁴ with Ω = 2/(1 + \|y\|²). They are Gaussian in the limit by the theorems of the previous sections at t = 0.
-For their variances the region \|y\| ≤ R is the flat theorem `Flat.crit_free`, and the rest is small uniformly in a by (R) for the flat model (`Flat.resp_flat`). The identities
+For their variances the region \|y\| ≤ R is the flat theorem `Flat.crit_free`, and the rest is small uniformly in a by (R) for the flat model (`DSTriviality.Current.resp_flat`). The identities
 Ω(x)Ω(y)\|x − y\|² = \|p − q\|² and dp = Ω⁴dy carry the limit to the sphere (`S4.st_dist`, `S4.st_map`). The equation for 𝒢 follows from Δ(ΩF) = Ω³(Δ_S F − 2F) (`S4.lap_chart`) and an
 integration by parts in the chart whose origin is opposite to q.
 

@@ -86,6 +86,7 @@ structure Ok (B κ V1 V2 l mu : ℝ) (J : ℝ≥0) (a : ℝ) (V : Finset Z4) (e 
   e0 : 0 ≤ e
   e1 : e ≤ 1
   l1 : lS l J ≤ 1
+  b0 : 0 ≤ B
   up : ∀ x : V, ∑ z : V, ms a z.1 * Gs l mu J a V x.1 z.1 ≤ (1 + e) / 2
   row : ∀ x : V, |2 * ∑ z : V, ms a z.1 * Gs l mu J a V x.1 z.1 - 1| ≤ ρ x
   small : ∑ x : V, ms a x.1 * ρ x ≤ e * ∑ x : V, ms a x.1
@@ -112,10 +113,14 @@ noncomputable def mkRef {B κ V1 V2 l mu : ℝ} {J : ℝ≥0} {a : ℝ} {V : Fin
   ρ := ρ
   e0 := H.e0
   e1 := H.e1
-  up := fun x => by simp only [S2S hl J0 a0]; exact H.up x
+  k := 1
+  k1 := le_rfl
+  kB := by have := H.b0; linarith
+  up := fun x => by simp only [S2S hl J0 a0]; exact (H.up x).trans (by linarith [H.e1])
   row := fun x => by simp only [S2S hl J0 a0]; exact H.row x
   small := H.small
   three := fun x y => by
+    rw [one_pow, one_mul]
     have : S2 (fun x : V => lS l J * ms a x.1) (bS mu J a V) (JS J a V) = fun x y => Gs l mu J a V x.1 y.1 := by ext x y; exact S2S hl J0 a0 V x y
     rw [this]; exact H.three x y
   gap := fun f => by simp only [S2S hl J0 a0]; exact H.gap f
@@ -305,7 +310,7 @@ theorem ok_ev1 {C : ℝ} (I : ∀ {l : ℝ}, 0 < l → ∀ mu, IR l mu (Jc (nphi
       · rw [ite_eq_right h, ite_eq_left h]; have := mul_nonneg η0.le p; linarith
     rw [Finset.sum_add_distrib, ← Finset.mul_sum, ← Finset.sum_filter] at this
     linarith
-  refine ⟨ρ, fun x => by simp only [hρ]; split_ifs <;> linarith, ⟨by positivity, by linarith, ?_, fun x => by have := upp x; linarith, row, sm, ?_, ?_, by linarith, by linarith⟩⟩
+  refine ⟨ρ, fun x => by simp only [hρ]; split_ifs <;> linarith, ⟨by positivity, by linarith, ?_, by positivity, fun x => by have := upp x; linarith, row, sm, ?_, ?_, by linarith, by linarith⟩⟩
   · have : l / (J : ℝ) ^ 2 * 1 ≤ l / (J : ℝ) ^ 2 * (1 + Real.log (1 + 2 * N)) ^ 2 := by
       have : 0 ≤ Real.log (1 + 2 * N) := Real.log_nonneg (by linarith)
       exact mul_le_mul_of_nonneg_left (one_le_pow₀ (by linarith)) (by positivity)

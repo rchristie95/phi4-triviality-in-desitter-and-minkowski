@@ -87,7 +87,7 @@ lemma re_mom4 (hV1 : 0 < V1) (a : ℝ) (h0 : 0 ≤ a) (h3 : a ≤ 3) : D.aA a (f
   exact sub_nonneg.1 h
 
 /-- Bound for `√λ` times `gam`. -/
-noncomputable def gg (B V2 r s : ℝ) : ℝ := 13 * r + 27 * B * V2 ^ 2 * s
+noncomputable def gg (B V2 r s : ℝ) : ℝ := (13 + B) * r + 27 * B * V2 ^ 2 * s
 
 lemma ward_s (B0 : 0 ≤ B) (hV1 : 0 < V1) : 0 ≤ D.s ∧ |(2 - D.A) * (D.s * D.V) - √D.lam|
     ≤ 6 * (√D.lam + 5 * gg B V2 (√D.lam) D.s) * (D.lam * Qq D.m D.G0 / V1 + B * (√D.lam * (12 * √D.lam + 27 * gg B V2 (√D.lam) D.s)))
@@ -108,7 +108,7 @@ lemma ward_s (B0 : 0 ≤ B) (hV1 : 0 < V1) : 0 ≤ D.s ∧ |(2 - D.A) * (D.s * D
   set g := gam B S with hg
   have g0 : 0 ≤ g := le_trans (by norm_num) P.gam0
   have rg : r * g ≤ gg B V2 r D.s := by
-    have e : r * g = 13 * r + 27 * B * (D.s * D.V ^ 2) := by rw [← rS, hg]; unfold gam; ring
+    have e : r * g = (13 + B) * r + 27 * B * (D.s * D.V ^ 2) := by rw [← rS, hg]; unfold gam; ring
     have : 27 * B * (D.s * D.V ^ 2) ≤ 27 * B * (D.s * V2 ^ 2) := by gcongr
     rw [e]; unfold gg; linarith
   have G0 : 0 ≤ gg B V2 r D.s := (mul_nonneg r0.le g0).trans rg
@@ -163,10 +163,14 @@ structure Ref (B κ V1 V2 : ℝ) where
   ρ : ι → ℝ
   e0 : 0 ≤ e
   e1 : e ≤ 1
-  up : ∀ x, ∑ z, m z * S2 (fun x => lam * m x) b J x z ≤ (1 + e) / 2
+  /-- a bound for all row sums; it need not be close to `1/2` -/
+  k : ℝ
+  k1 : 1 ≤ k
+  kB : 13 * k ^ 6 ≤ 13 + B
+  up : ∀ x, ∑ z, m z * S2 (fun x => lam * m x) b J x z ≤ k
   row : ∀ x, |2 * ∑ z, m z * S2 (fun x => lam * m x) b J x z - 1| ≤ ρ x
   small : ∑ x, m x * ρ x ≤ e * ∑ x, m x
-  three : ∀ x y, cmp m (S2 (fun x => lam * m x) b J) (cmp m (S2 (fun x => lam * m x) b J) (S2 (fun x => lam * m x) b J)) x y ≤ B
+  three : ∀ x y, k ^ 4 * cmp m (S2 (fun x => lam * m x) b J) (cmp m (S2 (fun x => lam * m x) b J) (S2 (fun x => lam * m x) b J)) x y ≤ B
   gap : ∀ f : ι → ℝ, ∑ x, m x * |f x - (∑ z, m z * f z) / ∑ z, m z|
     ≤ κ * (∑ x, m x * |f x - 2 * ∑ z, m z * (S2 (fun x => lam * m x) b J x z * f z)| + ∑ x, m x * (ρ x * |f x|))
   vol1 : V1 ≤ ∑ x, m x
@@ -183,7 +187,7 @@ noncomputable def z : ℝ := √R.lam * (tot R.m (S2 (fun x => R.lam * R.m x) R.
 /-- The model at the offset `0`; the other offsets are reached by `sA`, `aA`, `cA`, `re`. -/
 noncomputable def base : Model.{u} B κ V1 V2 R.z R.z :=
   { ι := R.ι, fin := R.fin, dec := R.dec, m := R.m, J := R.J, b := R.b, lam := R.lam, A := 0, e := R.e, hm := R.hm, hJ := R.hJ, sJ := R.sJ
-    hl := R.hl, hl1 := R.hl1, A0 := le_rfl, A3 := by norm_num, ρ := R.ρ, e0 := R.e0, e1 := R.e1, up := R.up, row := R.row, small := R.small
+    hl := R.hl, hl1 := R.hl1, A0 := le_rfl, A3 := by norm_num, ρ := R.ρ, e0 := R.e0, e1 := R.e1, k := R.k, k1 := R.k1, kB := R.kB, up := R.up, row := R.row, small := R.small
     three := R.three, gap := R.gap, vol1 := R.vol1, vol2 := R.vol2, s1' := le_rfl, s2' := le_rfl }
 
 /-- `⟨Y²⟩` at the offset `a`. -/
@@ -233,7 +237,7 @@ lemma reach (S : ℝ) (S0 : 0 < S) : ∀ᶠ n in atTop, S ≤ (R n).s (5 / 2) :=
   have hr : Tendsto (fun n => √(R n).lam) atTop (𝓝 0) := by
     have := (Real.continuous_sqrt.tendsto 0).comp h1
     simpa [Function.comp_def] using this
-  set K1 := 13 + 27 * B * V2 ^ 2 with hK1
+  set K1 := 13 + B + 27 * B * V2 ^ 2 with hK1
   have K10 : 0 ≤ K1 := by positivity
   set k := min (V1 / 2) 1 with hk
   have kp : 0 < k := by positivity
@@ -255,7 +259,7 @@ lemma reach (S : ℝ) (S0 : 0 < S) : ∀ᶠ n in atTop, S ≤ (R n).s (5 / 2) :=
   have e0 := (R n).e0
   have G1 : Model.gg B V2 r s ≤ K1 * (r + s) := by
     unfold Model.gg; rw [hK1]
-    have a1 : 0 ≤ 13 * s := by positivity
+    have a1 : 0 ≤ (13 + B) * s := by positivity
     have a2 : 0 ≤ 27 * B * V2 ^ 2 * r := by positivity
     linarith
   have G0 : 0 ≤ Model.gg B V2 r s := by unfold Model.gg; positivity
@@ -282,8 +286,8 @@ lemma offset {S : ℝ} (S0 : 0 < S) : ∃ a : ℕ → ℝ, ∀ᶠ n in atTop, 0 
     have := (Real.continuous_sqrt.tendsto 0).comp h1
     simpa [Function.comp_def] using this
   refine Filter.Eventually.choice (r := fun n a => 0 ≤ a ∧ a ≤ 5 / 2 ∧ (R n).s a = S) (l := atTop) ?_
-  filter_upwards [reach B0 k0 hV1 R h1 h2 h3 S S0, hr.eventually_le_const (mul_pos S0 hV1)] with n a1 a2
-  have z0 : (R n).s 0 ≤ S := ((R n).base.sA_zero hV1).trans (by rw [div_le_iff₀ hV1]; exact a2)
+  filter_upwards [reach B0 k0 hV1 R h1 h2 h3 S S0, hr.eventually_le_const (div_pos (mul_pos S0 hV1) (by linarith : 0 < 1 + B))] with n a1 a2
+  have z0 : (R n).s 0 ≤ S := ((R n).base.sA_zero B0 hV1).trans (by rw [div_le_iff₀ hV1, ← le_div_iff₀' (by linarith : 0 < 1 + B)]; exact a2)
   obtain ⟨a, ⟨b0, b1⟩, h⟩ := intermediate_value_Icc (by norm_num : (0:ℝ) ≤ 5 / 2) (R n).base.sA_cont.continuousOn ⟨z0, a1⟩
   exact ⟨a, b0, b1, h⟩
 
@@ -307,7 +311,7 @@ lemma core {T : ℝ} (T0 : 0 < T) : ∃ δ, 0 < δ ∧ ∀ b : ℕ → ℝ, (∀
   have σ0 : 0 < 3 / 2 * T := by linarith
   obtain ⟨N, hN⟩ := eventually_atTop.1 (hA.and (hb0.and ((hb.eventually_lt_const (by linarith : T < 3 / 2 * T)).and
     ((hb.eventually_const_le (by linarith : T / 2 < T)).and
-    ((hr.eventually_le_const σ0).and (hr.eventually_lt_const (mul_pos σ0 hV1)))))))
+    ((hr.eventually_le_const σ0).and (hr.eventually_lt_const (div_pos (mul_pos σ0 hV1) (by linarith : 0 < 1 + B))))))))
   have t := tendsto_add_atTop_nat N
   have H := fun n => hN (n + N) (Nat.le_add_left _ _)
   set D : ℕ → Model.{u} B κ V1 V2 (T / 2) (2 * T) := fun n => (R (n + N)).base.re (A (n + N)) (H n).1.1 ((H n).1.2.1.trans (by norm_num))
@@ -321,7 +325,7 @@ lemma core {T : ℝ} (T0 : 0 < T) : ∃ δ, 0 < δ ∧ ∀ b : ℕ → ℝ, (∀
         rw [hδ, mul_one_div, div_div, div_lt_div_iff₀ (by positivity) (by positivity)]
         nlinarith
       have e : 1 / (2 * T) + 1 / (6 * T) = 1 / (3 / 2 * T) := by field_simp; norm_num
-      linarith) c7 (by rwa [div_lt_iff₀ hV1]) c1 le_rfl c3.ge
+      linarith) c7 (by rwa [div_lt_iff₀ hV1, ← lt_div_iff₀' (by linarith : 0 < 1 + B)]) c1 le_rfl c3.ge
     by_contra hn
     rw [not_le] at hn
     have h5 : E.sA (A (n + N) - δ * √E.lam) ≤ E.sA (b (n + N)) := E.sA_mono h.1 (by

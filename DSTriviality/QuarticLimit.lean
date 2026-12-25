@@ -191,11 +191,11 @@ lemma far_low : ∀ᶠ θ in atTop, ∀ᶠ n in atTop, 0 ≤ (D n).A - θ * √(
     calc _ ≤ Model.ww V1 * V2 * (σ ^ 2 * (V1 ^ 2 / (2 * (Model.ww V1 * V2)))) := by
           refine mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left (min_le_right _ _) (by positivity)) (by positivity)
       _ = _ := by field_simp
-  filter_upwards [hr.eventually_le_const σ0, hr.eventually_le_const (mul_pos σ0 hV1), h2.eventually_le_const (by positivity : 0 < σ ^ 2),
+  filter_upwards [hr.eventually_le_const σ0, hr.eventually_le_const (div_pos (mul_pos σ0 hV1) (by linarith : 0 < 1 + B)), h2.eventually_le_const (by positivity : 0 < σ ^ 2),
     h4.eventually_le_const (by positivity : 0 < σ ^ 2), ev_l2 B0 k0 hV1 σ0 D h1 h2 h3 (half_pos L0)] with n a1 a2 a3 a4 a5 pos
   have r0 : 0 < √(D n).lam := Real.sqrt_pos.2 (D n).hl
   obtain ⟨-, -, -, -, sl, sr, -⟩ := (D n).basic B0 hV1 hS
-  have z0 : (D n).sA 0 ≤ σ := ((D n).sA_zero hV1).trans (by rw [div_le_iff₀ hV1]; exact a2)
+  have z0 : (D n).sA 0 ≤ σ := ((D n).sA_zero B0 hV1).trans (by rw [div_le_iff₀ hV1, ← le_div_iff₀' (by linarith : 0 < 1 + B)]; exact a2)
   obtain ⟨A1, ⟨b0, b1⟩, hA1⟩ := intermediate_value_Icc (D n).A0 (D n).sA_cont.continuousOn ⟨z0, c2.trans (sl.trans_eq (D n).sA_self.symm)⟩
   have h := (D n).size_le (L := L) b0 b1 hA1 B0 hV1 (c2.trans sl) sr (fun E e1 e2 e3 => by have := a5 E e1 e2 e3; linarith)
     ⟨σ0, c1, a1, a3, a4, L1, L2, c3⟩

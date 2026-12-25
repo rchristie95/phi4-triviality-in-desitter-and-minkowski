@@ -100,7 +100,7 @@ lemma two_le (x y : F.ι) : Propagator.cmp F.m F.G0 F.G0 x y ≤ (1 + K * F.lam)
   (F.cmp_le F.G00 F.G00 F.P F.P x y).trans_eq (by rw [F.cmp_scale]; ring)
 
 /-- **All hypotheses on the interacting reference propagator follow.** -/
-noncomputable def ref (K0 : 0 ≤ K) (k0 : 0 ≤ κ) : Ref.{u} (8 * B) κ V1 V2 where
+noncomputable def ref (B0 : 0 ≤ B) (K0 : 0 ≤ K) (k0 : 0 ≤ κ) : Ref.{u} (8 * B) κ V1 V2 where
   ι := F.ι
   fin := F.fin
   dec := F.dec
@@ -117,12 +117,16 @@ noncomputable def ref (K0 : 0 ≤ K) (k0 : 0 ≤ κ) : Ref.{u} (8 * B) κ V1 V2 
   ρ := fun x => F.ρ x + 2 * F.η x
   e0 := by have := F.e0; have := F.d0; have := (F.Kl K0).1; positivity
   e1 := F.sm
+  k := 1
+  k1 := le_rfl
+  kB := by linarith
   up := fun x => by
     have h := F.Kl K0
     calc _ ≤ ∑ z, F.m z * ((1 + K * F.lam) * F.C x z) := sum_le_sum fun z _ => mul_le_mul_of_nonneg_left (F.P x z) (F.hm z).le
       _ = (1 + K * F.lam) * ∑ z, F.m z * F.C x z := by rw [mul_sum]; exact sum_congr rfl fun _ _ => by ring
       _ ≤ (1 + K * F.lam) * ((1 + F.e) / 2) := mul_le_mul_of_nonneg_left (F.up x) (by linarith)
-      _ ≤ _ := by have := F.d0; linarith
+      _ ≤ (1 + (F.e + K * F.lam * (1 + F.e) + 2 * F.d)) / 2 := by have := F.d0; linarith
+      _ ≤ 1 := by have := F.sm; linarith
   row := fun x => by
     have e : 2 * ∑ z, F.m z * S2 (fun x => F.lam * F.m x) F.b F.J x z - 1
         = (2 * ∑ z, F.m z * F.C x z - 1) + 2 * ∑ z, F.m z * (S2 (fun x => F.lam * F.m x) F.b F.J x z - F.C x z) := by
@@ -142,6 +146,7 @@ noncomputable def ref (K0 : 0 ≤ K) (k0 : 0 ≤ κ) : Ref.{u} (8 * B) κ V1 V2 
     have : 0 ≤ K * F.lam * (1 + F.e) * ∑ x, F.m x := by have := h.1; positivity
     linarith
   three := fun x y => by
+    rw [one_pow, one_mul]
     have h := F.Kl K0
     have t0 : 0 ≤ Propagator.cmp F.m F.C (Propagator.cmp F.m F.C F.C) x y := F.cmp0 F.C0 (F.cmp0 F.C0 F.C0) x y
     calc Propagator.cmp F.m F.G0 (Propagator.cmp F.m F.G0 F.G0) x y
@@ -218,9 +223,9 @@ variable {B κ V1 V2 V K : ℝ} (B0 : 0 ≤ B) (k0 : 0 ≤ κ) (hV1 : 0 < V1) (K
   (cjn : ∀ n, ∀ a, 0 ≤ a → a ≤ 5 / 2 → CJN (fun x => (F n).lam * (F n).m x) (F n).b ((F n).J + Matrix.diagonal fun x => a * (F n).m x))
 include h1 h2 h3 h3' h4
 
-lemma flat_lims (k0 : 0 ≤ κ) (K0 : 0 ≤ K) : Tendsto (fun n => ((F n).ref K0 k0).lam * Qq ((F n).ref K0 k0).m ((F n).ref K0 k0).G0) atTop (𝓝 0)
-    ∧ Tendsto (fun n => ((F n).ref K0 k0).e) atTop (𝓝 0)
-    ∧ Tendsto (fun n => ((F n).ref K0 k0).lam ^ 2 * Q2 ((F n).ref K0 k0).m ((F n).ref K0 k0).G0) atTop (𝓝 0) := by
+lemma flat_lims (k0 : 0 ≤ κ) (K0 : 0 ≤ K) : Tendsto (fun n => ((F n).ref B0 K0 k0).lam * Qq ((F n).ref B0 K0 k0).m ((F n).ref B0 K0 k0).G0) atTop (𝓝 0)
+    ∧ Tendsto (fun n => ((F n).ref B0 K0 k0).e) atTop (𝓝 0)
+    ∧ Tendsto (fun n => ((F n).ref B0 K0 k0).lam ^ 2 * Q2 ((F n).ref B0 K0 k0).m ((F n).ref B0 K0 k0).G0) atTop (𝓝 0) := by
   refine ⟨?_, ?_, ?_⟩
   · have z : Tendsto (fun n => 4 * ((F n).lam * Qq (F n).m (F n).C)) atTop (𝓝 0) := by simpa using h2.const_mul 4
     refine squeeze_zero (fun n => mul_nonneg (F n).hl.le ((F n).Qq_le K0).1) (fun n => ?_) z
@@ -235,8 +240,8 @@ lemma flat_lims (k0 : 0 ≤ κ) (K0 : 0 ≤ K) : Tendsto (fun n => ((F n).ref K0
 omit h2 h4 in
 lemma flat_lims' (k0 : 0 ≤ κ) (K0 : 0 ≤ K) (h5 : Tendsto (fun n => √(F n).lam * Qq (F n).m (F n).C) atTop (𝓝 0))
     (h6 : Tendsto (fun n => (F n).e / √(F n).lam) atTop (𝓝 0)) (h6' : Tendsto (fun n => (F n).d / √(F n).lam) atTop (𝓝 0)) :
-    Tendsto (fun n => √((F n).ref K0 k0).lam * Qq ((F n).ref K0 k0).m ((F n).ref K0 k0).G0) atTop (𝓝 0)
-    ∧ Tendsto (fun n => ((F n).ref K0 k0).e / √((F n).ref K0 k0).lam) atTop (𝓝 0) := by
+    Tendsto (fun n => √((F n).ref B0 K0 k0).lam * Qq ((F n).ref B0 K0 k0).m ((F n).ref B0 K0 k0).G0) atTop (𝓝 0)
+    ∧ Tendsto (fun n => ((F n).ref B0 K0 k0).e / √((F n).ref B0 K0 k0).lam) atTop (𝓝 0) := by
   have hr : Tendsto (fun n => √(F n).lam) atTop (𝓝 0) := by
     have := (Real.continuous_sqrt.tendsto 0).comp h1
     simpa [Function.comp_def] using this
@@ -257,27 +262,27 @@ lemma flat_lims' (k0 : 0 ≤ κ) (K0 : 0 ≤ K) (h5 : Tendsto (fun n => √(F n)
 include B0 hV1 hV cjn
 
 /-- **Theorem 6 under (P)**, for finite lattices: parts (i), (ii), and the bare mass of (iii). -/
-theorem flat_quartic_law {S : ℝ} (S0 : 0 < S) : ∃ (a : ℕ → ℝ) (c : ℝ), (∀ᶠ n in atTop, 0 ≤ a n ∧ a n ≤ 5 / 2 ∧ ((F n).ref K0 k0).s (a n) = S)
+theorem flat_quartic_law {S : ℝ} (S0 : 0 < S) : ∃ (a : ℕ → ℝ) (c : ℝ), (∀ᶠ n in atTop, 0 ≤ a n ∧ a n ≤ 5 / 2 ∧ ((F n).ref B0 K0 k0).s (a n) = S)
     ∧ qav V c (fun y => y ^ 2) = S
-    ∧ Tendsto (fun n => ((F n).ref K0 k0).varX (a n)) atTop (𝓝 0)
+    ∧ Tendsto (fun n => ((F n).ref B0 K0 k0).varX (a n)) atTop (𝓝 0)
     ∧ (∀ θ : ℝ, ∀ f : ℝ → ℝ, Continuous f → ∀ C g, Model.Gr f C g →
-        Tendsto (fun n => ((F n).ref K0 k0).evY (a n - θ * √(F n).lam) f) atTop (𝓝 (qav V (c + θ * V) f)))
+        Tendsto (fun n => ((F n).ref B0 K0 k0).evY (a n - θ * √(F n).lam) f) atTop (𝓝 (qav V (c + θ * V) f)))
     ∧ (Tendsto (fun n => √(F n).lam * Qq (F n).m (F n).C) atTop (𝓝 0) → Tendsto (fun n => (F n).e / √(F n).lam) atTop (𝓝 0) →
         Tendsto (fun n => (F n).d / √(F n).lam) atTop (𝓝 0) → Tendsto (fun n => (2 - a n) / √(F n).lam) atTop (𝓝 (c / V))) := by
-  obtain ⟨l2, l3, l4⟩ := flat_lims F h1 h2 h3 h3' h4 k0 K0
-  obtain ⟨a, c, p1, p2, p3, p4, p5⟩ := quartic_law (by positivity) k0 hV1 (fun n => (F n).ref K0 k0) h1 l2 l3 l4 hV cjn S0
+  obtain ⟨l2, l3, l4⟩ := flat_lims B0 F h1 h2 h3 h3' h4 k0 K0
+  obtain ⟨a, c, p1, p2, p3, p4, p5⟩ := quartic_law (by positivity) k0 hV1 (fun n => (F n).ref B0 K0 k0) h1 l2 l3 l4 hV cjn S0
   refine ⟨a, c, p1, p2, p3, p4, fun h5 h6 h6' => ?_⟩
-  obtain ⟨q1, q2⟩ := flat_lims' F h1 h3 h3' k0 K0 h5 h6 h6'
+  obtain ⟨q1, q2⟩ := flat_lims' B0 F h1 h3 h3' k0 K0 h5 h6 h6'
   exact p5 q1 q2
 
 /-- **Theorem 6 (iii) under (P)**, for finite lattices: the law at a fixed bare `κ`. -/
 theorem flat_quartic_law_bare (h5 : Tendsto (fun n => √(F n).lam * Qq (F n).m (F n).C) atTop (𝓝 0))
     (h6 : Tendsto (fun n => (F n).e / √(F n).lam) atTop (𝓝 0)) (h6' : Tendsto (fun n => (F n).d / √(F n).lam) atTop (𝓝 0))
     (k : ℝ) {f : ℝ → ℝ} (cf : Continuous f) {C g : ℝ} (hf : Model.Gr f C g) :
-    Tendsto (fun n => ((F n).ref K0 k0).evY (2 - k * √(F n).lam) f) atTop (𝓝 (qav V (k * V) f)) := by
-  obtain ⟨l2, l3, l4⟩ := flat_lims F h1 h2 h3 h3' h4 k0 K0
-  obtain ⟨q1, q2⟩ := flat_lims' F h1 h3 h3' k0 K0 h5 h6 h6'
-  exact quartic_law_bare (by positivity) k0 hV1 (fun n => (F n).ref K0 k0) h1 l2 l3 l4 hV cjn q1 q2 k cf hf
+    Tendsto (fun n => ((F n).ref B0 K0 k0).evY (2 - k * √(F n).lam) f) atTop (𝓝 (qav V (k * V) f)) := by
+  obtain ⟨l2, l3, l4⟩ := flat_lims B0 F h1 h2 h3 h3' h4 k0 K0
+  obtain ⟨q1, q2⟩ := flat_lims' B0 F h1 h3 h3' k0 K0 h5 h6 h6'
+  exact quartic_law_bare (by positivity) k0 hV1 (fun n => (F n).ref B0 K0 k0) h1 l2 l3 l4 hV cjn q1 q2 k cf hf
 
 end seq
 

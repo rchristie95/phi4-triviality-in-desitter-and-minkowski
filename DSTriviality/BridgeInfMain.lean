@@ -222,23 +222,20 @@ theorem modes_seq {l b J a : ℕ → ℝ} {N : ℕ → ℕ} (s : SeqLight l b J 
     exact (cube_core (hl n) (J0 n) (a0 n) h1 (B.one n) hΛ (h2 Λ hΛ) C0 R0 U0 k1 (out n) D0 hf t hq rfl k2 k3 (δ := ε / 4) (by positivity)).trans_lt k4
 
 /-- **The infinite lattice** at a fixed `n`, for functions `w` with finite support. -/
-theorem lim_seq {l b J a : ℕ → ℝ} {N : ℕ → ℕ} (s : SeqLight l b J a N fun n => cube (N n)) (B : BigCube l J a N) {m : ℕ → ℝ} (m0 : Tendsto m atTop (𝓝 0)) {K : ℝ}
-    (hS : ∀ᶠ n in atTop, gibbsK (phiSpin (l n) (b n)) (siteK (J n) (a n) (m n)) (cube (N n)) (fun φ => avgL (l n) (J n) (a n) (cube (N n)) φ ^ 2) ≤ K)
-    {U : ℝ} (U0 : 0 ≤ U) {f : S4 → ℝ} {D : ℝ} (D0 : 0 ≤ D) (hf : ∀ p, |f p| ≤ D) (t : ℝ) :
-    ∀ᶠ n in atTop, ∀ w : Site → ℝ, (∀ x, |w x| ≤ U) → ∀ M0 : ℕ, (∀ x ∉ cube M0, w x = 0) → ∃ L : ℝ, Tendsto (cosL (l n) (b n) (J n) (a n) (m n) w t f) atTop (𝓝 L) := by
+theorem lim_core' {l b J a A : ℕ → ℝ} {N : ℕ → ℕ} {R : ℝ} (s : CubeSeq l b J a A N R) (B : BigCube l J a N) {K : ℝ}
+    (hS : ∀ᶠ n in atTop, gibbsK (phiSpin (l n) (b n)) (siteK (J n) (a n) (2 - A n)) (cube (N n)) (fun φ => avgL (l n) (J n) (a n) (cube (N n)) φ ^ 2) ≤ K)
+    :
+    ∀ᶠ n in atTop, ∀ {U : ℝ}, 0 ≤ U → ∀ {f : S4 → ℝ} {D : ℝ}, 0 ≤ D → (∀ p, |f p| ≤ D) → ∀ t : ℝ, ∀ w : Site → ℝ, (∀ x, |w x| ≤ U) → ∀ M0 : ℕ, (∀ x ∉ cube M0, w x = 0) → ∃ L : ℝ, Tendsto (cosL (l n) (b n) (J n) (a n) (2 - A n) w t f) atTop (𝓝 L) := by
   have J0 : ∀ n, 0 < J n := fun n => (s.crit n).1.1
   have hl := s.quartic
   have a0 := s.pos
   have L0 : ∀ n, 0 < lamL (l n) (J n) := fun n => lam_pos (hl n) (J0 n)
-  set A : ℕ → ℝ := fun n => 2 - m n with hA
-  have mA : ∀ n, m n = 2 - A n := fun n => by simp only [hA]; ring
-  have At : Tendsto A atTop (𝓝 2) := by simpa using m0.const_sub 2
-  simp only [mA] at hS ⊢
-  obtain ⟨C, R, Q, C0, R0, ev⟩ := facts s B At hS
+  obtain ⟨C, Q, C0, ev⟩ := facts_core s B hS
+  have R0 := s.R0
   have I0 := I4_pos
-  set q := |t| * (2 / I4) + D + D * U * (U * (I4 + 1) * (2 / I4)) with hq
-  have q0 : 0 ≤ q := by positivity
-  · filter_upwards [ev] with n ⟨h1, _, C', Q', G', N', C0', hN', h2⟩ w k1 M0 out
+  · filter_upwards [ev] with n ⟨h1, _, C', Q', G', N', C0', hN', h2⟩ U U0 f D D0 hf t w k1 M0 out
+    set q := |t| * (2 / I4) + D + D * U * (U * (I4 + 1) * (2 / I4)) with hq
+    have q0 : 0 ≤ q := by positivity
     have L1 := L0 n; have p := a0 n
     set g := 2 * Real.exp (q ^ 2 * G') with hg
     have inv : Tendsto (fun M : ℕ => 1 / (M : ℝ)) atTop (𝓝 0) := tendsto_one_div_atTop_nhds_zero_nat
@@ -275,5 +272,27 @@ theorem lim_seq {l b J a : ℕ → ℝ} {N : ℕ → ℕ} (s : SeqLight l b J a 
     rw [Real.dist_eq]
     exact (cube_core (hl n) (J0 n) (a0 n) h1 ((le_max_left _ _).trans m1) hΛ' (f1 Λ hΛ') C0' R0 U0 k1 (fun x hx => out x fun h => hx (zb_sub m4 h)) D0 hf t hq rfl E1 m2 (δ := ε / 4) (by positivity)).trans_lt m3
 
+/-- The same for one function. -/
+theorem lim_core {l b J a A : ℕ → ℝ} {N : ℕ → ℕ} {R : ℝ} (s : CubeSeq l b J a A N R) (B : BigCube l J a N) {K : ℝ}
+    (hS : ∀ᶠ n in atTop, gibbsK (phiSpin (l n) (b n)) (siteK (J n) (a n) (2 - A n)) (cube (N n)) (fun φ => avgL (l n) (J n) (a n) (cube (N n)) φ ^ 2) ≤ K)
+    {U : ℝ} (U0 : 0 ≤ U) {f : S4 → ℝ} {D : ℝ} (D0 : 0 ≤ D) (hf : ∀ p, |f p| ≤ D) (t : ℝ) :
+    ∀ᶠ n in atTop, ∀ w : Site → ℝ, (∀ x, |w x| ≤ U) → ∀ M0 : ℕ, (∀ x ∉ cube M0, w x = 0) → ∃ L : ℝ, Tendsto (cosL (l n) (b n) (J n) (a n) (2 - A n) w t f) atTop (𝓝 L) := by
+  exact (lim_core' s B hS).mono fun n h => h U0 D0 hf t
+
+/-- **The infinite lattice** at a fixed `n`, for functions `w` with finite support. -/
+theorem lim_seq' {l b J a : ℕ → ℝ} {N : ℕ → ℕ} (s : SeqLight l b J a N fun n => cube (N n)) (B : BigCube l J a N) {m : ℕ → ℝ} (m0 : Tendsto m atTop (𝓝 0)) {K : ℝ}
+    (hS : ∀ᶠ n in atTop, gibbsK (phiSpin (l n) (b n)) (siteK (J n) (a n) (m n)) (cube (N n)) (fun φ => avgL (l n) (J n) (a n) (cube (N n)) φ ^ 2) ≤ K)
+    :
+    ∀ᶠ n in atTop, ∀ {U : ℝ}, 0 ≤ U → ∀ {f : S4 → ℝ} {D : ℝ}, 0 ≤ D → (∀ p, |f p| ≤ D) → ∀ t : ℝ, ∀ w : Site → ℝ, (∀ x, |w x| ≤ U) → ∀ M0 : ℕ, (∀ x ∉ cube M0, w x = 0) → ∃ L : ℝ, Tendsto (cosL (l n) (b n) (J n) (a n) (m n) w t f) atTop (𝓝 L) := by
+  obtain ⟨R, S⟩ := cube_seq s (A := fun n => 2 - m n) (by simpa using m0.const_sub 2)
+  have := lim_core' S B (K := K) (by simpa only [sub_sub_cancel] using hS)
+  simpa only [sub_sub_cancel] using this
+
+/-- The same for one function. -/
+theorem lim_seq {l b J a : ℕ → ℝ} {N : ℕ → ℕ} (s : SeqLight l b J a N fun n => cube (N n)) (B : BigCube l J a N) {m : ℕ → ℝ} (m0 : Tendsto m atTop (𝓝 0)) {K : ℝ}
+    (hS : ∀ᶠ n in atTop, gibbsK (phiSpin (l n) (b n)) (siteK (J n) (a n) (m n)) (cube (N n)) (fun φ => avgL (l n) (J n) (a n) (cube (N n)) φ ^ 2) ≤ K)
+    {U : ℝ} (U0 : 0 ≤ U) {f : S4 → ℝ} {D : ℝ} (D0 : 0 ≤ D) (hf : ∀ p, |f p| ≤ D) (t : ℝ) :
+    ∀ᶠ n in atTop, ∀ w : Site → ℝ, (∀ x, |w x| ≤ U) → ∀ M0 : ℕ, (∀ x ∉ cube M0, w x = 0) → ∃ L : ℝ, Tendsto (cosL (l n) (b n) (J n) (a n) (m n) w t f) atTop (𝓝 L) := by
+  exact (lim_seq' s B m0 hS).mono fun n h => h U0 D0 hf t
 
 end FlatTriviality

@@ -8,7 +8,7 @@ public import DSTriviality.BridgeLight
 # The reference models on the sphere, with one logarithm
 
 The critical flat `φ⁴` model in the variables of the sphere, with the field divided by `√ζ`, `ζ` the constant of the two-point function at the scale `1/a`, satisfies all hypotheses `Ref` of the quartic law if `(l/J²) log(1/a)` is small and the
-region is contained in a fixed ball of the chart (`ok_evZ`).
+region contains a fixed ball of the chart (`ok_evZ`).  Far out the row sums are only bounded, not close to `1/2`.
 -/
 
 @[expose] public section
@@ -86,10 +86,10 @@ structure OkZ (B κ V1 V2 l mu : ℝ) (J : ℝ≥0) (a : ℝ) (V : Finset Z4) (e
   e0 : 0 ≤ e
   e1 : e ≤ 1
   l1 : lZ ζ l J ≤ 1
-  up : ∀ x : V, ∑ z : V, ms a z.1 * Gz ζ l mu J a V x z ≤ (1 + e) / 2
+  kk : ∃ k : ℝ, 1 ≤ k ∧ 13 * k ^ 6 ≤ 13 + B ∧ (∀ x : V, ∑ z : V, ms a z.1 * Gz ζ l mu J a V x z ≤ k) ∧
+    ∀ x y : V, k ^ 4 * Propagator.cmp (fun x : V => ms a x.1) (Gz ζ l mu J a V) (Propagator.cmp (fun x : V => ms a x.1) (Gz ζ l mu J a V) (Gz ζ l mu J a V)) x y ≤ B
   row : ∀ x : V, |2 * ∑ z : V, ms a z.1 * Gz ζ l mu J a V x z - 1| ≤ ρ x
   small : ∑ x : V, ms a x.1 * ρ x ≤ e * ∑ x : V, ms a x.1
-  three : ∀ x y : V, Propagator.cmp (fun x : V => ms a x.1) (Gz ζ l mu J a V) (Propagator.cmp (fun x : V => ms a x.1) (Gz ζ l mu J a V) (Gz ζ l mu J a V)) x y ≤ B
   gap : ∀ f : V → ℝ, ∑ x : V, ms a x.1 * |f x - (∑ z : V, ms a z.1 * f z) / ∑ z : V, ms a z.1|
     ≤ κ * (∑ x : V, ms a x.1 * |f x - 2 * ∑ z : V, ms a z.1 * (Gz ζ l mu J a V x z * f z)| + ∑ x : V, ms a x.1 * (ρ x * |f x|))
   vol1 : V1 ≤ ∑ x : V, ms a x.1
@@ -113,12 +113,15 @@ noncomputable def mkZ {B κ V1 V2 l mu : ℝ} {J : ℝ≥0} {a : ℝ} {V : Finse
   ρ := ρ
   e0 := H.e0
   e1 := H.e1
-  up := fun x => by simp only [S2Z H.z0 hl J0 a0]; exact H.up x
+  k := H.kk.choose
+  k1 := H.kk.choose_spec.1
+  kB := H.kk.choose_spec.2.1
+  up := fun x => by simp only [S2Z H.z0 hl J0 a0]; exact H.kk.choose_spec.2.2.1 x
   row := fun x => by simp only [S2Z H.z0 hl J0 a0]; exact H.row x
   small := H.small
   three := fun x y => by
     have : S2 (fun x : V => lZ ζ l J * ms a x.1) (bZ ζ mu J a V) (JZ ζ J a V) = Gz ζ l mu J a V := by ext x y; exact S2Z H.z0 hl J0 a0 V x y
-    rw [this]; exact H.three x y
+    rw [this]; exact H.kk.choose_spec.2.2.2 x y
   gap := fun f => by simp only [S2Z H.z0 hl J0 a0]; exact H.gap f
   vol1 := H.vol1
   vol2 := H.vol2
@@ -167,22 +170,28 @@ lemma avg_lightZ {B κ V1 V2 l b J : ℝ} (hl : 0 < l) (J0 : 0 < J) {a : ℝ} (a
   rfl
 
 set_option maxHeartbeats 8000000 in
-/-- **All hypotheses on the reference propagator**, with an error that tends to zero, for regions in a fixed ball. -/
-theorem ok_evZ {C : ℝ} (I : ∀ {l : ℝ}, 0 < l → ∀ mu, IR l mu (Jc (nphi l mu)) C) : ∃ B κ e₀ D : ℝ, 0 ≤ B ∧ 0 ≤ κ ∧ 0 < e₀ ∧ 1 ≤ D ∧ ∀ η, 0 < η → η ≤ e₀ → ∃ K : ℝ, ∀ T : ℝ, ∃ κ0 a₀ : ℝ, 0 < κ0 ∧ 0 < a₀ ∧ ∀ {l mu a : ℝ} {V : Finset Z4}, 0 < l → 0 < a → a ≤ a₀ →
-      l / (Jc (nphi l mu) : ℝ) ^ 2 * (1 + Real.log (1 + 1 / a)) ≤ κ0 → (∀ x ∈ V, a * nrm x ≤ T) → (∀ x : Z4, a * nrm x ≤ K → x ∈ V) →
-      ∃ (ζ : ℝ) (ρ : V → ℝ), ζ ≤ D ∧ OkZ B κ (I4 / 2) (I4 + 1) l mu (Jc (nphi l mu)) a V (2 * η) ζ ρ := by
+/-- **All hypotheses on the reference propagator**, with an error that tends to zero, for all regions that contain a ball.  The constant `ζ` does not depend on the region. -/
+theorem ok_evZ {C : ℝ} (I : ∀ {l : ℝ}, 0 < l → ∀ mu, IR l mu (Jc (nphi l mu)) C) : ∃ B κ e₀ D S : ℝ, 0 ≤ B ∧ 0 ≤ κ ∧ 0 < e₀ ∧ 1 ≤ D ∧ 0 ≤ S ∧ ∀ η, 0 < η → η ≤ e₀ → ∃ K κ0 a₀ : ℝ, 0 < κ0 ∧ 0 < a₀ ∧ ∀ {l mu a : ℝ}, 0 < l → 0 < a → a ≤ a₀ →
+      l / (Jc (nphi l mu) : ℝ) ^ 2 * (1 + Real.log (1 + 1 / a)) ≤ κ0 →
+      ∃ ζ : ℝ, 0 < ζ ∧ ζ ≤ D ∧ (∀ (V : Finset Z4) (x : Z4), ∑ z ∈ V, ms a z * √(Gs l mu (Jc (nphi l mu)) a V x z / ζ) ^ 3 ≤ S) ∧
+        ∀ V : Finset Z4, (∀ x : Z4, a * nrm x ≤ K → x ∈ V) → ∃ ρ : V → ℝ, OkZ B κ (I4 / 2) (I4 + 1) l mu (Jc (nphi l mu)) a V (2 * η) ζ ρ := by
   have I0 := I4_pos
   obtain ⟨D, D1, hprof⟩ := prof one_pos I
   obtain ⟨S, aS, S0, aS0, aS1, hS⟩ := pow_sumZ D1
   obtain ⟨c, c0, hlow⟩ := lowZ D1
   set v := I4 / 2 with hv
   have v0 : 0 < v := half_pos I0
-  refine ⟨S ^ 2, 2 * (2 + 6 * c * (I4 + 1)) / (c * v), min (1 / 4) (c * v / 4), D, by positivity, by positivity, by positivity, D1, fun η η0 hη => ?_⟩
+  -- far out, the rows are bounded
+  set k := S + I4 + 1 with hk
+  have k1 : 1 ≤ k := by linarith
+  refine ⟨13 * k ^ 6 + k ^ 4 * S ^ 2, 2 * (2 + 6 * c * (I4 + 1) + 3 * (2 * k)) / (c * v), min (1 / 4) (c * v / 4), D, S, by positivity, by positivity, by positivity, D1, S0, fun η η0 hη => ?_⟩
   have η4 : η ≤ 1 / 4 := hη.trans (min_le_left _ _)
   have ηc : η ≤ c * v / 4 := hη.trans (min_le_right _ _)
-  set η2 := min (η * I4 / 4) (min 1 (I4 / 2)) with hη2
+  set η2 := min (η * I4 / (8 * k)) (min 1 (I4 / 2)) with hη2
   have η20 : 0 < η2 := by positivity
-  have e1 : η2 ≤ η * I4 / 4 := min_le_left _ _
+  have e1 : k * η2 ≤ η * I4 / 8 := by
+    have := mul_le_mul_of_nonneg_left (min_le_left _ _ : η2 ≤ η * I4 / (8 * k)) (by linarith : 0 ≤ k)
+    refine this.trans (le_of_eq ?_); field_simp
   have e2 : η2 ≤ 1 := (min_le_right _ _).trans (min_le_left _ _)
   have e3 : η2 ≤ I4 / 2 := (min_le_right _ _).trans (min_le_right _ _)
   obtain ⟨R, a1, R0, a10, a11, hvol⟩ := vol_ev η20
@@ -196,39 +205,28 @@ theorem ok_evZ {C : ℝ} (I : ∀ {l : ℝ}, 0 < l → ∀ mu, IR l mu (Jc (nphi
     linarith
   obtain ⟨K1, ρ1, RK1, ρ10, ρ11, hc1⟩ := cmpZ D1 R0.le (mul_pos η0 (by positivity : 0 < 2 / (1 + 4 * R ^ 2)))
   obtain ⟨K2, K28, hl2⟩ := hlow R R0.le
-  refine ⟨max R (max K1 K2), fun T' => ?_⟩
-  set T := max T' 0 with hT
-  have T0 : 0 ≤ T := le_max_right _ _
-  obtain ⟨K3, ρ3, -, ρ30, ρ31, hc3⟩ := cmpZ D1 T0 (mul_pos η0 (by positivity : 0 < 2 / (1 + 4 * T ^ 2)))
-  set ρ := min ρ1 ρ3 with hρ
-  have ρ0 : 0 < ρ := lt_min ρ10 ρ30
-  have ρ1' : ρ ≤ 1 := (min_le_left _ _).trans ρ11
+  set ρ := min ρ1 1 with hρ
+  have ρ0 : 0 < ρ := lt_min ρ10 one_pos
+  have ρ1' : ρ ≤ 1 := min_le_right _ _
   obtain ⟨θ1, b1, θ10, b10, b11, hc1⟩ := hc1 ρ ρ0 (min_le_left _ _)
-  obtain ⟨θ3, b3, θ30, b30, b31, hc3⟩ := hc3 ρ ρ0 (min_le_right _ _)
   obtain ⟨θ2, θ20, hl2⟩ := hl2 ρ ρ0 ρ1'
-  set θ := min 1 (min θ1 (min θ2 θ3)) with hθ
+  set θ := min 1 (min θ1 θ2) with hθ
   have θ0 : 0 < θ := by positivity
   have t1 : θ ≤ θ1 := (min_le_right _ _).trans (min_le_left _ _)
-  have t2 : θ ≤ θ2 := (min_le_right _ _).trans ((min_le_right _ _).trans (min_le_left _ _))
-  have t3 : θ ≤ θ3 := (min_le_right _ _).trans ((min_le_right _ _).trans (min_le_right _ _))
+  have t2 : θ ≤ θ2 := (min_le_right _ _).trans (min_le_right _ _)
   obtain ⟨κF, κF0, hF⟩ := fac_uni I θ0 (min_le_left _ _) (by linarith : 1 ≤ K2)
   have Q1 : 1 ≤ 2 / ρ := by rw [le_div_iff₀ ρ0]; linarith
   obtain ⟨κP, κP0, hP⟩ := hprof (2 / ρ) Q1
-  refine ⟨min κF (min κP (1 / (4 * D ^ 2))), min (min aS a1) (min (ρ / 2) (min b1 b3)), by positivity, by positivity, ?_⟩
-  intro l mu a V hl a0 ha hκ hV reg
+  refine ⟨max R (max K1 K2), min κF (min κP (1 / (4 * D ^ 2))), min (min aS a1) (min (ρ / 2) b1), by positivity, by positivity, ?_⟩
+  intro l mu a hl a0 ha hκ
   have ha1 := (ha.trans (min_le_left _ _)).trans (min_le_left _ _)
   have ha2 := (ha.trans (min_le_left _ _)).trans (min_le_right _ _)
   have ha3 := (ha.trans (min_le_right _ _)).trans (min_le_left _ _)
-  have ha4 := ((ha.trans (min_le_right _ _)).trans (min_le_right _ _)).trans (min_le_left _ _)
-  have ha5 := ((ha.trans (min_le_right _ _)).trans (min_le_right _ _)).trans (min_le_right _ _)
+  have ha4 := (ha.trans (min_le_right _ _)).trans (min_le_right _ _)
   have a1' : a ≤ 1 := ha1.trans aS1
   have hkF := hκ.trans (min_le_left _ _)
   have hkP := (hκ.trans (min_le_right _ _)).trans (min_le_left _ _)
   have hkD := (hκ.trans (min_le_right _ _)).trans (min_le_right _ _)
-  have hV' : ∀ x ∈ V, a * nrm x ≤ T := fun x hx => (hV x hx).trans (le_max_left _ _)
-  have regR : ∀ x : Z4, a * nrm x ≤ R → x ∈ V := fun x hx => reg x (hx.trans (le_max_left _ _))
-  have reg1 : ∀ x : Z4, a * nrm x ≤ K1 → x ∈ V := fun x hx => reg x (hx.trans ((le_max_left _ _).trans (le_max_right _ _)))
-  have reg2 : ∀ x : Z4, a * nrm x ≤ K2 → x ∈ V := fun x hx => reg x (hx.trans ((le_max_right _ _).trans (le_max_right _ _)))
   set J := Jc (nphi l mu) with hJ
   have J0 : 0 < J := Jc_pos (nphi_law hl) (GS.lieb_phi hl mu) (fin_phi hl mu) (Flat.bdd_phi hl mu)
   have J0' : (0 : ℝ) < J := by exact_mod_cast J0
@@ -258,14 +256,14 @@ theorem ok_evZ {C : ℝ} (I : ∀ {l : ℝ}, 0 < l → ∀ mu, IR l mu (Jc (nphi
   rw [← hJ] at ζ0 ζD P Fa
   set ζ := zt l mu J r with hζ
   have Fr := Fa r r0 (by linarith)
+  have pw := fun (V : Finset Z4) (x : Z4) => hS hl ζ0 a0 ha1 aj P V x
+  refine ⟨ζ, ζ0, ζD, pw, fun V reg => ?_⟩
+  have regR : ∀ x : Z4, a * nrm x ≤ R → x ∈ V := fun x hx => reg x (hx.trans (le_max_left _ _))
+  have reg1 : ∀ x : Z4, a * nrm x ≤ K1 → x ∈ V := fun x hx => reg x (hx.trans ((le_max_left _ _).trans (le_max_right _ _)))
+  have reg2 : ∀ x : Z4, a * nrm x ≤ K2 → x ∈ V := fun x hx => reg x (hx.trans ((le_max_right _ _).trans (le_max_right _ _)))
   have up1 := hc1 hl J0 a0 ha4 hr aj (Fc_mono t1 Fr) ζ0 P reg1
   have low := hl2 hl a0 ha3 hr aj (fun n n0 hn => Fc_mono t2 (Fa n n0 hn)) P reg2
   classical
-  -- a larger region for the bound from above
-  set V' := V ∪ zb ⌊K3 / a⌋₊ with hV''
-  have VV : V ⊆ V' := Finset.subset_union_left
-  have reg3 : ∀ x : Z4, a * nrm x ≤ K3 → x ∈ V' := fun x hx => Finset.mem_union_right _ (mem_zb.2 (Nat.le_floor (by rw [le_div_iff₀ a0]; linarith)))
-  have up3 := hc3 hl J0 a0 ha5 hr aj (Fc_mono t3 Fr) ζ0 P reg3
   -- the rows
   have rows : ∀ x : V, 2 * ∑ z : V, ms a z.1 * Gz ζ l mu J a V x z = Ug l mu J V (hW a) x.1 / ζ / W (pt a x.1) := fun x => by
     have h := row_eq (l := l) (mu := mu) (J := J) a0 V x.1
@@ -278,17 +276,6 @@ theorem ok_evZ {C : ℝ} (I : ∀ {l : ℝ}, 0 < l → ∀ mu, IR l mu (Jc (nphi
     have Wx := W_pos (pt a x.1)
     rw [rows, div_sub_one Wx.ne', abs_div, abs_of_pos Wx, div_le_iff₀ Wx]
     exact h.trans (mul_le_mul_of_nonneg_left (wW R a a0 x.1 hx) η0.le)
-  have upp : ∀ x : V, 2 * ∑ z : V, ms a z.1 * Gz ζ l mu J a V x z ≤ 1 + η := fun x => by
-    have xT := hV' x.1 x.2
-    have h := (abs_le.1 (up3 x.1 xT)).2
-    have w := mul_le_mul_of_nonneg_left (wW T a a0 x.1 xT) η0.le
-    have mono : Ug l mu J V (hW a) x.1 ≤ Ug l mu J V' (hW a) x.1 := by
-      unfold Ug
-      refine (Finset.sum_le_sum fun z _ => mul_le_mul_of_nonneg_right (gg_mono hl VV x.1 z) (hW_nn a z)).trans ?_
-      exact Finset.sum_le_sum_of_subset_of_nonneg VV fun z _ _ => mul_nonneg (gg_nn hl _ _ _) (hW_nn a z)
-    have m2 : Ug l mu J V (hW a) x.1 / ζ ≤ Ug l mu J V' (hW a) x.1 / ζ := div_le_div_of_nonneg_right mono ζ0.le
-    rw [rows, div_le_iff₀ (W_pos _)]
-    linarith
   have g0' : ∀ x y : V, 0 ≤ Gz ζ l mu J a V x y := fun x y => div_nonneg (Gs_nn hl a V _ _) ζ0.le
   have gs' : ∀ x y : V, Gz ζ l mu J a V x y = Gz ζ l mu J a V y x := fun x y => by unfold Gz; rw [Gs_symm a V]
   have nnr : ∀ x : V, 0 ≤ ∑ z : V, ms a z.1 * Gz ζ l mu J a V x z := fun x => Finset.sum_nonneg fun z _ => mul_nonneg (ms_pos a0 _).le (g0' x z)
@@ -296,47 +283,65 @@ theorem ok_evZ {C : ℝ} (I : ∀ {l : ℝ}, 0 < l → ∀ mu, IR l mu (Jc (nphi
   have M : ∑ x : V, ms a x.1 = ∑ x ∈ V, ms a x := Finset.sum_coe_sort V fun x => ms a x
   have M1 : ∑ x : V, ms a x.1 ≤ I4 + η2 := M ▸ (hvol a a0 ha2 V).1
   have M2 : I4 - η2 ≤ ∑ x : V, ms a x.1 := M ▸ (hvol a a0 ha2 V).2 regR
+  have upk : ∀ x : V, ∑ z : V, ms a z.1 * Gz ζ l mu J a V x z ≤ k := fun x => by
+    have h : ∑ z : V, ms a z.1 * √(Gz ζ l mu J a V x z) ^ 3 ≤ S := by
+      unfold Gz; rw [Finset.sum_coe_sort V fun z => ms a z * √(Gs l mu J a V x.1 z / ζ) ^ 3]; exact pw V x.1
+    calc _ ≤ ∑ z : V, (ms a z.1 * √(Gz ζ l mu J a V x z) ^ 3 + ms a z.1) := Finset.sum_le_sum fun z _ => by
+          have q0 := Real.sqrt_nonneg (Gz ζ l mu J a V x z)
+          have qq := Real.sq_sqrt (g0' x z)
+          set q := √(Gz ζ l mu J a V x z)
+          have : q ^ 2 ≤ q ^ 3 + 1 := by nlinarith [mul_nonneg (add_nonneg q0 zero_le_one) (sq_nonneg (q - 1)), sq_nonneg (q - 1)]
+          rw [← qq]
+          have := mul_le_mul_of_nonneg_left this (ms_pos a0 z.1).le
+          linarith
+      _ ≤ _ := by rw [Finset.sum_add_distrib]; linarith
   set A : Finset V := Finset.univ.filter fun x : V => a * nrm x.1 ≤ R with hA
   have MA : I4 - η2 ≤ ∑ x ∈ A, ms a x.1 := by
     have h := (hvol a a0 ha2 (V.filter fun x => a * nrm x ≤ R)).2 fun x hx => Finset.mem_filter.2 ⟨regR x hx, hx⟩
     refine h.trans (le_of_eq ?_)
     rw [hA, Finset.sum_filter, Finset.sum_filter, Finset.sum_coe_sort V fun x => if a * nrm x ≤ R then ms a x else 0]
-  have out : ∑ x ∈ Finset.univ.filter (fun x : V => ¬ a * nrm x.1 ≤ R), ms a x.1 ≤ η * ∑ x : V, ms a x.1 := by
+  have out : ∑ x ∈ Finset.univ.filter (fun x : V => ¬ a * nrm x.1 ≤ R), ms a x.1 ≤ 2 * η2 := by
     have s := Finset.sum_filter_add_sum_filter_not (Finset.univ : Finset V) (fun x : V => a * nrm x.1 ≤ R) fun x => ms a x.1
     rw [← hA] at s
-    have : η * (I4 / 2) ≤ η * ∑ x : V, ms a x.1 := mul_le_mul_of_nonneg_left (by linarith) η0.le
     linarith
-  set σ : V → ℝ := fun x => if a * nrm x.1 ≤ R then η else 1 with hσ
+  set σ : V → ℝ := fun x => if a * nrm x.1 ≤ R then η else 2 * k with hσ
   have row : ∀ x : V, |2 * ∑ z : V, ms a z.1 * Gz ζ l mu J a V x z - 1| ≤ σ x := fun x => by
     simp only [hσ]
     split_ifs with h
     · exact inn x h
-    · have := upp x; have := nnr x
+    · have := upk x; have := nnr x
       rw [abs_le]; constructor <;> linarith
   have sm : ∑ x : V, ms a x.1 * σ x ≤ 2 * η * ∑ x : V, ms a x.1 := by
-    have : ∑ x : V, ms a x.1 * σ x ≤ ∑ x : V, (η * ms a x.1 + if ¬ a * nrm x.1 ≤ R then ms a x.1 else 0) := Finset.sum_le_sum fun x _ => by
+    have : ∑ x : V, ms a x.1 * σ x ≤ ∑ x : V, (η * ms a x.1 + 2 * k * if ¬ a * nrm x.1 ≤ R then ms a x.1 else 0) := Finset.sum_le_sum fun x _ => by
       have p := (ms_pos a0 x.1).le
       simp only [hσ]
       by_cases h : a * nrm x.1 ≤ R
       · rw [ite_eq_left h, ite_eq_right (not_not.2 h)]; linarith
       · rw [ite_eq_right h, ite_eq_left h]; have := mul_nonneg η0.le p; linarith
-    rw [Finset.sum_add_distrib, ← Finset.mul_sum, ← Finset.sum_filter] at this
+    rw [Finset.sum_add_distrib, ← Finset.mul_sum, ← Finset.mul_sum, ← Finset.sum_filter] at this
+    have o := mul_le_mul_of_nonneg_left out (by linarith : 0 ≤ 2 * k)
+    have m : η * (I4 / 2) ≤ η * ∑ x : V, ms a x.1 := mul_le_mul_of_nonneg_left (by linarith) η0.le
     linarith
-  refine ⟨ζ, σ, ζD, ⟨ζ0, by positivity, by linarith, ?_, fun x => by have := upp x; linarith, row, sm, ?_, ?_, by linarith, by linarith⟩⟩
+  refine ⟨σ, ζ0, by positivity, by linarith, ?_, ⟨k, k1, ?_, upk, fun x y => ?_⟩, row, sm, ?_, by linarith, by linarith⟩
   · have L0 : 0 ≤ Real.log (1 + 1 / a) := Real.log_nonneg (le_add_of_nonneg_right (by positivity))
     have k1 : l / (J : ℝ) ^ 2 ≤ 1 / (4 * D ^ 2) := (le_mul_of_one_le_right q0.le (by linarith)).trans hkD
     unfold lZ lS
     calc _ = 4 * (l / (J : ℝ) ^ 2 * ζ ^ 2) := by ring
       _ ≤ 4 * (1 / (4 * D ^ 2) * D ^ 2) := by gcongr
       _ = _ := by field_simp
-  · refine three_fin (m := fun x : V => ms a x.1) (G := Gz ζ l mu J a V) (fun x => (ms_pos a0 x.1).le) g0' gs' S0 fun x => ?_
+  · have : 0 ≤ k ^ 4 * S ^ 2 := by positivity
+    linarith
+  · refine (mul_le_mul_of_nonneg_left (three_fin (m := fun x : V => ms a x.1) (G := Gz ζ l mu J a V) (fun x => (ms_pos a0 x.1).le) g0' gs' S0 (fun x => ?_) x y) (by positivity : 0 ≤ k ^ 4)).trans (le_add_of_nonneg_left (by positivity))
     unfold Gz
     rw [Finset.sum_coe_sort V fun z => ms a z * √(Gs l mu J a V x.1 z / ζ) ^ 3]
-    exact hS hl ζ0 a0 ha1 aj P V x.1
-  · refine gap_fin (m := fun x : V => ms a x.1) (G := Gz ζ l mu J a V) (ρ := σ) (A := A) (e := 2 * η) (c := c) (v := v) (V2 := I4 + 1) (fun x => ms_pos a0 x.1) g0' gs' c0 v0 (by positivity : 0 ≤ 2 * η) (fun x => (upp x).trans (by linarith)) row sm (fun x => ?_) (fun x hx => ?_) (fun x hx z hz => ?_) (by linarith) (by linarith) (by linarith)
+    exact pw V x.1
+  · refine gap_finQ (q := 2 * k) (by linarith) (m := fun x : V => ms a x.1) (G := Gz ζ l mu J a V) (ρ := σ) (A := A) (e := 2 * η) (c := c) (v := v) (V2 := I4 + 1) (fun x => ms_pos a0 x.1) g0' gs' c0 v0 (by positivity : 0 ≤ 2 * η) (fun x => ?_) row sm (fun x => ?_) (fun x hx => ?_) (fun x hx z hz => ?_) (by linarith) (by linarith) (by linarith)
+    · split_ifs with h
+      · have := (abs_le.1 (inn x (Finset.mem_filter.1 h).2)).2; linarith
+      · have := upk x; linarith
     · simp only [hσ]; split_ifs <;> linarith
     · have : ¬ a * nrm x.1 ≤ R := fun h => hx (Finset.mem_filter.2 ⟨Finset.mem_univ _, h⟩)
-      simp only [hσ]; rw [ite_eq_right this]
+      simp only [hσ]; rw [ite_eq_right this]; linarith
     · have h := low x.1 z.1 (Finset.mem_filter.1 hx).2 (Finset.mem_filter.1 hz).2
       have := g0' x z
       change c ≤ Gz ζ l mu J a V x z at h

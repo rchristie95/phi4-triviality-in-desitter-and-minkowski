@@ -113,9 +113,10 @@ lemma cov_UY_le (B0 : 0 ≤ B) (hV1 : 0 < V1) (hs1 : 0 < s1) (hr : √D.lam ≤ 
   have c30 : 0 ≤ c3 B V2 := by unfold c3; positivity
   have b : ∀ x, √D.lam * bar D.m D.G x ≤ c3 B V2 * D.s := fun x => by
     have h := mul_le_mul_of_nonneg_left (P.bar_le x) r0.le
-    have e : √D.lam * gam B (tot D.m D.G) = 13 * √D.lam + 27 * B * (D.s * D.V ^ 2) := by rw [← rT]; unfold gam T; ring
+    have e : √D.lam * gam B (tot D.m D.G) = (13 + B) * √D.lam + 27 * B * (D.s * D.V ^ 2) := by rw [← rT]; unfold gam T; ring
     rw [e] at h
     have : 27 * B * (D.s * D.V ^ 2) ≤ 27 * B * (D.s * V2 ^ 2) := by gcongr
+    have := mul_le_mul_of_nonneg_left hr (by linarith : 0 ≤ 13 + B)
     unfold c3; linarith
   have b0 : ∀ x, 0 ≤ √D.lam * bar D.m D.G x := fun x => mul_nonneg r0.le (P.bar0 x)
   rw [D.cov_UY]
@@ -130,7 +131,7 @@ lemma cov_UY_le (B0 : 0 ≤ B) (hV1 : 0 < V1) (hs1 : 0 < s1) (hr : √D.lam ≤ 
 
 /-- **`s` stays bounded below when the offset is lowered by `θ √λ`.** -/
 lemma range_low (B0 : 0 ≤ B) (hV1 : 0 < V1) {σ θ : ℝ} (σ0 : 0 < σ) (θ0 : 0 ≤ θ) (hσ : σ ≤ s1) (hθ : 1 / s1 + cr B V1 V2 * θ / 2 < 1 / σ)
-    (hr : √D.lam ≤ σ) (hr' : √D.lam / V1 < σ) {a : ℝ} (a0 : 0 ≤ a) (aA' : a ≤ D.A) (ha : s1 ≤ D.sA a) :
+    (hr : √D.lam ≤ σ) (hr' : (1 + B) * √D.lam / V1 < σ) {a : ℝ} (a0 : 0 ≤ a) (aA' : a ≤ D.A) (ha : s1 ≤ D.sA a) :
     0 ≤ a - θ * √D.lam ∧ σ ≤ D.sA (a - θ * √D.lam) := by
   have r0 : 0 < √D.lam := Real.sqrt_pos.2 D.hl
   have k0 : 0 ≤ θ * √D.lam := by positivity
@@ -184,7 +185,7 @@ lemma range_low (B0 : 0 ≤ B) (hV1 : 0 < V1) {σ θ : ℝ} (σ0 : 0 < σ) (θ0 
     by_contra hn
     have : a' = 0 := max_eq_right (not_le.1 hn).le
     rw [this] at main
-    linarith [D.sA_zero hV1]
+    linarith [D.sA_zero B0 hV1]
   refine ⟨pos, ?_⟩
   rwa [show a - θ * √D.lam = a' from (max_eq_left pos).symm]
 
@@ -485,8 +486,8 @@ lemma ev_low {B κ V1 V2 s1 s2 : ℝ} (B0 : 0 ≤ B) (hV1 : 0 < V1) (hs1 : 0 < s
     simpa [Function.comp_def] using this
   obtain ⟨σ, σ0, σ1, hσ⟩ := exists_low hs1 (by unfold Model.cr; positivity : 0 ≤ Model.cr B V1 V2) θ0
   refine ⟨σ, σ0, σ1, ?_⟩
-  filter_upwards [hr.eventually_le_const σ0, hr.eventually_lt_const (mul_pos σ0 hV1)] with n a1 a2 a a0 aA ha
-  exact (D n).range_low B0 hV1 σ0 θ0 σ1 hσ a1 (by rwa [div_lt_iff₀ hV1]) a0 aA ha
+  filter_upwards [hr.eventually_le_const σ0, hr.eventually_lt_const (div_pos (mul_pos σ0 hV1) (by linarith : 0 < 1 + B))] with n a1 a2 a a0 aA ha
+  exact (D n).range_low B0 hV1 σ0 θ0 σ1 hσ a1 (by rwa [div_lt_iff₀ hV1, ← lt_div_iff₀' (by linarith : 0 < 1 + B)]) a0 aA ha
 
 /-- **Tilting.** -/
 theorem tilt_lim {B κ V1 V2 s1 s2 V : ℝ} (B0 : 0 ≤ B) (k0 : 0 ≤ κ) (hV1 : 0 < V1) (hs1 : 0 < s1) (D : ℕ → Model.{u} B κ V1 V2 s1 s2)

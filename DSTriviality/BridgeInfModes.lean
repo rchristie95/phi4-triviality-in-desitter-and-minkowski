@@ -210,24 +210,18 @@ structure Fk (l b J a A : ℝ) (N : ℕ) (Λ : Finset Site) (C R Q : ℝ) : Prop
       ≤ (Real.exp (q ^ 2 * C * (1 / (lamL l J * (a ^ 2 * N)))) - 1) * gibbsK (phiSpin l b) (siteK J a (2 - A)) (cube N) fun φ => Real.exp (q * Lf J a (cube N) (fun _ => 1) φ)
 
 /-- `region` along a sequence, and for each member of the sequence for all larger cubes. -/
-lemma facts {l b J a : ℕ → ℝ} {N : ℕ → ℕ} (s : SeqLight l b J a N fun n => cube (N n)) (B : BigCube l J a N) {A : ℕ → ℝ} (At : Tendsto A atTop (𝓝 2)) {K : ℝ}
+lemma facts_core {l b J a A : ℕ → ℝ} {N : ℕ → ℕ} {R : ℝ} (s : CubeSeq l b J a A N R) (B : BigCube l J a N) {K : ℝ}
     (hS : ∀ᶠ n in atTop, gibbsK (phiSpin (l n) (b n)) (siteK (J n) (a n) (2 - A n)) (cube (N n)) (fun φ => avgL (l n) (J n) (a n) (cube (N n)) φ ^ 2) ≤ K) :
-    ∃ (C R : ℝ) (Q : ℕ → ℝ), 0 < C ∧ 0 < R ∧ ∀ᶠ n in atTop, lamL (l n) (J n) ≤ 1 ∧ (∀ Λ : Finset Site, cube (N n) ⊆ Λ → Fk (l n) (b n) (J n) (a n) (A n) (N n) Λ C R (Q n)) ∧
+    ∃ (C : ℝ) (Q : ℕ → ℝ), 0 < C ∧ ∀ᶠ n in atTop, lamL (l n) (J n) ≤ 1 ∧ (∀ Λ : Finset Site, cube (N n) ⊆ Λ → Fk (l n) (b n) (J n) (a n) (A n) (N n) Λ C R (Q n)) ∧
       ∃ (C' Q' G' : ℝ) (N' : ℕ), 0 < C' ∧ N n ≤ N' ∧ ∀ M : ℕ, N' ≤ M → (∀ Λ : Finset Site, cube M ⊆ Λ → Fk (l n) (b n) (J n) (a n) (A n) M Λ C' R Q') ∧
         gibbsK (phiSpin (l n) (b n)) (siteK (J n) (a n) (2 - A n)) (cube M) (fun φ => Lf (J n) (a n) (cube M) (fun _ => 1) φ ^ 2) ≤ G' := by
   have I0 := I4_pos
-  obtain ⟨C, I⟩ := ir_unif
-  obtain ⟨R, a₀, R0, a00, a01, H⟩ := region I
+  have R0 := s.R0
   have J0 : ∀ n, 0 < J n := fun n => (s.crit n).1.1
   have hl := s.quartic
   have a0 := s.pos
   have L0 : ∀ n, 0 < lamL (l n) (J n) := fun n => lam_pos (hl n) (J0 n)
-  have Lt : Tendsto (fun n => lamL (l n) (J n)) atTop (𝓝 0) := by
-    refine squeeze_zero (fun n => (L0 n).le) (fun n => ?_) (by simpa using s.small.const_mul 4)
-    have q0 : 0 ≤ l n / J n ^ 2 := div_nonneg (hl n).le (sq_nonneg _)
-    have x1 : 1 ≤ (1 + Real.log (1 + (N n : ℝ))) ^ 2 := one_le_pow₀ (le_add_of_nonneg_right (Real.log_nonneg (le_add_of_nonneg_right (Nat.cast_nonneg _))))
-    have : lamL (l n) (J n) = 4 * (l n / J n ^ 2) := by unfold lamL; ring
-    rw [this]; exact mul_le_mul_of_nonneg_left (le_mul_of_one_le_right q0 x1) (by norm_num)
+  have Lt := s.lam
   have ve : ∀ n (V : Finset Site), volL (a n) V = ∑ x ∈ V, ms (a n) x := fun n V => by unfold volL; simp only [ms_cf]
   have rest : ∀ n (M : ℕ) (Λ : Finset Site), cube M ⊆ Λ → ∑ x ∈ Λ \ zb M, ms (a n) x = volL (a n) Λ - volL (a n) (cube M) := fun n M Λ sub => by
     have h : zb M ⊆ Λ := sub
@@ -276,9 +270,9 @@ lemma facts {l b J a : ℕ → ℝ} {N : ℕ → ℕ} (s : SeqLight l b J a N fu
     calc R / (a n ^ 2 * N n) * (1 + T n) ^ 2 = R / (lamL (l n) (J n) * (a n ^ 2 * N n)) * (lamL (l n) (J n) * (1 + T n) ^ 2) := by field_simp
       _ ≤ R / (lamL (l n) (J n) * (a n ^ 2 * N n)) * C1 ^ 2 := mul_le_mul_of_nonneg_left k (by positivity)
       _ = _ := by ring
-  refine ⟨max C1 (R * C1 ^ 2), R, fun n => 1 + T n, lt_max_of_lt_left C10, R0, ?_⟩
+  refine ⟨max C1 (R * C1 ^ 2), fun n => 1 + T n, lt_max_of_lt_left C10, ?_⟩
   have big : Tendsto (fun n => R * C1 ^ 2 * (1 / (lamL (l n) (J n) * (a n ^ 2 * N n)))) atTop (𝓝 0) := by simpa using B.big.const_mul (R * C1 ^ 2)
-  filter_upwards [s.lim.eventually_le_const a00, Lt.eventually_le_const one_pos, At.eventually_const_le (by norm_num : (0:ℝ) < 2), At.eventually_le_const (by norm_num : (2:ℝ) < 3), vv, Tb, big.eventually_le_const one_pos] with n h1 h2 h3 h4 h5 h6 h7
+  filter_upwards [s.rgn, Lt.eventually_le_const one_pos, vv, Tb, big.eventually_le_const one_pos] with n ⟨h3, H⟩ h2 h5 h6 h7
   -- one cube
   have one : ∀ (M : ℕ) (T : ℝ) (C : ℝ), 1 ≤ M → cube (N n) ⊆ cube M → gibbsK (phiSpin (l n) (b n)) (siteK (J n) (a n) (2 - A n)) (cube M) (fun φ => Lf (J n) (a n) (cube M) (fun _ => 1) φ ^ 2) ≤ T → 0 ≤ T →
       R / (a n ^ 2 * M) * (1 + T) ≤ 1 → √(lamL (l n) (J n)) * (1 + T) ≤ C → R / (a n ^ 2 * M) * (1 + T) ^ 2 ≤ C * (1 / (lamL (l n) (J n) * (a n ^ 2 * M))) →
@@ -293,7 +287,7 @@ lemma facts {l b J a : ℕ → ℝ} {N : ℕ → ℕ} (s : SeqLight l b J a N fu
         rw [e]; linarith
       calc _ ≤ R * (1 / R) := mul_le_mul_of_nonneg_left this R0.le
         _ = 1 := mul_one_div_cancel R0.ne'
-    obtain ⟨g1, g1', g2, g3⟩ := H (T := T) (v := volL (a n) Λ - volL (a n) (cube M)) (hl n) (s.crit n) (a0 n) h1 h3 h4 M1 sub (rest n M Λ sub).le dv hT sm
+    obtain ⟨g1, g1', g2, g3⟩ := H (T := T) (v := volL (a n) Λ - volL (a n) (cube M)) M1 sub (rest n M Λ sub).le dv hT sm
     refine ⟨h3, by linarith, by linarith, w2.2, ?_, ?_, by linarith, hC, g1, fun ρ hρ => by simpa only [vS_ms] using g1' ρ hρ, g2, fun q q0 ρ hρ => ?_⟩
     · rw [← rest n M Λ sub]; exact Finset.sum_nonneg fun x _ => (ms_pos (a0 n) x).le
     · rw [← rest n M Λ sub]; exact vol_tail (a0 n) M1 _
@@ -330,5 +324,15 @@ lemma facts {l b J a : ℕ → ℝ} {N : ℕ → ℕ} (s : SeqLight l b J a N fu
     refine mul_le_mul_of_nonneg_right ?_ (by positivity)
     have : 0 ≤ √(lamL (l n) (J n)) * (1 + T') := by positivity
     linarith
+
+/-- The case `λ log² → 0`. -/
+lemma facts {l b J a : ℕ → ℝ} {N : ℕ → ℕ} (s : SeqLight l b J a N fun n => cube (N n)) (B : BigCube l J a N) {A : ℕ → ℝ} (At : Tendsto A atTop (𝓝 2)) {K : ℝ}
+    (hS : ∀ᶠ n in atTop, gibbsK (phiSpin (l n) (b n)) (siteK (J n) (a n) (2 - A n)) (cube (N n)) (fun φ => avgL (l n) (J n) (a n) (cube (N n)) φ ^ 2) ≤ K) :
+    ∃ (C R : ℝ) (Q : ℕ → ℝ), 0 < C ∧ 0 < R ∧ ∀ᶠ n in atTop, lamL (l n) (J n) ≤ 1 ∧ (∀ Λ : Finset Site, cube (N n) ⊆ Λ → Fk (l n) (b n) (J n) (a n) (A n) (N n) Λ C R (Q n)) ∧
+      ∃ (C' Q' G' : ℝ) (N' : ℕ), 0 < C' ∧ N n ≤ N' ∧ ∀ M : ℕ, N' ≤ M → (∀ Λ : Finset Site, cube M ⊆ Λ → Fk (l n) (b n) (J n) (a n) (A n) M Λ C' R Q') ∧
+        gibbsK (phiSpin (l n) (b n)) (siteK (J n) (a n) (2 - A n)) (cube M) (fun φ => Lf (J n) (a n) (cube M) (fun _ => 1) φ ^ 2) ≤ G' := by
+  obtain ⟨R, S⟩ := cube_seq s At
+  obtain ⟨C, Q, C0, ev⟩ := facts_core S B hS
+  exact ⟨C, R, Q, C0, S.R0, ev⟩
 
 end FlatTriviality

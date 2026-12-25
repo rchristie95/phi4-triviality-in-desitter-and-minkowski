@@ -76,7 +76,7 @@ noncomputable def xA (A' : ℝ) : ℝ := avg (fun x => D.lam * D.m x) D.b (D.KA 
 noncomputable def re (A' : ℝ) (h0 : 0 ≤ A') (h3 : A' ≤ 3) {t1 t2 : ℝ} (l : t1 ≤ D.sA A') (r : D.sA A' ≤ t2) :
     Model.{u} B κ V1 V2 t1 t2 :=
   { ι := D.ι, fin := D.fin, dec := D.dec, m := D.m, J := D.J, b := D.b, lam := D.lam, A := A', e := D.e, hm := D.hm, hJ := D.hJ
-    sJ := D.sJ, hl := D.hl, hl1 := D.hl1, A0 := h0, A3 := h3, ρ := D.ρ, e0 := D.e0, e1 := D.e1, up := D.up, row := D.row
+    sJ := D.sJ, hl := D.hl, hl1 := D.hl1, A0 := h0, A3 := h3, ρ := D.ρ, e0 := D.e0, e1 := D.e1, k := D.k, k1 := D.k1, kB := D.kB, up := D.up, row := D.row
     small := D.small, three := D.three, gap := D.gap, vol1 := D.vol1, vol2 := D.vol2, s1' := l, s2' := r }
 
 lemma sA_self : D.sA D.A = D.s := D.s_eq.symm
@@ -112,22 +112,22 @@ lemma sA_cont : Continuous D.sA := by
   exact continuous_const.mul ((continuous_finsetSum _ fun y _ => continuous_const.mul
     (continuous_finsetSum _ fun x _ => continuous_const.mul (h x y))).div_const _)
 
-lemma sA_zero (hV1 : 0 < V1) : D.sA 0 ≤ √D.lam / V1 := by
+lemma sA_zero (B0 : 0 ≤ B) (hV1 : 0 < V1) : D.sA 0 ≤ (1 + B) * √D.lam / V1 := by
   have V0 : 0 < D.V := hV1.trans_le D.vol1
   have e : D.KA 0 = D.J := by unfold KA; simp
-  have t : tot D.m (S2 (fun x => D.lam * D.m x) D.b D.J) ≤ D.V := by
-    unfold V
+  have t : tot D.m (S2 (fun x => D.lam * D.m x) D.b D.J) ≤ (1 + B) * D.V := by
+    unfold V; rw [mul_sum]
     refine sum_le_sum fun y _ => ?_
-    have h : bar D.m (S2 (fun x => D.lam * D.m x) D.b D.J) y ≤ 1 := by
-      refine (le_of_eq ?_).trans ((D.up y).trans (by linarith [D.e1]))
+    have h : bar D.m (S2 (fun x => D.lam * D.m x) D.b D.J) y ≤ 1 + B := by
+      refine (le_of_eq ?_).trans ((D.up y).trans ((D.data B0).k_facts D.k1 D.kB))
       exact sum_congr rfl fun x _ => by rw [S2_symm]
     have := mul_le_mul_of_nonneg_left h (D.hm y).le
     linarith
-  unfold sA; rw [e, div_eq_mul_one_div (√D.lam)]
+  unfold sA; rw [e, show (1 + B) * √D.lam / V1 = √D.lam * ((1 + B) * (1 / V1)) by ring]
   refine mul_le_mul_of_nonneg_left ?_ (Real.sqrt_nonneg _)
-  calc _ ≤ D.V / D.V ^ 2 := div_le_div_of_nonneg_right t (by positivity)
-    _ = 1 / D.V := by field_simp
-    _ ≤ _ := one_div_le_one_div_of_le hV1 D.vol1
+  calc _ ≤ (1 + B) * D.V / D.V ^ 2 := div_le_div_of_nonneg_right t (by positivity)
+    _ = (1 + B) * (1 / D.V) := by field_simp
+    _ ≤ _ := mul_le_mul_of_nonneg_left (one_div_le_one_div_of_le hV1 D.vol1) (by linarith)
 
 /-! ### A pair of offsets -/
 
@@ -201,7 +201,7 @@ lemma ev_X : D.ev D.X = √D.lam * ∑ x, D.m x * D.G x x - D.V * D.s := by
 
 /-! ### Constants -/
 
-noncomputable def c3 (B V2 : ℝ) : ℝ := 13 + 27 * B * V2 ^ 2
+noncomputable def c3 (B V2 : ℝ) : ℝ := 13 + B + 27 * B * V2 ^ 2
 noncomputable def M1 (B V2 : ℝ) : ℝ := B * (51 + 117 * c3 B V2 + 27 * c3 B V2 ^ 2)
 noncomputable def M2 (B V2 s2 : ℝ) : ℝ := B * (52 + 117 * c3 B V2 + 27 * c3 B V2 ^ 2)
   + B * (39 + 90 * c3 B V2 + 27 * c3 B V2 ^ 2) * c3 B V2 * s2
@@ -363,14 +363,16 @@ lemma pair_facts {L : ℝ} (hL : D.l2 + E.l2 ≤ L) (S : D.Small σ L) (hs : σ 
   set C3 := c3 B V2 with hC3
   have C30' : 0 ≤ C3 := by linarith
   have b1 : r * g1 ≤ C3 * σ := by
-    have e : r * g1 = 13 * r + 27 * B * (D.V ^ 2 * σ) := by rw [← t1, hg1]; unfold gam; ring
+    have e : r * g1 = (13 + B) * r + 27 * B * (D.V ^ 2 * σ) := by rw [← t1, hg1]; unfold gam; ring
     rw [e, hC3]; unfold c3
     have : 27 * B * (D.V ^ 2 * σ) ≤ 27 * B * (V2 ^ 2 * σ) := by gcongr
+    have := mul_le_mul_of_nonneg_left rσ (by linarith : 0 ≤ 13 + B)
     linarith
   have b : r * g ≤ C3 * D.s := by
-    have e : r * g = 13 * r + 27 * B * (D.V ^ 2 * D.s) := by rw [← t, hg]; unfold gam; ring
+    have e : r * g = (13 + B) * r + 27 * B * (D.V ^ 2 * D.s) := by rw [← t, hg]; unfold gam; ring
     rw [e, hC3]; unfold c3
     have : 27 * B * (D.V ^ 2 * D.s) ≤ 27 * B * (V2 ^ 2 * D.s) := by gcongr
+    have := mul_le_mul_of_nonneg_left (rσ.trans hs) (by linarith : 0 ≤ 13 + B)
     linarith
   have rg10 : 0 ≤ r * g1 := by positivity
   have rg0 : 0 ≤ r * g := by positivity
@@ -662,7 +664,7 @@ theorem step_three_b {B κ V1 V2 s1 s2 : ℝ} (B0 : 0 ≤ B) (k0 : 0 ≤ κ) (hV
     simpa [Function.comp_def, hLd, Model.e2', Model.e1', Model.ea, Model.ed] using this
   have tL' : Tendsto (fun n => Model.ww V1 * V2 * L n) atTop (𝓝 0) := by simpa using tL.const_mul (Model.ww V1 * V2)
   have σ2 : 0 < σ ^ 2 := by positivity
-  filter_upwards [hr.eventually_le_const σ0, hr.eventually_le_const (mul_pos σ0 hV1), h2.eventually_le_const σ2, h4.eventually_le_const σ2,
+  filter_upwards [hr.eventually_le_const σ0, hr.eventually_le_const (div_pos (mul_pos σ0 hV1) (by linarith : 0 < 1 + B)), h2.eventually_le_const σ2, h4.eventually_le_const σ2,
     tL.eventually_le_const σ2, tL'.eventually_le_const (by positivity : 0 < V1 ^ 2 * σ ^ 2 / 2)] with n a1 a2 a3 a4 a5 a6 A' A0' hA' hs'
   have S : (D n).Small σ (L n) := ⟨σ0, σ1, a1, a3, a4, a5, a6, σC⟩
   have hL : ∀ E : Model.{u} B κ V1 V2 σ s2, E.lam = (D n).lam → E.lam * Qq E.m E.G0 = (D n).lam * Qq (D n).m (D n).G0 → E.e = (D n).e →
@@ -671,7 +673,7 @@ theorem step_three_b {B κ V1 V2 s1 s2 : ℝ} (B0 : 0 ≤ B) (k0 : 0 ≤ κ) (hV
     rw [e2, e3, e1] at this
     simp only [hLd]; linarith
   -- the reference offset
-  have z0 : (D n).sA 0 ≤ σ := ((D n).sA_zero hV1).trans (by rw [div_le_iff₀ hV1]; exact a2)
+  have z0 : (D n).sA 0 ≤ σ := ((D n).sA_zero B0 hV1).trans (by rw [div_le_iff₀ hV1, ← le_div_iff₀' (by linarith : 0 < 1 + B)]; exact a2)
   obtain ⟨A1, ⟨b0, b1⟩, hA1⟩ := intermediate_value_Icc A0' (D n).sA_cont.continuousOn ⟨z0, σs.trans hs'⟩
   have sle : (D n).s ≤ s2 := by rw [(D n).s_eq]; exact (D n).s2'
   have sge : s1 ≤ (D n).s := by rw [(D n).s_eq]; exact (D n).s1'

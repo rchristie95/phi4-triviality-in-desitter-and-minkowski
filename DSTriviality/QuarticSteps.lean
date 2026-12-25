@@ -104,9 +104,9 @@ variable {m b ρ : ι → ℝ} {J : Matrix ι ι ℝ} {lam A e B : ℝ}
 
 /-- (SL) and (D) with `v = A diag m`, in the form of `Propagator.Data`. -/
 theorem propagator_data (hm : ∀ x, 0 < m x) (hJ : EntryNonneg J) (hs : J.IsSymm) (hl : 0 < lam) (A0 : 0 ≤ A) (A3 : A ≤ 3)
-    (B0 : 0 ≤ B) (up : ∀ x, ∑ z, m z * S2 (fun x => lam * m x) b J x z ≤ 1)
+    (B0 : 0 ≤ B) {k : ℝ} (k1 : 1 ≤ k) (kB : 13 * k ^ 6 ≤ 13 + B) (up : ∀ x, ∑ z, m z * S2 (fun x => lam * m x) b J x z ≤ k)
     (row : ∀ x, |2 * ∑ z, m z * S2 (fun x => lam * m x) b J x z - 1| ≤ ρ x) (small : ∑ x, m x * ρ x ≤ e * ∑ x, m x)
-    (three : ∀ x y, Propagator.cmp m (S2 (fun x => lam * m x) b J) (Propagator.cmp m (S2 (fun x => lam * m x) b J) (S2 (fun x => lam * m x) b J)) x y ≤ B) :
+    (three : ∀ x y, k ^ 4 * Propagator.cmp m (S2 (fun x => lam * m x) b J) (Propagator.cmp m (S2 (fun x => lam * m x) b J) (S2 (fun x => lam * m x) b J)) x y ≤ B) :
     Data m (S2 (fun x => lam * m x) b J) (S2 (fun x => lam * m x) b (J + Matrix.diagonal fun x => A * m x)) ρ lam A e B := by
   set v := Matrix.diagonal fun x => A * m x with hv
   have hl' : ∀ i, 0 < lam * m i := fun i => mul_pos hl (hm i)
@@ -121,7 +121,7 @@ theorem propagator_data (hm : ∀ x, 0 < m x) (hJ : EntryNonneg J) (hs : J.IsSym
     rw [sum_eq_single z (fun j _ hj => by rw [hv, Matrix.diagonal_apply_ne' _ hj]; ring) (by simp), hv, Matrix.diagonal_apply_eq]
     ring
   refine ⟨fun x => (hm x).le, hl.le, A0, A3, B0, S2_nonneg hl' hJ, S2_nonneg hl' (nnK hl' hJ hs nv sv), S2_symm _ _ _,
-    S2_symm _ _ _, up, row, small, three, fun x y => ?_, fun x y => ?_⟩
+    S2_symm _ _ _, ⟨k, k1, kB, up, three⟩, row, small, fun x y => ?_, fun x y => ?_⟩
   · have := walk_SL hl' hJ hs nv sv b x y
     rwa [col] at this
   · have := walk_D hl' hJ hs nv sv b x y
@@ -367,10 +367,14 @@ structure Model (B κ V1 V2 s1 s2 : ℝ) where
   ρ : ι → ℝ
   e0 : 0 ≤ e
   e1 : e ≤ 1
-  up : ∀ x, ∑ z, m z * S2 (fun x => lam * m x) b J x z ≤ (1 + e) / 2
+  /-- a bound for all row sums; it need not be close to `1/2` -/
+  k : ℝ
+  k1 : 1 ≤ k
+  kB : 13 * k ^ 6 ≤ 13 + B
+  up : ∀ x, ∑ z, m z * S2 (fun x => lam * m x) b J x z ≤ k
   row : ∀ x, |2 * ∑ z, m z * S2 (fun x => lam * m x) b J x z - 1| ≤ ρ x
   small : ∑ x, m x * ρ x ≤ e * ∑ x, m x
-  three : ∀ x y, Propagator.cmp m (S2 (fun x => lam * m x) b J) (Propagator.cmp m (S2 (fun x => lam * m x) b J) (S2 (fun x => lam * m x) b J)) x y ≤ B
+  three : ∀ x y, k ^ 4 * Propagator.cmp m (S2 (fun x => lam * m x) b J) (Propagator.cmp m (S2 (fun x => lam * m x) b J) (S2 (fun x => lam * m x) b J)) x y ≤ B
   gap : ∀ f : ι → ℝ, ∑ x, m x * |f x - (∑ z, m z * f z) / ∑ z, m z|
     ≤ κ * (∑ x, m x * |f x - 2 * ∑ z, m z * (S2 (fun x => lam * m x) b J x z * f z)| + ∑ x, m x * (ρ x * |f x|))
   vol1 : V1 ≤ ∑ x, m x
@@ -424,7 +428,7 @@ lemma u_eq : D.u = D.lam / D.V ^ 4 * W4 (fun x => D.lam * D.m x) D.b D.m D.K := 
   rw [mul_pow, this, div_pow]; ring
 
 lemma data (B0 : 0 ≤ B) : Data D.m D.G0 D.G D.ρ D.lam D.A D.e B :=
-  propagator_data D.hm D.hJ D.sJ D.hl D.A0 D.A3 B0 (fun x => (D.up x).trans (by linarith [D.e1])) D.row D.small D.three
+  propagator_data D.hm D.hJ D.sJ D.hl D.A0 D.A3 B0 D.k1 D.kB D.up D.row D.small D.three
 
 lemma nK : EntryNonneg D.K := by
   have h : EntryNonneg (Matrix.diagonal fun x => D.A * D.m x) := fun i j => by
@@ -440,7 +444,7 @@ noncomputable def l1 : ℝ := ∑ y, D.m y * ∑ x, D.m x * |√D.lam * D.G x y 
 noncomputable def l2 : ℝ := ∑ y, D.m y * ∑ x, D.m x * (√D.lam * D.G x y - D.s) ^ 2
 
 /-- The bound for `√λ ∑ m G(·, y)`. -/
-noncomputable def cg (B V2 s2 : ℝ) : ℝ := 13 + 27 * B * (s2 * V2 ^ 2)
+noncomputable def cg (B V2 s2 : ℝ) : ℝ := 13 + B + 27 * B * (s2 * V2 ^ 2)
 
 /-- Bound for `√λ` times the total defect, in terms of `r = √λ` and `q = λ ∑∑ m m G₀²`. -/
 noncomputable def ed (B V2 s2 r q : ℝ) : ℝ :=
@@ -449,7 +453,7 @@ noncomputable def ed (B V2 s2 r q : ℝ) : ℝ :=
 noncomputable def ea (B V1 V2 s1 s2 r q e : ℝ) : ℝ :=
   (r * V2 + 2 * ed B V2 s2 r q + e * V2 * (r + 3 * cg B V2 s2)) / (s1 * V1 ^ 2)
 noncomputable def e1' (B κ V1 V2 s1 s2 r q e : ℝ) : ℝ :=
-  2 * (κ * (r * V2 + ed B V2 s2 r q + ea B V1 V2 s1 s2 r q e * (s2 * V2 ^ 2) + e * V2 * cg B V2 s2))
+  2 * (κ * ((1 + B) * (r * V2 + ed B V2 s2 r q + ea B V1 V2 s1 s2 r q e * (s2 * V2 ^ 2) + e * V2 * cg B V2 s2)))
 noncomputable def e2' (B κ V1 V2 s1 s2 r q e : ℝ) : ℝ :=
   2 * (27 * B * cg B V2 s2 + s2) * e1' B κ V1 V2 s1 s2 r q e + 3 * q + 270 * B * (r ^ 2 * V2)
 
@@ -482,8 +486,9 @@ lemma bounds : |2 - D.A| ≤ ea B V1 V2 s1 s2 (√D.lam) (D.lam * Qq D.m D.G0) D
   have V20 : 0 ≤ V2 := V0.le.trans vV2
   have gg : r * gam B S ≤ cg B V2 s2 := by
     unfold gam cg
-    have := mul_le_mul_of_nonneg_left rS2 (mul_nonneg (by norm_num : (0:ℝ) ≤ 27) B0)
-    nlinarith
+    have h1 := mul_le_mul_of_nonneg_left rS2 (mul_nonneg (by norm_num : (0:ℝ) ≤ 27) B0)
+    have h2 := mul_le_mul_of_nonneg_right r1 (by linarith : 0 ≤ 13 + B)
+    linarith
   have g0 : 0 ≤ gam B S := le_trans (by norm_num) P.gam0
   have cg0 : 0 ≤ cg B V2 s2 := (mul_nonneg r0.le g0).trans gg
   set d := def1 D.m D.G0 D.G D.A with hd
@@ -519,8 +524,8 @@ lemma bounds : |2 - D.A| ≤ ea B V1 V2 s1 s2 (√D.lam) (D.lam * Qq D.m D.G0) D
       refine sum_congr rfl fun y _ => sum_congr rfl fun x _ => ?_
       rw [se, ← mul_sub, abs_mul, abs_of_pos r0]; ring
     rw [e]
-    calc _ ≤ r * (2 * (κ * (D.V + d + |2 - D.A| * S + D.e * D.V * gam B S))) := mul_le_mul_of_nonneg_left h r0.le
-      _ = 2 * (κ * (r * D.V + r * d + |2 - D.A| * (r * S) + D.e * D.V * (r * gam B S))) := by ring
+    calc _ ≤ r * (2 * (κ * ((1 + B) * (D.V + d + |2 - D.A| * S + D.e * D.V * gam B S)))) := mul_le_mul_of_nonneg_left h r0.le
+      _ = 2 * (κ * ((1 + B) * (r * D.V + r * d + |2 - D.A| * (r * S) + D.e * D.V * (r * gam B S)))) := by ring
       _ ≤ _ := by unfold e1'; have := D.e0; gcongr
   have l10 : 0 ≤ D.l1 := sum_nonneg fun y _ => mul_nonneg (D.hm y).le (sum_nonneg fun x _ => mul_nonneg (D.hm x).le (abs_nonneg _))
   refine ⟨M2, L1, ?_, fun w => (mul_le_mul_of_nonneg_left (P.bar_le w) r0.le).trans gg⟩

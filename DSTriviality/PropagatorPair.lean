@@ -96,8 +96,12 @@ lemma three' (w : ι) : cmp m (cmp m G1 G) G1 w w ≤ Tb B (gam B (tot m G1)) (g
   have b : ∑ z, m z * G1 w z ≤ g1 := by rw [P1.bar_symm]; exact P1.bar_le w
   have sF : ∑ z, m z * F z ≤ g1 := by
     rw [hF, P1.sum_cmp w]
-    refine le_trans (sum_le_sum fun z _ => ?_) (P1.bar_le w)
-    have := mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right (P1.R1 z) (P1.p z w)) (P1.m0 z)
+    obtain ⟨k, k1, -, -, up, -, kb⟩ := P1.kbar
+    have k3 : k ≤ k ^ 3 := by simpa using pow_le_pow_right₀ k1 (by norm_num : 1 ≤ 3)
+    refine le_trans ?_ (kb w)
+    unfold bar; rw [mul_sum]
+    refine sum_le_sum fun z _ => ?_
+    have := mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right ((up z).trans k3) (P1.p z w)) (P1.m0 z)
     linarith
   have s1 : cmp m G1 (cmp m G G1) w w ≤ ∑ z, m z * (G1 w z * F z) + c * g1 := by
     calc _ ≤ ∑ z, m z * (G1 w z * (F z + c)) :=
@@ -112,7 +116,7 @@ lemma three' (w : ι) : cmp m (cmp m G1 G) G1 w w ≤ Tb B (gam B (tot m G1)) (g
   have h2 : ∑ z, m z * (cmp m G0 G0 w z * F z) ≤ B * (13 + 27 * g1) := by
     change cmp m (cmp m G0 G0) (cmp m G0 G1) w w ≤ _
     rw [← cmp_assoc]
-    exact P1.sup t0 (fun x => t x w) w
+    exact (P1.tri_both w).2 w
   have h3 := three_mul P1 P1 F0 w
   have b1 := mul_le_mul_of_nonneg_left sF B0
   have b2 := mul_le_mul_of_nonneg_left sF (mul_nonneg B0 (by linarith : 0 ≤ g1))

@@ -74,17 +74,15 @@ lemma exp_growth (r : ℝ) : ∃ C c : ℝ, ∀ y : ℝ, |Real.exp (r * y)| ≤ 
   rw [abs_of_pos (Real.exp_pos _), one_mul, ← abs_mul]; exact Real.exp_le_exp.2 (le_abs_self _)⟩
 
 /-- **The law of the average for masses at a distance `o(√λ)`.** -/
-theorem law_near {l b J a : ℕ → ℝ} (hl : ∀ n, 0 < l n) (J0 : ∀ n, 0 < J n) (a0 : ∀ n, 0 < a n) {Λ : ℕ → Finset Site} (hv : ∀ᶠ n in atTop, 0 < volL (a n) (Λ n)) {M m : ℕ → ℝ} (M0 : Tendsto M atTop (𝓝 0))
-    (rt : Tendsto (fun n => √(lamL (l n) (J n))) atTop (𝓝 0)) {κ : ℝ}
+theorem law_near {l b J a : ℕ → ℝ} (hl : ∀ n, 0 < l n) (J0 : ∀ n, 0 < J n) (a0 : ∀ n, 0 < a n) {Λ : ℕ → Finset Site} (hv : ∀ᶠ n in atTop, 0 < volL (a n) (Λ n)) {M m : ℕ → ℝ} (le2 : ∀ θ : ℝ, ∀ᶠ n in atTop, M n + θ * √(lamL (l n) (J n)) ≤ 2) {κ : ℝ}
     (law : ∀ θ : ℝ, ∀ f : ℝ → ℝ, Continuous f → (∃ C c : ℝ, ∀ y, |f y| ≤ C * Real.exp (c * |y|)) →
       Tendsto (fun n => gibbsK (phiSpin (l n) (b n)) (siteK (J n) (a n) (M n + θ * √(lamL (l n) (J n)))) (Λ n) fun φ => f (avgL (l n) (J n) (a n) (Λ n) φ)) atTop (𝓝 (meanL (κ + θ) f)))
     (near : ∀ ε : ℝ, 0 < ε → ∀ᶠ n in atTop, |m n - M n| ≤ ε * √(lamL (l n) (J n))) {f : ℝ → ℝ} (cf : Continuous f) (hf : ∃ C c : ℝ, ∀ y, |f y| ≤ C * Real.exp (c * |y|)) :
     Tendsto (fun n => gibbsK (phiSpin (l n) (b n)) (siteK (J n) (a n) (m n)) (Λ n) fun φ => f (avgL (l n) (J n) (a n) (Λ n) φ)) atTop (𝓝 (meanL κ f)) := by
-  have mt : ∀ θ : ℝ, Tendsto (fun n => M n + θ * √(lamL (l n) (J n))) atTop (𝓝 0) := fun θ => by simpa using M0.add (rt.const_mul θ)
   refine law_of_cos hl J0 a0 ?_ ⟨meanL (κ + -1) (fun y => y ^ 2) + 1, ?_⟩ (fun r => ?_) cf hf
-  · filter_upwards [near 1 one_pos, (mt 1).eventually_le_const two_pos, hv] with n h1 h2 h3
+  · filter_upwards [near 1 one_pos, le2 1, hv] with n h1 h2 h3
     exact ⟨by linarith [(abs_le.1 h1).2], h3⟩
-  · filter_upwards [near 1 one_pos, (mt 1).eventually_le_const two_pos, hv, (law (-1) (fun y => y ^ 2) (by fun_prop) sq_growth).eventually_le_const (lt_add_one _)] with n h1 h2 h3 h4
+  · filter_upwards [near 1 one_pos, le2 1, hv, (law (-1) (fun y => y ^ 2) (by fun_prop) sq_growth).eventually_le_const (lt_add_one _)] with n h1 h2 h3 h4
     have k := (site_mass (b := b n) (hl n) (J0 n) (a0 n) (Λ n) (A := 2 - m n) (A' := 2 - (M n + -1 * √(lamL (l n) (J n)))) (by linarith [(abs_le.1 h1).2]) (by linarith [(abs_le.1 h1).1]) (ρ := fun _ => √√(lamL (l n) (J n)) / volL (a n) (Λ n)) fun _ => by positivity).1
     simp only [avgL_1, sub_sub_cancel] at k
     exact k.trans h4
@@ -102,7 +100,7 @@ theorem law_near {l b J a : ℕ → ℝ} (hl : ∀ n, 0 < l n) (J0 : ∀ n, 0 < 
     have p2 := D1 (x := κ + -δ) (by rw [Real.dist_eq, add_sub_cancel_left, abs_neg, abs_of_pos δ0]; exact δ1)
     have p3 := D2 (x := κ + δ) (by rw [Real.dist_eq, add_sub_cancel_left, abs_of_pos δ0]; exact δ2)
     have e8 : 0 < ε / 8 := by positivity
-    filter_upwards [near δ δ0, (mt δ).eventually_le_const two_pos, hv, Metric.tendsto_nhds.1 (law δ (fun y => Real.exp (|r| * y)) (by fun_prop) (exp_growth _)) _ e8,
+    filter_upwards [near δ δ0, le2 δ, hv, Metric.tendsto_nhds.1 (law δ (fun y => Real.exp (|r| * y)) (by fun_prop) (exp_growth _)) _ e8,
       Metric.tendsto_nhds.1 (law (-δ) (fun y => Real.exp (|r| * y)) (by fun_prop) (exp_growth _)) _ e8, Metric.tendsto_nhds.1 (law δ (fun y => Real.cos (r * y)) (by fun_prop) ⟨1, 0, fun y => by simpa using Real.abs_cos_le_one _⟩) _ e8] with n h1 h2 h3 h4 h5 h6
     have hr : ∀ x : Site, |(fun _ : Site => r * (√√(lamL (l n) (J n)) / volL (a n) (Λ n))) x| ≤ (fun _ : Site => |r| * (√√(lamL (l n) (J n)) / volL (a n) (Λ n))) x := fun x => by
       dsimp only; rw [abs_mul, abs_of_nonneg (by positivity : 0 ≤ √√(lamL (l n) (J n)) / volL (a n) (Λ n))]
@@ -132,29 +130,19 @@ lemma sqL_SV (l b J a A : ℝ) (hl : 0 < l) (J0 : 0 < J) (a0 : 0 < a) (V : Finse
   simp only [e]
   rw [to_all hl J0 a0, to_all hl J0 a0, avg_smul']
 
-/-- **The masses with the exact second moment on the infinite lattice**, and the law of the average in the cubes. -/
-theorem exact_seq {l b J a : ℕ → ℝ} (s : SeqInf l b J a) {N : ℕ → ℕ} {u : ℕ → Site → ℝ} (s1 : SeqLight l b J a N fun n => cube (N n))
-    (core : ∀ (κ : ℝ) (m : ℕ → ℝ), Tendsto m atTop (𝓝 0) → (∀ f : ℝ → ℝ, Continuous f → (∃ C c : ℝ, ∀ y, |f y| ≤ C * Real.exp (c * |y|)) →
-      Tendsto (fun n => gibbsK (phiSpin (l n) (b n)) (siteK (J n) (a n) (m n)) (cube (N n)) fun φ => f (avgL (l n) (J n) (a n) (cube (N n)) φ)) atTop (𝓝 (meanL κ f))) → InfLaw l b J a N u m κ) (κ : ℝ) :
-    ∃ m : ℕ → ℝ, Tendsto m atTop (𝓝 0) ∧ (∀ᶠ n in atTop, Tendsto (sqL (l n) (b n) (J n) (a n) (m n)) atTop (𝓝 (meanL κ fun y => y ^ 2))) ∧
-      ∀ θ : ℝ, Tendsto (fun n => m n + θ * √(lamL (l n) (J n))) atTop (𝓝 0) ∧ ∀ f : ℝ → ℝ, Continuous f → (∃ C c : ℝ, ∀ y, |f y| ≤ C * Real.exp (c * |y|)) →
-        Tendsto (fun n => gibbsK (phiSpin (l n) (b n)) (siteK (J n) (a n) (m n + θ * √(lamL (l n) (J n)))) (cube (N n)) fun φ => f (avgL (l n) (J n) (a n) (cube (N n)) φ)) atTop (𝓝 (meanL (κ + θ) f)) := by
+/-- **The masses with the exact second moment on the infinite lattice**, near given masses `M`, for which the second moments are known in all large regions. -/
+theorem exact_core {l b J a M : ℕ → ℝ} {N : ℕ → ℕ} (hl : ∀ n, 0 < l n) (J0 : ∀ n, 0 < J n) (a0 : ∀ n, 0 < a n) (lim : Tendsto a atTop (𝓝 0))
+    (le2 : ∀ θ : ℝ, ∀ᶠ n in atTop, M n + θ * √(lamL (l n) (J n)) ≤ 2)
+    (lip : ∀ᶠ n in atTop, ∃ R A₂ : ℝ, 0 ≤ R ∧ 2 - (M n + -1 * √(lamL (l n) (J n))) ≤ A₂ ∧ ∀ {A A' : ℝ} (V : Finset Site), 0 ≤ A → A ≤ A' → A' ≤ A₂ →
+      1 / (1 + SV (l n) (b n) (J n) (a n) A V) - R * (A' - A) ≤ 1 / (1 + SV (l n) (b n) (J n) (a n) A' V)) {κ : ℝ}
+    (sm : ∀ θ : ℝ, ∀ ε : ℝ, 0 < ε → ∀ᶠ n in atTop, ∀ Λ : Finset Site, cube (N n) ⊆ Λ →
+      |gibbsK (phiSpin (l n) (b n)) (siteK (J n) (a n) (M n + θ * √(lamL (l n) (J n)))) Λ (fun φ => avgL (l n) (J n) (a n) Λ φ ^ 2) - meanL (κ + θ) fun y => y ^ 2| < ε) :
+    ∃ m : ℕ → ℝ, (∀ᶠ n in atTop, Tendsto (sqL (l n) (b n) (J n) (a n) (m n)) atTop (𝓝 (meanL κ fun y => y ^ 2))) ∧ ∀ ε : ℝ, 0 < ε → ∀ᶠ n in atTop, |m n - M n| ≤ ε * √(lamL (l n) (J n)) := by
   have I0 := I4_pos
-  have hl := s.quartic
-  have a0 := s.pos
-  have J0 : ∀ n, 0 < J n := fun n => (s.crit n).1.1
-  have L0 : ∀ n, 0 < lamL (l n) (J n) := fun n => lam_pos (hl n) (J0 n)
-  have r0 : ∀ n, 0 < √(lamL (l n) (J n)) := fun n => Real.sqrt_pos.2 (L0 n)
-  have rt : Tendsto (fun n => √(lamL (l n) (J n))) atTop (𝓝 0) := by have h := (Real.continuous_sqrt.tendsto 0).comp (inf_lam s).1; rw [Real.sqrt_zero] at h; exact h
-  obtain ⟨M, Mt, -, law⟩ := light_mean.2 _ _ _ _ _ _ s1 κ
-  have mt : ∀ θ : ℝ, Tendsto (fun n => M n + θ * √(lamL (l n) (J n))) atTop (𝓝 0) := fun θ => by simpa using Mt.add (rt.const_mul θ)
-  obtain ⟨C, I⟩ := ir_unif
-  obtain ⟨R, a₁, R0, a10, lip⟩ := mass_lip I
+  have r0 : ∀ n, 0 < √(lamL (l n) (J n)) := fun n => Real.sqrt_pos.2 (lam_pos (hl n) (J0 n))
   obtain ⟨_, a₂, _, a20, _, hv⟩ := vol_ev one_pos
   set ς := meanL κ fun y => y ^ 2 with hς
   have ς0 : 0 < ς := by rw [hς, meanL_eq]; exact qav_pos I0 _
-  -- second moments for masses on both sides
-  have sm := fun θ : ℝ => (core (κ + θ) _ (mt θ) (law θ)).avg (fun y => y ^ 2) (by fun_prop) sq_growth
   have anti : ∀ {x y : ℝ}, x < y → meanL y (fun y => y ^ 2) < meanL x fun y => y ^ 2 := fun {x y} h => by
     rw [meanL_eq, meanL_eq]; exact qav_anti I0 (mul_lt_mul_of_pos_right h I0)
   have side : ∀ ε : ℝ, 0 < ε → ∃ z w : ℝ, z < ς ∧ ς < w ∧ ∀ᶠ n in atTop, ∀ V : Finset Site, cube (N n) ⊆ V → sqL (l n) (b n) (J n) (a n) (M n + ε * √(lamL (l n) (J n))) V ≤ z ∧ w ≤ sqL (l n) (b n) (J n) (a n) (M n + -ε * √(lamL (l n) (J n))) V := fun ε ε0 => by
@@ -168,7 +156,7 @@ theorem exact_seq {l b J a : ℕ → ℝ} (s : SeqInf l b J a) {N : ℕ → ℕ}
   -- the exact masses
   have ex : ∀ᶠ n in atTop, ∃ m : ℝ, |m - M n| ≤ 1 * √(lamL (l n) (J n)) ∧ Tendsto (sqL (l n) (b n) (J n) (a n) m) atTop (𝓝 ς) := by
     obtain ⟨z, w, z1, w1, ev⟩ := side 1 one_pos
-    filter_upwards [ev, s.lim.eventually_le_const a10, s.lim.eventually_le_const a20, (mt 1).eventually_le_const two_pos, (mt (-1)).eventually_const_le (by norm_num : (-1:ℝ) < 0)] with n h1 h2 h3 h4 h5
+    filter_upwards [ev, lip, lim.eventually_le_const a20, le2 1] with n h1 ⟨R, A₂, R0, h5, lip⟩ h3 h4
     have hn := hl n; have Jn := J0 n; have an := a0 n; have rn := r0 n
     obtain ⟨v, v0, vt, vle⟩ := vol_lim an ⟨I4 + 1, fun V => by
       have ve : volL (a n) V = ∑ x ∈ V, ms (a n) x := by unfold volL; simp only [ms_cf]
@@ -192,7 +180,7 @@ theorem exact_seq {l b J a : ℕ → ℝ} (s : SeqInf l b J a) {N : ℕ → ℕ}
       refine ⟨V, ?_⟩
       rw [SVe _ _ (cn.mono k2), sub_sub_cancel, hX]
       exact div_le_div_of_nonneg_right (k1.trans (mul_le_mul_of_nonneg_right (h1 V k2).2 (sq_nonneg _))) rn.le
-    obtain ⟨A, A1, A2, lim⟩ := exact_mass hn Jn an R0 (fun {A A'} V => lip V hn (s.crit n) an h2) (by linarith) (by linarith) (by linarith) (by positivity) b1 b2
+    obtain ⟨A, A1, A2, lim⟩ := exact_mass hn Jn an R0 lip (by linarith) (by linarith) (by linarith) (by positivity) b1 b2
     refine ⟨2 - A, abs_le.2 ⟨by linarith, by linarith⟩, ?_⟩
     have t := ((tendsto_const_nhds (x := √(lamL (l n) (J n)))).div (vt.pow 2) (pow_pos v0 2).ne').mul lim
     have e : √(lamL (l n) (J n)) / v ^ 2 * X = ς := by rw [hX]; field_simp
@@ -202,7 +190,7 @@ theorem exact_seq {l b J a : ℕ → ℝ} (s : SeqInf l b J a) {N : ℕ → ℕ}
   -- they are close to the ones for the cubes
   have near : ∀ ε : ℝ, 0 < ε → ∀ᶠ n in atTop, |m n - M n| ≤ ε * √(lamL (l n) (J n)) := fun ε ε0 => by
     obtain ⟨z, w, z1, w1, ev⟩ := side ε ε0
-    filter_upwards [ev, hm, (mt ε).eventually_le_const two_pos, (mt 1).eventually_le_const two_pos] with n h1 ⟨h2, h3⟩ h4 h5
+    filter_upwards [ev, hm, le2 ε, le2 1] with n h1 ⟨h2, h3⟩ h4 h5
     have hn := hl n; have Jn := J0 n; have an := a0 n
     have mono : ∀ {x y : ℝ} (V : Finset Site), x ≤ y → y ≤ 2 → sqL (l n) (b n) (J n) (a n) y V ≤ sqL (l n) (b n) (J n) (a n) x V := fun {x y} V h h' => by
       have k := SV_mass (b := b n) hn Jn an (A := 2 - y) (A' := 2 - x) (by linarith) (by linarith) V
@@ -220,16 +208,56 @@ theorem exact_seq {l b J a : ℕ → ℝ} (s : SeqInf l b J a) {N : ℕ → ℕ}
       refine absurd z1 (not_lt.2 (le_of_tendsto h3 ?_))
       filter_upwards [eventually_ge_atTop (cube (N n))] with V hV
       exact (mono V (by linarith [not_le.1 hc]) (by linarith [(abs_le.1 h2).2])).trans (h1 V hV).1
+  exact ⟨m, hm.mono fun n h => h.2, near⟩
+
+/-- Masses that differ by `o(√λ)` from `M`: they tend to zero too, and give the same laws in the cubes. -/
+theorem near_seq {l b J a : ℕ → ℝ} {N : ℕ → ℕ} (s1 : SeqLight l b J a N fun n => cube (N n)) (rt : Tendsto (fun n => √(lamL (l n) (J n))) atTop (𝓝 0)) {M m : ℕ → ℝ} (Mt : Tendsto M atTop (𝓝 0)) {κ : ℝ}
+    (law : ∀ θ : ℝ, ∀ f : ℝ → ℝ, Continuous f → (∃ C c : ℝ, ∀ y, |f y| ≤ C * Real.exp (c * |y|)) →
+      Tendsto (fun n => gibbsK (phiSpin (l n) (b n)) (siteK (J n) (a n) (M n + θ * √(lamL (l n) (J n)))) (cube (N n)) fun φ => f (avgL (l n) (J n) (a n) (cube (N n)) φ)) atTop (𝓝 (meanL (κ + θ) f)))
+    (near : ∀ ε : ℝ, 0 < ε → ∀ᶠ n in atTop, |m n - M n| ≤ ε * √(lamL (l n) (J n))) :
+    Tendsto m atTop (𝓝 0) ∧ ∀ θ : ℝ, Tendsto (fun n => m n + θ * √(lamL (l n) (J n))) atTop (𝓝 0) ∧ ∀ f : ℝ → ℝ, Continuous f → (∃ C c : ℝ, ∀ y, |f y| ≤ C * Real.exp (c * |y|)) →
+        Tendsto (fun n => gibbsK (phiSpin (l n) (b n)) (siteK (J n) (a n) (m n + θ * √(lamL (l n) (J n)))) (cube (N n)) fun φ => f (avgL (l n) (J n) (a n) (cube (N n)) φ)) atTop (𝓝 (meanL (κ + θ) f)) := by
+  have I0 := I4_pos
+  have hl := s1.quartic
+  have a0 := s1.pos
+  have J0 : ∀ n, 0 < J n := fun n => (s1.crit n).1.1
+  have mt : ∀ θ : ℝ, Tendsto (fun n => M n + θ * √(lamL (l n) (J n))) atTop (𝓝 0) := fun θ => by simpa using Mt.add (rt.const_mul θ)
   have m0 : Tendsto m atTop (𝓝 0) := by
     have h : Tendsto (fun n => m n - M n) atTop (𝓝 0) := squeeze_zero_norm' (a := fun n => 1 * √(lamL (l n) (J n))) ((near 1 one_pos).mono fun n h => by rw [Real.norm_eq_abs]; exact h) (by simpa using rt)
     simpa using h.add Mt
-  refine ⟨m, m0, hm.mono fun n h => h.2, fun θ => ?_⟩
+  refine ⟨m0, fun θ => ?_⟩
   exact ⟨by simpa using m0.add (rt.const_mul θ), fun f cf hf =>
-    law_near hl J0 a0 ((vol_ok s1).mono fun n h => by linarith [(h _ (Finset.Subset.refl _)).1]) (mt θ) rt (fun θ' f cf hf => by
+    law_near hl J0 a0 ((vol_ok s1).mono fun n h => by linarith [(h _ (Finset.Subset.refl _)).1]) (fun θ' => by have := (mt θ).add (rt.const_mul θ'); rw [mul_zero, add_zero] at this; exact this.eventually_le_const two_pos) (fun θ' f cf hf => by
       have := law (θ + θ') f cf hf
       rw [← add_assoc] at this
       refine this.congr fun n => ?_
       rw [add_mul, ← add_assoc]) (fun ε ε0 => (near ε ε0).mono fun n h => by rwa [add_sub_add_right_eq_sub]) cf hf⟩
+
+/-- **The masses with the exact second moment on the infinite lattice** for `λ log² → 0`, and the law of the average in the cubes. -/
+theorem exact_seq {l b J a : ℕ → ℝ} (s : SeqInf l b J a) {N : ℕ → ℕ} {u : ℕ → Site → ℝ} (s1 : SeqLight l b J a N fun n => cube (N n))
+    (core : ∀ (κ : ℝ) (m : ℕ → ℝ), Tendsto m atTop (𝓝 0) → (∀ f : ℝ → ℝ, Continuous f → (∃ C c : ℝ, ∀ y, |f y| ≤ C * Real.exp (c * |y|)) →
+      Tendsto (fun n => gibbsK (phiSpin (l n) (b n)) (siteK (J n) (a n) (m n)) (cube (N n)) fun φ => f (avgL (l n) (J n) (a n) (cube (N n)) φ)) atTop (𝓝 (meanL κ f))) → InfLaw l b J a N u m κ) (κ : ℝ) :
+    ∃ m : ℕ → ℝ, Tendsto m atTop (𝓝 0) ∧ (∀ᶠ n in atTop, Tendsto (sqL (l n) (b n) (J n) (a n) (m n)) atTop (𝓝 (meanL κ fun y => y ^ 2))) ∧
+      ∀ θ : ℝ, Tendsto (fun n => m n + θ * √(lamL (l n) (J n))) atTop (𝓝 0) ∧ ∀ f : ℝ → ℝ, Continuous f → (∃ C c : ℝ, ∀ y, |f y| ≤ C * Real.exp (c * |y|)) →
+        Tendsto (fun n => gibbsK (phiSpin (l n) (b n)) (siteK (J n) (a n) (m n + θ * √(lamL (l n) (J n)))) (cube (N n)) fun φ => f (avgL (l n) (J n) (a n) (cube (N n)) φ)) atTop (𝓝 (meanL (κ + θ) f)) := by
+  have I0 := I4_pos
+  have hl := s.quartic
+  have a0 := s.pos
+  have J0 : ∀ n, 0 < J n := fun n => (s.crit n).1.1
+  have L0 : ∀ n, 0 < lamL (l n) (J n) := fun n => lam_pos (hl n) (J0 n)
+  have r0 : ∀ n, 0 < √(lamL (l n) (J n)) := fun n => Real.sqrt_pos.2 (L0 n)
+  have rt : Tendsto (fun n => √(lamL (l n) (J n))) atTop (𝓝 0) := by have h := (Real.continuous_sqrt.tendsto 0).comp (inf_lam s).1; rw [Real.sqrt_zero] at h; exact h
+  obtain ⟨M, Mt, -, law⟩ := light_mean.2 _ _ _ _ _ _ s1 κ
+  have mt : ∀ θ : ℝ, Tendsto (fun n => M n + θ * √(lamL (l n) (J n))) atTop (𝓝 0) := fun θ => by simpa using Mt.add (rt.const_mul θ)
+  obtain ⟨C, I⟩ := ir_unif
+  obtain ⟨R, a₁, R0, a10, lip⟩ := mass_lip I
+  -- second moments for masses on both sides
+  have sm := fun θ : ℝ => (core (κ + θ) _ (mt θ) (law θ)).avg (fun y => y ^ 2) (by fun_prop) sq_growth
+  obtain ⟨m, ex, near⟩ := exact_core (b := b) (N := N) hl J0 a0 s.lim (fun θ => (mt θ).eventually_le_const two_pos) (by
+    filter_upwards [s.lim.eventually_le_const a10, (mt (-1)).eventually_const_le (by norm_num : (-1:ℝ) < 0)] with n h1 h2
+    exact ⟨R, 3, R0, by linarith, fun V A0 h h3 => lip V (hl n) (s.crit n) (a0 n) h1 A0 h h3⟩) sm
+  obtain ⟨m0, h⟩ := near_seq s1 rt Mt law near
+  exact ⟨m, m0, ex, h⟩
 
 /-- **Light fields in the infinite lattice, with the exact second moment.** -/
 theorem light_exact : LightExact := by

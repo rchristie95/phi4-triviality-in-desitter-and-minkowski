@@ -19,17 +19,6 @@ namespace DSTriviality.Propagator.Data
 variable {ι : Type*} [Fintype ι] {m : ι → ℝ} {G0 G : ι → ι → ℝ} {ρ : ι → ℝ} {lam A e B : ℝ} (D : Data m G0 G ρ lam A e B)
 include D
 
-/-- Row sums of `cmp G₀ F`, with constants. -/
-lemma rowsum' {F : ι → ι → ℝ} {r c : ℝ} (c0 : 0 ≤ c) (hr : ∀ x, ∑ z, m z * G0 x z ≤ r) (h : ∀ x, ∑ y, m y * F x y ≤ c) (x : ι) :
-    ∑ y, m y * cmp m G0 F x y ≤ r * c := by
-  calc _ = ∑ z, m z * (G0 x z * ∑ y, m y * F z y) := by
-        simp only [cmp, mul_sum]; rw [sum_comm]
-        exact sum_congr rfl fun _ _ => sum_congr rfl fun _ _ => by ring
-    _ ≤ ∑ z, m z * (G0 x z * c) :=
-        sum_le_sum fun z _ => mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left (h z) (D.p0 x z)) (D.m0 z)
-    _ = (∑ z, m z * G0 x z) * c := by rw [sum_mul]; exact sum_congr rfl fun _ _ => by ring
-    _ ≤ _ := mul_le_mul_of_nonneg_right (hr x) c0
-
 omit D in
 lemma cmp_lin (F H : ι → ι → ℝ) (a c : ℝ) (x y : ι) : cmp m G0 (fun x y => a * F x y + c * H x y) x y
     = a * cmp m G0 F x y + c * cmp m G0 H x y := by
@@ -43,27 +32,31 @@ lemma cmp_four (F1 F2 F3 : ι → ι → ℝ) (c : ℝ) (x y : ι) :
   rw [mul_sum, mul_sum, mul_sum, ← sum_add_distrib, ← sum_add_distrib, ← sum_add_distrib]
   exact sum_congr rfl fun _ _ => by ring
 
-/-- `G₀ G₀ G` is bounded by `C (1 + σ²)`. -/
-lemma tri (x y : ι) : cmp m G0 (cmp m G0 G) x y ≤ B * (13 + 27 * gam B (tot m G)) := by
-  have g0 := D.gam0
-  have s4 : ∀ x, cmp m G0 (cmp m G0 (cmp m G0 G0)) x y ≤ B := D.sup D.B0 (fun x => D.three x y)
-  have s5 : ∀ x, cmp m G0 (cmp m G0 (cmp m G0 (cmp m G0 G0))) x y ≤ B := D.sup D.B0 s4
+/-- `G₀ G₀ G` and `G₀ G₀ G₀ G` are bounded by `C (1 + σ²)`. -/
+lemma tri_both (y : ι) : (∀ x, cmp m G0 (cmp m G0 G) x y ≤ B * (13 + 27 * gam B (tot m G))) ∧ ∀ x, cmp m G0 (cmp m G0 (cmp m G0 G)) x y ≤ B * (13 + 27 * gam B (tot m G)) := by
+  obtain ⟨s4, s5, s6⟩ := D.three_up
+  obtain ⟨k, k1, -, -, up, -, kb⟩ := D.kbar
+  have k0 : 0 < k := by linarith
   set c := 27 * (B * bar m G y) with hc
   have c0 : 0 ≤ c := by have := mul_nonneg D.B0 (D.bar0 y); positivity
-  have h1 : ∀ x, cmp m G0 G x y
-      ≤ cmp m G0 G0 x y + 3 * cmp m G0 (cmp m G0 G0) x y + 9 * cmp m G0 (cmp m G0 (cmp m G0 G0)) x y + c := fun x => by
-    have h : cmp m G0 G x y ≤ ∑ z, m z * (G0 x z * (G0 z y + 3 * cmp m G0 G0 z y + 9 * cmp m G0 (cmp m G0 G0) z y + c)) :=
-      sum_le_sum fun z _ => mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left (D.G_le z y) (D.p0 x z)) (D.m0 z)
-    rw [cmp_four] at h
-    have := mul_le_mul_of_nonneg_left (D.R1 x) c0
+  have step : ∀ (H F1 F2 F3 : ι → ι → ℝ) (d : ℝ), 0 ≤ d → (∀ x, H x y ≤ F1 x y + 3 * F2 x y + 9 * F3 x y + d) → ∀ x,
+      cmp m G0 H x y ≤ cmp m G0 F1 x y + 3 * cmp m G0 F2 x y + 9 * cmp m G0 F3 x y + d * k := fun H F1 F2 F3 d d0 h x => by
+    have h' : cmp m G0 H x y ≤ ∑ z, m z * (G0 x z * (F1 z y + 3 * F2 z y + 9 * F3 z y + d)) :=
+      sum_le_sum fun z _ => mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left (h z) (D.p0 x z)) (D.m0 z)
+    rw [cmp_four] at h'
+    have := mul_le_mul_of_nonneg_left (up x) d0
     linarith
-  have h2 : cmp m G0 (cmp m G0 G) x y ≤ ∑ z, m z * (G0 x z * (cmp m G0 G0 z y + 3 * cmp m G0 (cmp m G0 G0) z y
-      + 9 * cmp m G0 (cmp m G0 (cmp m G0 G0)) z y + c)) :=
-    sum_le_sum fun z _ => mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left (h1 z) (D.p0 x z)) (D.m0 z)
-  rw [cmp_four] at h2
-  have := mul_le_mul_of_nonneg_left (D.R1 x) c0
-  have := mul_le_mul_of_nonneg_left (D.bar_le y) D.B0
-  linarith [D.three x y, s4 x, s5 x]
+  have h1 := step G G0 _ _ c c0 (fun x => D.G_le x y)
+  have h2 := step _ _ _ _ (c * k) (by positivity) h1
+  have h3 := step _ _ _ _ (c * k * k) (by positivity) h2
+  have b1 : c * k * k * k ≤ 27 * (B * gam B (tot m G)) := by
+    calc _ = 27 * (B * (k ^ 3 * bar m G y)) := by rw [hc]; ring
+      _ ≤ _ := by have := D.B0; gcongr; exact kb y
+  have b2 : c * k * k ≤ c * k * k * k := le_mul_of_one_le_right (by positivity) k1
+  exact ⟨fun x => by linarith [h2 x, D.three x y, s4 x y, s5 x y], fun x => by linarith [h3 x, s4 x y, s5 x y, s6 x y]⟩
+
+/-- `G₀ G₀ G` is bounded by `C (1 + σ²)`. -/
+lemma tri (x y : ι) : cmp m G0 (cmp m G0 G) x y ≤ B * (13 + 27 * gam B (tot m G)) := (D.tri_both y).1 x
 
 /-- **Iteration of (L)** three times in each of two arguments, on the diagonal.  `O` is the four-point function with two arguments
 averaged. -/
@@ -97,18 +90,29 @@ theorem iterL {O : ι → ι → ℝ} (Os : ∀ x y, O x y = O y x) {c : ℝ} (c
   have K0 : 0 ≤ B * (13 + 27 * g) := mul_nonneg b0 (by linarith)
   have Ed : E x x ≤ c * (cmp m G0 G0 x x + 13 * B * (13 + 27 * g)) := by
     have t := D.tri
-    have t3 := D.sup (F := cmp m G0 (cmp m G0 G)) (y := x) K0 (fun z => t z x) x
+    have t3 := (D.tri_both x).2 x
     have d := D.diag_le x
     have j1 := mul_le_mul a' (t x x) (q2 x x) (by norm_num)
     have j2 := mul_le_mul a2 t3 (q3 x x) (by norm_num)
     refine mul_le_mul_of_nonneg_left ?_ c0
     linarith
   have Er : ∑ z, m z * E x z ≤ 13 * c * g := by
-    have rb : ∀ x, ∑ y, m y * G x y ≤ g := fun x => by rw [D.bar_symm]; exact D.bar_le x
+    obtain ⟨k, k1, -, -, up, -, kb⟩ := D.kbar
+    have k0 : 0 < k := by linarith
     have g0' : 0 ≤ g := by linarith
-    have r1 := fun x => (D.rowsum' g0' D.up rb x).trans_eq (one_mul g)
-    have r2 := fun x => (D.rowsum' g0' D.up r1 x).trans_eq (one_mul g)
-    have r3 := fun x => (D.rowsum' g0' D.up r2 x).trans_eq (one_mul g)
+    set h := g / k ^ 3 with hh
+    have h0 : 0 ≤ h := by positivity
+    have rb : ∀ x, ∑ y, m y * G x y ≤ h := fun x => by rw [D.bar_symm, hh, le_div_iff₀ (by positivity), mul_comm]; exact kb x
+    have r1' := D.rowsum' h0 up rb
+    have r2' := D.rowsum' (by positivity) up r1'
+    have r3' := D.rowsum' (by positivity) up r2'
+    have e3 : k * (k * (k * h)) = g := by rw [hh]; field_simp
+    have s1 : ∀ t : ℝ, 0 ≤ t → t ≤ k * t := fun t ht => le_mul_of_one_le_left ht k1
+    have q1' := s1 (k * h) (by positivity)
+    have q2' := s1 (k * (k * h)) (by positivity)
+    have r1 := fun x => (r1' x).trans (by linarith : k * h ≤ g)
+    have r2 := fun x => (r2' x).trans (by linarith : k * (k * h) ≤ g)
+    have r3 := fun x => (r3' x).trans_eq e3
     have n : ∀ {F : ι → ι → ℝ}, (∀ x y, 0 ≤ F x y) → 0 ≤ ∑ y, m y * F x y := fun hF =>
       sum_nonneg fun y _ => mul_nonneg (D.m0 y) (hF x y)
     calc _ = c * (∑ y, m y * cmp m G0 G x y + A * ∑ y, m y * cmp m G0 (cmp m G0 G) x y

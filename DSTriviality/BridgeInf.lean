@@ -167,30 +167,46 @@ structure BigCube (l J a : ℕ → ℝ) (N : ℕ → ℕ) : Prop where
   one : ∀ n, 1 ≤ N n
   big : Tendsto (fun n => 1 / (lamL (l n) (J n) * (a n ^ 2 * N n))) atTop (𝓝 0)
 
-/-- **The transfer to larger regions**, for the average. -/
-theorem mean_seq {l b J a : ℕ → ℝ} {N : ℕ → ℕ} (s : SeqLight l b J a N fun n => cube (N n)) (B : BigCube l J a N) {m : ℕ → ℝ} (m0 : Tendsto m atTop (𝓝 0)) {κ : ℝ}
-    (law : ∀ f : ℝ → ℝ, Continuous f → (∃ C c : ℝ, ∀ y, |f y| ≤ C * Real.exp (c * |y|)) →
-      Tendsto (fun n => gibbsK (phiSpin (l n) (b n)) (siteK (J n) (a n) (m n)) (cube (N n)) fun φ => f (avgL (l n) (J n) (a n) (cube (N n)) φ)) atTop (𝓝 (meanL κ f)))
-    {Λ : ℕ → Finset Site} (sub : ∀ n, cube (N n) ⊆ Λ n) {f : ℝ → ℝ} (cf : Continuous f) (hf : ∃ C c : ℝ, ∀ y, |f y| ≤ C * Real.exp (c * |y|)) :
-    Tendsto (fun n => gibbsK (phiSpin (l n) (b n)) (siteK (J n) (a n) (m n)) (Λ n) fun φ => f (avgL (l n) (J n) (a n) (Λ n) φ)) atTop (𝓝 (meanL κ f)) := by
-  have I0 := I4_pos
+/-- What is used of a sequence of models, cubes and offsets `A = 2 - M²`: the field is light, the cubes exhaust the sphere, and the regions that contain the cube are controlled by `Rgn`. -/
+structure CubeSeq (l b J a A : ℕ → ℝ) (N : ℕ → ℕ) (R : ℝ) : Prop where
+  quartic : ∀ n, 0 < l n
+  crit : ∀ n, Critical (phiSpin (l n) (b n)) (J n)
+  pos : ∀ n, 0 < a n
+  lim : Tendsto a atTop (𝓝 0)
+  lam : Tendsto (fun n => lamL (l n) (J n)) atTop (𝓝 0)
+  grow : ∀ r : ℝ, ∀ᶠ n in atTop, ∀ x : Site, (∀ i, |a n * x i| ≤ r) → x ∈ cube (N n)
+  R0 : 0 < R
+  rgn : ∀ᶠ n in atTop, 0 ≤ A n ∧ Rgn R (l n) (b n) (J n) (a n) (A n)
+
+/-- The case `λ log² → 0`. -/
+lemma cube_seq {l b J a : ℕ → ℝ} {N : ℕ → ℕ} (s : SeqLight l b J a N fun n => cube (N n)) {A : ℕ → ℝ} (At : Tendsto A atTop (𝓝 2)) : ∃ R, CubeSeq l b J a A N R := by
   obtain ⟨C, I⟩ := ir_unif
   obtain ⟨R, a₀, R0, a00, a01, H⟩ := region I
+  have J0 : ∀ n, 0 < J n := fun n => (s.crit n).1.1
+  have L0 : ∀ n, 0 < lamL (l n) (J n) := fun n => by have := s.quartic n; have := J0 n; unfold lamL; positivity
+  refine ⟨R, s.quartic, s.crit, s.pos, s.lim, ?_, s.grow, R0, ?_⟩
+  · refine squeeze_zero (fun n => (L0 n).le) (fun n => ?_) (by simpa using s.small.const_mul 4)
+    have q0 : 0 ≤ l n / J n ^ 2 := div_nonneg (s.quartic n).le (sq_nonneg _)
+    have x1 : 1 ≤ (1 + Real.log (1 + (N n : ℝ))) ^ 2 := one_le_pow₀ (le_add_of_nonneg_right (Real.log_nonneg (le_add_of_nonneg_right (Nat.cast_nonneg _))))
+    have : lamL (l n) (J n) = 4 * (l n / J n ^ 2) := by unfold lamL; ring
+    rw [this]; exact mul_le_mul_of_nonneg_left (le_mul_of_one_le_right q0 x1) (by norm_num)
+  · filter_upwards [s.lim.eventually_le_const a00, At.eventually_const_le (by norm_num : (0:ℝ) < 2), At.eventually_le_const (by norm_num : (2:ℝ) < 3)] with n h1 h2 h3
+    exact ⟨h2, H (s.quartic n) (s.crit n) (s.pos n) h1 h2 h3⟩
+
+/-- **The transfer to larger regions**, for the average. -/
+theorem mean_core {l b J a A : ℕ → ℝ} {N : ℕ → ℕ} {R : ℝ} (s : CubeSeq l b J a A N R) (B : BigCube l J a N) {κ : ℝ}
+    (law : ∀ f : ℝ → ℝ, Continuous f → (∃ C c : ℝ, ∀ y, |f y| ≤ C * Real.exp (c * |y|)) →
+      Tendsto (fun n => gibbsK (phiSpin (l n) (b n)) (siteK (J n) (a n) (2 - A n)) (cube (N n)) fun φ => f (avgL (l n) (J n) (a n) (cube (N n)) φ)) atTop (𝓝 (meanL κ f)))
+    {Λ : ℕ → Finset Site} (sub : ∀ n, cube (N n) ⊆ Λ n) {f : ℝ → ℝ} (cf : Continuous f) (hf : ∃ C c : ℝ, ∀ y, |f y| ≤ C * Real.exp (c * |y|)) :
+    Tendsto (fun n => gibbsK (phiSpin (l n) (b n)) (siteK (J n) (a n) (2 - A n)) (Λ n) fun φ => f (avgL (l n) (J n) (a n) (Λ n) φ)) atTop (𝓝 (meanL κ f)) := by
+  have I0 := I4_pos
+  have R0 := s.R0
   have J0 : ∀ n, 0 < J n := fun n => (s.crit n).1.1
   have hl := s.quartic
   have a0 := s.pos
   set L : ℕ → ℝ := fun n => lamL (l n) (J n) with hL
   have L0 : ∀ n, 0 < L n := fun n => by have := hl n; have := J0 n; simp only [hL]; unfold lamL; positivity
-  have Lt : Tendsto L atTop (𝓝 0) := by
-    refine squeeze_zero (fun n => (L0 n).le) (fun n => ?_) (by simpa using s.small.const_mul 4)
-    have q0 : 0 ≤ l n / J n ^ 2 := div_nonneg (hl n).le (sq_nonneg _)
-    have x1 : 1 ≤ (1 + Real.log (1 + (N n : ℝ))) ^ 2 := one_le_pow₀ (le_add_of_nonneg_right (Real.log_nonneg (le_add_of_nonneg_right (Nat.cast_nonneg _))))
-    have : L n = 4 * (l n / J n ^ 2) := by simp only [hL]; unfold lamL; ring
-    rw [this]; exact mul_le_mul_of_nonneg_left (le_mul_of_one_le_right q0 x1) (by norm_num)
-  set A : ℕ → ℝ := fun n => 2 - m n with hA
-  have mA : ∀ n, m n = 2 - A n := fun n => by simp only [hA]; ring
-  have At : Tendsto A atTop (𝓝 2) := by simpa using m0.const_sub 2
-  simp only [mA] at law ⊢
+  have Lt : Tendsto L atTop (𝓝 0) := s.lam
   -- volumes
   set v : ℕ → ℝ := fun n => volL (a n) (cube (N n)) with hv
   set v' : ℕ → ℝ := fun n => volL (a n) (Λ n) with hv'
@@ -231,10 +247,10 @@ theorem mean_seq {l b J a : ℕ → ℝ} {N : ℕ → ℕ} (s : SeqLight l b J a
   have σ0 : 0 < σ := by rw [hσ, meanL_eq]; exact qav_pos I0 _
   set C1 := (I4 + 1) ^ 2 * (σ + 1) + 1 with hC1
   have C10 : 0 < C1 := by positivity
-  have ev0 : ∀ᶠ n in atTop, a n ≤ a₀ ∧ L n ≤ 1 ∧ 0 ≤ A n ∧ A n ≤ 3 ∧ I4 / 2 ≤ v n ∧ v n ≤ I4 + 1 ∧ I4 / 2 ≤ v' n ∧ S n ≤ σ + 1 := by
-    filter_upwards [s.lim.eventually_le_const a00, Lt.eventually_le_const one_pos, At.eventually_const_le (by norm_num : (0:ℝ) < 2), At.eventually_le_const (by norm_num : (2:ℝ) < 3), vt.eventually_const_le (half_lt_self I0),
-      vt.eventually_le_const (by linarith : I4 < I4 + 1), vt'.eventually_const_le (half_lt_self I0), St.eventually_le_const (by linarith : σ < σ + 1)] with n h1 h2 h3 h4 h5 h6 h7 h8
-    exact ⟨h1, h2, h3, h4, h5, h6, h7, h8⟩
+  have ev0 : ∀ᶠ n in atTop, Rgn R (l n) (b n) (J n) (a n) (A n) ∧ L n ≤ 1 ∧ 0 ≤ A n ∧ 0 ≤ A n ∧ I4 / 2 ≤ v n ∧ v n ≤ I4 + 1 ∧ I4 / 2 ≤ v' n ∧ S n ≤ σ + 1 := by
+    filter_upwards [s.rgn, Lt.eventually_le_const one_pos, vt.eventually_const_le (half_lt_self I0),
+      vt.eventually_le_const (by linarith : I4 < I4 + 1), vt'.eventually_const_le (half_lt_self I0), St.eventually_le_const (by linarith : σ < σ + 1)] with n h1 h2 h5 h6 h7 h8
+    exact ⟨h1.2, h2, h1.1, h1.1, h5, h6, h7, h8⟩
   have Tb : ∀ᶠ n in atTop, √(L n) * (1 + T n) ≤ C1 ∧ 0 ≤ T n := by
     filter_upwards [ev0] with n ⟨h1, h2, h3, h4, h5, h6, h7, h8⟩
     have v0 : 0 < v n := by linarith
@@ -264,8 +280,8 @@ theorem mean_seq {l b J a : ℕ → ℝ} {N : ℕ → ℕ} (s : SeqLight l b J a
     filter_upwards [t1.eventually_le_const one_pos, bT.eventually_le_const one_pos, Tb] with n h1 h2 h3
     refine ⟨h1, le_trans (mul_le_mul_of_nonneg_left ?_ (β0 n).le) h2⟩
     nlinarith [h3.2]
-  have reg := fun n (h0 : a n ≤ a₀ ∧ L n ≤ 1 ∧ 0 ≤ A n ∧ A n ≤ 3 ∧ I4 / 2 ≤ v n ∧ v n ≤ I4 + 1 ∧ I4 / 2 ≤ v' n ∧ S n ≤ σ + 1) (h1 : R * (v' n - v n) ≤ 1 ∧ β n * (1 + T n) ≤ 1) =>
-    H (T := T n) (v := v' n - v n) (hl n) (s.crit n) (a0 n) h0.1 h0.2.2.1 h0.2.2.2.1 (B.one n) (sub n) (rest n).le h1.1 le_rfl h1.2
+  have reg := fun n (h0 : Rgn R (l n) (b n) (J n) (a n) (A n) ∧ L n ≤ 1 ∧ 0 ≤ A n ∧ 0 ≤ A n ∧ I4 / 2 ≤ v n ∧ v n ≤ I4 + 1 ∧ I4 / 2 ≤ v' n ∧ S n ≤ σ + 1) (h1 : R * (v' n - v n) ≤ 1 ∧ β n * (1 + T n) ≤ 1) =>
+    h0.1 (T := T n) (v := v' n - v n) (B.one n) (sub n) (rest n).le h1.1 le_rfl h1.2
   -- second moments in the region
   set c : ℕ → ℝ := fun n => √√(L n) / v n with hc
   set c' : ℕ → ℝ := fun n => √√(L n) / v' n with hc'
@@ -397,5 +413,15 @@ theorem mean_seq {l b J a : ℕ → ℝ} {N : ℕ → ℕ} (s : SeqLight l b J a
   refine law_of_cos hl J0 a0 (m := fun n => 2 - A n) ?_ ⟨K2, Y2⟩ cosY cf hf
   filter_upwards [ev0] with n h0
   exact ⟨by linarith [h0.2.2.1], by linarith [h0.2.2.2.2.2.2.1]⟩
+
+/-- **The transfer to larger regions**, for the average. -/
+theorem mean_seq {l b J a : ℕ → ℝ} {N : ℕ → ℕ} (s : SeqLight l b J a N fun n => cube (N n)) (B : BigCube l J a N) {m : ℕ → ℝ} (m0 : Tendsto m atTop (𝓝 0)) {κ : ℝ}
+    (law : ∀ f : ℝ → ℝ, Continuous f → (∃ C c : ℝ, ∀ y, |f y| ≤ C * Real.exp (c * |y|)) →
+      Tendsto (fun n => gibbsK (phiSpin (l n) (b n)) (siteK (J n) (a n) (m n)) (cube (N n)) fun φ => f (avgL (l n) (J n) (a n) (cube (N n)) φ)) atTop (𝓝 (meanL κ f)))
+    {Λ : ℕ → Finset Site} (sub : ∀ n, cube (N n) ⊆ Λ n) {f : ℝ → ℝ} (cf : Continuous f) (hf : ∃ C c : ℝ, ∀ y, |f y| ≤ C * Real.exp (c * |y|)) :
+    Tendsto (fun n => gibbsK (phiSpin (l n) (b n)) (siteK (J n) (a n) (m n)) (Λ n) fun φ => f (avgL (l n) (J n) (a n) (Λ n) φ)) atTop (𝓝 (meanL κ f)) := by
+  obtain ⟨R, S⟩ := cube_seq s (A := fun n => 2 - m n) (by simpa using m0.const_sub 2)
+  have := mean_core S B (κ := κ) (by simpa only [sub_sub_cancel] using law) sub cf hf
+  simpa only [sub_sub_cancel] using this
 
 end FlatTriviality

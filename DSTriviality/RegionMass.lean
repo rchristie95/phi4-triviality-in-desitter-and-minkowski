@@ -57,19 +57,19 @@ lemma SV_sub {A : ℝ} (A0 : 0 ≤ A) {U V : Finset Site} (h : U ⊆ V) : SV l b
 end one
 
 /-- **The dependence on the mass**, uniformly in the region. -/
-theorem mass_lip {C : ℝ} (I : ∀ {l : ℝ}, 0 < l → ∀ mu, IR l mu (Jc (nphi l mu)) C) : ∃ R a₀ : ℝ, 0 ≤ R ∧ 0 < a₀ ∧ ∀ {l b J a A A' : ℝ} (V : Finset Site), 0 < l → Critical (phiSpin l b) J → 0 < a → a ≤ a₀ → 0 ≤ A → A ≤ A' → A' ≤ 3 →
-    1 / (1 + SV l b J a A V) - R * (A' - A) ≤ 1 / (1 + SV l b J a A' V) := by
-  obtain ⟨S, a₀, S0, a00, -, h⟩ := region_abs I
+theorem mass_lip_core {Q l b J a A₂ : ℝ} (hl : 0 < l) (hJ : Critical (phiSpin l b) J) (a0 : 0 < a)
+    (h : ∀ {A : ℝ} {v : ℝ} {N : ℕ} {V : Finset Z4}, 0 ≤ A → A ≤ A₂ → 1 ≤ N → ∑ x ∈ V \ zb N, ms a x ≤ v → 4 * Q * v ≤ 1 →
+      Rg (fun x : V => lS l J.toNNReal * ms a x.1) (bS (2 * b) J.toNNReal a V) (fun x : V => ms a x.1) (JS J.toNNReal a V) (fun x => x.1 ∈ zb N) A Q (I4 + 1) v (2 ^ 16 / (a ^ 2 * N)))
+    {A A' : ℝ} (V : Finset Site) (A0 : 0 ≤ A) (hA : A ≤ A') (A3 : A' ≤ A₂) :
+    1 / (1 + SV l b J a A V) - (I4 + 1) * Q ^ 2 * (A' - A) ≤ 1 / (1 + SV l b J a A' V) := by
   have I0 := I4_pos
-  set Q := RR S (I4 + 1) with hQ
-  refine ⟨(I4 + 1) * Q ^ 2, a₀, by positivity, a00, fun {l b J a A A'} V hl hJ a0 ha A0 hA A3 => ?_⟩
   have J0 : 0 < J := hJ.1.1
   have P := lin_sm hl J0 a0 V
   have m0 : ∀ x : V, 0 ≤ ms a x.1 := fun x => (ms_pos a0 x.1).le
   -- the whole region as a part of itself
   set N := V.sup nrm + 1 with hN
   have sub : V ⊆ zb N := fun x hx => mem_zb.2 ((Finset.le_sup hx).trans (Nat.le_succ _))
-  have G : ∀ s : ℝ, 0 ≤ s → s ≤ 3 → _ := fun s s0 s3 => h (N := N) (V := V) (v := 0) hl hJ a0 ha s0 s3 (Nat.le_add_left 1 _) (by rw [Finset.sdiff_eq_empty_iff_subset.2 sub, Finset.sum_empty]) (by rw [mul_zero]; exact zero_le_one)
+  have G : ∀ s : ℝ, 0 ≤ s → s ≤ A₂ → _ := fun s s0 s3 => h (N := N) (V := V) (v := 0) s0 s3 (Nat.le_add_left 1 _) (by rw [Finset.sdiff_eq_empty_iff_subset.2 sub, Finset.sum_empty]) (by rw [mul_zero]; exact zero_le_one)
   rw [SV_lin hl J0 a0, SV_lin hl J0 a0]
   set lam : V → ℝ := fun x => lS l J.toNNReal * ms a x.1 with hlam
   set B : Matrix V V ℝ := Matrix.diagonal fun x : V => (A' - A) * ms a x.1 with hB
@@ -82,7 +82,7 @@ theorem mass_lip {C : ℝ} (I : ∀ {l : ℝ}, 0 < l → ∀ mu, IR l mu (Jc (np
   have g := sq_grow (b := bS (2 * b) J.toNNReal a V) P (all_nn hl J0 a0 V A0) B0 (h := fun x : V => ms a x.1) m0 (δ := (I4 + 1) * Q ^ 2 * (A' - A)) fun s s0 s1 => by
     rw [line]
     have t0 : 0 ≤ A + s * (A' - A) := add_nonneg A0 (mul_nonneg s0 (by linarith))
-    have t3 : A + s * (A' - A) ≤ 3 := by nlinarith
+    have t3 : A + s * (A' - A) ≤ A₂ := by nlinarith
     have H := G _ t0 t3
     set K := JS J.toNNReal a V + Matrix.diagonal fun x : V => (A + s * (A' - A)) * ms a x.1 with hK
     have mb : ∀ z, mf lam (bS (2 * b) J.toNNReal a V) K (fun x : V => ms a x.1) z ≤ Q * (1 + avg lam (bS (2 * b) J.toNNReal a V) K fun φ => Src.lin (fun x : V => ms a x.1) φ ^ 2) := fun z => by
@@ -103,10 +103,25 @@ theorem mass_lip {C : ℝ} (I : ∀ {l : ℝ}, 0 < l → ∀ mu, IR l mu (Jc (np
   rw [one_smul, one_mul, add_sub_cancel] at this
   rwa [this] at g
 
+theorem mass_lip {C : ℝ} (I : ∀ {l : ℝ}, 0 < l → ∀ mu, IR l mu (Jc (nphi l mu)) C) : ∃ R a₀ : ℝ, 0 ≤ R ∧ 0 < a₀ ∧ ∀ {l b J a A A' : ℝ} (V : Finset Site), 0 < l → Critical (phiSpin l b) J → 0 < a → a ≤ a₀ → 0 ≤ A → A ≤ A' → A' ≤ 3 →
+    1 / (1 + SV l b J a A V) - R * (A' - A) ≤ 1 / (1 + SV l b J a A' V) := by
+  obtain ⟨Q, a₀, Q0, a00, -, h⟩ := region_abs I
+  have I0 := I4_pos
+  exact ⟨(I4 + 1) * Q ^ 2, a₀, by positivity, a00, fun V hl hJ a0 ha A0 hA A3 => mass_lip_core hl hJ a0 (fun A0 A3 hN hv sm => h hl hJ a0 ha A0 A3 hN hv sm) V A0 hA A3⟩
+
+/-- The same when the propagator has a constant `ζ`; the offset can be as large as `3/ζ`. -/
+theorem mass_lipZ {S D : ℝ} (S0 : 0 ≤ S) (D1 : 1 ≤ D) : ∃ R a₀ : ℝ, 0 ≤ R ∧ 0 < a₀ ∧ ∀ {l b J a A A' ζ : ℝ} (V : Finset Site), 0 < l → Critical (phiSpin l b) J → 0 < a → a ≤ a₀ → 0 < ζ → ζ ≤ D →
+    (∀ (V : Finset Z4) (x : Z4), ∑ z ∈ V, ms a z * √(Gs l (2 * b) J.toNNReal a V x z / ζ) ^ 3 ≤ S) → 0 ≤ A → A ≤ A' → A' ≤ 3 / ζ →
+    1 / (1 + SV l b J a A V) - R * (A' - A) ≤ 1 / (1 + SV l b J a A' V) := by
+  obtain ⟨a₀, a00, a01, h⟩ := region_absZ
+  have I0 := I4_pos
+  exact ⟨(I4 + 1) * (D * RR S (I4 + 1)) ^ 2, a₀, by positivity, a00, fun V hl hJ a0 ha z0 zD hS A0 hA A3 =>
+    mass_lip_core hl hJ a0 (fun A0 A3 hN hv sm => h S0 D1 hl hJ a0 ha A0 z0 zD (by rwa [le_div_iff₀' z0] at A3) hS hN hv sm) V A0 hA A3⟩
+
 /-- **All values are taken** by the second moment of the infinite lattice. -/
-theorem exact_mass {l b J a R A1 A2 X : ℝ} (hl : 0 < l) (J0 : 0 < J) (a0 : 0 < a) (R0 : 0 ≤ R)
-    (lip : ∀ {A A' : ℝ} (V : Finset Site), 0 ≤ A → A ≤ A' → A' ≤ 3 → 1 / (1 + SV l b J a A V) - R * (A' - A) ≤ 1 / (1 + SV l b J a A' V))
-    (h0 : 0 ≤ A1) (h12 : A1 ≤ A2) (h3 : A2 ≤ 3) (X0 : 0 ≤ X) (h1 : ∀ V, SV l b J a A1 V ≤ X) (h2 : ∃ V, X ≤ SV l b J a A2 V) :
+theorem exact_mass {l b J a R A1 A2 A₂ X : ℝ} (hl : 0 < l) (J0 : 0 < J) (a0 : 0 < a) (R0 : 0 ≤ R)
+    (lip : ∀ {A A' : ℝ} (V : Finset Site), 0 ≤ A → A ≤ A' → A' ≤ A₂ → 1 / (1 + SV l b J a A V) - R * (A' - A) ≤ 1 / (1 + SV l b J a A' V))
+    (h0 : 0 ≤ A1) (h12 : A1 ≤ A2) (h3 : A2 ≤ A₂) (X0 : 0 ≤ X) (h1 : ∀ V, SV l b J a A1 V ≤ X) (h2 : ∃ V, X ≤ SV l b J a A2 V) :
     ∃ A, A1 ≤ A ∧ A ≤ A2 ∧ Tendsto (SV l b J a A) atTop (𝓝 X) := by
   have nn := fun A V => SV_nn (b := b) hl J0 a0 A V
   set g : ℝ → Finset Site → ℝ := fun A V => 1 / (1 + SV l b J a A V) with hg
@@ -116,7 +131,7 @@ theorem exact_mass {l b J a R A1 A2 X : ℝ} (hl : 0 < l) (J0 : 0 < J) (a0 : 0 <
   have anti : ∀ A, 0 ≤ A → Antitone (g A) := fun A A0 U V h => one_div_le_one_div_of_le (by have := nn A U; linarith) (add_le_add le_rfl (SV_sub hl J0 a0 A0 h))
   have lim : ∀ A, 0 ≤ A → Tendsto (g A) atTop (𝓝 (G A)) := fun A A0 => tendsto_atTop_ciInf (anti A A0) (bdd A)
   have d1 : ∀ {A A'}, 0 ≤ A → A ≤ A' → G A' ≤ G A := fun {A A'} A0 h => ciInf_mono (bdd A') fun V => one_div_le_one_div_of_le (by have := nn A V; linarith) (add_le_add le_rfl (SV_mass hl J0 a0 A0 h V))
-  have d2 : ∀ {A A'}, 0 ≤ A → A ≤ A' → A' ≤ 3 → G A - R * (A' - A) ≤ G A' := fun {A A'} A0 h h3 => le_ciInf fun V => by
+  have d2 : ∀ {A A'}, 0 ≤ A → A ≤ A' → A' ≤ A₂ → G A - R * (A' - A) ≤ G A' := fun {A A'} A0 h h3 => le_ciInf fun V => by
     have := ciInf_le (bdd A) V; have := lip V A0 h h3
     simp only [hG, hg] at *; linarith
   have cont : ContinuousOn G (Set.Icc A1 A2) := by

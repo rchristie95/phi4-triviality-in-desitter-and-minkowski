@@ -87,7 +87,7 @@ noncomputable def es (B V2 s2 l1 : ℝ) : ℝ :=
   2 * (27 * B) * √(48 * ((27 * B) ^ 2 * l1) * (s2 * V2 ^ 2) ^ 3) + 3 * ((27 * B) ^ 2 * l1) * (s2 * V2 ^ 2)
 /-- Total error in `V β ≤ V u`. -/
 noncomputable def eb (B V1 V2 s2 r q e a l1 : ℝ) : ℝ :=
-  (((1 + a) * (1 + e)) ^ 6 - 1) * (3 * s2 ^ 2) * V2 + es B V2 s2 l1 / V1 + 27 * B * (78 * r * cg B V2 s2 ^ 3) / V1
+  ((1 + a) ^ 6 * (1 + 63 * (1 + B) * e) - 1) * (3 * s2 ^ 2) * V2 + es B V2 s2 l1 / V1 + 27 * B * (78 * r * cg B V2 s2 ^ 3) / V1
     + 6 * cg B V2 s2 ^ 2 * (q + V2 * (13 * B * (13 * r ^ 2 + 27 * r * cg B V2 s2))) / V1 ^ 2
 
 /-- Basic facts, collected. -/
@@ -113,6 +113,86 @@ lemma u_le : D.u ≤ 3 * D.s ^ 2 := by
   have : 0 ≤ D.ev fun χ => D.Y χ ^ 4 := avg_nonneg' D.hl' _ fun χ => by positivity
   unfold u; linarith
 
+/-- **The threefold product has total mass close to `1/8` in the mean square**, although single rows need not be close to `1/2`. -/
+lemma mass_sq (B0 : 0 ≤ B) : ∑ x, D.m x * (8 * ∑ z, D.m z * Propagator.cmp D.m D.G0 (Propagator.cmp D.m D.G0 D.G0) x z) ^ 2 ≤ D.V * (1 + 63 * (1 + B) * D.e) := by
+  have P := D.data B0
+  have m0 := P.m0
+  have k1 := D.k1
+  have k0 : 0 ≤ D.k := by linarith
+  have ρ0 := P.rho0
+  set ap : (D.ι → ℝ) → D.ι → ℝ := fun f x => ∑ z, D.m z * (D.G0 x z * f z) with hap
+  have apm : ∀ {f g : D.ι → ℝ}, (∀ x, f x ≤ g x) → ∀ x, ap f x ≤ ap g x := fun h x =>
+    sum_le_sum fun z _ => mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left (h z) (P.p0 x z)) (m0 z)
+  have ap0 : ∀ {f : D.ι → ℝ}, (∀ x, 0 ≤ f x) → ∀ x, 0 ≤ ap f x := fun h x =>
+    sum_nonneg fun z _ => mul_nonneg (m0 z) (mul_nonneg (P.p0 x z) (h z))
+  have apl : ∀ (f g : D.ι → ℝ) (c d : ℝ) x, ap (fun z => c * f z + d * g z) x = c * ap f x + d * ap g x := fun f g c d x => by
+    simp only [hap, mul_sum, ← sum_add_distrib]; exact sum_congr rfl fun _ _ => by ring
+  have aps : ∀ {f : D.ι → ℝ}, (∀ x, 0 ≤ f x) → ∑ x, D.m x * ap f x ≤ D.k * ∑ x, D.m x * f x := fun {f} h => by
+    have e : ∑ x, D.m x * ap f x = ∑ z, D.m z * ((∑ x, D.m x * D.G0 z x) * f z) := by
+      simp only [hap, mul_sum, sum_mul]; rw [sum_comm]
+      exact sum_congr rfl fun z _ => sum_congr rfl fun x _ => by rw [P.s0 x z]; ring
+    rw [e, mul_sum]
+    refine sum_le_sum fun z _ => ?_
+    have := mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right (D.up z) (h z)) (m0 z)
+    change D.m z * ((∑ x, D.m x * D.G0 z x) * f z) ≤ _ at this
+    linarith
+  have row : ∀ {F : D.ι → D.ι → ℝ} x, ∑ y, D.m y * Propagator.cmp D.m D.G0 F x y = ap (fun z => ∑ y, D.m y * F z y) x := fun {F} x => by
+    simp only [hap, Propagator.cmp, mul_sum]; rw [sum_comm]
+    exact sum_congr rfl fun _ _ => sum_congr rfl fun _ _ => by ring
+  set one : D.ι → ℝ := fun _ => 1 with hone
+  have r1 : ∀ x, ap one x = ∑ z, D.m z * D.G0 x z := fun x => sum_congr rfl fun _ _ => by simp only [hone]; ring
+  have r1' : ∀ x, ap one x ≤ 1 / 2 * one x + 1 / 2 * D.ρ x := fun x => by
+    have := (abs_le.1 (P.row x)).2
+    rw [r1]; simp only [hone]; linarith
+  have r2 : ∀ x, ap (ap one) x ≤ 1 / 4 * one x + 1 / 4 * D.ρ x + 1 / 2 * ap D.ρ x := fun x => by
+    have h := apm r1' x
+    rw [apl] at h
+    have := r1' x; linarith
+  have r3 : ∀ x, ap (ap (ap one)) x ≤ 1 / 8 + 1 / 8 * D.ρ x + 1 / 4 * ap D.ρ x + 1 / 2 * ap (ap D.ρ) x := fun x => by
+    have h1 : ∀ x, ap (ap one) x ≤ 1 / 4 * one x + 1 * (1 / 4 * D.ρ x + 1 / 2 * ap D.ρ x) := fun x => by linarith [r2 x]
+    have h := apm h1 x
+    rw [apl, apl] at h
+    have := r1' x; simp only [hone] at this h; linarith
+  set p : D.ι → ℝ := fun x => ∑ z, D.m z * Propagator.cmp D.m D.G0 (Propagator.cmp D.m D.G0 D.G0) x z with hp
+  have pe : ∀ x, p x = ap (ap (ap one)) x := fun x => by
+    simp only [hp]; rw [row]
+    congr 1; ext z; rw [row]
+    congr 1; ext z; exact (r1 z).symm
+  have p0 : ∀ x, 0 ≤ p x := fun x => sum_nonneg fun z _ => mul_nonneg (m0 z) (P.P3 x z)
+  have pk : ∀ x, p x ≤ D.k * (D.k * D.k) := P.rowsum' (by positivity) D.up (P.rowsum' k0 D.up D.up)
+  set q : D.ι → ℝ := fun x => D.ρ x + 2 * ap D.ρ x + 4 * ap (ap D.ρ) x with hq
+  have a1 := ap0 ρ0
+  have a2 := ap0 a1
+  have q0 : ∀ x, 0 ≤ q x := fun x => by have := ρ0 x; have := a1 x; have := a2 x; simp only [hq]; positivity
+  have pq : ∀ x, 8 * p x ≤ 1 + q x := fun x => by rw [pe]; simp only [hq]; linarith [r3 x]
+  have K3 : 1 ≤ D.k ^ 3 := one_le_pow₀ k1
+  have sq1 : ∀ x, (8 * p x) ^ 2 ≤ 1 + 9 * D.k ^ 3 * q x := fun x => by
+    have b1 : (8 * p x - 1) * (8 * p x + 1) ≤ q x * (8 * p x + 1) := mul_le_mul_of_nonneg_right (by linarith [pq x]) (by linarith [p0 x])
+    have b2 : q x * (8 * p x + 1) ≤ q x * (9 * D.k ^ 3) := mul_le_mul_of_nonneg_left (by have := pk x; linarith [(by ring : D.k * (D.k * D.k) = D.k ^ 3)]) (q0 x)
+    nlinarith
+  have sρ : ∑ x, D.m x * D.ρ x ≤ D.e * D.V := P.small
+  have sρ0 : 0 ≤ ∑ x, D.m x * D.ρ x := sum_nonneg fun x _ => mul_nonneg (m0 x) (ρ0 x)
+  have eV := sρ0.trans sρ
+  have sq : ∑ x, D.m x * q x ≤ 7 * D.k ^ 2 * (D.e * D.V) := by
+    have e : ∑ x, D.m x * q x = ∑ x, D.m x * D.ρ x + 2 * ∑ x, D.m x * ap D.ρ x + 4 * ∑ x, D.m x * ap (ap D.ρ) x := by
+      simp only [hq, mul_sum, ← sum_add_distrib]; exact sum_congr rfl fun _ _ => by ring
+    have s1 := (aps ρ0).trans (mul_le_mul_of_nonneg_left sρ k0)
+    have s2 := (aps a1).trans (mul_le_mul_of_nonneg_left s1 k0)
+    have k2 : D.k ≤ D.k ^ 2 := by simpa using pow_le_pow_right₀ k1 (by norm_num : 1 ≤ 2)
+    have k3 : 1 ≤ D.k ^ 2 := one_le_pow₀ k1
+    have t1 := mul_le_mul_of_nonneg_right k2 eV
+    have t2 := mul_le_mul_of_nonneg_right k3 eV
+    rw [e]; linarith
+  have K5 : D.k ^ 5 ≤ 1 + B := by
+    have h5 : D.k ^ 5 ≤ D.k ^ 6 := pow_le_pow_right₀ k1 (by norm_num)
+    have := D.kB; linarith
+  calc _ ≤ ∑ x, D.m x * (1 + 9 * D.k ^ 3 * q x) := sum_le_sum fun x _ => mul_le_mul_of_nonneg_left (sq1 x) (m0 x)
+    _ = D.V + 9 * D.k ^ 3 * ∑ x, D.m x * q x := by unfold V; rw [mul_sum, ← sum_add_distrib]; exact sum_congr rfl fun _ _ => by ring
+    _ ≤ D.V + 9 * D.k ^ 3 * (7 * D.k ^ 2 * (D.e * D.V)) := add_le_add le_rfl (mul_le_mul_of_nonneg_left sq (by positivity))
+    _ = D.V + 63 * D.k ^ 5 * (D.e * D.V) := by ring
+    _ ≤ D.V + 63 * (1 + B) * (D.e * D.V) := by gcongr
+    _ = _ := by ring
+
 /-- **`V β ≤ V u + o(1)`.** -/
 theorem beta_le (B0 : 0 ≤ B) (hV1 : 0 < V1) (hs1 : 0 < s1) (cjn : CJN (fun x => D.lam * D.m x) D.b D.K) {a : ℝ}
     (ha : |2 - D.A| ≤ a) : D.bt ≤ D.V * D.u + eb B V1 V2 s2 (√D.lam) (D.lam * Qq D.m D.G0) D.e a D.l1 := by
@@ -131,7 +211,10 @@ theorem beta_le (B0 : 0 ≤ B) (hV1 : 0 < V1) (hs1 : 0 < s1) (cjn : CJN (fun x =
   have rg : r * g ≤ cg B V2 s2 := by
     have : r * tot D.m D.G ≤ s2 * V2 ^ 2 := rT
     have := mul_le_mul_of_nonneg_left this (mul_nonneg (by norm_num : (0:ℝ) ≤ 27) B0)
-    simp only [hg]; unfold gam cg; nlinarith
+    simp only [hg]; unfold gam cg
+    have h2 := mul_le_mul_of_nonneg_right r1 (by linarith : 0 ≤ 13 + B)
+    have e : D.V * D.V = D.V * D.V := rfl
+    linarith
   have rg0 : 0 ≤ r * g := by positivity
   have l10 : 0 ≤ D.l1 := sum_nonneg fun y _ => mul_nonneg (m0 y) (sum_nonneg fun x _ => mul_nonneg (m0 x) (abs_nonneg _))
   have a0 : 0 ≤ a := (abs_nonneg _).trans ha
@@ -146,21 +229,18 @@ theorem beta_le (B0 : 0 ≤ B) (hV1 : 0 < V1) (hs1 : 0 < s1) (cjn : CJN (fun x =
   have Q0' : 0 ≤ Qq D.m D.G0 := sum_nonneg fun w _ => mul_nonneg (m0 w) (Q0 w)
   have uW : D.lam / D.V ^ 2 * W4 (fun x => D.lam * D.m x) D.b D.m D.K = D.V ^ 2 * D.u := by rw [D.u_eq]; field_simp
   -- mass of the kernel
-  have mass : ∀ x, ∑ z, D.m z * (D.A ^ 3 * Propagator.cmp D.m D.G0 (Propagator.cmp D.m D.G0 D.G0) x z) ≤ ((1 + a) * (1 + D.e)) ^ 3 := fun x => by
-    have h0 : (0:ℝ) ≤ (1 + D.e) / 2 := by linarith
-    have r1 := P.rowsum' h0 D.up D.up
-    have r2 := P.rowsum' (mul_nonneg h0 h0) D.up r1 x
-    have e : ∑ z, D.m z * (D.A ^ 3 * Propagator.cmp D.m D.G0 (Propagator.cmp D.m D.G0 D.G0) x z)
-        = D.A ^ 3 * ∑ z, D.m z * Propagator.cmp D.m D.G0 (Propagator.cmp D.m D.G0 D.G0) x z := by
-      rw [mul_sum]; exact sum_congr rfl fun _ _ => by ring
-    rw [e]
-    calc _ ≤ D.A ^ 3 * ((1 + D.e) / 2 * ((1 + D.e) / 2 * ((1 + D.e) / 2))) := mul_le_mul_of_nonneg_left r2 (pow_nonneg D.A0 3)
-      _ = (D.A / 2 * (1 + D.e)) ^ 3 := by ring
-      _ ≤ _ := by
-          have h1 : D.A / 2 ≤ 1 + a := by have := (abs_le.1 ha).1; linarith
-          have h2 := D.A0
-          exact pow_le_pow_left₀ (by positivity) (mul_le_mul_of_nonneg_right h1 (by linarith)) 3
-  have pt : ∀ x, D.lam * D.om x x ≤ ((1 + a) * (1 + D.e)) ^ 6 * (D.V ^ 2 * D.u) + es B V2 s2 D.l1
+  set M3 : D.ι → ℝ := fun x => ∑ z, D.m z * (D.A ^ 3 * Propagator.cmp D.m D.G0 (Propagator.cmp D.m D.G0 D.G0) x z) with hM3
+  have M30 : ∀ x, 0 ≤ M3 x := fun x => sum_nonneg fun z _ => mul_nonneg (m0 z) (mul_nonneg (pow_nonneg D.A0 3) (P.P3 x z))
+  have mass : ∑ x, D.m x * M3 x ^ 2 ≤ (1 + a) ^ 6 * (D.V * (1 + 63 * (1 + B) * D.e)) := by
+    have e : ∀ x, M3 x = (D.A / 2) ^ 3 * (8 * ∑ z, D.m z * Propagator.cmp D.m D.G0 (Propagator.cmp D.m D.G0 D.G0) x z) := fun x => by
+      simp only [hM3, mul_sum]; exact sum_congr rfl fun _ _ => by ring
+    have h1 : D.A / 2 ≤ 1 + a := by have := (abs_le.1 ha).1; linarith
+    have h2 : (D.A / 2) ^ 6 ≤ (1 + a) ^ 6 := pow_le_pow_left₀ (by have := D.A0; linarith) h1 6
+    have h3 := D.mass_sq B0
+    calc _ = (D.A / 2) ^ 6 * ∑ x, D.m x * (8 * ∑ z, D.m z * Propagator.cmp D.m D.G0 (Propagator.cmp D.m D.G0 D.G0) x z) ^ 2 := by
+          rw [mul_sum]; exact sum_congr rfl fun x _ => by rw [e x]; ring
+      _ ≤ _ := mul_le_mul h2 h3 (sum_nonneg fun x _ => mul_nonneg (m0 x) (sq_nonneg _)) (by positivity)
+  have pt : ∀ x, D.lam * D.om x x ≤ M3 x ^ 2 * (D.V ^ 2 * D.u) + es B V2 s2 D.l1
       + 27 * B * (78 * r * cg B V2 s2 ^ 3) + D.lam * c * (Propagator.cmp D.m D.G0 D.G0 x x + 13 * B * (13 + 27 * g)) := fun x => by
     have h := P.iterL D.om_symm c0 (fun x y => D.om_rec B0 cjn x y) x
     set f : D.ι → ℝ := fun z => D.A ^ 3 * Propagator.cmp D.m D.G0 (Propagator.cmp D.m D.G0 D.G0) x z with hf
@@ -169,11 +249,7 @@ theorem beta_le (B0 : 0 ≤ B) (hV1 : 0 < V1) (hs1 : 0 < s1) (cjn : CJN (fun x =
     have sm := D.om_smear B0 f0 f1 V0
     have h' := mul_le_mul_of_nonneg_left h D.hl.le
     rw [uW] at sm
-    have b1 : (∑ x, D.m x * f x) ^ 2 * (D.V ^ 2 * D.u) ≤ ((1 + a) * (1 + D.e)) ^ 6 * (D.V ^ 2 * D.u) := by
-      refine mul_le_mul_of_nonneg_right ?_ (by positivity)
-      calc _ ≤ (((1 + a) * (1 + D.e)) ^ 3) ^ 2 :=
-            pow_le_pow_left₀ (sum_nonneg fun z _ => mul_nonneg (m0 z) (f0 z)) (mass x) 2
-        _ = _ := by ring
+    have b1 : (∑ x, D.m x * f x) ^ 2 * (D.V ^ 2 * D.u) ≤ M3 x ^ 2 * (D.V ^ 2 * D.u) := le_rfl
     have rT0 : 0 ≤ r * D.T := mul_nonneg r0.le T0
     have b2 : 2 * (27 * B) * √(48 * ((27 * B) ^ 2 * D.l1) * (r * D.T) ^ 3) + 3 * ((27 * B) ^ 2 * D.l1) * (r * D.T) ≤ es B V2 s2 D.l1 := by
       unfold es; gcongr
@@ -183,27 +259,33 @@ theorem beta_le (B0 : 0 ≤ B) (hV1 : 0 < V1) (hs1 : 0 < s1) (cjn : CJN (fun x =
         _ ≤ _ := by gcongr
     rw [mul_add, mul_add] at h'
     linarith
-  have tot1 : D.lam * ∑ x, D.m x * D.om x x ≤ D.V * (((1 + a) * (1 + D.e)) ^ 6 * (D.V ^ 2 * D.u) + es B V2 s2 D.l1
+  have tot1 : D.lam * ∑ x, D.m x * D.om x x ≤ (1 + a) ^ 6 * (D.V * (1 + 63 * (1 + B) * D.e)) * (D.V ^ 2 * D.u) + D.V * (es B V2 s2 D.l1
       + 27 * B * (78 * r * cg B V2 s2 ^ 3)) + D.lam * c * (Qq D.m D.G0 + D.V * (13 * B * (13 + 27 * g))) := by
     calc _ = ∑ x, D.m x * (D.lam * D.om x x) := by rw [mul_sum]; exact sum_congr rfl fun _ _ => by ring
-      _ ≤ ∑ x, D.m x * (((1 + a) * (1 + D.e)) ^ 6 * (D.V ^ 2 * D.u) + es B V2 s2 D.l1
+      _ ≤ ∑ x, D.m x * (M3 x ^ 2 * (D.V ^ 2 * D.u) + es B V2 s2 D.l1
           + 27 * B * (78 * r * cg B V2 s2 ^ 3) + D.lam * c * (Propagator.cmp D.m D.G0 D.G0 x x + 13 * B * (13 + 27 * g))) :=
           sum_le_sum fun x _ => mul_le_mul_of_nonneg_left (pt x) (m0 x)
-      _ = _ := by
-          generalize ((1 + a) * (1 + D.e)) ^ 6 * (D.V ^ 2 * D.u) + es B V2 s2 D.l1 + 27 * B * (78 * r * cg B V2 s2 ^ 3) = t1
+      _ = (∑ x, D.m x * M3 x ^ 2) * (D.V ^ 2 * D.u) + D.V * (es B V2 s2 D.l1 + 27 * B * (78 * r * cg B V2 s2 ^ 3))
+            + D.lam * c * (Qq D.m D.G0 + D.V * (13 * B * (13 + 27 * g))) := by
+          generalize D.V ^ 2 * D.u = t0
+          generalize es B V2 s2 D.l1 = t1'
+          generalize 27 * B * (78 * r * cg B V2 s2 ^ 3) = t1
           generalize 13 * B * (13 + 27 * g) = t2
           generalize D.lam * c = t3
           unfold V Qq
-          rw [mul_add t3, mul_sum, sum_mul, sum_mul, mul_sum, ← sum_add_distrib, ← sum_add_distrib]
+          rw [mul_add t3, mul_sum, sum_mul, sum_mul, sum_mul, mul_sum, ← sum_add_distrib, ← sum_add_distrib, ← sum_add_distrib]
           exact sum_congr rfl fun _ _ => by ring
+      _ ≤ _ := by
+          have := mul_le_mul_of_nonneg_right mass (by positivity : 0 ≤ D.V ^ 2 * D.u)
+          linarith
   have last : D.lam * c * (Qq D.m D.G0 + D.V * (13 * B * (13 + 27 * g)))
       ≤ 6 * cg B V2 s2 ^ 2 * (D.lam * Qq D.m D.G0 + V2 * (13 * B * (13 * r ^ 2 + 27 * r * cg B V2 s2))) := by
     have hl0 := D.hl.le
     calc _ = 6 * (r * g) ^ 2 * (r ^ 2 * Qq D.m D.G0 + D.V * (13 * B * (13 * r ^ 2 + 27 * r * (r * g)))) := by rw [lc]; ring
       _ = 6 * (r * g) ^ 2 * (D.lam * Qq D.m D.G0 + D.V * (13 * B * (13 * r ^ 2 + 27 * r * (r * g)))) := by rw [rr]
       _ ≤ _ := by gcongr
-  set t := ((1 + a) * (1 + D.e)) ^ 6 with ht
-  have t1 : 1 ≤ t := one_le_pow₀ (by nlinarith)
+  set t := (1 + a) ^ 6 * (1 + 63 * (1 + B) * D.e) with ht
+  have t1 : 1 ≤ t := one_le_mul_of_one_le_of_one_le (one_le_pow₀ (by linarith)) (le_add_of_nonneg_right (by positivity))
   set E2 := 27 * B * (78 * r * cg B V2 s2 ^ 3) with hE2
   set E3 := 6 * cg B V2 s2 ^ 2 * (D.lam * Qq D.m D.G0 + V2 * (13 * B * (13 * r ^ 2 + 27 * r * cg B V2 s2))) with hE3
   have es0 : 0 ≤ es B V2 s2 D.l1 := by unfold es; positivity
@@ -213,7 +295,10 @@ theorem beta_le (B0 : 0 ≤ B) (hV1 : 0 < V1) (hs1 : 0 < s1) (cjn : CJN (fun x =
     have e1 : D.bt = (D.lam * ∑ x, D.m x * D.om x x) / D.V ^ 2 := by unfold bt; ring
     rw [e1, div_le_iff₀ (by positivity)]
     refine (tot1.trans (add_le_add le_rfl last)).trans (le_of_eq ?_)
+    have et : (1 + a) ^ 6 * (D.V * (1 + 63 * (1 + B) * D.e)) = D.V * t := by rw [ht]; ring
+    rw [et]
     field_simp
+    ring
   have f2 : es B V2 s2 D.l1 / D.V ≤ es B V2 s2 D.l1 / V1 := div_le_div_of_nonneg_left es0 hV1 vV1
   have f3 : E2 / D.V ≤ E2 / V1 := div_le_div_of_nonneg_left E20 hV1 vV1
   have f4 : E3 / D.V ^ 2 ≤ E3 / V1 ^ 2 := div_le_div_of_nonneg_left E30 (by positivity) (pow_le_pow_left₀ hV1.le vV1 2)

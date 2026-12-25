@@ -154,7 +154,7 @@ satisfied together is now checked in Lean: at the critical coupling, for a small
 | `rc : RightCont l mu J` (bond model) | Replaces `flt`, with t a² → 0, only if l, μ and J do not depend on n (`phi_triv'`). Not stated separately in the paper. Proved at the critical coupling of each φ⁴ model (`Flat.phi_right`), see the end of this section |
 | `mc : MassCont l mu J` (site model) | The two-point function G₀(v) of the flat model is continuous from the left in μ, at μ, for each v. Replaces `flt`, with t a² → 0, only if l, μ and J do not depend on n (`site_triv'`). Proved at the critical coupling (`Flat.phi_mass`) |
 | `t2` | t₁ a² ≤ 2. Empty for the site model |
-| `ta` | The same statement, with a different status. The [paper](triviality_paper.tex) derives it from (R) with its own Theorem A on free boxes above the critical coupling (`thm:box`): if l_n/J_n² has a limit in (0, ∞) (`lem:ta`, for the site model also with `lem:strict` and `prop:growth`), and in the bond model also if it tends to ∞ (`lem:theta`). No preprint is used for this. `sphere_paper.tex` took the statement on boxes from arXiv 2501.05353 for φ⁴. For a fixed law at its critical coupling, (R) ⇒ t a² → 0 is proved in Lean for Ising spins and φ⁴ (`Flat.ising_ta`, `Flat.phi_ta`), without percolation, see the end of this section. For φ⁴ laws that change with a, t a² → 0 is proved for the bond model (`Flat.ta_bond`); for the site model `Flat.ta_site` gives instead that J ≤ (1 + ε)·(critical coupling of the law with μ lowered by t J a²), which is enough for `flt` |
+| `ta` | The same statement, with a different status. The [paper](triviality_paper.tex) derives it from (R) with its own Theorem A on free boxes above the critical coupling (`thm:box`): if l_n/J_n² has a limit in (0, ∞) (`lem:ta`, for the site model also with `lem:strict` and `prop:growth`), and in the bond model also if it tends to ∞ (`lem:theta`). No preprint is used for this. `sphere_paper.tex` took the statement on boxes from arXiv 2501.05353 for φ⁴. For a fixed law at its critical coupling, (R) ⇒ t a² → 0 is proved in Lean for Ising spins and φ⁴ (`Flat.ising_ta`, `Flat.phi_ta`), without percolation, see the end of this section. For φ⁴ laws that change with a, t a² → 0 is proved for the bond model (`Flat.ta_bond`); for the site model `Flat.ta_site` gives instead that J ≤ (1 + ε)·(critical coupling of the law with μ lowered by t J a²), which is enough for `flt`, and t a² → 0 itself is `FlatTriviality.offset_seq`, for l/J² → κ with 0 < κ < ∞ |
 | `pos`, `t0` | None |
 
 **Hypotheses for the supremum statements** (`ising_sup`, `site_sup`, `bond_sup`, `site_sup_all`, `bond_sup_all`, `site_triv_all`, `bond_triv_all`). `IsingAdm`, `SiteAdm` and `BondAdm` say which parameters are admissible: a > 0, t ≥ 0, (R)
@@ -259,7 +259,7 @@ Here a₀ depends on the law. The next paragraph removes this for φ⁴.
 - For h ≥ 0, not zero everywhere, the normalised average converges in law to a standard normal variable (`FlatTriviality.AllGauss`; `FlatTriviality.all_gauss_site`, `FlatTriviality.all_gauss_bond`).
 - Several averages at once, as in the last paragraph (`FlatTriviality.AllVec`; `FlatTriviality.all_vec_site`, `FlatTriviality.all_vec_bond`).
 - The supremum over all bare couplings and all t: for given Σ and ε there is one a₀ such that for all a ≤ a₀, all l > 0 and b, and all t ≥ 0 with (R), 3⟨Φ(h)²⟩² − ⟨Φ(h)⁴⟩ ≤ ε ⟨Φ(1)²⟩² for all continuous 0 ≤ h ≤ 1, and the convergence in the first item is uniform in the same sense (`FlatTriviality.AllUnif`; `FlatTriviality.all_unif_site`, `FlatTriviality.all_unif_bond`). For the quantities W and S of the paper this is `Flat.all_unif`.
-- With the mass in the bonds also t a² ≤ ε for all these models (`FlatTriviality.AllOffset`; `FlatTriviality.all_offset_bond`). For the site model this is not shown when the law changes with a.
+- With the mass in the bonds also t a² ≤ ε for all these models (`FlatTriviality.AllOffset`; `FlatTriviality.all_offset_bond`). For the site model this is proved for bare couplings l/J² between two positive numbers κ₀ ≤ κ₁, with an a₀ that depends on them, and so for l_n/J_n² → κ with 0 < κ < ∞, as in `lem:ta` of the paper: read `DSTriviality/StatementSphereTa.lean`, half a page (`FlatTriviality.OffsetBetween`, `FlatTriviality.OffsetSeq`; `FlatTriviality.offset_between`, `FlatTriviality.offset_seq`). The proof takes `Flat.ta_site` and uses that the critical laws with these couplings form a compact set in units with J = 1, where the critical coupling is continuous and strictly increasing in the mass (`FlatTriviality.drop_unif`). It is not shown for couplings that tend to zero or to infinity.
 
 The steps of the proof are:
 1. Free boxes above the critical coupling grow with one scale for all laws (`Flat.free_unif`), and with (R) this bounds the offset (`Flat.ta_bond`, `Flat.ta_site`).
@@ -528,7 +528,7 @@ Y = λ^¼ V⁻¹∫χ is the rescaled average of the field over Λ_n.
 **The argument** is the one of Theorem 6 of the draft `ds_triviality.tex` (`quartic_law`, first table above), whose hypotheses are all proved here for the sphere. (i) At the critical coupling and small λ log², the flat two-point function is close to 1/(4π²|x|²), smeared (`FlatTriviality.flat_cmp`) and point by point at fixed ratios of scales (`FlatTriviality.flat_pt`).
 (ii) So the constant function is almost an eigenfunction of the two-point function on the sphere, and the other modes have a gap (`FlatTriviality.gap_fin`, `FlatTriviality.ok_ev`). (iii) \|U₄\| does not increase when masses are raised (`DSTriviality.PhiFour.cjn`). This was the last open hypothesis of the older theorem, and it follows from the monotonicity in the couplings that was already in Lean.
 
-**What is not proved here.** Anything at a fixed coupling, or for couplings that vanish like 1/log² or more slowly, or for Ising spins. (A section below treats the average for couplings that vanish faster than 1/log, on slowly growing regions.) The regions in this section are finite, with free boundary conditions; regions of any size and the infinite lattice are treated in the two sections after the next one. The paper takes the lowest mode u of the lattice, and here it is the plain average.
+**What is not proved here.** Anything at a fixed coupling, or for couplings that vanish like 1/log² or more slowly, or for Ising spins. (Two later sections treat the average for couplings that vanish faster than 1/log.) The regions in this section are finite, with free boundary conditions; regions of any size and the infinite lattice are treated in the sections after the next one. The paper takes the lowest mode u of the lattice, and here it is the plain average; the last of those sections on the condition λ log² → 0 has the form of the paper.
 The other modes of the field are in the next section. The masses M²_n are not computed: only M²_n → 0 is proved. There is no rate.
 
 The 11 files of this section (from `RiemG.lean` to `BridgeLight.lean`) were checked before their conversion by a second AI session, which had not written them. It rebuilt the project, passed the new files through leanchecker and the 4093 theorems then listed in `CheckAxioms.lean` through nanoda, found only the three standard axioms, and found that no older statement had changed. It read the statement, the definitions it uses, and the proofs in `Cjn.lean`, `SphLight.lean` and `BridgeLight.lean`, but not the other proofs. The same session also checked the converted files (commit a487a04): it rebuilt the project, compared the 11 new files with the earlier version, found only the three standard axioms, passed the 11 files through leanchecker and the 4104 theorems then listed in `CheckAxioms.lean` through nanoda, and found no error.
@@ -605,9 +605,28 @@ The same without the lowest mode of ℤ⁴, only with the exact second moment, i
 Since S is monotone and the law is known at M²_n ± ε√λ, the new mass differs from the old one by o(√λ), and this does not change the law (`FlatTriviality.law_near`). (ii) The two-point functions of a cube and of a larger region differ in L¹ by at most a constant times 1/(a²N) (`FlatTriviality.lk_facts`). With the spectral gap in the cube (`FlatTriviality.gap_seq`) the lowest modes of the cube and of every larger cube
 are close in L¹, with an error that is small compared with λ (`FlatTriviality.close_core`). (iii) The modes of the larger cubes are bounded, so a subsequence converges at each site; the limit is a lowest mode of ℤ⁴ (`FlatTriviality.lowInf_ex`). (iv) The characteristic functions change little when u changes little in L¹, uniformly in the region (`FlatTriviality.mode_move`).
 
-**What is not proved here.** That ℤ⁴ has only one lowest mode for each n: the theorem gives one with these properties. That u_n → 1 uniformly on compact subsets of the chart; for the lowest modes of finite regions this is `FlatTriviality.low_unif`. The paper forms Y with the lowest mode, and here it is the plain average, so the exact second moment is that of the plain average. A fixed coupling, couplings that vanish like 1/log² or more slowly, Ising spins, the values of M²_n, a rate. For the infinite lattice the limits are stated for ⟨Y²⟩ and the characteristic functions; for the other test functions of Y the statement is the uniform one.
+**What is not proved here.** That ℤ⁴ has only one lowest mode for each n: the theorem gives one with these properties. That u_n → 1 uniformly on compact subsets of the chart; for the lowest modes of finite regions this is `FlatTriviality.low_unif`. The paper forms Y with the lowest mode, and here it is the plain average, so the exact second moment is that of the plain average. The next section treats the last two points. A fixed coupling, couplings that vanish like 1/log² or more slowly, Ising spins, the values of M²_n, a rate. For the infinite lattice the limits are stated for ⟨Y²⟩ and the characteristic functions; for the other test functions of Y the statement is the uniform one.
 
 The seven new files of this section (from `RegionMass.lean` to `BridgeFull.lean`), and changes to `RegionSph.lean`, `BridgeInf.lean`, `BridgeInfModes.lean`, `BridgeInfMain.lean`, `BridgeInfFinal.lean` and `BridgeModes.lean`, were checked before their conversion by a second AI session, which had not written them. It rebuilt the project, passed the seven new files and the six changed ones through leanchecker and the 4501 theorems then listed in `CheckAxioms.lean` through nanoda, found only the three standard axioms, and found that no main theorem had changed; only two internal lemmas and one internal structure have a new form. It read `StatementSphereExact.lean`, `StatementSphereFull.lean` and `BridgeFull.lean` in full, but not all of the other proofs. The same session also checked the converted files (commit a6675a2): it rebuilt the project, compared the seven new files and the six changed ones with the earlier version, found only the three standard axioms, passed these 13 files through leanchecker and the 4512 theorems then listed in `CheckAxioms.lean` through nanoda, and found no error.
+
+## Light fields on the sphere as in the paper, with the lowest mode in the average (Theorem `thm:light` of `triviality_paper.tex`)
+
+In the sections above Y is the plain average of the field. In the paper it is the amplitude of the lowest mode u of ℤ⁴, Y = λ^(1/4) V⁻¹∫uχ. Here the theorem is stated in that form. **The coupling still tends to zero, and this says nothing at a fixed coupling.**
+
+**To check this claim, read `DSTriviality/StatementSpherePaper.lean`** (one page; it uses the definitions of `StatementSphereFull.lean` and of the files named there), and the type of `FlatTriviality.light_paper : LightPaper`.
+
+| Part of the theorem | In Lean, for critical φ⁴ models with a_n → 0 and (l_n/J_n²)(1 + log(1 + 1/a_n))² → 0 |
+|---|---|
+| (a) | For every real κ there are bare masses M²_n → 0 for which ⟨Y²⟩ on ℤ⁴ is, for all large n, exactly the second moment of the density ∝ exp(−V(y⁴/4 + κy²/2)). Every ς > 0 is this second moment for exactly one κ (first part of `FlatTriviality.LightMean`) |
+| (b) | u_n → 1 in L² over the whole lattice, and uniformly on compact subsets of the chart. For the masses in (a) the characteristic functions of sY + ψ(f), for all real s and all f = −ΔF + c with F three times continuously differentiable, converge to exp(−½∫F(−ΔF)) times the one of the quartic law, uniformly in all finite regions that contain a cube, and for the limits on ℤ⁴, which exist (`FlatTriviality.LawU`) |
+| (c) | There are numbers c_n that do not depend on κ, with c_n√λ → 0, such that the laws in (b) hold at bare mass² (c_n + κ)√λ |
+
+**The argument.** (i) On the infinite lattice the rows of the critical two-point function are close to ½ on compact sets, because this holds in all large regions with the same constants, and u_n − 1 is small in L¹; so the eigenvalue equation gives the uniform convergence (`FlatTriviality.lowInf_unif`).
+(ii) The two averages differ by λ^(1/4) V⁻¹∫(u_n − 1)χ, whose second moment tends to zero uniformly in the region (`FlatTriviality.close_seq`). (iii) Since 0 ≤ u_n ≤ U, the increments of ⟨(∫u_nχ)²⟩ in the mass are at most U² times those of ⟨(∫χ)²⟩. So this moment on ℤ⁴ is continuous in the mass, and takes the exact value (`FlatTriviality.exact_massW`).
+
+**What is not proved here.** That ℤ⁴ has only one lowest mode. That every smooth function on the sphere has the form −ΔF + c, and that the convergence of these characteristic functions is the convergence in law of (Y, ψ(f₁), …, ψ(f_k)); both are standard. A fixed coupling, couplings that vanish like 1/log² or more slowly, Ising spins, the values of c_n, a rate.
+
+The check of these files is described at the end of the section "One logarithm, with the lowest mode in the average".
 
 ## Light fields on the sphere: the law of the average with one logarithm (Theorem `thm:lightlog` of `triviality_paper.tex`, on finite regions that grow slowly)
 
@@ -624,9 +643,69 @@ The law of the average holds under a weaker condition on the coupling, λ log(1/
 and at shorter distances it is larger by at most the factor (1/(a\|x\|))^(1/3) (`prof`). (iii) So the two-point function divided by ζ is close to the free one after rescaling (`FlatTriviality.cmpZ`). It is not needed that ζ varies slowly with the scale, which is how the paper argues, because ζ may depend on n in any way. (iv) The field divided by √ζ, with the coupling λζ²,
 satisfies the hypotheses of the quartic law (`FlatTriviality.ok_evZ`), and Y does not change under this rescaling (`FlatTriviality.avg_lightZ`).
 
-**What is not proved here.** The radii T_n come from a diagonal argument. They depend on the models and are not computed, so regions that grow faster and the infinite lattice are not covered. It is not proved that M²_n → 0 or that ζ → 1. Nothing is said about the other modes, a fixed coupling, Ising spins, or a rate.
+**What is not proved here.** The radii T_n come from a diagonal argument. They depend on the models and are not computed, and regions that grow faster and the infinite lattice are treated in the next section. It is not proved that M²_n → 0 or that ζ → 1. Nothing is said about the other modes, a fixed coupling, Ising spins, or a rate.
 
 The eight files of this section (from `LayerSum.lean` to `BridgeLog.lean`) were checked before their conversion by a second AI session, which had not written them. It rebuilt the project, passed the eight new files through leanchecker and the 4351 theorems then listed in `CheckAxioms.lean` through nanoda, found only the three standard axioms, and found that no older statement had changed. It read `StatementSphereLog.lean` and `BridgeLog.lean` in full and the statements of the main steps, but not the other proofs. The same session also checked the converted files (commit 3f68467): it rebuilt the project, compared the eight new files with the earlier version, found only the three standard axioms, passed the eight files through leanchecker and the 4362 theorems then listed in `CheckAxioms.lean` through nanoda, and found no error.
+
+## The law of the average with one logarithm in regions of any size, and on the infinite lattice (Theorem `thm:lightlog` of `triviality_paper.tex`)
+
+The section above needs regions that grow slowly. Here there is no upper limit on the region. **The bare coupling still tends to zero, and this says nothing at a fixed coupling.**
+
+**To check this claim, read `DSTriviality/StatementSphereLogInf.lean`**, one page that uses the definitions of `StatementSphereLog.lean`, `StatementSphereLight.lean` and `StatementSphereExact.lean`, and the type of `FlatTriviality.light_log_inf : LightLogInf`.
+
+| Statement | In Lean |
+|---|---|
+| Take critical φ⁴ models with a_n → 0 and (l_n/J_n²)(1 + log(1 + 1/a_n)) → 0. There are cubes, whose size in the chart tends to infinity, and for every real κ there are bare masses M²_n with the following properties. On the infinite lattice ⟨Y²⟩ is equal to the second moment of the density ∝ exp(−V(y⁴/4 + κy²/2)) for all large n. If M²_n is raised by θ√λ, for any real θ, then the law of Y converges to the density with κ + θ in place of κ, uniformly in all finite regions that contain the cube, and for all continuous test functions that grow at most exponentially. The characteristic functions of Y on the infinite lattice exist for all large n and converge to those of the same density | `FlatTriviality.LightLogInf`, no further hypothesis |
+
+Such sequences of models exist by `FlatTriviality.log_exist` of the last section.
+
+**The argument.** (i) The bounds on the propagator with a mass no longer need the effect of the mass outside a large ball to be small; it is enough that it is bounded. So the reference models and the constant ζ do not depend on the region (`FlatTriviality.ok_evZ`). (ii) This gives the law in cubes with N_n of the order 1/(λ²a²), because λ log N_n → 0 (`FlatTriviality.log_core`, `FlatTriviality.lgN_log`).
+(iii) The comparison of a cube with a larger region is done for the field divided by √ζ, so that 2 − M² may be as large as 3/ζ and no lower bound on ζ is needed (`FlatTriviality.regionZ`). The rest is as for λ log² → 0 (`FlatTriviality.mean_core`, `FlatTriviality.lim_core`). (iv) The masses with the exact ⟨Y²⟩ exist because this moment is continuous in M² on the infinite lattice, also in this range (`FlatTriviality.mass_lipZ`, `FlatTriviality.exact_core`).
+
+**What is not proved here.** That M²_n → 0 or ζ → 1. The other modes, a fixed coupling, Ising spins, a rate. For the infinite lattice the limits are stated for ⟨Y²⟩ and the characteristic functions; for the other test functions of Y the statement is the uniform one.
+
+The check of these files is described at the end of the next section.
+
+## One logarithm, with the lowest mode in the average (Theorem `thm:lightlog` of `triviality_paper.tex`)
+
+In the last two sections Y is the plain average. Here it is the amplitude of the lowest mode u of ℤ⁴, Y = λ^(1/4) V⁻¹∫uχ, as in the written proof. **The bare coupling still tends to zero, and this says nothing at a fixed coupling.**
+
+**To check this claim, read `DSTriviality/StatementSphereLogPaper.lean`**, one page that uses the definitions of `StatementSpherePaper.lean`, `StatementSphereFull.lean` and `StatementSphereLog.lean`, and the type of `FlatTriviality.light_log_paper : LightLogPaper`.
+
+| Statement | In Lean |
+|---|---|
+| Take critical φ⁴ models with a_n → 0 and (l_n/J_n²)(1 + log(1 + 1/a_n)) → 0. For all large n there is a lowest mode u_n of ℤ⁴, and ∫(u_n − 1)² → 0 over the whole lattice | `FlatTriviality.LightLogPaper`, first lines |
+| (a) For every real κ there are bare masses for which ⟨Y²⟩ on ℤ⁴ is equal to the second moment of the density ∝ exp(−V(y⁴/4 + κy²/2)) for all large n. For these masses Y converges in law to this density. By `FlatTriviality.light_mean` every ς > 0 is the second moment for some κ | (a) |
+| (b) There are numbers m_n, the same for all κ, such that for the masses m_n + κ√λ the law of Y converges to the density with κ | (b) |
+
+The laws are given by characteristic functions, uniformly in all finite regions that contain a cube, whose size in the chart tends to infinity, and for the limits of the finite regions, which exist. There is no further hypothesis.
+
+**The argument.** The two-point function of the critical model is close to ζ times the free one, and ζ is not known to tend to 1. A constant factor changes the lowest eigenvalue but not the lowest mode, so u → 1 follows in this range too (`Light1.mode_near` for one kernel, `FlatTriviality.mode_log` for ℤ⁴).
+The bound needs only that the rows of the kernel are close to ½ on average, and that they are bounded. The difference of the two averages is λ^(1/4) V⁻¹∫(u − 1)χ. Its second moment tends to zero (`FlatTriviality.closeC`), and the law of the plain average is known from the last section.
+The written proof goes another way, with the slow variation of ζ with the scale and Bôcher's theorem.
+
+**What is not proved here.** That M²_n → 0 or ζ → 1, or the value of the lowest eigenvalue. The formula for m_n in the written proof. That ℤ⁴ has only one lowest mode. The other modes, a fixed coupling, Ising spins, a rate. As in the other sections, averages are divided by the volume of the lattice, which tends to V.
+
+The 19 new files of this section, of the last section, of the section "Light fields on the sphere as in the paper", of the next section, of the section "Decay near a wall", and on t a² → 0 for the site model (`StatementSphereTa.lean`, `BridgeTa.lean`), and changes to `BridgeExact.lean`, `BridgeFull.lean`, `BridgeInf.lean`, `BridgeInfMain.lean`, `BridgeInfModes.lean`, `BridgeLog.lean`, `GapFin.lean`, `Propagator.lean`, `PropagatorIter.lean`, `PropagatorPair.lean`, `QuarticBare.lean`, `QuarticCov.lean`, `QuarticFlat.lean`, `QuarticLimit.lean`, `QuarticOsc.lean`, `QuarticSteps.lean`, `QuarticTilt.lean`, `RefSph.lean`, `RefZ.lean`, `RegionAbs.lean`, `RegionMass.lean` and `RegionSph.lean`, were checked before their conversion by a second AI session, which had not written them. It rebuilt the project, passed these 41 files through leanchecker and the 4802 theorems then listed in `CheckAxioms.lean` through nanoda, and found only the three standard axioms. No older statement file had changed, and no theorem in these files has a new type. Among the internal lemmas named in `STATEMENTS.md`, `FlatTriviality.law_near` and `FlatTriviality.exact_mass` now have weaker hypotheses, and `FlatTriviality.ok_evZ` is restated: its reference models and its constant ζ no longer depend on the region. It read the six new statement files, `BridgeLogInf.lean`, `BridgeLogPaper.lean` and `BridgeWallCond.lean` in full and most of `BridgePaper.lean`, but not all of the other proofs. The converted files have not been checked independently yet.
+
+## Fields that are heavier than conformally coupled, in arbitrary regions (Theorem `thm:gauss` of `triviality_paper.tex`)
+
+**To check this claim, read `DSTriviality/StatementRegion.lean`** (one page; it uses `Statement.lean` and the average `gibbsK` of `StatementAdS.lean`), and the type of `FlatTriviality.region_gauss : Region`.
+
+The spins live on an arbitrary set D_n of sites of ℤ⁴ with spacing 1/L_n and are absent elsewhere. The couplings of neighbours are between 0 and J_n, where J_n is at most the critical coupling of ℤ⁴, and there is a mass term with an arbitrary v_n ≥ 0. All of this may change with n in any way. The laws are φ⁴ laws that may change with n, or Ising spins. L_n → ∞. The field is smeared with continuous functions of compact support in ℝ⁴ and divided by the size of the field on ℤ⁴.
+
+| Statement | Where |
+|---|---|
+| The variances are bounded, and the characteristic functions approach those of normal laws with the same variances | `FlatTriviality.RegionGauss`, first part |
+| For several test functions, of any sign, limits in law exist along subsequences, and every limit is a centred Gaussian vector | second part |
+| If the variance stays above some δ > 0, the smeared field divided by its standard deviation converges in law to a standard normal variable | last part |
+| States in infinite volume exist | `FlatTriviality.RegionExist` |
+
+**The argument.** It is the one of the next section. There the test functions vanish outside the region. Here they need not, so the sum over D_n in the flat model has to be compared with the sum over all sites. Both the variance and 3⟨S²⟩² − ⟨S⁴⟩ increase with nonnegative weights, because −U₄ ≥ 0 by Lebowitz' inequality (`Dom.flat_mono`, `Dom.dom_all`).
+
+**What is not proved here.** Which Gaussian field a limit is; a limit may be zero. Bare masses below the conformally coupled one. Sequences that contain both Ising spins and φ⁴ spins; each of the two parts is covered.
+
+The check of these files is described at the end of the last section.
 
 ## Euclidean anti-de Sitter space
 
@@ -745,7 +824,7 @@ The criterion for the half-space limit, and the results on the critical mass and
 
 ## Anti-de Sitter space below bare mass² −2: a conditional theorem (Theorem `thm:BF` of `triviality_paper.tex`)
 
-For a coupling that goes to zero with the spacing the hypothesis is proved, see the next section.
+For a coupling that goes to zero with the spacing the hypothesis is proved, see the section after the next one. The next section has a condition under which it holds at any coupling; that condition is not proved at a fixed coupling, so (BD) stays open there.
 
 Take φ⁴ on the half-space with bare mass² −2 − t, t ≥ 0. The mass term now strengthens the model, and the comparison with ℤ⁴ has the wrong sign. The paper replaces it by a bound that has two inputs. One is Shlosman's sign U₆ ≥ 0, which is
 **proved here**. The other is the decay (BD) of the two-point function at M² = −2 near the boundary, which is **open** and is a hypothesis of the theorem.
@@ -767,9 +846,29 @@ and the combinations of the three spins with the cube roots of unity. The inequa
 
 **What is not proved here.** (BD) itself. For a fixed law and a fixed coupling below the critical one it fails: the term y = x next to the wall is of order 1/a, while s → 0. So the theorem says nothing there; at a fixed critical coupling (BD) is open. Also not proved: that the limits are not zero; their covariance. The offset t is the bare one, and at a fixed coupling the masses −9/4 < M² < −2 stay open even if (BD) holds, as the paper explains.
 
+## Decay near a wall, and a condition for (BD) at any coupling (Lemma `lem:walldecay` and Proposition `prop:wallcond` of `triviality_paper.tex`)
+
+**This does not prove (BD) at a fixed coupling.** It replaces it by a condition on cubes without a wall, which is also not proved at a fixed coupling, for any model.
+
+**To check this claim, read `DSTriviality/StatementWallCond.lean`**, one page that uses the definitions of `StatementAdSBF.lean`, and the types of `FlatTriviality.wall_decay : WallDecay` and `FlatTriviality.wall_cond : WallCond`.
+
+Let φ_j be J times the two-point function in the cube {|x| < j} between its centre and the surface, summed over the bonds that leave the cube (`FlatTriviality.exitW`). Both statements hold for Ising spins and for every φ⁴ law with l > 0, up to the critical coupling.
+
+| Statement | In Lean |
+|---|---|
+| If φ_j (6 + 2^α)/8 ≤ 1 − η for 1 ≤ j ≤ I, 0 < α ≤ 1, then in every finite set of sites above a wall J⟨φ_x φ_y⟩ ≤ C R⁻² min(1, h/R)^α min(1, h'/R)^α for 1 ≤ R ≤ 8I, with R the distance and h, h' the heights of x, y. The two heights may belong to different walls. C depends on α and η only | `FlatTriviality.WallDecay` |
+| If φ_j ≤ θ < 8/(6 + √2) = 1.079… for all large j, uniformly along the sequence of models, and the size s of the flat field stays above a positive constant, then (BD) holds with some K and some q between 3/2 and 2 | `FlatTriviality.WallCond` |
+
+**The argument** for the decay is that of the paper, with the same weight (h + η(r − R/8)₊)^α, but the iteration is replaced by a maximum principle (`DSTriviality.ExitG.maxp`, `DSTriviality.ExitG.one_factor`). Only the infrared bound and the inequality of Lieb are used, so Ising spins are covered
+(`ExitLaw.lean`). The paper goes from the decay to (BD) with averages over hyperbolic spheres. Here the half-space is cut into four parts, and each is summed over dyadic shells (`DSTriviality.HalfDyad.half_sum`).
+
+**What is not proved here.** That the condition on φ_j or the bound for s holds at a fixed coupling, or that the first implies the second. At the critical coupling φ_j ≥ 1 always. The set in `WallDecay` is finite; the bound for an infinite set follows because the two-point function increases with the set, and `WallCond` is for the infinite half-space.
+
+The check of these files is described at the end of the section "One logarithm, with the lowest mode in the average".
+
 ## Anti-de Sitter space below bare mass² −2 at small coupling, without an open hypothesis (Theorem `thm:wall`(a) of `triviality_paper.tex`)
 
-At a coupling that goes to zero slowly with the spacing, (BD) is proved, and with it the theorem of the last section. **This says nothing at a fixed coupling, where (BD) stays open.**
+At a coupling that goes to zero slowly with the spacing, (BD) is proved, and with it the theorem of the section before the last. **This says nothing at a fixed coupling, where (BD) stays open.**
 
 **To check this claim, read `DSTriviality/StatementAdSSmall.lean`**, one page that uses the definitions of `StatementAdS.lean`, `StatementAdSBF.lean` and `Statement.lean`, and the types of `FlatTriviality.bd_small : BDSmall`, `FlatTriviality.ads_small : AdsSmall` and `FlatTriviality.small_exist : SmallExist`.
 
@@ -785,7 +884,7 @@ The regions are finite and have a largest height H. Their extent along the bound
 **The argument** starts as in the paper, and then takes a shorter way. The common part is the Simon–Lieb inequality with an error term (Lemma `lem:rsl`; `DSTriviality.Exit.sl_up`, `DSTriviality.Exit.sl_low`), proved from the random walk representation, and the bound for the exit weight φ_j of a cube
 at the critical coupling (`DSTriviality.Exit.mass_le`). The paper then uses the power decay near the faces of a cube and sums over layers. Here all sums over a cube or over the half-space are bounded by explicit functions that decrease on average in one step of
 the exit walk (`DSTriviality.Exit.maxp`): a quadratic function, the logarithm of the distance to a face, and for (BD) itself the weight z^{q−1}(1 + |y|²)^{−q}. The results are φ_j ≤ 1 + C (l/J²)(1 + log(1 + j)) (`DSTriviality.Exit.ph_bound`, Proposition `prop:exit`),
-the lower bound for the sum of the two-point function over a cube (`DSTriviality.Exit.NN_low`, the part of Lemma `lem:ratio` that is needed), and (BD) (`DSTriviality.Exit.row_slab`). The power decay of Lemma `lem:walldecay` is not used, and it is not in Lean.
+the lower bound for the sum of the two-point function over a cube (`DSTriviality.Exit.NN_low`, the part of Lemma `lem:ratio` that is needed), and (BD) (`DSTriviality.Exit.row_slab`). The power decay of Lemma `lem:walldecay` is not used; it is proved separately, see the last section.
 
 **What is not proved here.** The covariance of the limits and convergence without subsequences, which need a coupling that vanishes a little faster; see the next section. Anything at a fixed coupling, or for Ising spins. The infinite half-space at fixed spacing.
 The constants are not computed, and they are far from optimal. The method is not new, see the references in Section `sec:decay` of the paper.
@@ -1082,8 +1181,10 @@ So W_rt ≤ W is never needed; see `second_order`. In (L) it is needed, because 
 - `LocTime.lean`, `RevSL.lean`, `LatSL.lean`: local times of the random walk representation, and the Simon–Lieb inequality with an error term on finite graphs and in ℤ⁴. `CubeExit.lean`, `MassStep.lean`: the exit kernel of a cube, and its mass at the critical coupling.
 - `PhiBound.lean`, `PhiInd.lean`, `LowSize.lean`: the comparison functions, the bound for the mass by induction, and the lower bound for the sum over a cube. `PowSuper.lean`, `RowSlab.lean`: Taylor bounds, and the bound near the boundary.
 - `StatementAdSCov.lean`, `BridgeCov.lean`: the covariance of the limits at vanishing coupling, on one page, and the derivation.
+- `StatementWallCond.lean`, `BridgeWallCond.lean`: the decay near a wall and a condition for (BD) at any coupling, on one page, and the derivation. `ExitLaw.lean`, `WallDecay.lean`: exits from cubes for general single-spin laws and the decay lemma. `HalfDyad.lean`: the sum over the half-space.
 - `RatioTwo.lean`, `CmpStep.lean`, `CmpSmall.lean`: the ratio of the sum over a cube and the second moment of its exit kernel, one step of the comparison, and the comparison at bare mass² −2. `SmoothG.lean`: the smeared free covariance as a smooth function.
 - `FlowLow.lean`, `ResFin.lean`, `ResSmall.lean`, `CovSmall.lean`: the lower bound for a lowered mass, its error term, the resolvent at small coupling, and the limit of the covariances.
+- `StatementRegion.lean`, `BridgeRegion.lean`: Gaussian scaling limits in arbitrary regions for bare masses at or above the conformally coupled one, on one page, and the derivation. `DomAll.lean`: the comparison for test functions that do not vanish outside the region.
 - `StatementSphereLight.lean`, `BridgeLight.lean`: the law of the average of a light field on the sphere, on two pages, and the derivation. `SphLight.lean`: the limits that the quartic law needs, and the volume of the sphere.
 - `RiemG.lean`, `FlatCmp.lean`, `FlatPt.lean`: Riemann sums with a power decay, and the critical two-point function against the free one at small coupling. `Cjn.lean`: the monotonicity of \|U₄\| for couplings and masses that depend on the site.
 - `SphSum.lean`, `SphRow.lean`, `GapFin.lean`, `RefSph.lean`: sums over the sphere, the bounds for its two-point function, the gap, and the reference models.
@@ -1091,7 +1192,10 @@ So W_rt ≤ W is never needed; see `second_order`. In (L) it is needed, because 
 - `StatementSphereLow.lean`, `BridgeLow.lean`: the lowest mode tends to one uniformly on compact sets, on one page, and the derivation.
 - `StatementSphereInf.lean`, `BridgeInfFinal.lean`: light fields in all regions that contain a large cube, and on the infinite lattice, on two pages, and the end of the derivation. `RegionGks.lean`, `RegionStep.lean`, `RegionAbs.lean`, `RegionSph.lean`: what changes when the region grows. `RegionLaw.lean`, `BridgeInf.lean`: the law of the average. `RegionGrow.lean`, `BridgeInfModes.lean`, `BridgeInfMain.lean`: exponential moments, the size of the cubes, and the other modes.
 - `StatementSphereExact.lean`, `StatementSphereFull.lean`, `BridgeExact.lean`, `BridgeFull.lean`: light fields on the infinite lattice with the exact second moment and with the lowest mode of ℤ⁴, the statements and the ends of the derivations. `RegionMass.lean`: the second moment as a function of the mass, uniformly in the region. `ModeCompare.lean`, `ModeInf.lean`: the lowest modes of a cube and of larger regions, and the limit.
+- `StatementSpherePaper.lean`, `BridgePaper.lean`: light fields on the infinite lattice as in the paper, with the lowest mode in the average, on one page, and the end of the derivation. `LowInfUnif.lean`: the lowest mode of ℤ⁴ tends to one uniformly on compact sets. `MassMode.lean`: the second moment against the lowest mode as a function of the mass.
 - `StatementSphereLog.lean`, `BridgeLog.lean`: the law of the average with one logarithm, on one page, and the derivation. `LayerSum.lean`, `ScaleZ.lean`, `ScaleProf.lean`: the exit mass of a cube with one logarithm, sums over cubes of two sizes, and the two-point function relative to its own constant. `CmpZ.lean`, `RowZ.lean`, `RefZ.lean`: the comparison with the free field, the bounds on the sphere, and the reference models, all with this constant.
+- `StatementSphereLogInf.lean`, `BridgeLogInf.lean`: the law of the average with one logarithm in regions of any size and on the infinite lattice, on one page, and the end of the derivation.
+- `StatementSphereLogPaper.lean`, `BridgeLogPaper.lean`: the same with the lowest mode of ℤ⁴ in the average, on one page, and the end of the derivation. `ModeLog.lean`: the lowest mode tends to one, with one logarithm.
 - `SrcWalk.lean`, `SrcGhs.lean`: random-walk inequalities and the GHS inequality in an external field. `LowMode.lean`, `ModeG.lean`, `ModeTv.lean`: the lowest mode, the gap, and the effect of a mass on the other modes.
 - `ModeCond.lean`, `ModeMix.lean`, `ModeLim.lean`, `ModeFull.lean`: the other modes in a fixed external field, the law as a mixture over such fields, and the limit theorems.
 - `StatementMass.lean`, `BridgeMass.lean`: the critical mass and the continuity of the critical coupling, on one page, and the derivation.
@@ -1102,6 +1206,7 @@ So W_rt ≤ W is never needed; see `second_order`. In (L) it is needed, because 
 - `StatementSphereR.lean`, `RCrit.lean`, `BridgeSphereR.lean`: the sphere from (R) alone, on one page, the proof that (R) implies t a² → 0, and the derivation.
 - `StatementSphereR2.lean`, `BridgeSphereR2.lean`: several averages at once, and bounds for all offsets with (R) together, on one page, and the derivation.
 - `StatementSphereR3.lean`, `BridgeSphereR3.lean`: the same for all critical φ⁴ laws at once, on one page, and the derivation.
+- `StatementSphereTa.lean`, `BridgeTa.lean`: t a² → 0 for the site model with laws that change with a, and the derivation.
 - `UnifTa.lean`, `UnifCrit.lean`, `UnifAll.lean`: what (R) says about the offset, two-point functions near criticality, and the theorems on the sphere, for all critical φ⁴ laws.
 - `TileA.lean`, `TileB.lean`, `NearIsing.lean`: free energies and boxes of a fixed size, and φ⁴ laws close to the Ising model.
 - `Challenge.lean`, `Solution.lean` (root folder): the statements on flat space with Mathlib only, and their proofs, for `lake comparator`.

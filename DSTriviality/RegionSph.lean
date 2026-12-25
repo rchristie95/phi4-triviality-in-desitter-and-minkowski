@@ -188,34 +188,44 @@ lemma Lf_part {U V : Finset Z4} (h : U ⊆ V) (ρ : Site → ℝ) (χ : V → �
 
 end one
 
-/-- The model on the sphere has the properties of `Rg`. -/
-lemma region_abs {C : ℝ} (I : ∀ {l : ℝ}, 0 < l → ∀ mu, IR l mu (Jc (nphi l mu)) C) : ∃ S a₀ : ℝ, 0 ≤ S ∧ 0 < a₀ ∧ a₀ ≤ 1 ∧
-    ∀ {l b J a A v : ℝ} {N : ℕ} {V : Finset Z4}, 0 < l → Critical (phiSpin l b) J → 0 < a → a ≤ a₀ → 0 ≤ A → A ≤ 3 → 1 ≤ N → ∑ x ∈ V \ zb N, ms a x ≤ v → 4 * RR S (I4 + 1) * v ≤ 1 →
-      Rg (fun x : V => lS l J.toNNReal * ms a x.1) (bS (2 * b) J.toNNReal a V) (fun x : V => ms a x.1) (JS J.toNNReal a V) (fun x => x.1 ∈ zb N) A S (I4 + 1) v (2 ^ 16 / (a ^ 2 * N)) := by
-  obtain ⟨S, a1, S0, a10, a11, hS⟩ := pow_sum (C := C)
+/-- The model on the sphere has the properties of `Rg`, if the propagator divided by a constant `ζ ≤ D` has bounded sums of its power `3/2` and `ζ A ≤ 3`. -/
+lemma region_absZ : ∃ a₀ : ℝ, 0 < a₀ ∧ a₀ ≤ 1 ∧
+    ∀ {S D l b J a A v ζ : ℝ} {N : ℕ} {V : Finset Z4}, 0 ≤ S → 1 ≤ D → 0 < l → Critical (phiSpin l b) J → 0 < a → a ≤ a₀ → 0 ≤ A → 0 < ζ → ζ ≤ D → ζ * A ≤ 3 →
+      (∀ (V : Finset Z4) (x : Z4), ∑ z ∈ V, ms a z * √(Gs l (2 * b) J.toNNReal a V x z / ζ) ^ 3 ≤ S) → 1 ≤ N → ∑ x ∈ V \ zb N, ms a x ≤ v → 4 * (D * RR S (I4 + 1)) * v ≤ 1 →
+      Rg (fun x : V => lS l J.toNNReal * ms a x.1) (bS (2 * b) J.toNNReal a V) (fun x : V => ms a x.1) (JS J.toNNReal a V) (fun x => x.1 ∈ zb N) A (D * RR S (I4 + 1)) (I4 + 1) v (2 ^ 16 / (a ^ 2 * N)) := by
   obtain ⟨r3, a3, r30, a30, a31, h3⟩ := vol_ev one_pos
-  refine ⟨S, min a1 a3, S0, lt_min a10 a30, (min_le_left _ _).trans a11, fun {l b J a A v N V} hl hJ a0 ha A0 A3 hN hv sm => ?_⟩
-  have ha1 := ha.trans (min_le_left _ _)
-  have ha3 := ha.trans (min_le_right _ _)
+  refine ⟨a3, a30, a31, fun {S D l b J a A v ζ N V} S0 D1 hl hJ a0 ha3 A0 z0 zD zA hS hN hv sm => ?_⟩
   have J0 : 0 < J := hJ.1.1
   have J0' : 0 < J.toNNReal := Real.toNNReal_pos.2 J0
-  have cr := (crit_eq hl hJ).2
   have Vs : ∀ F : Z4 → ℝ, ∑ x : V, F x.1 = ∑ x ∈ V, F x := fun F => Finset.sum_coe_sort V F
-  refine ⟨fun x => ?_, fun x => (ms_pos a0 x.1).le, JS_nn _ a0.le _, JS_symm _ _ _, A0, A3, S0, fun x => ?_, ?_, ?_, sm, cross_sum J0' a0 hN V⟩
+  refine ⟨fun x => ?_, fun x => (ms_pos a0 x.1).le, JS_nn _ a0.le _, JS_symm _ _ _, A0, ⟨ζ, D, S, z0, zD, D1, S0, zA, fun x => ?_, le_rfl⟩, ?_, ?_, sm, cross_sum J0' a0 hN V⟩
   · refine mul_pos ?_ (ms_pos a0 x.1)
     have : (0 : ℝ) < J.toNNReal := by exact_mod_cast J0'
     unfold lS; positivity
   · simp only [S2S hl J0' a0]
-    rw [Vs fun z => ms a z * √(Gs l (2 * b) J.toNNReal a V x.1 z) ^ 3]
-    exact hS hl (by rw [cr]; exact I hl _) a0 ha1 V x.1
+    rw [Vs fun z => ms a z * √(Gs l (2 * b) J.toNNReal a V x.1 z / ζ) ^ 3]
+    exact hS V x.1
   · rw [Vs]; exact (h3 a a0 ha3 V).1
   · refine le_trans (le_of_eq ?_) hv
     rw [Vs fun x => if x ∈ zb N then 0 else ms a x, Finset.sdiff_eq_filter, Finset.sum_filter]
     exact Finset.sum_congr rfl fun x _ => by split_ifs <;> first | rfl | contradiction
 
-/-- **A light field in a cube and in any larger region.**  `v` is a bound for the volume of the rest. -/
-theorem region {C : ℝ} (I : ∀ {l : ℝ}, 0 < l → ∀ mu, IR l mu (Jc (nphi l mu)) C) : ∃ R a₀ : ℝ, 0 < R ∧ 0 < a₀ ∧ a₀ ≤ 1 ∧
-    ∀ {l b J a A T v : ℝ} {N : ℕ} {V : Finset Z4}, 0 < l → Critical (phiSpin l b) J → 0 < a → a ≤ a₀ → 0 ≤ A → A ≤ 3 → 1 ≤ N → zb N ⊆ V → ∑ x ∈ V \ zb N, ms a x ≤ v → R * v ≤ 1 →
+/-- The case of the coupling `λ log² → 0`, with `ζ = 1`. -/
+lemma region_abs {C : ℝ} (I : ∀ {l : ℝ}, 0 < l → ∀ mu, IR l mu (Jc (nphi l mu)) C) : ∃ Q a₀ : ℝ, 0 < Q ∧ 0 < a₀ ∧ a₀ ≤ 1 ∧
+    ∀ {l b J a A v : ℝ} {N : ℕ} {V : Finset Z4}, 0 < l → Critical (phiSpin l b) J → 0 < a → a ≤ a₀ → 0 ≤ A → A ≤ 3 → 1 ≤ N → ∑ x ∈ V \ zb N, ms a x ≤ v → 4 * Q * v ≤ 1 →
+      Rg (fun x : V => lS l J.toNNReal * ms a x.1) (bS (2 * b) J.toNNReal a V) (fun x : V => ms a x.1) (JS J.toNNReal a V) (fun x => x.1 ∈ zb N) A Q (I4 + 1) v (2 ^ 16 / (a ^ 2 * N)) := by
+  obtain ⟨S, a1, S0, a10, a11, hS⟩ := pow_sum (C := C)
+  obtain ⟨a3, a30, a31, h3⟩ := region_absZ
+  have I0 := I4_pos
+  refine ⟨1 * RR S (I4 + 1), min a1 a3, by unfold RR; positivity, lt_min a10 a30, (min_le_left _ _).trans a11, fun {l b J a A v N V} hl hJ a0 ha A0 A3 hN hv sm => ?_⟩
+  have cr := (crit_eq hl hJ).2
+  exact h3 S0 le_rfl hl hJ a0 (ha.trans (min_le_right _ _)) A0 one_pos le_rfl (by rwa [one_mul]) (fun V x => by
+    simp only [div_one]
+    exact hS hl (by rw [cr]; exact I hl _) a0 (ha.trans (min_le_left _ _)) V x) hN hv sm
+
+/-- What is known of a light field in a cube and in any larger region.  `v` is a bound for the volume of the rest. -/
+def Rgn (R l b J a A : ℝ) : Prop :=
+    ∀ {T v : ℝ} {N : ℕ} {V : Finset Z4}, 1 ≤ N → zb N ⊆ V → ∑ x ∈ V \ zb N, ms a x ≤ v → R * v ≤ 1 →
       gibbsK (phiSpin l b) (siteK J a (2 - A)) (zb N) (fun φ => Lf J a (zb N) (fun _ => 1) φ ^ 2) ≤ T → R / (a ^ 2 * N) * (1 + T) ≤ 1 →
         (∀ ρ : Site → ℝ, (∀ x, |ρ x| ≤ 1) → gibbsK (phiSpin l b) (siteK J a (2 - A)) V (fun φ => Lf J a V ρ φ ^ 2) ≤ R * (1 + T)) ∧
         (∀ ρ : Site → ℝ, (∀ x, |ρ x| ≤ 1) → gibbsK (phiSpin l b) (siteK J a (2 - A)) V (fun φ => Lf J a V ρ φ ^ 2) ≤ (∑ x ∈ V, ms a x * |ρ x|) * (R * (1 + T))) ∧
@@ -226,11 +236,13 @@ theorem region {C : ℝ} (I : ∀ {l : ℝ}, 0 < l → ∀ mu, IR l mu (Jc (nphi
             |gibbsK (phiSpin l b) (siteK J a (2 - A)) V (fun φ => Real.cos (Lf J a (zb N) ρ φ)) - gibbsK (phiSpin l b) (siteK J a (2 - A)) (zb N) fun φ => Real.cos (Lf J a (zb N) ρ φ)|
               ≤ (E - 1) * gibbsK (phiSpin l b) (siteK J a (2 - A)) (zb N) (fun φ => Real.exp (q * Lf J a (zb N) (fun _ => 1) φ)) ∧
             |gibbsK (phiSpin l b) (siteK J a (2 - A)) V (fun φ => Real.sin (Lf J a (zb N) ρ φ)) - gibbsK (phiSpin l b) (siteK J a (2 - A)) (zb N) fun φ => Real.sin (Lf J a (zb N) ρ φ)|
-              ≤ (E - 1) * gibbsK (phiSpin l b) (siteK J a (2 - A)) (zb N) (fun φ => Real.exp (q * Lf J a (zb N) (fun _ => 1) φ)) := by
-  obtain ⟨S, a₀, S0, a00, a01, h⟩ := region_abs I
+              ≤ (E - 1) * gibbsK (phiSpin l b) (siteK J a (2 - A)) (zb N) (fun φ => Real.exp (q * Lf J a (zb N) (fun _ => 1) φ))
+
+lemma region_core {Q : ℝ} (Q0 : 0 < Q) : ∃ R : ℝ, 0 < R ∧ ∀ {l b J a A : ℝ}, 0 < l → Critical (phiSpin l b) J → 0 < a →
+    (∀ {v : ℝ} {N : ℕ} {V : Finset Z4}, 1 ≤ N → ∑ x ∈ V \ zb N, ms a x ≤ v → 4 * Q * v ≤ 1 →
+      Rg (fun x : V => lS l J.toNNReal * ms a x.1) (bS (2 * b) J.toNNReal a V) (fun x : V => ms a x.1) (JS J.toNNReal a V) (fun x => x.1 ∈ zb N) A Q (I4 + 1) v (2 ^ 16 / (a ^ 2 * N))) →
+    Rgn R l b J a A := by
   have I0 := I4_pos
-  set Q := RR S (I4 + 1) with hQ
-  have Q0 : 0 < Q := by rw [hQ]; unfold RR; positivity
   set R := 8 * 2 ^ 16 * Q ^ 2 + 4 * Q * (I4 + 2) with hR
   have R1 : 8 * 2 ^ 16 * Q ^ 2 ≤ R := le_add_of_nonneg_right (by positivity)
   have R2 : 4 * Q * (I4 + 1) ≤ R := by have : 0 ≤ 8 * 2 ^ 16 * Q ^ 2 := by positivity
@@ -238,10 +250,10 @@ theorem region {C : ℝ} (I : ∀ {l : ℝ}, 0 < l → ∀ mu, IR l mu (Jc (nphi
   have R3 : 4 * Q ≤ R := by have : 0 ≤ 8 * 2 ^ 16 * Q ^ 2 := by positivity
                             have : 0 ≤ Q * I4 := by positivity
                             rw [hR]; nlinarith
-  refine ⟨R, a₀, by positivity, a00, a01, fun {l b J a A T v N V} hl hJ a0 ha A0 A3 hN sub hv vs hT sm => ?_⟩
+  refine ⟨R, by positivity, fun {l b J a A} hl hJ a0 h {T v N V} hN sub hv vs hT sm => ?_⟩
   have J0 : 0 < J := hJ.1.1
   have v0 : 0 ≤ v := (Finset.sum_nonneg fun x _ => (ms_pos a0 x).le).trans hv
-  have G := h (N := N) (V := V) hl hJ a0 ha A0 A3 hN hv ((mul_le_mul_of_nonneg_right R3 v0).trans vs)
+  have G := h (N := N) (V := V) hN hv ((mul_le_mul_of_nonneg_right R3 v0).trans vs)
   have N0 : (0 : ℝ) < N := by exact_mod_cast hN
   have aN : 0 < a ^ 2 * N := by positivity
   -- the averages in the cube
@@ -259,7 +271,7 @@ theorem region {C : ℝ} (I : ∀ {l : ℝ}, 0 < l → ∀ mu, IR l mu (Jc (nphi
   have M := G.main (T := T) hT (by
     refine le_trans ?_ sm
     refine mul_le_mul_of_nonneg_right ?_ T1
-    calc _ = 8 * 2 ^ 16 * Q ^ 2 / (a ^ 2 * N) := by rw [← hQ]; ring
+    calc _ = 8 * 2 ^ 16 * Q ^ 2 / (a ^ 2 * N) := by ring
       _ ≤ _ := div_le_div_of_nonneg_right R1 aN.le)
   -- second moments
   have mom : ∀ (k w : V → ℝ) (W' : ℝ), (∀ x, |k x| ≤ w x) → (∀ x, w x ≤ ms a x.1) → ∑ x, w x ≤ W' →
@@ -304,8 +316,8 @@ theorem region {C : ℝ} (I : ∀ {l : ℝ}, 0 < l → ∀ mu, IR l mu (Jc (nphi
         rw [abs_mul, abs_of_pos m]; exact mul_le_of_le_one_right m.le (hρ _)
     · split_ifs; exacts [(ms_pos a0 x.1).le, le_rfl]
     · have := mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right R3 v0) T1; linarith
-  · have eE : Real.exp (8 * q ^ 2 * (2 ^ 16 / (a ^ 2 * N)) * RR S (I4 + 1) ^ 2 * (1 + T) ^ 2) ≤ E := by
-      rw [hE, ← hQ]; refine Real.exp_le_exp.2 (mul_le_mul_of_nonneg_right ?_ (sq_nonneg _))
+  · have eE : Real.exp (8 * q ^ 2 * (2 ^ 16 / (a ^ 2 * N)) * Q ^ 2 * (1 + T) ^ 2) ≤ E := by
+      rw [hE]; refine Real.exp_le_exp.2 (mul_le_mul_of_nonneg_right ?_ (sq_nonneg _))
       calc _ = q ^ 2 * (8 * 2 ^ 16 * Q ^ 2 / (a ^ 2 * N)) := by ring
         _ ≤ _ := mul_le_mul_of_nonneg_left (div_le_div_of_nonneg_right R1 aN.le) (sq_nonneg q)
     obtain ⟨m1, m2⟩ := M.2 q q0
@@ -324,5 +336,21 @@ theorem region {C : ℝ} (I : ∀ {l : ℝ}, 0 < l → ∀ mu, IR l mu (Jc (nphi
       have e2 := mul_le_mul_of_nonneg_right (sub_le_sub_right eE 1) P0
       simp only [to_all hl J0 a0 V, to_part hl J0 a0 sub, L2, sq, Lf_all hl J0 a0 sub, Lf_part hl J0 a0 sub]
       exact ⟨this.1.trans e2, this.2.trans e2⟩
+
+/-- **A light field in a cube and in any larger region.** -/
+theorem region {C : ℝ} (I : ∀ {l : ℝ}, 0 < l → ∀ mu, IR l mu (Jc (nphi l mu)) C) : ∃ R a₀ : ℝ, 0 < R ∧ 0 < a₀ ∧ a₀ ≤ 1 ∧
+    ∀ {l b J a A : ℝ}, 0 < l → Critical (phiSpin l b) J → 0 < a → a ≤ a₀ → 0 ≤ A → A ≤ 3 → Rgn R l b J a A := by
+  obtain ⟨Q, a₀, Q0, a00, a01, h⟩ := region_abs I
+  obtain ⟨R, R0, H⟩ := region_core Q0
+  exact ⟨R, a₀, R0, a00, a01, fun hl hJ a0 ha A0 A3 => H hl hJ a0 fun hN hv sm => h hl hJ a0 ha A0 A3 hN hv sm⟩
+
+/-- The same when the propagator has a constant `ζ`; the offset can be as large as `3/ζ`. -/
+theorem regionZ {S D : ℝ} (S0 : 0 ≤ S) (D1 : 1 ≤ D) : ∃ R a₀ : ℝ, 0 < R ∧ 0 < a₀ ∧ a₀ ≤ 1 ∧
+    ∀ {l b J a A ζ : ℝ}, 0 < l → Critical (phiSpin l b) J → 0 < a → a ≤ a₀ → 0 ≤ A → 0 < ζ → ζ ≤ D → ζ * A ≤ 3 →
+      (∀ (V : Finset Z4) (x : Z4), ∑ z ∈ V, ms a z * √(Gs l (2 * b) J.toNNReal a V x z / ζ) ^ 3 ≤ S) → Rgn R l b J a A := by
+  obtain ⟨a₀, a00, a01, h⟩ := region_absZ
+  have I0 := I4_pos
+  obtain ⟨R, R0, H⟩ := region_core (Q := D * RR S (I4 + 1)) (by unfold RR; positivity)
+  exact ⟨R, a₀, R0, a00, a01, fun hl hJ a0 ha A0 z0 zD zA hS => H hl hJ a0 fun hN hv sm => h S0 D1 hl hJ a0 ha A0 z0 zD zA hS hN hv sm⟩
 
 end FlatTriviality

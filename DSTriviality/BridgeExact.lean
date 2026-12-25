@@ -233,7 +233,7 @@ theorem near_seq {l b J a : ℕ → ℝ} {N : ℕ → ℕ} (s1 : SeqLight l b J 
       refine this.congr fun n => ?_
       rw [add_mul, ← add_assoc]) (fun ε ε0 => (near ε ε0).mono fun n h => by rwa [add_sub_add_right_eq_sub]) cf hf⟩
 
-/-- **The masses with the exact second moment on the infinite lattice** for `λ log² → 0`, and the law of the average in the cubes. -/
+/-- **The masses with the exact second moment on the infinite lattice** for `λ log^{3/2} → 0`, and the law of the average in the cubes. -/
 theorem exact_seq {l b J a : ℕ → ℝ} (s : SeqInf l b J a) {N : ℕ → ℕ} {u : ℕ → Site → ℝ} (s1 : SeqLight l b J a N fun n => cube (N n))
     (core : ∀ (κ : ℝ) (m : ℕ → ℝ), Tendsto m atTop (𝓝 0) → (∀ f : ℝ → ℝ, Continuous f → (∃ C c : ℝ, ∀ y, |f y| ≤ C * Real.exp (c * |y|)) →
       Tendsto (fun n => gibbsK (phiSpin (l n) (b n)) (siteK (J n) (a n) (m n)) (cube (N n)) fun φ => f (avgL (l n) (J n) (a n) (cube (N n)) φ)) atTop (𝓝 (meanL κ f))) → InfLaw l b J a N u m κ) (κ : ℝ) :

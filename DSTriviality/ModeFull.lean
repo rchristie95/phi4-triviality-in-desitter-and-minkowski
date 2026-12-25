@@ -241,25 +241,23 @@ theorem full {𝓛 : (ℝ → ℝ) → ℝ} {σ : ℝ} (σ0 : 0 < σ)
     have := h.add (hY (fun y => cos (s * y)) (by fun_prop) fun y => abs_cos_le_one _)
     rw [zero_add] at this
     exact this.congr fun n => by simp only [ha0]; ring
-  -- the cut-off
-  set f1 : ∀ n, ι n → ℝ := fun n x => if u n x < 1 / 2 then 0 else f n x with hf1
-  set f2 : ∀ n, ι n → ℝ := fun n x => if u n x < 1 / 2 then f n x else 0 with hf2
-  have f12 : ∀ n x, f n x = f1 n x + f2 n x := fun n x => by simp only [hf1, hf2]; split_ifs <;> ring
+  -- the constant `k` in terms of `u`, which the projection removes
+  set f1 : ∀ n, ι n → ℝ := fun n x => f n x - k * (u n x - 1) with hf1
+  set f2 : ∀ n, ι n → ℝ := fun n x => k * (u n x - 1) with hf2
+  have f12 : ∀ n x, f n x = f1 n x + f2 n x := fun n x => by simp only [hf1, hf2]; ring
   have m0 := fun n x => ((S.H n).L.m0 x).le
   have one0 : Tendsto (fun n => L1 (m n) fun x => u n x - 1) atTop (𝓝 0) :=
     squeeze_zero (fun n => L1_nn (S.H n).L.m0 _) (fun n => (S.H n).M.one) (by simpa using S.e0.const_mul (Eu B κ V1 V2))
   have f2l : Tendsto (fun n => L1 (m n) (f2 n)) atTop (𝓝 0) := by
-    refine squeeze_zero (fun n => L1_nn (S.H n).L.m0 _) (fun n => ?_) (by simpa using one0.const_mul (2 * F))
-    unfold L1; rw [mul_sum]
-    refine sum_le_sum fun x _ => ?_
-    have : |f2 n x| ≤ 2 * F * |u n x - 1| := by
-      simp only [hf2]; split_ifs with h
-      · have h1 : 1 / 2 ≤ |u n x - 1| := by rw [abs_sub_comm]; exact le_trans (by linarith) (le_abs_self _)
-        have := mul_le_mul_of_nonneg_left h1 F0; have := fF n x; linarith
-      · rw [abs_zero]; positivity
-    have := mul_le_mul_of_nonneg_left this (m0 n x); linarith
-  have f1F : ∀ n x, |f1 n x| ≤ F := fun n x => by simp only [hf1]; split_ifs; exacts [by rw [abs_zero]; exact F0, fF n x]
-  have f2F : ∀ n x, |f2 n x| ≤ F := fun n x => by simp only [hf2]; split_ifs; exacts [fF n x, by rw [abs_zero]; exact F0]
+    refine squeeze_zero (fun n => L1_nn (S.H n).L.m0 _) (fun n => le_of_eq (L1_smul _ _)) (by simpa using one0.const_mul |k|)
+  have f2F : ∀ n x, |f2 n x| ≤ |k| * (Cu B V2 + 1) := fun n x => by
+    simp only [hf2]
+    rw [abs_mul]; refine mul_le_mul_of_nonneg_left ?_ (abs_nonneg _)
+    rw [abs_le]; have := (S.H n).M.u0 x; have := (S.H n).M.bd x; constructor <;> linarith
+  have f1F : ∀ n x, |f1 n x| ≤ F + |k| * (Cu B V2 + 1) := fun n x => by
+    have e : f1 n x = f n x - f2 n x := by rw [f12 n x]; ring
+    rw [e]; exact (abs_sub _ _).trans (add_le_add (fF n x) (f2F n x))
+  have F10 : 0 ≤ F + |k| * (Cu B V2 + 1) := by positivity
   -- pairing with bounded functions
   have pq : ∀ {g h : ∀ n, ι n → ℝ} {D : ℝ}, 0 ≤ D → (∀ n x, |h n x| ≤ D) → Tendsto (fun n => L1 (m n) (g n)) atTop (𝓝 0) → Tendsto (fun n => ∑ x, m n x * (g n x * h n x)) atTop (𝓝 0) := fun {g h D} D0 hD hg => by
     refine squeeze_zero_norm (fun n => ?_) (by simpa using hg.const_mul D)
@@ -267,8 +265,8 @@ theorem full {𝓛 : (ℝ → ℝ) → ℝ} {σ : ℝ} (σ0 : 0 < σ)
     refine (abs_sum_le_sum_abs _ _).trans (sum_le_sum fun x _ => ?_)
     rw [abs_mul, abs_mul, abs_of_nonneg (m0 n x)]
     have := mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left (hD n x) (abs_nonneg (g n x))) (m0 n x); linarith
-  have Ts : S.Ts f1 q F (V2 * Qb) Q := by
-    refine ⟨f1F, fun n x h => by simp only [hf1]; rw [if_pos h], Eventually.of_forall fun n => ?_, ?_, ?_⟩
+  have Ts : S.Ts f1 q (F + |k| * (Cu B V2 + 1)) (V2 * Qb) Q := by
+    refine ⟨f1F, Eventually.of_forall fun n => ?_, ?_, ?_⟩
     · calc L1 (m n) (q n) ≤ ∑ x, m n x * Qb := L1_mono (S.H n).L.m0 (qF n)
         _ = (∑ x, m n x) * Qb := by rw [sum_mul]
         _ ≤ _ := mul_le_mul_of_nonneg_right (S.H n).L.vol2 Qb0
@@ -288,7 +286,7 @@ theorem full {𝓛 : (ℝ → ℝ) → ℝ} {σ : ℝ} (σ0 : 0 < σ)
     · -- the covariance
       have a1 := pq Qb0 qF f2l
       have a2 : Tendsto (fun n => ∑ x, m n x * (u n x * f1 n x)) atTop (𝓝 0) := by
-        have h1 := pq F0 f1F one0
+        have h1 := pq F10 f1F one0
         have h2 := pq zero_le_one (h := fun n x => 1) (fun n x => by rw [abs_one]) f2l
         have h3 := (h1.add hf).sub h2
         simp only [add_zero, sub_zero] at h3
@@ -311,32 +309,17 @@ theorem full {𝓛 : (ℝ → ℝ) → ℝ} {σ : ℝ} (σ0 : 0 < σ)
       exact sum_congr rfl fun x _ => by unfold pr; rw [f12 n x]; ring
   have J1 := S.joint (by positivity : 0 < σ / 4 * V1 ^ 2) g1 g2 Ts hL ht hc
   -- the rest
-  set g : ∀ n, ι n → ℝ := fun n x => f2 n x + (-k) * (u n x - 1) with hg
-  have gl : Tendsto (fun n => L1 (m n) (g n)) atTop (𝓝 0) := by
-    have := f2l.add (one0.const_mul |(-k)|)
-    simp only [mul_zero, add_zero] at this
-    refine squeeze_zero (fun n => L1_nn (S.H n).L.m0 _) (fun n => ?_) this
-    refine (L1_add (S.H n).L.m0 _ _).trans (add_le_add le_rfl (le_of_eq (L1_smul _ _)))
-  have gF : ∀ n x, |g n x| ≤ F + |(-k)| * (Cu B V2 + 1) := fun n x => by
-    refine (abs_add_le _ _).trans (add_le_add (f2F n x) ?_)
-    rw [abs_mul]; refine mul_le_mul_of_nonneg_left ?_ (abs_nonneg _)
-    rw [abs_le]; have := (S.H n).M.u0 x; have := (S.H n).M.bd x; constructor <;> linarith
-  have ti := S.tiny g2 gF gl
-  have pg : ∀ n x, pr (m n) (u n) (fun z => f n z + k) x = pr (m n) (u n) (f1 n) x + pr (m n) (u n) (g n) x := fun n x => by
-    have e1 : (fun z => f n z + k) = fun z => f1 n z + (g n z + k * u n z) := funext fun z => by rw [f12 n z]; simp only [hg]; ring
-    rw [e1, pr_add, pr_add, pr_smul, pr_u (S.H n).L (S.H n).M]; ring
+  have pg : ∀ n x, pr (m n) (u n) (fun z => f n z + k) x = pr (m n) (u n) (f1 n) x := fun n x => by
+    have e1 : (fun z => f n z + k) = fun z => f1 n z + k * u n z := funext fun z => by simp only [hf1]; ring
+    rw [e1, pr_add, pr_smul, pr_u (S.H n).L (S.H n).M]; ring
   set r1 : ∀ n, ι n → ℝ := fun n x => m n x * pr (m n) (u n) (f1 n) x with hr1
-  set r2 : ∀ n, ι n → ℝ := fun n x => m n x * pr (m n) (u n) (g n) x with hr2
-  have lsa : ∀ n φ, ls (fun x => m n x * pr (m n) (u n) (fun z => f n z + k) x) φ = ls (r1 n) φ + ls (r2 n) φ := fun n φ => by
-    unfold ls; rw [← sum_add_distrib]; exact sum_congr rfl fun x _ => by simp only [hr1, hr2]; rw [pg]; ring
+  have lsa : ∀ n φ, ls (fun x => m n x * pr (m n) (u n) (fun z => f n z + k) x) φ = ls (r1 n) φ := fun n φ => by
+    unfold ls; exact sum_congr rfl fun x _ => by simp only [hr1]; rw [pg]
   have d1 := lim_close (b := b) hl (fun n => J n + vb (m n) (u n) (t n) 0) (p := fun n φ => cos (s * Yu (lam n) (m n) (u n) φ + ls (r1 n) φ)) (q := fun n φ => cos (s * Yp (lam n) (m n) φ + ls (r1 n) φ))
     (fun n => TF n (by have := cY n; have := cL n; fun_prop) fun φ => abs_cos_le_one _) (fun n => TF n (by have := cP n; have := cL n; fun_prop) fun φ => abs_cos_le_one _) TD (C := |s|)
     (fun n φ => by refine (abs_cos_sub_cos_le _ _).trans (le_of_eq ?_); rw [← abs_mul]; congr 1; ring) dY
-  have d2 := lim_close (b := b) hl (fun n => J n + vb (m n) (u n) (t n) 0) (p := fun n φ => cos (s * Yp (lam n) (m n) φ + (ls (r1 n) φ + ls (r2 n) φ))) (q := fun n φ => cos (s * Yp (lam n) (m n) φ + ls (r1 n) φ)) (Z := fun n => ls (r2 n))
-    (fun n => TF n (by have := cP n; have := cL n; fun_prop) fun φ => abs_cos_le_one _) (fun n => TF n (by have := cP n; have := cL n; fun_prop) fun φ => abs_cos_le_one _) (fun n => ls_tame _) (C := 1)
-    (fun n φ => by refine (cc _ _).trans (le_of_eq ?_); congr 2; ring) ti
-  have fin := (d2.sub d1).add J1
-  rw [sub_zero, zero_add] at fin
+  have fin := J1.sub d1
+  rw [sub_zero] at fin
   refine fin.congr fun n => ?_
   simp only [lsa]; ring
 

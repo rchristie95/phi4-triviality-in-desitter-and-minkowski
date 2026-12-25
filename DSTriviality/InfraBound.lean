@@ -7,8 +7,8 @@ public import Mathlib.Probability.Distributions.Gaussian.Real
 /-!
 # The infrared bound from one reflection
 
-`dom_finite`: for a reflection with couplings `k_x` between mirror images, `⟨(∑ k_x m_x (φ_x - φ_{θx}))²⟩ ≤ 2 ∑ k_x m_x²` in a finite system, for every single-site
-law.  This is the infrared bound of Fröhlich, Simon and Spencer for one plane, with a worse constant.  With `Th_mono` it gives
+`dom_finite`: for a reflection with couplings `k_x` between mirror images, `⟨(∑ k_x m_x (φ_x - φ_{θx}))²⟩ ≤ ∑ k_x m_x²` in a finite system, for every single-site
+law.  This is the infrared bound of Fröhlich, Simon and Spencer for one plane, with its constant.  With `Th_mono` it gives
 `J ⟨φ_0²⟩ ≤ cIR` at every coupling with finite susceptibility, with a constant that does not depend on the law (`J_S0`).
 -/
 
@@ -187,28 +187,13 @@ theorem dom_exp (hρ : Law ρ) (R : RefJ J) (m : A → ℝ) (s : ℝ) :
 
 /-- **The infrared bound for one reflection**, in a finite system. -/
 theorem dom_finite (hρ : Law ρ) (R : RefJ J) (m : A → ℝ) :
-    ev ρ J (fun φ => (∑ x, J (.inl (.inl x)) (.inl (.inr x)) * m x * (lf φ x - rt φ x)) ^ 2) ≤ 2 * ∑ x, J (.inl (.inl x)) (.inl (.inr x)) * m x ^ 2 := by
+    ev ρ J (fun φ => (∑ x, J (.inl (.inl x)) (.inl (.inr x)) * m x * (lf φ x - rt φ x)) ^ 2) ≤ ∑ x, J (.inl (.inl x)) (.inl (.inr x)) * m x ^ 2 := by
   set k : A → ℝ := fun x => J (.inl (.inl x)) (.inl (.inr x)) with hk
   have k0 : ∀ x, 0 ≤ k x := R.pos
   set c := ∑ x, k x * m x ^ 2 with hc
   have c0 : 0 ≤ c := sum_nonneg fun x _ => mul_nonneg (k0 x) (sq_nonneg _)
   have N := nsq_nonneg (ι := (A ⊕ A) ⊕ F)
-  rcases c0.eq_or_lt with h | h
-  · have z : ∀ x, k x * m x = 0 := fun x => by
-      have := (sum_eq_zero_iff_of_nonneg fun x _ => mul_nonneg (k0 x) (sq_nonneg (m x))).1 h.symm x (mem_univ x)
-      rcases mul_eq_zero.1 this with h | h
-      · rw [h, zero_mul]
-      · rw [pow_eq_zero_iff two_ne_zero |>.1 h, mul_zero]
-    rw [← h]
-    have e : (fun φ : (A ⊕ A) ⊕ F → ℝ => (∑ x, k x * m x * (lf φ x - rt φ x)) ^ 2) = fun _ => 0 := funext fun φ => by simp [z]
-    change ev ρ J (fun φ => (∑ x, k x * m x * (lf φ x - rt φ x)) ^ 2) ≤ _
-    rw [e]; unfold ev; norm_num
-  have d := dom_exp hρ R m (√c)⁻¹
-  have s2 : (√c)⁻¹ ^ 2 = c⁻¹ := by rw [inv_pow, sq_sqrt c0]
-  change ∫ φ, (exp ((√c)⁻¹ * ∑ x, k x * m x * (lf φ x - rt φ x)) + exp (-((√c)⁻¹ * ∑ x, k x * m x * (lf φ x - rt φ x)))) * exp (pair J φ) ∂free _ ρ ≤ 2 * exp ((√c)⁻¹ ^ 2 / 2 * c) * ∫ φ, exp (pair J φ) ∂free ((A ⊕ A) ⊕ F) ρ at d
-  rw [s2, div_mul_eq_mul_div, inv_mul_cancel₀ h.ne'] at d
   set W : ((A ⊕ A) ⊕ F → ℝ) → ℝ := fun φ => ∑ x, k x * m x * (lf φ x - rt φ x) with hW
-  set r := (√c)⁻¹
   have Z := Z_pos hρ J
   change ev ρ J (fun φ => W φ ^ 2) ≤ _
   unfold ev
@@ -219,24 +204,45 @@ theorem dom_finite (hρ : Law ρ) (R : RefJ J) (m : A → ℝ) :
     exact this)
   have I1 : Integrable (fun φ => exp (pair J φ)) (free ((A ⊕ A) ⊕ F) ρ) := Tm.int (nsq_int hρ) (tm_exp J)
   have I2 := ev_int hρ J (TW.pow 2)
-  have low : ∫ φ, (2 + r ^ 2 * W φ ^ 2) * exp (pair J φ) ∂free _ ρ ≤ ∫ φ, (exp (r * W φ) + exp (-(r * W φ))) * exp (pair J φ) ∂free ((A ⊕ A) ⊕ F) ρ := by
-    refine integral_mono ?_ (dom_int hρ J k m r) fun φ => mul_le_mul_of_nonneg_right ?_ (exp_pos _).le
-    · refine ((I1.const_mul 2).add (I2.const_mul (r ^ 2))).congr (ae_of_all _ fun φ => ?_)
-      simp only [Pi.add_apply]; ring
-    · rw [← mul_pow]; exact two_cosh _
-  have e : ∫ φ, (2 + r ^ 2 * W φ ^ 2) * exp (pair J φ) ∂free ((A ⊕ A) ⊕ F) ρ = 2 * ∫ φ, exp (pair J φ) ∂free _ ρ + c⁻¹ * ∫ φ, W φ ^ 2 * exp (pair J φ) ∂free _ ρ := by
-    rw [← integral_const_mul, ← integral_const_mul, ← integral_add (I1.const_mul 2) (I2.const_mul _), ← s2]
-    exact integral_congr_ae (ae_of_all _ fun φ => by ring)
-  rw [e] at low
-  have h2 : exp (1 / 2) ≤ 2 := by
-    have := exp_one_lt_d9
-    have q : exp (1 / 2) ^ 2 = exp 1 := by rw [← exp_nat_mul]; norm_num
-    nlinarith [exp_pos (1 / 2)]
-  have f : c⁻¹ * ∫ φ, W φ ^ 2 * exp (pair J φ) ∂free _ ρ ≤ 2 * ∫ φ, exp (pair J φ) ∂free ((A ⊕ A) ⊕ F) ρ := by
-    have := mul_le_mul_of_nonneg_right h2 Z.le
+  set z := ∫ φ, exp (pair J φ) ∂free ((A ⊕ A) ⊕ F) ρ with hz
+  set I := ∫ φ, W φ ^ 2 * exp (pair J φ) ∂free ((A ⊕ A) ⊕ F) ρ with hI
+  -- the second order in `r`
+  have key : ∀ r : ℝ, r ^ 2 * I ≤ 2 * (exp (r ^ 2 / 2 * c) - 1) * z := fun r => by
+    have d := dom_exp hρ R m r
+    change ∫ φ, (exp (r * W φ) + exp (-(r * W φ))) * exp (pair J φ) ∂free _ ρ ≤ 2 * exp (r ^ 2 / 2 * c) * z at d
+    have low : ∫ φ, (2 + r ^ 2 * W φ ^ 2) * exp (pair J φ) ∂free _ ρ ≤ ∫ φ, (exp (r * W φ) + exp (-(r * W φ))) * exp (pair J φ) ∂free ((A ⊕ A) ⊕ F) ρ := by
+      refine integral_mono ?_ (dom_int hρ J k m r) fun φ => mul_le_mul_of_nonneg_right ?_ (exp_pos _).le
+      · refine ((I1.const_mul 2).add (I2.const_mul (r ^ 2))).congr (ae_of_all _ fun φ => ?_)
+        simp only [Pi.add_apply]; ring
+      · rw [← mul_pow]; exact two_cosh _
+    have e : ∫ φ, (2 + r ^ 2 * W φ ^ 2) * exp (pair J φ) ∂free ((A ⊕ A) ⊕ F) ρ = 2 * z + r ^ 2 * I := by
+      rw [hz, hI, ← integral_const_mul, ← integral_const_mul, ← integral_add (I1.const_mul 2) (I2.const_mul _)]
+      exact integral_congr_ae (ae_of_all _ fun φ => by ring)
+    rw [e] at low
     linarith
-  rw [inv_mul_le_iff₀ h] at f
-  linarith
+  suffices h : I / z ≤ c by rwa [div_le_iff₀ Z] at h
+  refine le_of_forall_pos_le_add fun ε ε0 => ?_
+  set q := min (1 / (c + 1)) (2 * ε / (c ^ 2 + 1)) with hq
+  have q0 : 0 < q := by positivity
+  have q1 : q * c ≤ 1 := by
+    have h := mul_le_mul_of_nonneg_right (min_le_left (1 / (c + 1)) (2 * ε / (c ^ 2 + 1))) c0
+    refine h.trans ?_
+    rw [div_mul_eq_mul_div, div_le_one (by positivity)]; linarith
+  have q2 : q * c ^ 2 ≤ 2 * ε := by
+    have h := mul_le_mul_of_nonneg_right (min_le_right (1 / (c + 1)) (2 * ε / (c ^ 2 + 1))) (sq_nonneg c)
+    refine h.trans ?_
+    rw [div_mul_eq_mul_div, div_le_iff₀ (by positivity)]; nlinarith
+  have k := key (√q)
+  rw [sq_sqrt q0.le] at k
+  have qc : 0 ≤ q / 2 * c := by positivity
+  have ex := abs_le.1 (abs_exp_sub_one_sub_id_le (x := q / 2 * c) (by rw [abs_of_nonneg qc]; linarith))
+  have k2 : q * I ≤ q * ((c + ε) * z) := by
+    refine k.trans ?_
+    have a : 2 * (exp (q / 2 * c) - 1) ≤ q * (c + ε) := by nlinarith [ex.2, mul_le_mul_of_nonneg_left q2 q0.le]
+    calc _ ≤ q * (c + ε) * z := mul_le_mul_of_nonneg_right a Z.le
+      _ = _ := by ring
+  rw [div_le_iff₀ Z]
+  exact le_of_mul_le_mul_left k2 q0
 
 end fin
 
@@ -248,7 +254,7 @@ variable {d : ℕ} {ρ : Measure ℝ} {K : (Fin d → ℤ) → (Fin d → ℤ) �
 /-- The infrared bound for one reflection in a finite symmetric set; `B` is a set of points next to the plane. -/
 theorem dom_vol (hρ : Law ρ) (M : Mirror K θ N) {V B : Finset (Fin d → ℤ)} (hV : ∀ x ∈ V, θ x ∈ V) (hB : B ⊆ V) (BN : ∀ x ∈ B, N x) {κ : ℝ} (κ0 : 0 < κ)
     (hK : ∀ x ∈ B, K x (θ x) = κ) :
-    κ * ∑ x ∈ B, ∑ y ∈ B, (gV ρ K V x y - gV ρ K V x (θ y) - gV ρ K V (θ x) y + gV ρ K V (θ x) (θ y)) ≤ 2 * #B := by
+    κ * ∑ x ∈ B, ∑ y ∈ B, (gV ρ K V x y - gV ρ K V x (θ y) - gV ρ K V (θ x) y + gV ρ K V (θ x) (θ y)) ≤ #B := by
   classical
   let A := {v : V // N v}
   let F := {v : V // ¬ N v ∧ θ v = v}
@@ -355,7 +361,7 @@ theorem dom_vol (hρ : Law ρ) (M : Mirror K θ N) {V B : Finset (Fin d → ℤ)
 /-- The infrared bound for one reflection, in infinite volume. -/
 theorem dom_inf (hρ : Law ρ) (M : Mirror K θ N) (fin : ∀ x y, gInf ρ K x y ≠ ∞) {B : Finset (Fin d → ℤ)} (BN : ∀ x ∈ B, N x) {κ : ℝ} (κ0 : 0 < κ)
     (hK : ∀ x ∈ B, K x (θ x) = κ) :
-    κ * ∑ x ∈ B, ∑ y ∈ B, ((gInf ρ K x y).toReal - (gInf ρ K x (θ y)).toReal - (gInf ρ K (θ x) y).toReal + (gInf ρ K (θ x) (θ y)).toReal) ≤ 2 * #B := by
+    κ * ∑ x ∈ B, ∑ y ∈ B, ((gInf ρ K x y).toReal - (gInf ρ K x (θ y)).toReal - (gInf ρ K (θ x) y).toReal + (gInf ρ K (θ x) (θ y)).toReal) ≤ #B := by
   classical
   have mono : ∀ x y, Monotone fun V => ENNReal.ofReal (gV ρ K V x y) := fun x y V W h => ENNReal.ofReal_le_ofReal (gV_mono hρ M.nonneg h x y)
   have lim : ∀ x y, Tendsto (fun V => gV ρ K V x y) atTop (𝓝 (gInf ρ K x y).toReal) := fun x y => by
@@ -414,7 +420,7 @@ variable {ρ : Measure ℝ} {J : ℝ≥0}
 
 /-- The infrared bound at zero momentum in the planes. -/
 theorem layer (hρ : Law ρ) (J0 : 0 < J) (hs : ∑' x, SS ρ J x ≠ ∞) :
-    J * ∑' y : Fin 3 → ℤ, ((SS ρ J (Fin.cons 0 y : Fin 4 → ℤ)).toReal - (SS ρ J (Fin.cons 1 y : Fin 4 → ℤ)).toReal) ≤ 1 := by
+    J * ∑' y : Fin 3 → ℤ, ((SS ρ J (Fin.cons 0 y : Fin 4 → ℤ)).toReal - (SS ρ J (Fin.cons 1 y : Fin 4 → ℤ)).toReal) ≤ 1 / 2 := by
   classical
   have fin : ∀ x y, gInf ρ (fl J) x y ≠ ∞ := fun x y => by rw [gInf_trans hρ]; exact SS_top hs _
   have F := fld_of hρ hs

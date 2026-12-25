@@ -209,12 +209,7 @@ theorem lowInf_seq {l b J a : ℕ → ℝ} {N : ℕ → ℕ} {u : ℕ → Site �
     calc _ ≤ (1 / (a n ^ 2 * N n) + 216 * 256 / (a n ^ 2 * N n)) / lamL (l n) (J n) := div_le_div_of_nonneg_right (add_le_add le_rfl k2) r.le
       _ = _ := by field_simp
   have lt1 : ∀ᶠ n in atTop, lamL (l n) (J n) ≤ 1 := by
-    have h : Tendsto (fun n => lamL (l n) (J n)) atTop (𝓝 0) := by
-      refine squeeze_zero (fun n => (L0 n).le) (fun n => ?_) (by simpa using s1.small.const_mul 4)
-      have q0 : 0 ≤ l n / J n ^ 2 := div_nonneg (hl n).le (sq_nonneg _)
-      have x1 : 1 ≤ (1 + Real.log (1 + (N n : ℝ))) ^ 2 := one_le_pow₀ (le_add_of_nonneg_right (Real.log_nonneg (le_add_of_nonneg_right (Nat.cast_nonneg _))))
-      have : lamL (l n) (J n) = 4 * (l n / J n ^ 2) := by unfold lamL; ring
-      rw [this]; exact mul_le_mul_of_nonneg_left (le_mul_of_one_le_right q0 x1) (by norm_num)
+    have h : Tendsto (fun n => lamL (l n) (J n)) atTop (𝓝 0) := s1.lam
     exact h.eventually_le_const one_pos
   have et0 : Tendsto e atTop (𝓝 0) := squeeze_zero' (.of_forall e0) (lt1.mono fun n h => by rw [le_div_iff₀ (L0 n)]; exact mul_le_of_le_one_right (e0 n) h) et
   set c1 := 4 * U ^ 2 * C / (I4 / 2) with hc1

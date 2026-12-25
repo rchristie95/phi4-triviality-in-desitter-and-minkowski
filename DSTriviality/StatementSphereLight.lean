@@ -9,12 +9,12 @@ The lattice and the action are those of `StatementSphere2.lean`: `aℤ⁴` in st
 In units with kinetic coefficient one the field on the sphere is `χ_x = √J φ_x/(a conf(ax))`, the volume of a site is `(a conf(ax))⁴`, and the interaction is `(λ/4) χ⁴` with `λ = 4l/J²`.  The nearest-neighbour coupling `J` is the critical one
 of flat space, so `M² = 2` is the critical flat model, and a light field has `M²` near `0`.
 
-`LightMean` says: if `λ log²` of the range tends to zero, then for each real `κ` there are bare masses `M²_n → 0` for which the average `Y = λ^{1/4} V⁻¹∫χ` converges in law to the density
+`LightMean` says: if `λ log^{3/2}` of the range tends to zero, then for each real `κ` there are bare masses `M²_n → 0` for which the average `Y = λ^{1/4} V⁻¹∫χ` converges in law to the density
 `exp(-V (y⁴/4 + κ y²/2))`, `V = 8π²/3` the volume of the sphere, up to its normalisation.  A shift of `M²_n` by `θ√λ` is a shift of `κ` by `θ`.  So **the average of a light field is not Gaussian**, although the coupling tends to zero.
 This is the law of Starobinsky and Yokoyama for the zero mode.
 
 **What is not said.**
-* Nothing at a fixed coupling, and nothing for couplings that vanish like `1/log²` or more slowly.
+* Nothing at a fixed coupling, and nothing for couplings that vanish like `1/log^{3/2}` or more slowly.
 * The regions `Λ_n` are finite, with free boundary conditions.  In the coordinates of the sphere they exhaust it as `n → ∞`; the infinite lattice is not covered.
 * The masses `M²_n` are not computed: `M²_n → 0` is all that is said, not that `M²_n/√λ_n → κ`.
 * Only the average over the whole sphere.  The other modes are not in this file.
@@ -49,8 +49,8 @@ structure SeqLight (l b J a : ℕ → ℝ) (N : ℕ → ℕ) (Λ : ℕ → Finse
   lim : Tendsto a atTop (𝓝 0)
   inside : ∀ n, Λ n ⊆ cube (N n)
   grow : ∀ r : ℝ, ∀ᶠ n in atTop, ∀ x : Site, (∀ i, |a n * x i| ≤ r) → x ∈ Λ n
-  -- the coupling tends to zero faster than `1/log²`
-  small : Tendsto (fun n => l n / J n ^ 2 * (1 + Real.log (1 + N n)) ^ 2) atTop (𝓝 0)
+  -- the coupling tends to zero faster than `1/log^{3/2}`
+  small : Tendsto (fun n => l n / J n ^ 2 * (1 + Real.log (1 + N n)) ^ (3 / 2 : ℝ)) atTop (𝓝 0)
 
 /-- **The law of the average of a light field.** -/
 def LightMean : Prop :=

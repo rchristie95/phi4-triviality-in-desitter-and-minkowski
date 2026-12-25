@@ -1,7 +1,7 @@
 module
 
 public import DSTriviality.ModeFull
-public import DSTriviality.FlatGen
+public import DSTriviality.CmpGap
 public import DSTriviality.SphRot
 public import DSTriviality.RefSph
 
@@ -63,7 +63,7 @@ lemma riem_ev {h : E4 → ℝ} (hc : Continuous h) {D : ℝ} (hD : ∀ y, |h y| 
 /-! ### The hypotheses `Low` -/
 
 theorem low_ev {C : ℝ} (I : ∀ {l : ℝ}, 0 < l → ∀ mu, IR l mu (Jc (nphi l mu)) C) : ∃ B κ e₀ : ℝ, 0 < e₀ ∧ ∀ η, 0 < η → η ≤ e₀ → ∃ K κ0 a₀ : ℝ, 0 < κ0 ∧ 0 < a₀ ∧ ∀ {l mu a : ℝ} {V : Finset Z4} {N : ℕ}, 0 < l → 0 < a → a ≤ a₀ →
-      l / (Jc (nphi l mu) : ℝ) ^ 2 * (1 + Real.log (1 + 2 * N)) ^ 2 ≤ κ0 → V ⊆ zb N → (∀ x : Z4, a * nrm x ≤ K → x ∈ V) →
+      (l / (Jc (nphi l mu) : ℝ) ^ 2) ^ 2 * (1 + Real.log (1 + 2 * N)) ^ 3 ≤ κ0 → V ⊆ zb N → (∀ x : Z4, a * nrm x ≤ K → x ∈ V) →
         lS l (Jc (nphi l mu)) ≤ 1 ∧ ∃ (ρ : V → ℝ) (A : Finset V), Light1.Low (fun x : V => ms a x.1) (fun x y : V => Gs l mu (Jc (nphi l mu)) a V x.1 y.1) ρ A (2 * η) B κ (1 / 1024) (I4 / 2) (I4 + 1) := by
   classical
   have I0 := I4_pos
@@ -158,7 +158,7 @@ lemma aN_ev {a : ℝ} (a0 : 0 < a) (a1 : a ≤ 1) {V : Finset Z4} {N : ℕ} (hV 
 
 /-- **`G₀(-Δ + 2)F` is close to `F` in `L¹`.** -/
 theorem eq_ev {C : ℝ} (I : ∀ {l : ℝ}, 0 < l → ∀ mu, IR l mu (Jc (nphi l mu)) C) {F : R5 → ℝ} (hF : ContDiff ℝ 3 F) {δ : ℝ} (δ0 : 0 < δ) : ∃ K κ0 a₀ : ℝ, 0 < κ0 ∧ 0 < a₀ ∧ ∀ {l mu a : ℝ} {V : Finset Z4} {N : ℕ}, 0 < l → 0 < a → a ≤ a₀ →
-      l / (Jc (nphi l mu) : ℝ) ^ 2 * (1 + Real.log (1 + 2 * N)) ^ 2 ≤ κ0 → V ⊆ zb N → (∀ x : Z4, a * nrm x ≤ K → x ∈ V) → (∀ x ∈ V, ∑ z ∈ V, ms a z * Gs l mu (Jc (nphi l mu)) a V x z ≤ 1) →
+      (l / (Jc (nphi l mu) : ℝ) ^ 2) ^ 2 * (1 + Real.log (1 + 2 * N)) ^ 3 ≤ κ0 → V ⊆ zb N → (∀ x : Z4, a * nrm x ≤ K → x ∈ V) → (∀ x ∈ V, ∑ z ∈ V, ms a z * Gs l mu (Jc (nphi l mu)) a V x z ≤ 1) →
         ∑ x ∈ V, ms a x * |∑ z ∈ V, ms a z * (Gs l mu (Jc (nphi l mu)) a V x z * gLap F (pt a z)) - F (st (pt a x))| ≤ δ := by
   classical
   have I0 := I4_pos
@@ -179,19 +179,19 @@ theorem eq_ev {C : ℝ} (I : ∀ {l : ℝ}, 0 < l → ∀ mu, IR l mu (Jc (nphi 
     rw [abs_mul, abs_of_pos α0, hα, div_mul_eq_mul_div, one_mul, div_le_iff₀ (by positivity)]; linarith [FD y]
   have aL : ∀ y, |α * gLap F y| ≤ 1 := fun y => by
     rw [abs_mul, abs_of_pos α0, hα, div_mul_eq_mul_div, one_mul, div_le_iff₀ (by positivity)]; linarith [LD y]
-  obtain ⟨K1, κ1, a2, RK1, κ10, a20, -, h1⟩ := flat_gen (w := fun y => W y * (α * F (st y) + 1 / 2)) (k := fun y => W y ^ 3 * (α * gLap F y + 2 * (1 / 2))) cd ((W_cont.pow 3).mul (((gLap_cont hF).const_mul α).add continuous_const)) pde
+  obtain ⟨K1, κ1, a2, RK1, κ10, a20, -, h1⟩ := flat_gen3 (w := fun y => W y * (α * F (st y) + 1 / 2)) (k := fun y => W y ^ 3 * (α * gLap F y + 2 * (1 / 2))) cd ((W_cont.pow 3).mul (((gLap_cont hF).const_mul α).add continuous_const)) pde
     (fun y => mul_nonneg (W_pos y).le (by have := (abs_le.1 (aF y)).1; linarith))
     (fun y => mul_le_of_le_one_right (W_pos y).le (by have := (abs_le.1 (aF y)).2; linarith))
     (fun y => mul_nonneg (pow_pos (W_pos y) 3).le (by have := (abs_le.1 (aL y)).1; linarith))
     (fun y => by have := mul_le_mul_of_nonneg_left (show α * gLap F y + 2 * (1 / 2) ≤ 2 by have := (abs_le.1 (aL y)).2; linarith) (pow_pos (W_pos y) 3).le; linarith) I R0.le (mul_pos δ10 w0)
-  obtain ⟨K2, κ2, a3, RK2, κ20, a30, -, h2⟩ := flat_cmp I R0.le (mul_pos δ10 w0)
+  obtain ⟨K2, κ2, a3, RK2, κ20, a30, -, h2⟩ := flat_cmp3 I R0.le (mul_pos δ10 w0)
   refine ⟨max (max K1 K2) 2, min κ1 κ2, min a1 (min a2 a3), by positivity, by positivity, fun {l mu a V N} hl a0 ha hκ hV reg up => ?_⟩
   have ha1 := ha.trans (min_le_left _ _)
   have ha2 := (ha.trans (min_le_right _ _)).trans (min_le_left _ _)
   have ha3 := (ha.trans (min_le_right _ _)).trans (min_le_right _ _)
   have aN := aN_ev a0 (ha1.trans a11) hV fun x hx => reg x (hx.trans (le_max_right _ _))
   set J := Jc (nphi l mu) with hJ
-  have hk : l / (J : ℝ) ^ 2 * (1 + Real.log (1 + 1 / a)) ^ 2 ≤ min κ1 κ2 := by
+  have hk : (l / (J : ℝ) ^ 2) ^ 2 * (1 + Real.log (1 + 1 / a)) ^ 3 ≤ min κ1 κ2 := by
     refine le_trans ?_ hκ
     have : 0 ≤ Real.log (1 + 1 / a) := Real.log_nonneg (le_add_of_nonneg_right (by positivity))
     gcongr

@@ -2,12 +2,13 @@ module
 
 public import DSTriviality.ModeTv
 public import DSTriviality.SrcGhs
+public import DSTriviality.UrsDef
 
 /-!
 # The other modes in a given field of the lowest mode
 
 The model with the mass term `a = t - β` in the source `m g`, `g = H u + τ f°`, where `f°` is the part of `f` orthogonal to the lowest mode `u`.
-`uu_nu`: the lowest mode is massive in this model.  `mean_bd`, `dd_le`: the mean `M` solves `M = G₀ (g + a M)` up to a small error.
+`uu_nu`: the lowest mode is massive in this model.  `dd_le`: the mean `M` solves `M = G₀ (g + a M)` up to a small error, for sources `g` of any sign (`UrsDef.lean`).
 `perp`: so its part orthogonal to `u` is `τ q`, `q = (-Δ)⁻¹ f°`.  `cond`: the exponential moments of `ψ(f)` are close to those of a Gaussian variable with the variance `(f°, q)`.
 -/
 
@@ -102,11 +103,8 @@ lemma pr_L1 (f : ι → ℝ) : L1 m (pr m u f) ≤ (1 + Cu B V2 ^ 2) * L1 m f :=
   have := mul_le_mul_of_nonneg_right k1 C0
   linarith
 
-/-- The size of `f°` in units of `u`. -/
-noncomputable def Fu (B V2 F : ℝ) : ℝ := F * (2 + Cu B V2)
-
-lemma pr_le {f : ι → ℝ} {F : ℝ} (hf : ∀ x, |f x| ≤ F) (h0 : ∀ x, u x < 1 / 2 → f x = 0) (x : ι) : |pr m u f x| ≤ Fu B V2 F * u x := by
-  have V0 := L.V0; have C0 := L.Cu0; have ux := M.u0 x
+lemma pr_bd {f : ι → ℝ} {F : ℝ} (hf : ∀ x, |f x| ≤ F) (x : ι) : |pr m u f x| ≤ F * (1 + Cu B V2 ^ 2) := by
+  have V0 := L.V0; have C0 := L.Cu0
   have F0 : 0 ≤ F := (abs_nonneg _).trans (hf x)
   have k1 : |(∑ z, m z * (u z * f z)) / (∑ z, m z)| ≤ F * Cu B V2 := by
     rw [abs_div, abs_of_pos V0, div_le_iff₀ V0]
@@ -116,16 +114,12 @@ lemma pr_le {f : ι → ℝ} {F : ℝ} (hf : ∀ x, |f x| ≤ F) (h0 : ∀ x, u 
     rw [abs_mul, abs_mul, abs_of_pos (L.m0 z), abs_of_nonneg (M.u0 z)]
     have := mul_le_mul_of_nonneg_left (mul_le_mul (M.bd z) (hf z) (abs_nonneg _) C0) (L.m0 z).le
     linarith
-  have k2 : |f x| ≤ F * 2 * u x := by
-    rcases lt_or_ge (u x) (1 / 2) with hx | hx
-    · rw [h0 x hx, abs_zero]; positivity
-    · have := mul_le_mul_of_nonneg_left hx F0
-      have := hf x; linarith
   unfold pr
   refine (abs_sub _ _).trans ?_
-  rw [abs_mul, abs_of_nonneg ux]
-  have := mul_le_mul_of_nonneg_right k1 ux
-  unfold Fu; linarith
+  rw [abs_mul, abs_of_nonneg (M.u0 x)]
+  have := mul_le_mul k1 (M.bd x) (M.u0 x) (by positivity)
+  have := hf x
+  linarith
 end proj
 
 variable {lam : ℝ} {m b : ι → ℝ} {J : Matrix ι ι ℝ} {ρ : ι → ℝ} {A : Finset ι} {e B κ c V1 V2 : ℝ} {u : ι → ℝ} {θ X : ℝ}
@@ -137,25 +131,29 @@ include H
 /-! ### The lowest mode is massive -/
 
 /-- The constant for the critical mass. -/
-noncomputable def _root_.DSTriviality.Light1.Kw (B κ c V1 V2 M S : ℝ) : ℝ := Cu B V2 ^ 2 * (kd B V1 V2 * (V2 + V2 ^ 2)) * (1 + kT B c V1 V2 * (1 + M)) ^ 2 / S
+noncomputable def _root_.DSTriviality.Light1.Kw (B c V1 V2 r M S : ℝ) : ℝ := Cu B V2 ^ 2 * (kd B V1 V2 * (V2 + V2 ^ 2)) * ((r + (1 + kT B c V1 V2 * (1 + M))) * (1 + kT B c V1 V2 * (1 + M))) / S
 
-lemma crit_t {t M S : ℝ} (t0 : 0 ≤ t) (t3 : t ≤ 3) (h1 : 4 * e * V2 * (1 + kk B V1 V2) ≤ 1) (hX : √lam * (X + 1) ≤ 1) (S0 : 0 < S) (hS : S ≤ sg lam m b J u t 0) (hM : sg lam m b J u t 0 ≤ M) :
-    t * θ - 1 ≤ √lam * Kw B κ c V1 V2 M S := by
+lemma crit_t {t M S : ℝ} (t0 : 0 ≤ t) (t3 : t ≤ 3) (h1 : 4 * e * V2 * (1 + kk B V1 V2) ≤ 1) (S0 : 0 < S) (hS : S ≤ sg lam m b J u t 0) (hM : sg lam m b J u t 0 ≤ M) :
+    t * θ - 1 ≤ √lam * Kw B c V1 V2 (√lam * X) M S := by
   unfold sg at hS hM
   rw [sub_zero] at hS hM
   have T := H.sys t0 t3 le_rfl zero_le_one
   have w := T.ward
   have d := T.uu_del.2
   have s := T.sums.1
-  have l := H.lamT t0 t3 le_rfl zero_le_one h1 hX hM
+  have l := H.lamT t0 t3 le_rfl zero_le_one h1 hM
   have r0 : 0 < √lam := sqrt_pos.2 H.l0
   have kd0 := T.kd0; have V20 := H.L.V20; have T0 := T.T0; have P1 := T.P1; have X0 := H.X0; have l0 := H.l0
   set uu0 := uu m u (GG lam m b J u t 0) with huu
   have u0 : 0 < uu0 := pos_of_mul_pos_right (S0.trans_le hS) r0.le
-  have q1 : lam * (X + (1 + tt m (GG lam m b J u t 0))) * (1 + tt m (GG lam m b J u t 0)) ≤ (1 + kT B c V1 V2 * (1 + M)) ^ 2 := by
-    refine le_trans ?_ l
-    rw [sq, ← mul_assoc]; exact mul_le_mul_of_nonneg_left (by linarith) (mul_nonneg l0.le (by linarith))
-  set N := Cu B V2 ^ 2 * (kd B V1 V2 * (V2 + V2 ^ 2)) * (1 + kT B c V1 V2 * (1 + M)) ^ 2 with hN
+  have q1 : lam * (X + (1 + tt m (GG lam m b J u t 0))) * (1 + tt m (GG lam m b J u t 0)) ≤ (√lam * X + (1 + kT B c V1 V2 * (1 + M))) * (1 + kT B c V1 V2 * (1 + M)) := by
+    have e : ∀ p : ℝ, lam * (X + p) * p = (√lam * X + √lam * p) * (√lam * p) := fun p => by linear_combination (-(X + p) * p) * sq_sqrt l0.le
+    rw [e]
+    have rP : 0 ≤ √lam * (1 + tt m (GG lam m b J u t 0)) := mul_nonneg r0.le (by linarith)
+    exact mul_le_mul (add_le_add le_rfl l.1) l.1 rP (add_nonneg (mul_nonneg r0.le X0) (rP.trans l.1))
+  set N := Cu B V2 ^ 2 * (kd B V1 V2 * (V2 + V2 ^ 2)) * ((√lam * X + (1 + kT B c V1 V2 * (1 + M))) * (1 + kT B c V1 V2 * (1 + M))) with hN
+  have rP : 0 ≤ √lam * (1 + tt m (GG lam m b J u t 0)) := mul_nonneg r0.le (by linarith)
+  have K0 := rP.trans l.1
   have N0 : 0 ≤ N := by positivity
   have h2 : uu m u (del m u (S2 (fun x => lam * m x) b J) (GG lam m b J u t 0) θ t 0) ≤ N := by
     refine d.trans ?_
@@ -163,8 +161,8 @@ lemma crit_t {t M S : ℝ} (t0 : 0 ≤ t) (t3 : t ≤ 3) (h1 : 4 * e * V2 * (1 +
     exact mul_le_mul_of_nonneg_left (s.trans (mul_le_mul_of_nonneg_left q1 (by positivity))) (sq_nonneg _)
   rw [w, add_zero] at h2
   have h3 : (t * θ - 1) * uu0 ≤ N := by have := mul_nonneg T.θ0 H.L.V0.le; linarith
-  have h4 : N ≤ √lam * Kw B κ c V1 V2 M S * uu0 := by
-    have : √lam * Kw B κ c V1 V2 M S * uu0 = N * (√lam * uu0 / S) := by unfold Kw; rw [← hN]; ring
+  have h4 : N ≤ √lam * Kw B c V1 V2 (√lam * X) M S * uu0 := by
+    have : √lam * Kw B c V1 V2 (√lam * X) M S * uu0 = N * (√lam * uu0 / S) := by unfold Kw; rw [← hN]; ring
     rw [this]
     exact le_mul_of_one_le_right N0 ((one_le_div S0).2 hS)
   exact le_of_mul_le_mul_right (h3.trans h4) u0
@@ -214,128 +212,92 @@ lemma P_nu : 1 + tt m (GG lam m b J u a 0) ≤ Cp B c V1 V2 / β := by
 /-- The bound for the means. -/
 noncomputable def _root_.DSTriviality.Light1.Sb (B c V1 V2 β W : ℝ) : ℝ := W * (kb B V1 V2 * (Cp B c V1 V2 / β))
 
-lemma W_le {W : ℝ} (W0 : 0 ≤ W) : W ≤ Sb B c V1 V2 β W := by
-  have T := H.sys N.a0 N.a3 (β := 0) le_rfl zero_le_one
-  refine le_mul_of_one_le_right W0 ?_
-  have h1 : 1 ≤ kb B V1 V2 := by have := T.kk0; have := H.L.B0; have := H.L.V20; have : 0 ≤ 9 * B * V2 := by positivity
-                                 unfold kb; linarith
-  have h2 : 1 ≤ Cp B c V1 V2 / β := (one_le_div N.β0).2 (N.β1.trans H.Cp1)
-  exact one_le_mul_of_one_le_of_one_le h1 h2
-
 lemma nnv (x y : ι) (_ : x ≠ y) : 0 ≤ (J + vb m u a 0) x y := add_nonneg (H.J0 x y) (H.vb_nn N.a0 le_rfl x y)
 
-variable {g : ι → ℝ} {W : ℝ} (g0 : ∀ x, 0 ≤ g x) (gW : ∀ x, g x ≤ W)
-include g0 gW
-
+omit H N in
 /-- The mean in the source `m g`. -/
 noncomputable def _root_.DSTriviality.Light1.Mn (lam : ℝ) (m b : ι → ℝ) (J : Matrix ι ι ℝ) (u : ι → ℝ) (a : ℝ) (g : ι → ℝ) : ι → ℝ := mH (fun x => lam * m x) b (J + vb m u a 0) fun x => m x * g x
 
-lemma mean_bd (x : ι) : 0 ≤ Mn lam m b J u a g x ∧ Mn lam m b J u a g x ≤ Sb B c V1 V2 β W := by
-  have T := H.sys N.a0 N.a3 (β := 0) le_rfl zero_le_one
-  have h0 : ∀ x, 0 ≤ m x * g x := fun x => mul_nonneg (H.L.m0 x).le (g0 x)
-  have W0 : 0 ≤ W := (g0 x).trans (gW x)
-  refine ⟨mH_nn H.hl (H.nnv N) h0 x, (mH_le H.hl (H.nnv N) h0 x).trans ?_⟩
-  have h1 : ∑ z, S2 (fun x => lam * m x) b (J + vb m u a 0) x z * (m z * g z) ≤ W * br m (GG lam m b J u a 0) x := by
-    unfold br; rw [mul_sum]
-    refine sum_le_sum fun z _ => ?_
-    have := mul_le_mul_of_nonneg_left (gW z) (mul_nonneg (H.L.m0 z).le (T.D.p x z))
-    rw [T.D.s z x]
-    unfold GG at this ⊢
-    linarith
-  refine h1.trans (mul_le_mul_of_nonneg_left ((T.br_P x).trans ?_) W0)
-  exact mul_le_mul_of_nonneg_left (H.P_nu N) T.kb0
-
+omit H N in
 /-- The defect of the equation for the mean. -/
 noncomputable def _root_.DSTriviality.Light1.df1 (lam : ℝ) (m b : ι → ℝ) (J : Matrix ι ι ℝ) (u : ι → ℝ) (a : ℝ) (g : ι → ℝ) (x : ι) : ℝ :=
   ap m (S2 (fun x => lam * m x) b J) (fun z => g z + a * Mn lam m b J u a g z) x - Mn lam m b J u a g x
 
+omit H N in
 /-- Its bound. -/
 noncomputable def _root_.DSTriviality.Light1.Dd (lam B c V1 V2 X β W : ℝ) : ℝ :=
-  lam * ((3 * X + 3 * (3 * B + kg B V1 V2) * (Cp B c V1 V2 / β) + 4 * Sb B c V1 V2 β W ^ 2) * (6 * Sb B c V1 V2 β W))
+  lam * (64 * Sb B c V1 V2 β W ^ 3 + 36 * Sb B c V1 V2 β W * (3 * X + 3 * (3 * B + kg B V1 V2) * (Cp B c V1 V2 / β) + 1))
 
-lemma dd_le (x : ι) : 0 ≤ df1 lam m b J u a g x ∧ df1 lam m b J u a g x ≤ Dd lam B c V1 V2 X β W := by
+omit H N in
+/-- The condition for the source: there is no zero of the characteristic function. -/
+def _root_.DSTriviality.Light1.Sw (lam B c V1 V2 β W : ℝ) : Prop := 64 * (lam * (kb B V1 V2 * (Cp B c V1 V2 / β))) * Sb B c V1 V2 β W ^ 2 ≤ 1
+
+variable {g : ι → ℝ} {W : ℝ} (W0 : 0 < W) (gW : ∀ x, |g x| ≤ W) (sw : Sw lam B c V1 V2 β W)
+include W0 gW sw
+
+lemma dd_le (x : ι) : |df1 lam m b J u a g x| ≤ Dd lam B c V1 V2 X β W := by
   have T := H.sys N.a0 N.a3 (β := 0) le_rfl zero_le_one
-  have m0 := fun x => (H.L.m0 x).le
-  have h0 : ∀ x, 0 ≤ m x * g x := fun x => mul_nonneg (m0 x) (g0 x)
-  have W0 : 0 ≤ W := (g0 x).trans (gW x)
-  have hv := H.vb_nn N.a0 (β := 0) le_rfl
-  have hs := vb_s (m := m) (u := u) a 0
-  have M0 := fun x => (H.mean_bd N g0 gW x).1
-  have M1 := fun x => (H.mean_bd N g0 gW x).2
-  have WS := H.W_le N W0
+  have mp := H.L.m0
+  have m0 := fun x => (mp x).le
   have a0 := N.a0; have a3 := N.a3; have B0 := H.L.B0; have kg0 := T.kg0; have X0 := H.X0; have b0 := N.β0; have l0 := H.l0
-  have Cp0 : 0 ≤ Cp B c V1 V2 / β := div_nonneg (zero_le_one.trans H.Cp1) b0.le
-  set S := Sb B c V1 V2 β W with hS
-  have S0 : 0 ≤ S := W0.trans WS
-  set G0 := S2 (fun x => lam * m x) b J with hG0
-  set M := Mn lam m b J u a g with hM
-  have p0 : ∀ x z, 0 ≤ G0 x z := H.L.p0
-  -- `sH`
-  have eS : ∀ z, sH (fun x => lam * m x) b J (vb m u a 0) (fun x => m x * g x) z = m z * (g z + a * M z) := fun z => by
-    unfold sH
-    have : ∑ z', vb m u a 0 z z' * M z' = a * m z * M z := by
-      have : ∀ z', vb m u a 0 z z' * M z' = if z = z' then a * m z * M z' else 0 := fun z' => by unfold vb; rw [Matrix.of_apply]; split_ifs <;> ring
-      simp only [this, sum_ite_eq, mem_univ, if_true]
-    refine (congrArg _ this).trans ?_; ring
-  have e1 : ∀ x, ∑ z, G0 x z * sH (fun x => lam * m x) b J (vb m u a 0) (fun x => m x * g x) z = ap m G0 (fun z => g z + a * M z) x := fun x => by
-    simp only [eS]; unfold ap; exact sum_congr rfl fun _ _ => by ring
-  have h1 := src_SL (b := b) H.hl H.J0 H.Js hv hs h0 x
-  rw [e1] at h1
-  have h2 : ap m G0 (fun z => g z + a * M z) x - M x ≤ ∑ w, G0 x w * (lam * m w * kH (fun x => lam * m x) b J (vb m u a 0) (fun x => m x * g x) w) * (ap m G0 (fun z => g z + a * M z) w + 2 * M w) := by
-    have h := src_D (b := b) H.hl H.J0 H.Js hv hs h0 x
-    simp only [← hG0] at h
-    simp only [e1] at h
-    exact h
-  refine ⟨sub_nonneg.2 h1, h2.trans ?_⟩
-  -- the local factor
-  have k1 : ∀ w, kH (fun x => lam * m x) b J (vb m u a 0) (fun x => m x * g x) w ≤ 3 * X + 3 * (3 * B + kg B V1 V2) * (Cp B c V1 V2 / β) + 4 * S ^ 2 := fun w => by
-    have cv := fun z => cov_le (b := b) H.hl (H.nnv N) h0 z w
-    have e2 : kH (fun x => lam * m x) b J (vb m u a 0) (fun x => m x * g x) w = ∑ z, m z * (G0 w z * (a * avH (fun x => lam * m x) b (J + vb m u a 0) (fun x => m x * g x) (fun φ => φ z * φ w) + g z * M w)) := by
-      unfold kH
-      refine sum_congr rfl fun z _ => ?_
-      have : ∀ z', vb m u a 0 z z' * avH (fun x => lam * m x) b (J + vb m u a 0) (fun x => m x * g x) (fun φ => φ z' * φ w) = if z = z' then a * m z * avH (fun x => lam * m x) b (J + vb m u a 0) (fun x => m x * g x) (fun φ => φ z' * φ w) else 0 := fun z' => by
-        unfold vb; rw [Matrix.of_apply]; split_ifs <;> ring
-      simp only [this, sum_ite_eq, mem_univ, if_true]
-      change G0 w z * (a * m z * _ + m z * g z * M w) = _
-      ring
-    rw [e2]
-    calc _ ≤ ∑ z, (3 * (m z * (G0 w z * GG lam m b J u a 0 z w)) + m z * G0 w z * (4 * S ^ 2)) := by
-          refine sum_le_sum fun z _ => ?_
-          have c1 : avH (fun x => lam * m x) b (J + vb m u a 0) (fun x => m x * g x) (fun φ => φ z * φ w) ≤ GG lam m b J u a 0 z w + S ^ 2 := by
-            have h := cv z
-            have : M z * M w ≤ S * S := mul_le_mul (M1 z) (M1 w) (M0 w) S0
-            change _ - M z * M w ≤ GG lam m b J u a 0 z w at h
-            rw [sq]; linarith
-          have p1 := T.D.p z w
-          have c2 : a * avH (fun x => lam * m x) b (J + vb m u a 0) (fun x => m x * g x) (fun φ => φ z * φ w) ≤ 3 * (GG lam m b J u a 0 z w + S ^ 2) :=
-            (mul_le_mul_of_nonneg_left c1 a0).trans (mul_le_mul_of_nonneg_right a3 (by positivity))
-          have c3 : g z * M w ≤ S * S := mul_le_mul ((gW z).trans WS) (M1 w) (M0 w) S0
-          have := mul_le_mul_of_nonneg_left (add_le_add c2 c3) (mul_nonneg (m0 z) (p0 w z))
-          refine le_trans (le_of_eq ?_) (this.trans (le_of_eq ?_)) <;> ring
-      _ = 3 * Propagator.cmp m G0 (GG lam m b J u a 0) w w + (∑ z, m z * G0 w z) * (4 * S ^ 2) := by
-          rw [sum_add_distrib, ← mul_sum, sum_mul]; rfl
-      _ ≤ _ := by
-          have h1 := (T.c0G w w).2
-          have h2 := H.dg w
-          have h3 := mul_le_mul_of_nonneg_left (H.P_nu N) (by positivity : 0 ≤ 3 * B + kg B V1 V2)
-          have h4 := mul_le_mul_of_nonneg_right (T.up w) (by positivity : 0 ≤ 4 * S ^ 2)
-          linarith
-  have k2 : ∀ w, 0 ≤ ap m G0 (fun z => g z + a * M z) w ∧ ap m G0 (fun z => g z + a * M z) w ≤ 4 * S := fun w => by
-    refine ⟨ap_nn H.L.m0 p0 (fun z => add_nonneg (g0 z) (mul_nonneg a0 (M0 z))) w, ?_⟩
-    calc _ ≤ ∑ z, m z * (G0 w z * (4 * S)) := sum_le_sum fun z _ => mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left (by have := mul_le_mul a3 (M1 z) (M0 z) (by norm_num); have := gW z; linarith) (p0 w z)) (m0 z)
-      _ = (∑ z, m z * G0 w z) * (4 * S) := by rw [sum_mul]; exact sum_congr rfl fun _ _ => by ring
-      _ ≤ 1 * (4 * S) := mul_le_mul_of_nonneg_right (T.up w) (by positivity)
-      _ = _ := one_mul _
-  set k := 3 * X + 3 * (3 * B + kg B V1 V2) * (Cp B c V1 V2 / β) + 4 * S ^ 2 with hk
-  have k0 : 0 ≤ k := by positivity
-  calc _ ≤ ∑ w, (m w * G0 x w) * (lam * (k * (6 * S))) := by
-        refine sum_le_sum fun w _ => ?_
-        have h := mul_le_mul (k1 w) (show ap m G0 (fun z => g z + a * M z) w + 2 * M w ≤ 6 * S by have := (k2 w).2; have := M1 w; linarith) (by have := (k2 w).1; have := M0 w; linarith) k0
-        have := mul_le_mul_of_nonneg_left h (mul_nonneg (mul_nonneg (m0 w) (p0 x w)) l0.le)
-        refine le_trans (le_of_eq ?_) (this.trans (le_of_eq ?_)) <;> ring
-    _ = (∑ w, m w * G0 x w) * (lam * (k * (6 * S))) := by rw [sum_mul]
-    _ ≤ 1 * (lam * (k * (6 * S))) := mul_le_mul_of_nonneg_right (T.up x) (by positivity)
-    _ = _ := by rw [one_mul]; rfl
+  have Cp1 : 1 ≤ Cp B c V1 V2 / β := (one_le_div b0).2 (N.β1.trans H.Cp1)
+  have Cp0 := zero_le_one.trans Cp1
+  have kb1 : 1 ≤ kb B V1 V2 := by have := T.kk0; have := H.L.V20; have : 0 ≤ 9 * B * V2 := by positivity
+                                  unfold kb; linarith
+  have kb0 := zero_le_one.trans kb1
+  have eK : J + vb m u a 0 = J + Matrix.diagonal fun x => a * m x := by
+    congr 1; ext x z; unfold vb; rw [Matrix.of_apply, zero_div, zero_mul, add_zero, Matrix.diagonal_apply]
+  have br' : ∀ x, ∑ z, m z * GG lam m b J u a 0 x z ≤ kb B V1 V2 * (Cp B c V1 V2 / β) := fun x => by
+    have h := (T.br_P x).trans (mul_le_mul_of_nonneg_left (H.P_nu N) T.kb0)
+    unfold br at h
+    refine le_trans (le_of_eq (sum_congr rfl fun z _ => ?_)) h
+    rw [T.D.s z x]
+  have cs : ∀ x w, Propagator.cmp m (S2 (fun x => lam * m x) b J) (S2 (fun x => lam * m x) b J) x w ≤ X := fun x w => by
+    have h1 := H.dg x; have h2 := H.dg w
+    have : 2 * Propagator.cmp m (S2 (fun x => lam * m x) b J) (S2 (fun x => lam * m x) b J) x w ≤ Propagator.cmp m (S2 (fun x => lam * m x) b J) (S2 (fun x => lam * m x) b J) x x + Propagator.cmp m (S2 (fun x => lam * m x) b J) (S2 (fun x => lam * m x) b J) w w := by
+      unfold Propagator.cmp
+      rw [mul_sum, ← sum_add_distrib]
+      refine sum_le_sum fun z _ => ?_
+      rw [H.L.s0 z x, H.L.s0 w z]
+      nlinarith [mul_nonneg (m0 z) (sq_nonneg (S2 (fun x => lam * m x) b J x z - S2 (fun x => lam * m x) b J z w))]
+    linarith
+  have h := Urs.defect (b := b) (J := J) (d := fun x => a * m x) (y := fun x => m x * W) (h := fun x => m x * g x) H.hl H.J0 H.Js (fun x => mul_nonneg a0 (m0 x)) (fun x => mul_pos (mp x) W0)
+    (fun x => by rw [abs_mul, abs_of_pos (mp x)]; exact mul_le_mul_of_nonneg_left (gW x) (m0 x))
+    (P := Sb B c V1 V2 β W) (Y := 3 * X + 3 * (3 * B + kg B V1 V2) * (Cp B c V1 V2 / β) + 1) (B := lam * (kb B V1 V2 * (Cp B c V1 V2 / β))) (by unfold Sb; positivity) (by positivity) (by positivity)
+    (fun x => by
+      rw [← eK]
+      have := mul_le_mul_of_nonneg_left (br' x) W0.le
+      refine le_trans (le_of_eq ?_) this
+      rw [mul_sum]; exact sum_congr rfl fun z _ => by unfold GG; ring)
+    (fun x w => by
+      rw [← eK]
+      have h1 := (T.c0G x w).2
+      have h2 := cs x w
+      have h3 := mul_le_mul_of_nonneg_left (H.P_nu N) (by positivity : 0 ≤ 3 * B + kg B V1 V2)
+      have c0 := (T.c0G x w).1
+      have e : ∑ z, S2 (fun x => lam * m x) b J x z * (a * m z * S2 (fun x => lam * m x) b (J + vb m u a 0) z w) = a * Propagator.cmp m (S2 (fun x => lam * m x) b J) (GG lam m b J u a 0) x w := by
+        unfold Propagator.cmp; rw [mul_sum]; exact sum_congr rfl fun z _ => by unfold GG; ring
+      rw [e]
+      have := mul_le_mul a3 (h1.trans (add_le_add h2 h3)) c0 (by norm_num)
+      linarith)
+    (fun x => by
+      rw [← eK]
+      refine le_trans (le_of_eq ?_) (mul_le_mul_of_nonneg_left (br' x) l0.le)
+      rw [mul_sum]; exact sum_congr rfl fun z _ => by unfold GG; ring) sw x
+  rw [← eK] at h
+  have eM : Urs.Mh (fun x => lam * m x) b (J + vb m u a 0) (fun x => m x * g x) = Mn lam m b J u a g := by
+    ext z; unfold Urs.Mh Mn mH avH Zs wI; simp only [one_mul]
+  rw [eM] at h
+  have e1 : ∑ z, S2 (fun x => lam * m x) b J x z * (m z * g z + a * m z * Mn lam m b J u a g z) = ap m (S2 (fun x => lam * m x) b J) (fun z => g z + a * Mn lam m b J u a g z) x := by
+    unfold ap; exact sum_congr rfl fun _ _ => by ring
+  rw [e1] at h
+  refine h.trans ?_
+  have e2 : ∑ z, S2 (fun x => lam * m x) b J x z * (lam * m z) ≤ lam := by
+    refine le_trans (le_of_eq ?_) (mul_le_of_le_one_right l0.le (T.up x))
+    rw [mul_sum]; exact sum_congr rfl fun _ _ => by ring
+  have S0 : 0 ≤ Sb B c V1 V2 β W := by unfold Sb; positivity
+  refine (mul_le_mul_of_nonneg_left e2 (by positivity)).trans (le_of_eq ?_)
+  unfold Dd; ring
 
 /-- **The part of the mean orthogonal to `u`.** -/
 lemma perp {q f : ι → ℝ} {τ H0 : ℝ} (hg : ∀ x, g x = H0 * u x + τ * pr m u f x) :
@@ -375,39 +337,36 @@ lemma perp {q f : ι → ℝ} {τ H0 : ℝ} (hg : ∀ x, g x = H0 * u x + τ * p
   refine (le_of_eq e5).trans ((pr_L1 L MM _).trans (mul_le_mul_of_nonneg_left ((L1_add L.m0 _ _).trans (add_le_add ?_ ?_)) (by positivity)))
   · rw [L1_smul, abs_neg, abs_one, one_mul]
     obtain ⟨x0⟩ := L.ne
-    have D0 : 0 ≤ Dd lam B c V1 V2 X β W := (H.dd_le N g0 gW x0).1.trans (H.dd_le N g0 gW x0).2
-    calc L1 m d ≤ ∑ x, m x * Dd lam B c V1 V2 X β W := L1_mono L.m0 fun x => by rw [abs_of_nonneg (H.dd_le N g0 gW x).1]; exact (H.dd_le N g0 gW x).2
+    have D0 : 0 ≤ Dd lam B c V1 V2 X β W := (abs_nonneg _).trans (H.dd_le N W0 gW sw x0)
+    calc L1 m d ≤ ∑ x, m x * Dd lam B c V1 V2 X β W := L1_mono L.m0 fun x => H.dd_le N W0 gW sw x
       _ = (∑ x, m x) * Dd lam B c V1 V2 X β W := by rw [sum_mul]
       _ ≤ _ := mul_le_mul_of_nonneg_right L.vol2 D0
   · rw [L1_smul, abs_neg]
 
-omit g0 gW in
+omit gW in
 set_option maxHeartbeats 1000000 in
 /-- **Exponential moments in the given field.** -/
-theorem cond {f q : ι → ℝ} {F H0 : ℝ} (hf : ∀ x, |f x| ≤ F) (hfA : ∀ x, u x < 1 / 2 → f x = 0) (hH : Fu B V2 F ≤ H0) :
+theorem cond {f q : ι → ℝ} {F H0 : ℝ} (hf : ∀ x, |f x| ≤ F) (hH : |H0| * Cu B V2 + F * (1 + Cu B V2 ^ 2) ≤ W) :
     |log (avH (fun x => lam * m x) b (J + vb m u a 0) (fun x => m x * (H0 * u x)) fun φ => exp (ls (fun x => m x * pr m u f x) φ)) - (∑ x, m x * (pr m u f x * q x)) / 2|
-      ≤ Fu B V2 F * Cu B V2 * (CI B κ V2 * ((1 + Cu B V2 ^ 2) * (V2 * Dd lam B c V1 V2 X β (2 * H0 * Cu B V2) + L1 m fun x => q x - a * ap m (S2 (fun x => lam * m x) b J) q x - ap m (S2 (fun x => lam * m x) b J) f x))) := by
+      ≤ F * (1 + Cu B V2 ^ 2) * (CI B κ V2 * ((1 + Cu B V2 ^ 2) * (V2 * Dd lam B c V1 V2 X β W + L1 m fun x => q x - a * ap m (S2 (fun x => lam * m x) b J) q x - ap m (S2 (fun x => lam * m x) b J) f x))) := by
   have L := H.L; have MM := H.M
-  have pf := pr_le L MM hf hfA
+  have pf := pr_bd L MM hf
   have F0 : 0 ≤ F := by obtain ⟨x0⟩ := L.ne; exact (abs_nonneg _).trans (hf x0)
-  have Fu0 : 0 ≤ Fu B V2 F := by have := L.Cu0; unfold Fu; positivity
-  have H00 : 0 ≤ H0 := Fu0.trans hH
+  have Fu0 : 0 ≤ F * (1 + Cu B V2 ^ 2) := by positivity
   have CI0 : 0 ≤ CI B κ V2 := by have := L.k0; have := L.Cu0; unfold CI; positivity
   set f' := pr m u f with hf'
   set gτ : ℝ → ι → ℝ := fun τ x => H0 * u x + τ * f' x with hgτ
   set l : ι → ℝ := fun x => lam * m x with hl
   set K := J + vb m u a 0 with hK
-  set E := Fu B V2 F * Cu B V2 * (CI B κ V2 * ((1 + Cu B V2 ^ 2) * (V2 * Dd lam B c V1 V2 X β (2 * H0 * Cu B V2) + L1 m fun x => q x - a * ap m (S2 (fun x => lam * m x) b J) q x - ap m (S2 (fun x => lam * m x) b J) f x))) with hE
+  set E := F * (1 + Cu B V2 ^ 2) * (CI B κ V2 * ((1 + Cu B V2 ^ 2) * (V2 * Dd lam B c V1 V2 X β W + L1 m fun x => q x - a * ap m (S2 (fun x => lam * m x) b J) q x - ap m (S2 (fun x => lam * m x) b J) f x))) with hE
   set Q := ∑ x, m x * (f' x * q x) with hQ
-  have g0 : ∀ τ, 0 ≤ τ → τ ≤ 1 → ∀ x, 0 ≤ gτ τ x ∧ gτ τ x ≤ 2 * H0 * Cu B V2 := fun τ τ0 τ1 x => by
+  have g0 : ∀ τ, 0 ≤ τ → τ ≤ 1 → ∀ x, |gτ τ x| ≤ W := fun τ τ0 τ1 x => by
     have u0 := MM.u0 x
-    have h1 : |τ * f' x| ≤ H0 * u x := by
+    have h1 : |τ * f' x| ≤ F * (1 + Cu B V2 ^ 2) := by
       rw [abs_mul, abs_of_nonneg τ0]
-      calc _ ≤ 1 * (Fu B V2 F * u x) := mul_le_mul τ1 (pf x) (abs_nonneg _) zero_le_one
-        _ ≤ _ := by rw [one_mul]; exact mul_le_mul_of_nonneg_right hH u0
-    have h2 := abs_le.1 h1
-    have h3 := mul_le_mul_of_nonneg_left (MM.bd x) H00
-    simp only [hgτ]; constructor <;> linarith
+      exact (mul_le_of_le_one_left (abs_nonneg _) τ1).trans (pf x)
+    have h2 : |H0 * u x| ≤ |H0| * Cu B V2 := by rw [abs_mul, abs_of_nonneg u0]; exact mul_le_mul_of_nonneg_left (MM.bd x) (abs_nonneg _)
+    exact (abs_add_le _ _).trans ((add_le_add h2 h1).trans hH)
   -- the derivative of the free energy
   set Λ : ℝ → ℝ := fun τ => log (ZH l b K ((fun x => m x * (H0 * u x)) + τ • fun x => m x * f' x)) with hΛ
   have src : ∀ τ : ℝ, ((fun x => m x * (H0 * u x)) + τ • fun x => m x * f' x) = fun x => m x * gτ τ x := fun τ => by
@@ -416,20 +375,20 @@ theorem cond {f q : ι → ℝ} {F H0 : ℝ} (hf : ∀ x, |f x| ≤ F) (hfA : �
     refine (log_ZH (b := b) (K := K) H.hl (fun x => m x * (H0 * u x)) (fun x => m x * f' x) τ).congr_deriv ?_
     rw [src]; exact sum_congr rfl fun x _ => by unfold Mn; ring
   have est : ∀ τ, 0 ≤ τ → τ ≤ 1 → |∑ x, m x * (f' x * Mn lam m b J u a (gτ τ) x) - τ * Q| ≤ E := fun τ τ0 τ1 => by
-    have h := H.perp N (fun x => (g0 τ τ0 τ1 x).1) (fun x => (g0 τ τ0 τ1 x).2) (q := q) (f := f) (τ := τ) (H0 := H0) fun x => rfl
+    have h := H.perp N W0 (g0 τ τ0 τ1) sw (q := q) (f := f) (τ := τ) (H0 := H0) fun x => rfl
     have e : ∑ x, m x * (f' x * Mn lam m b J u a (gτ τ) x) - τ * Q = ∑ x, m x * (f' x * (pr m u (Mn lam m b J u a (gτ τ)) x - τ * pr m u q x)) := by
       have h1 := pr_pair L MM f (Mn lam m b J u a (gτ τ))
       have h2 := pr_pair L MM f q
       rw [hQ, hf', h1, h2, mul_sum, ← sum_sub_distrib]; exact sum_congr rfl fun _ _ => by ring
     rw [e]
     refine (abs_sum_le_sum_abs _ _).trans ?_
-    have b1 : ∑ x, |m x * (f' x * (pr m u (Mn lam m b J u a (gτ τ)) x - τ * pr m u q x))| ≤ Fu B V2 F * Cu B V2 * L1 m fun x => pr m u (Mn lam m b J u a (gτ τ)) x - τ * pr m u q x := by
+    have b1 : ∑ x, |m x * (f' x * (pr m u (Mn lam m b J u a (gτ τ)) x - τ * pr m u q x))| ≤ F * (1 + Cu B V2 ^ 2) * L1 m fun x => pr m u (Mn lam m b J u a (gτ τ)) x - τ * pr m u q x := by
       unfold L1; rw [mul_sum]
       refine sum_le_sum fun x _ => ?_
       rw [abs_mul, abs_mul, abs_of_pos (L.m0 x)]
-      have := mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right ((pf x).trans (mul_le_mul_of_nonneg_left (MM.bd x) Fu0)) (abs_nonneg (pr m u (Mn lam m b J u a (gτ τ)) x - τ * pr m u q x))) (L.m0 x).le
+      have := mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right (pf x) (abs_nonneg (pr m u (Mn lam m b J u a (gτ τ)) x - τ * pr m u q x))) (L.m0 x).le
       linarith
-    refine b1.trans (mul_le_mul_of_nonneg_left (h.trans ?_) (mul_nonneg Fu0 L.Cu0))
+    refine b1.trans (mul_le_mul_of_nonneg_left (h.trans ?_) Fu0)
     refine mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left (add_le_add le_rfl ?_) (by positivity)) CI0
     rw [abs_of_nonneg τ0]
     exact mul_le_of_le_one_left (L1_nn L.m0 _) τ1

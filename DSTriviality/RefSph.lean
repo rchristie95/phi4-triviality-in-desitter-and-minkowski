@@ -193,7 +193,7 @@ lemma vol_ev {η : ℝ} (η0 : 0 < η) : ∃ R a₀ : ℝ, 0 < R ∧ 0 < a₀ �
 
 /-- **All hypotheses on the reference propagator**, with an error that tends to zero. -/
 theorem ok_ev1 {C : ℝ} (I : ∀ {l : ℝ}, 0 < l → ∀ mu, IR l mu (Jc (nphi l mu)) C) : ∃ B κ e₀ : ℝ, 0 ≤ B ∧ 0 ≤ κ ∧ 0 < e₀ ∧ ∀ η, 0 < η → η ≤ e₀ → ∃ K κ0 a₀ : ℝ, 0 < κ0 ∧ 0 < a₀ ∧ ∀ {l mu a : ℝ} {V : Finset Z4} {N : ℕ}, 0 < l → 0 < a → a ≤ a₀ →
-      l / (Jc (nphi l mu) : ℝ) ^ 2 * (1 + Real.log (1 + 2 * N)) ^ 2 ≤ κ0 → V ⊆ zb N → (∀ x : Z4, a * nrm x ≤ K → x ∈ V) → ∃ ρ : V → ℝ, (∀ x, ρ x ≤ 1) ∧ Ok B κ (I4 / 2) (I4 + 1) l mu (Jc (nphi l mu)) a V (2 * η) ρ := by
+      (l / (Jc (nphi l mu) : ℝ) ^ 2) ^ 2 * (1 + Real.log (1 + 2 * N)) ^ 3 ≤ κ0 → V ⊆ zb N → (∀ x : Z4, a * nrm x ≤ K → x ∈ V) → ∃ ρ : V → ℝ, (∀ x, ρ x ≤ 1) ∧ Ok B κ (I4 / 2) (I4 + 1) l mu (Jc (nphi l mu)) a V (2 * η) ρ := by
   have I0 := I4_pos
   obtain ⟨S, aS, S0, aS0, aS1, hS⟩ := pow_sum (C := C)
   set v := I4 / 2 with hv
@@ -214,9 +214,9 @@ theorem ok_ev1 {C : ℝ} (I : ∀ {l : ℝ}, 0 < l → ∀ mu, IR l mu (Jc (nphi
   have R0 : 0 < R := lt_max_of_lt_left R10
   set w := 2 / (1 + 4 * R ^ 2) with hw
   have w0 : 0 < w := by positivity
-  obtain ⟨K3, κ3, a3, RK3, κ30, a30, a31, hcmp⟩ := flat_cmp I R0.le (mul_pos η0 w0)
+  obtain ⟨K3, κ3, a3, RK3, κ30, a30, a31, hcmp⟩ := flat_cmp3 I R0.le (mul_pos η0 w0)
   obtain ⟨K4, κ4, a4, K40, κ40, a40, a41, hlow⟩ := low_far I R0.le
-  refine ⟨max (max R 2) (max K3 K4), min (min κ2 κ3) (min κ4 (1 / 4)), min (min aS a1) (min a2 (min a3 a4)), by positivity, by positivity, ?_⟩
+  refine ⟨max (max R 2) (max K3 K4), min (min κ2 κ3) (min κ4 ((1 / 4) ^ 2)), min (min aS a1) (min a2 (min a3 a4)), by positivity, by positivity, ?_⟩
   intro l mu a V N hl a0 ha hκ hV reg
   have ha1 := (ha.trans (min_le_left _ _)).trans (min_le_left _ _)
   have ha2 := (ha.trans (min_le_left _ _)).trans (min_le_right _ _)
@@ -252,7 +252,7 @@ theorem ok_ev1 {C : ℝ} (I : ∀ {l : ℝ}, 0 < l → ∀ mu, IR l mu (Jc (nphi
     have : (0 : ℝ) ≤ N := Nat.cast_nonneg N
     linarith
   have N0 : (0 : ℝ) ≤ N := Nat.cast_nonneg N
-  have hk3' : l / (J : ℝ) ^ 2 * (1 + Real.log (1 + 1 / a)) ^ 2 ≤ κ3 := by
+  have hk3' : (l / (J : ℝ) ^ 2) ^ 2 * (1 + Real.log (1 + 1 / a)) ^ 3 ≤ κ3 := by
     refine le_trans ?_ hk3
     have : 0 ≤ Real.log (1 + 1 / a) := Real.log_nonneg (le_add_of_nonneg_right (by positivity))
     gcongr
@@ -311,9 +311,9 @@ theorem ok_ev1 {C : ℝ} (I : ∀ {l : ℝ}, 0 < l → ∀ mu, IR l mu (Jc (nphi
     rw [Finset.sum_add_distrib, ← Finset.mul_sum, ← Finset.sum_filter] at this
     linarith
   refine ⟨ρ, fun x => by simp only [hρ]; split_ifs <;> linarith, ⟨by positivity, by linarith, ?_, by positivity, fun x => by have := upp x; linarith, row, sm, ?_, ?_, by linarith, by linarith⟩⟩
-  · have : l / (J : ℝ) ^ 2 * 1 ≤ l / (J : ℝ) ^ 2 * (1 + Real.log (1 + 2 * N)) ^ 2 := by
-      have : 0 ≤ Real.log (1 + 2 * N) := Real.log_nonneg (by linarith)
-      exact mul_le_mul_of_nonneg_left (one_le_pow₀ (by linarith)) (by positivity)
+  · have L0 : 0 ≤ Real.log (1 + 2 * N) := Real.log_nonneg (by linarith)
+    have h := one_log (div_nonneg hl.le (sq_nonneg _)) (by linarith) (by norm_num) hk5
+    have : l / (J : ℝ) ^ 2 * 1 ≤ l / (J : ℝ) ^ 2 * (1 + Real.log (1 + 2 * N)) := mul_le_mul_of_nonneg_left (by linarith) (by positivity)
     unfold lS
     rw [mul_div_assoc]; linarith
   · refine three_fin (m := fun x : V => ms a x.1) (G := fun x y : V => Gs l mu J a V x.1 y.1) (fun x => (ms_pos a0 x.1).le) g0' (fun x y => Gs_symm a V _ _) S0 fun x => ?_
@@ -327,7 +327,7 @@ theorem ok_ev1 {C : ℝ} (I : ∀ {l : ℝ}, 0 < l → ∀ mu, IR l mu (Jc (nphi
       rw [hc]; linarith
 
 theorem ok_ev {C : ℝ} (I : ∀ {l : ℝ}, 0 < l → ∀ mu, IR l mu (Jc (nphi l mu)) C) : ∃ B κ e₀ : ℝ, 0 ≤ B ∧ 0 ≤ κ ∧ 0 < e₀ ∧ ∀ η, 0 < η → η ≤ e₀ → ∃ K κ0 a₀ : ℝ, 0 < κ0 ∧ 0 < a₀ ∧ ∀ {l mu a : ℝ} {V : Finset Z4} {N : ℕ}, 0 < l → 0 < a → a ≤ a₀ →
-      l / (Jc (nphi l mu) : ℝ) ^ 2 * (1 + Real.log (1 + 2 * N)) ^ 2 ≤ κ0 → V ⊆ zb N → (∀ x : Z4, a * nrm x ≤ K → x ∈ V) → ∃ ρ : V → ℝ, Ok B κ (I4 / 2) (I4 + 1) l mu (Jc (nphi l mu)) a V (2 * η) ρ := by
+      (l / (Jc (nphi l mu) : ℝ) ^ 2) ^ 2 * (1 + Real.log (1 + 2 * N)) ^ 3 ≤ κ0 → V ⊆ zb N → (∀ x : Z4, a * nrm x ≤ K → x ∈ V) → ∃ ρ : V → ℝ, Ok B κ (I4 / 2) (I4 + 1) l mu (Jc (nphi l mu)) a V (2 * η) ρ := by
   obtain ⟨B, κ, e₀, h1, h2, h3, h⟩ := ok_ev1 I
   refine ⟨B, κ, e₀, h1, h2, h3, fun η η0 hη => ?_⟩
   obtain ⟨K, κ0, a₀, k1, k2, H⟩ := h η η0 hη

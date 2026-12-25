@@ -6,7 +6,7 @@ public import DSTriviality.BlockPhi
 /-!
 # The limit: the average and the other modes
 
-`Sq` is a sequence of finite models with `λ → 0`, `√λ X → 0` (`X` a bound for the bubble `G₀²(w,w)`), and a mass near the critical one.  `src_lim`: in the sources of `ModeMix.lean` the law of `ψ(f)` tends to a Gaussian law.
+`Sq` is a sequence of finite models with `λ → 0`, `λ X^{3/2} → 0` (`X` a bound for the bubble `G₀²(w,w)`), and a mass near the critical one.  `src_lim`: in the sources of `ModeMix.lean` the law of `ψ(f)` tends to a Gaussian law.
 `joint`: `(Y, ψ(f))` has the characteristic function of a pair of independent variables in the limit.
 -/
 
@@ -117,7 +117,7 @@ lemma avH_refl {ι : Type} [Fintype ι] [DecidableEq ι] {lam b : ι → ℝ} (K
     rw [h1, h2]
   unfold avH; rw [e, e]
 
-/-! ### Small test functions -/
+/-! ### Second moments -/
 
 section small
 variable {ι : Type} [Fintype ι] [DecidableEq ι]
@@ -131,112 +131,6 @@ lemma avg_ls2 {l b : ι → ℝ} (hl : ∀ i, 0 < l i) (K : Matrix ι ι ℝ) (r
 
 variable {lam : ℝ} {m b : ι → ℝ} {J : Matrix ι ι ℝ} {ρ : ι → ℝ} {A : Finset ι} {e B κ c V1 V2 : ℝ} {u : ι → ℝ} {θ X : ℝ}
 
-/-- The constant of `psi2`. -/
-noncomputable def Ps (B κ c V1 V2 M : ℝ) : ℝ := (1 + Cu B V2 ^ 2) * (CI B κ V2 * ((1 + Cu B V2 ^ 2) * (1 + kd B V1 V2 * (1 + kT B c V1 V2 * (1 + M)) ^ 2 * (1 + V2)))) * (1 + Cu B V2 ^ 2)
-
-/-- The second moment of `ψ(g)` is at most a constant times `sup |g| ∑ m |g|`. -/
-lemma Bs.psi2 (H : Bs lam m b J ρ A e B κ c V1 V2 u θ X) {t β M : ℝ} (N : Sc lam e B κ c V1 V2 X t β M) (hM : sg lam m b J u t 0 ≤ M) {g : ι → ℝ} {F : ℝ} (gF : ∀ x, |g x| ≤ F) :
-    avg (fun x => lam * m x) b (J + vb m u t 0) (fun φ => ls (fun x => m x * pr m u g x) φ ^ 2) ≤ F * Ps B κ c V1 V2 M * L1 m g := by
-  have t0 : 0 ≤ t := N.b0.trans N.bt
-  have T := H.sys (a := t) (β := 0) t0 N.t3 le_rfl zero_le_one
-  have L := H.L; have MM := H.M; have m0 := L.m0; have V20 := L.V20
-  have e1 : e ≤ 1 := by linarith [H.e1]
-  have hM' : √lam * uu m u (GG lam m b J u t 0) ≤ M := by unfold sg at hM; rwa [sub_zero] at hM
-  have lt := H.lamT t0 N.t3 le_rfl zero_le_one N.h1 N.hX hM'
-  have P1 := T.P1
-  have sm := N.sm 0 le_rfl N.b0
-  rw [sub_zero] at sm
-  set G0 := S2 (fun x => lam * m x) b J with hG0
-  set G := GG lam m b J u t 0 with hG
-  set P := 1 + tt m G with hP
-  set h := pr m u g with hh
-  set y := ap m G h with hy
-  set d := del m u G0 G θ t 0 with hd
-  have F0 : 0 ≤ F := by obtain ⟨x0⟩ := L.ne; exact (abs_nonneg _).trans (gF x0)
-  have h1 : L1 m h ≤ (1 + Cu B V2 ^ 2) * L1 m g := pr_L1 L MM g
-  have h0 := L1_nn m0 h
-  have C0 := L.Cu0
-  have kd0 := T.kd0
-  have CI0 : 0 ≤ CI B κ V2 := by have := L.k0; unfold CI; positivity
-  -- the bound for `h`
-  have hb : ∀ x, |h x| ≤ F * (1 + Cu B V2 ^ 2) := fun x => by
-    have k1 : |(∑ z, m z * (u z * g z)) / (∑ z, m z)| ≤ F * Cu B V2 := by
-      rw [abs_div, abs_of_pos L.V0, div_le_iff₀ L.V0]
-      refine (abs_sum_le_sum_abs _ _).trans ?_
-      rw [mul_sum]
-      refine sum_le_sum fun z _ => ?_
-      rw [abs_mul, abs_mul, abs_of_pos (m0 z), abs_of_nonneg (MM.u0 z)]
-      have := mul_le_mul_of_nonneg_left (mul_le_mul (MM.bd z) (gF z) (abs_nonneg _) C0) (m0 z).le
-      linarith
-    rw [hh]; unfold pr
-    refine (abs_sub _ _).trans ?_
-    rw [abs_mul, abs_of_nonneg (MM.u0 x)]
-    have := mul_le_mul k1 (MM.bd x) (MM.u0 x) (by positivity)
-    have := gF x
-    linarith
-  -- the second moment
-  have s1 : avg (fun x => lam * m x) b (J + vb m u t 0) (fun φ => ls (fun x => m x * h x) φ ^ 2) = ∑ x, m x * (h x * y x) := by
-    rw [avg_ls2 H.hl]
-    refine sum_congr rfl fun x _ => ?_
-    rw [hy]; unfold ap; rw [mul_sum, mul_sum]
-    refine sum_congr rfl fun z _ => ?_
-    change m x * h x * (m z * h z) * G x z = _; ring
-  have s2 : ∑ x, m x * (h x * y x) ≤ F * (1 + Cu B V2 ^ 2) * L1 m (pr m u y) := by
-    rw [hh, pr_pair L MM]
-    unfold L1; rw [mul_sum]
-    refine sum_le_sum fun x _ => ?_
-    have := mul_le_mul_of_nonneg_left ((le_abs_self _).trans ((abs_mul (pr m u g x) (pr m u y x)).le.trans (mul_le_mul_of_nonneg_right (hb x) (abs_nonneg _)))) (m0 x).le
-    linarith
-  -- the equation for `y`
-  have eq : ∀ x, y x - t * ap m G0 y x = ap m G0 h x - ap m d h x := fun x => by
-    have a1 : ap m G0 y x = ap m (Propagator.cmp m G0 G) h x := ap_ap G0 h x
-    rw [a1]; rw [hy]; unfold ap; rw [mul_sum, ← sum_sub_distrib, ← sum_sub_distrib]
-    refine sum_congr rfl fun z _ => ?_
-    have : d x z = G0 x z + t * Propagator.cmp m G0 G x z - G x z := by rw [hd]; unfold del vt; rw [zero_div]; ring
-    rw [this]; ring
-  have dl : L1 m (ap m d h) ≤ kd B V1 V2 * (1 + kT B c V1 V2 * (1 + M)) ^ 2 * (1 + V2) * L1 m h := by
-    have dn := fun x z => T.del_le x z
-    set d' : ι → ι → ℝ := fun x z => kd B V1 V2 * (lam * (X + P)) * (Propagator.cmp m G0 G0 x z + P) with hd'
-    have X0 := H.X0; have l0 := H.l0
-    have P0 : 0 ≤ P := by linarith
-    have d0 : ∀ x z, 0 ≤ d' x z := fun x z => (dn x z).1.trans (dn x z).2
-    have ds : ∀ x z, d' x z = d' z x := fun x z => by simp only [hd']; rw [T.c2s x z]
-    have b0 : L1 m (ap m d h) ≤ L1 m (ap m d' fun z => |h z|) := by
-      unfold L1
-      refine sum_le_sum fun x _ => mul_le_mul_of_nonneg_left ?_ (m0 x).le
-      refine (ap_abs m0 (fun x z => (dn x z).1) h x).trans (le_trans ?_ (le_abs_self _))
-      exact sum_le_sum fun z _ => mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right (dn x z).2 (abs_nonneg _)) (m0 z).le
-    have b4 : L1 m (fun z => |h z|) = L1 m h := by unfold L1; simp only [abs_abs]
-    rw [← b4]
-    refine b0.trans (L1_ap m0 d0 ds (fun x => ?_) _)
-    have b2 : ∑ z, m z * (kd B V1 V2 * (lam * (X + P)) * (Propagator.cmp m G0 G0 x z + P)) = kd B V1 V2 * (lam * (X + P)) * (∑ z, m z * Propagator.cmp m G0 G0 x z + P * ∑ z, m z) := by
-      rw [mul_sum, ← sum_add_distrib, mul_sum]; exact sum_congr rfl fun _ _ => by ring
-    refine (le_of_eq b2).trans ?_
-    have b3 : ∑ z, m z * Propagator.cmp m G0 G0 x z + P * ∑ z, m z ≤ (X + P) * (1 + V2) := by
-      have a1 := T.up2 x
-      have a2 := mul_le_mul_of_nonneg_left L.vol2 P0
-      have a3 : 0 ≤ X * (1 + V2) := by positivity
-      linarith
-    calc _ ≤ kd B V1 V2 * (lam * (X + P)) * ((X + P) * (1 + V2)) := mul_le_mul_of_nonneg_left b3 (by positivity)
-      _ = kd B V1 V2 * (lam * (X + P) ^ 2) * (1 + V2) := by ring
-      _ ≤ _ := by gcongr
-  have s3 : L1 m (pr m u y) ≤ CI B κ V2 * ((1 + Cu B V2 ^ 2) * (L1 m h + kd B V1 V2 * (1 + kT B c V1 V2 * (1 + M)) ^ 2 * (1 + V2) * L1 m h)) := by
-    refine (L.inv MM e1 t0 N.t3 le_rfl sm (pr_orth L MM y)).trans (mul_le_mul_of_nonneg_left ?_ CI0)
-    have e2 : (fun x => pr m u y x - t * ap m G0 (pr m u y) x) = pr m u fun x => ap m G0 h x + (-1) * ap m d h x := by
-      ext x
-      have : (fun x => ap m G0 h x + (-1) * ap m d h x) = fun x => y x + (-t) * ap m G0 y x := funext fun x => by have := eq x; linarith
-      rw [this, pr_add, pr_smul, pr_ap L MM]; ring
-    rw [e2]
-    refine (pr_L1 L MM _).trans (mul_le_mul_of_nonneg_left ((L1_add m0 _ _).trans (add_le_add ?_ ?_)) (by positivity))
-    · have := L1_ap m0 L.p0 L.s0 (L.up1 e1) h; rwa [one_mul] at this
-    · rw [L1_smul, abs_neg, abs_one, one_mul]; exact dl
-  rw [s1]
-  refine s2.trans ?_
-  have K0 : 0 ≤ kd B V1 V2 * (1 + kT B c V1 V2 * (1 + M)) ^ 2 * (1 + V2) := by positivity
-  calc _ ≤ F * (1 + Cu B V2 ^ 2) * (CI B κ V2 * ((1 + Cu B V2 ^ 2) * (L1 m h + kd B V1 V2 * (1 + kT B c V1 V2 * (1 + M)) ^ 2 * (1 + V2) * L1 m h))) := mul_le_mul_of_nonneg_left s3 (by positivity)
-    _ = F * (1 + Cu B V2 ^ 2) * (CI B κ V2 * ((1 + Cu B V2 ^ 2) * (1 + kd B V1 V2 * (1 + kT B c V1 V2 * (1 + M)) ^ 2 * (1 + V2)))) * L1 m h := by ring
-    _ ≤ F * (1 + Cu B V2 ^ 2) * (CI B κ V2 * ((1 + Cu B V2 ^ 2) * (1 + kd B V1 V2 * (1 + kT B c V1 V2 * (1 + M)) ^ 2 * (1 + V2)))) * ((1 + Cu B V2 ^ 2) * L1 m g) := mul_le_mul_of_nonneg_left h1 (by positivity)
-    _ = _ := by unfold Ps; ring
 end small
 
 /-! ### Sequences of models -/
@@ -252,15 +146,15 @@ variable {lam : ℕ → ℝ} {m b : ∀ n, ι n → ℝ} {J : ∀ n, Matrix (ι 
 structure Sq (lam : ℕ → ℝ) (m b : ∀ n, ι n → ℝ) (J : ∀ n, Matrix (ι n) (ι n) ℝ) (ρ : ∀ n, ι n → ℝ) (A : ∀ n, Finset (ι n)) (e : ℕ → ℝ) (B κ c V1 V2 : ℝ) (u : ∀ n, ι n → ℝ) (θ X t : ℕ → ℝ) : Prop where
   H : ∀ n, Bs (lam n) (m n) (b n) (J n) (ρ n) (A n) (e n) B κ c V1 V2 (u n) (θ n) (X n)
   lam0 : Tendsto lam atTop (𝓝 0)
-  lX : Tendsto (fun n => √(lam n) * X n) atTop (𝓝 0)
+  lX : Tendsto (fun n => lam n * ((X n + 1) * √(X n + 1))) atTop (𝓝 0)
   e0 : Tendsto e atTop (𝓝 0)
   t2 : Tendsto t atTop (𝓝 2)
 
-/-- `√λ (X + 1)`. -/
-noncomputable def yy (lam X : ℕ → ℝ) (n : ℕ) : ℝ := √(lam n) * (X n + 1)
+/-- `λ (X + 1)^{3/2}`. -/
+noncomputable def yy (lam X : ℕ → ℝ) (n : ℕ) : ℝ := lam n * ((X n + 1) * √(X n + 1))
 
 /-- The mass that is moved. -/
-noncomputable def bb (lam X : ℕ → ℝ) (n : ℕ) : ℝ := zz (lam n) / √√(yy lam X n)
+noncomputable def bb (lam X : ℕ → ℝ) (n : ℕ) : ℝ := √√(yy lam X n) / √(X n + 1)
 
 namespace Sq
 variable (S : Sq lam m b J ρ A e B κ c V1 V2 u θ X t)
@@ -268,23 +162,84 @@ include S
 
 lemma rl0 : Tendsto (fun n => √(lam n)) atTop (𝓝 0) := sq0 S.lam0
 lemma zl0 : Tendsto (fun n => zz (lam n)) atTop (𝓝 0) := sq0 S.rl0
-lemma y0 : Tendsto (yy lam X) atTop (𝓝 0) := by
-  have := S.lX.add S.rl0
-  rw [add_zero] at this
-  exact this.congr fun n => by unfold yy; ring
-lemma yp (n : ℕ) : 0 < yy lam X n := mul_pos (sqrt_pos.2 (S.H n).l0) (by linarith [(S.H n).X0])
+lemma y0 : Tendsto (yy lam X) atTop (𝓝 0) := S.lX
+lemma L1' (n : ℕ) : 1 ≤ X n + 1 := le_add_of_nonneg_left (S.H n).X0
+lemma sL (n : ℕ) : 0 < √(X n + 1) := sqrt_pos.2 (zero_lt_one.trans_le (S.L1' n))
+lemma yp (n : ℕ) : 0 < yy lam X n := mul_pos (S.H n).l0 (mul_pos (zero_lt_one.trans_le (S.L1' n)) (S.sL n))
 lemma y2 : Tendsto (fun n => √(yy lam X n)) atTop (𝓝 0) := sq0 S.y0
 lemma y4 : Tendsto (fun n => √√(yy lam X n)) atTop (𝓝 0) := sq0 S.y2
 lemma y4p (n : ℕ) : 0 < √√(yy lam X n) := sqrt_pos.2 (sqrt_pos.2 (S.yp n))
-lemma bp (n : ℕ) : 0 < bb lam X n := div_pos (S.H n).zp (S.y4p n)
-lemma zb (n : ℕ) : zz (lam n) = bb lam X n * √√(yy lam X n) := (div_mul_cancel₀ _ (S.y4p n).ne').symm
+lemma d4 (n : ℕ) : √√(yy lam X n) ^ 4 = yy lam X n := by
+  rw [show (4 : ℕ) = 2 * 2 from rfl, pow_mul, sq_sqrt (sqrt_nonneg _), sq_sqrt (S.yp n).le]
+lemma bp (n : ℕ) : 0 < bb lam X n := div_pos (S.y4p n) (S.sL n)
 
 lemma b2 (n : ℕ) : bb lam X n ^ 2 * (X n + 1) = √(yy lam X n) := by
-  have h := S.yp n
+  have L0 := zero_lt_one.trans_le (S.L1' n)
   unfold bb
-  rw [div_pow, (S.H n).z2, sq_sqrt (sqrt_nonneg _), div_mul_eq_mul_div]
-  change yy lam X n / _ = _
-  rw [div_eq_iff (sqrt_pos.2 h).ne', mul_self_sqrt h.le]
+  rw [div_pow, sq_sqrt (sqrt_nonneg _), sq_sqrt L0.le, div_mul_cancel₀ _ L0.ne']
+
+/-- `λ/β³`. -/
+lemma lb3 (n : ℕ) : lam n / bb lam X n ^ 3 = √√(yy lam X n) := by
+  have L0 := zero_lt_one.trans_le (S.L1' n)
+  have d := S.y4p n; have s := S.sL n
+  have h := S.d4 n
+  have h2 := sq_sqrt L0.le
+  unfold bb
+  rw [div_pow, div_div_eq_mul_div, div_eq_iff (by positivity)]
+  have : √√(yy lam X n) * √√(yy lam X n) ^ 3 = yy lam X n := by linear_combination h
+  rw [this]; unfold yy
+  linear_combination (lam n * √(X n + 1)) * h2
+
+/-- `λ (X+1)/β`. -/
+lemma lxb (n : ℕ) : lam n * (X n + 1) / bb lam X n = √√(yy lam X n) ^ 3 := by
+  have d := S.y4p n; have s := S.sL n
+  have h := S.d4 n
+  unfold bb
+  rw [div_div_eq_mul_div, div_eq_iff d.ne']
+  have : √√(yy lam X n) ^ 3 * √√(yy lam X n) = yy lam X n := by linear_combination h
+  rw [this]; unfold yy; ring
+
+/-- `√λ/β`. -/
+lemma rlb (n : ℕ) : √(lam n) / bb lam X n ≤ √√(yy lam X n) := by
+  have L1 := S.L1' n
+  have L0 := zero_lt_one.trans_le L1
+  have d := S.y4p n; have s := S.sL n
+  have l0 := (S.H n).l0
+  unfold bb
+  rw [div_div_eq_mul_div, div_le_iff₀ d, mul_self_sqrt (sqrt_nonneg _), ← sqrt_mul l0.le]
+  refine sqrt_le_sqrt (mul_le_mul_of_nonneg_left ?_ l0.le)
+  exact le_mul_of_one_le_right L0.le (one_le_sqrt.2 L1)
+
+/-- `λ^{3/4} X`. -/
+lemma z3X (n : ℕ) : zz (lam n) ^ 3 * (X n + 1) ≤ √√(yy lam X n) ^ 3 := by
+  have L1 := S.L1' n
+  have L0 := zero_lt_one.trans_le L1
+  have z := (S.H n).zp
+  have d := S.y4p n
+  have l0 := (S.H n).l0
+  refine (pow_le_pow_iff_left₀ (by positivity) (by positivity) four_ne_zero).1 ?_
+  have e1 : (√√(yy lam X n) ^ 3) ^ 4 = yy lam X n ^ 3 := by rw [← pow_mul, mul_comm 3 4, pow_mul, S.d4]
+  have e2 : zz (lam n) ^ 4 = lam n := by
+    have : zz (lam n) ^ 4 = (zz (lam n) ^ 2) ^ 2 := by ring
+    rw [this, (S.H n).z2, sq_sqrt l0.le]
+  have e3 : (zz (lam n) ^ 3 * (X n + 1)) ^ 4 = lam n ^ 3 * (X n + 1) ^ 4 := by
+    have : (zz (lam n) ^ 3 * (X n + 1)) ^ 4 = (zz (lam n) ^ 4) ^ 3 * (X n + 1) ^ 4 := by ring
+    rw [this, e2]
+  have e4 : yy lam X n ^ 3 = lam n ^ 3 * ((X n + 1) ^ 4 * √(X n + 1)) := by
+    have := sq_sqrt L0.le
+    unfold yy; linear_combination (lam n ^ 3 * (X n + 1) ^ 3 * √(X n + 1)) * this
+  rw [e1, e3, e4]
+  exact mul_le_mul_of_nonneg_left (le_mul_of_one_le_right (by positivity) (one_le_sqrt.2 L1)) (by positivity)
+
+lemma rlb0 : Tendsto (fun n => √(lam n) / bb lam X n) atTop (𝓝 0) := squeeze_zero (fun n => div_nonneg (sqrt_nonneg _) (S.bp n).le) S.rlb S.y4
+lemma lb30 : Tendsto (fun n => lam n / bb lam X n ^ 3) atTop (𝓝 0) := S.y4.congr fun n => (S.lb3 n).symm
+lemma y43 : Tendsto (fun n => √√(yy lam X n) ^ 3) atTop (𝓝 0) := by simpa using S.y4.pow 3
+lemma lxb0 : Tendsto (fun n => lam n * X n / bb lam X n) atTop (𝓝 0) := by
+  refine squeeze_zero (fun n => div_nonneg (mul_nonneg (S.H n).l0.le (S.H n).X0) (S.bp n).le) (fun n => ?_) S.y43
+  rw [← S.lxb n]; exact div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_left (by linarith) (S.H n).l0.le) (S.bp n).le
+lemma z3X0 : Tendsto (fun n => zz (lam n) ^ 3 * X n) atTop (𝓝 0) := by
+  refine squeeze_zero (fun n => mul_nonneg (pow_nonneg (S.H n).zp.le 3) (S.H n).X0) (fun n => ?_) S.y43
+  exact (mul_le_mul_of_nonneg_left (by linarith) (pow_nonneg (S.H n).zp.le 3)).trans (S.z3X n)
 
 lemma b2X : Tendsto (fun n => bb lam X n ^ 2 * X n) atTop (𝓝 0) := by
   refine squeeze_zero (fun n => mul_nonneg (sq_nonneg _) (S.H n).X0) (fun n => ?_) S.y2
@@ -298,17 +253,26 @@ lemma b0 : Tendsto (bb lam X) atTop (𝓝 0) := by
   rw [sqrt_zero] at this
   exact this.congr fun n => by simp only [Function.comp]; exact sqrt_sq (S.bp n).le
 
+/-- `β λ X²`. -/
+lemma br2 : Tendsto (fun n => bb lam X n * (√(lam n) * X n) ^ 2) atTop (𝓝 0) := by
+  refine squeeze_zero (fun n => mul_nonneg (S.bp n).le (sq_nonneg _)) (fun n => ?_) (by simpa using S.y4.mul S.y0)
+  have L0 := zero_lt_one.trans_le (S.L1' n)
+  have l0 := (S.H n).l0
+  have s := S.sL n; have X0 := (S.H n).X0; have b := S.bp n
+  have e : bb lam X n * (lam n * (X n + 1) ^ 2) = √√(yy lam X n) * yy lam X n := by
+    have := sq_sqrt L0.le
+    unfold bb; rw [div_mul_eq_mul_div, div_eq_iff s.ne']; unfold yy
+    linear_combination (-(√√(lam n * ((X n + 1) * √(X n + 1))) * lam n * (X n + 1))) * this
+  rw [← e, mul_pow, sq_sqrt l0.le]
+  gcongr; linarith
+
 lemma vl0 : Tendsto (fun n => vv (lam n) (bb lam X n) (m n)) atTop (𝓝 0) := by
   have v0 := (S.H 0).L.v0
-  have h : Tendsto (fun n => zz (lam n) * √√(yy lam X n) / V1) atTop (𝓝 0) := by simpa using (S.zl0.mul S.y4).div_const V1
-  refine squeeze_zero (fun n => ?_) (fun n => ?_) h
+  refine squeeze_zero (fun n => ?_) (fun n => ?_) (by simpa using S.rlb0.div_const V1)
   · unfold vv; have := (S.H n).L.V0; have := S.bp n; positivity
-  · have z := (S.H n).zp; have b := S.bp n; have y := S.y4p n; have V := (S.H n).L.V0
-    unfold vv
-    have : zz (lam n) ^ 2 / (bb lam X n * ∑ x, m n x) = zz (lam n) * √√(yy lam X n) / ∑ x, m n x := by
-      have e : zz (lam n) ^ 2 = zz (lam n) * (bb lam X n * √√(yy lam X n)) := by rw [← S.zb n]; ring
-      rw [e]; field_simp
-    rw [this]; exact div_le_div_of_nonneg_left (by positivity) v0 (S.H n).L.vol1
+  · unfold vv
+    rw [(S.H n).z2, ← div_div]
+    exact div_le_div_of_nonneg_left (div_nonneg (sqrt_nonneg _) (S.bp n).le) v0 (S.H n).L.vol1
 
 lemma smE {r : ℕ → ℝ} (hr : Tendsto r atTop (𝓝 0)) : ∀ᶠ n in atTop, ∀ a, |a - 2| ≤ r n → Sm B κ V1 V2 (e n) a := by
   have h : Tendsto (fun n => κ * r n + 27 * B * (κ * (e n * V2) + Eu B κ V1 V2 * e n)) atTop (𝓝 0) := by
@@ -319,20 +283,28 @@ lemma smE {r : ℕ → ℝ} (hr : Tendsto r atTop (𝓝 0)) : ∀ᶠ n in atTop,
   have := mul_le_mul_of_nonneg_left ha (S.H n).L.k0
   linarith
 
-lemma scE (M : ℝ) : ∀ᶠ n in atTop, Sc (lam n) (e n) B κ c V1 V2 (X n) (t n) (bb lam X n) M := by
+lemma scE : ∀ᶠ n in atTop, Sc (e n) B κ V1 V2 (t n) (bb lam X n) := by
   have hr : Tendsto (fun n => |t n - 2| + bb lam X n) atTop (𝓝 0) := by
     have := (S.t2.sub_const 2).abs.add S.b0; simpa using this
   have he : Tendsto (fun n => 4 * e n * V2 * (1 + kk B V1 V2)) atTop (𝓝 0) := by simpa using ((S.e0.const_mul 4).mul_const V2).mul_const (1 + kk B V1 V2)
-  filter_upwards [S.smE hr, he.eventually_le_const one_pos, S.b0.eventually_le_const one_pos, S.y0.eventually_le_const one_pos, S.t2.eventually_le_const (by norm_num : (2 : ℝ) < 3), S.t2.eventually_const_le (by norm_num : (1 : ℝ) < 2)] with n h1 h2 h3 h4 h5 h6
-  refine ⟨(S.bp n).le, h3, h3.trans h6, h5, h2, h4, fun β β0 hβ => h1 _ ?_⟩
+  filter_upwards [S.smE hr, he.eventually_le_const one_pos, S.b0.eventually_le_const one_pos, S.t2.eventually_le_const (by norm_num : (2 : ℝ) < 3), S.t2.eventually_const_le (by norm_num : (1 : ℝ) < 2)] with n h1 h2 h3 h5 h6
+  refine ⟨(S.bp n).le, h3, h3.trans h6, h5, h2, fun β β0 hβ => h1 _ ?_⟩
   have := abs_sub (t n - 2) β
   rw [abs_of_nonneg β0] at this
   rw [show t n - β - 2 = t n - 2 - β by ring]; linarith
 
-lemma dl0 (M : ℝ) : Tendsto (fun n => Dl B κ c V1 V2 (X n) M (bb lam X n)) atTop (𝓝 0) := by
-  have := (S.b2X.const_mul V2).add (S.b0.mul_const (Ek B κ c V1 V2 M))
-  rw [mul_zero, zero_mul, add_zero] at this
-  exact this.congr fun n => by unfold Dl; ring
+lemma dl0 (M : ℝ) : Tendsto (fun n => Dl (lam n) B κ c V1 V2 (X n) M (bb lam X n)) atTop (𝓝 0) := by
+  have k := (S.H 0).kX0
+  set K := 1 + kT B c V1 V2 * (1 + M) with hK
+  have := (S.b2X.const_mul V2).add (((S.b0.mul_const (1 + 2 * K ^ 2)).add (S.br2.const_mul 2)).const_mul (kX B κ V1 V2))
+  simp only [mul_zero, zero_mul, add_zero] at this
+  refine squeeze_zero (fun n => ?_) (fun n => ?_) this
+  · have := S.bp n; have := (S.H n).L.V20; have := (S.H n).X0; unfold Dl Ek; positivity
+  · unfold Dl Ek
+    have b := S.bp n
+    have h : (√(lam n) * X n + K) ^ 2 ≤ 2 * (√(lam n) * X n) ^ 2 + 2 * K ^ 2 := by nlinarith [sq_nonneg (√(lam n) * X n - K)]
+    have := mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left h k) b.le
+    linarith
 
 variable {M : ℝ} (hM : ∀ᶠ n in atTop, sg (lam n) (m n) (b n) (J n) (u n) (t n) 0 + 1 ≤ M)
 include hM
@@ -343,11 +315,11 @@ lemma close {F : ∀ n, (ι n → ℝ) → ℝ} (hF : ∀ n, Tame (F n)) (F1 : �
   refine Metric.tendsto_nhds.2 fun η η0 => ?_
   have h := S.dl0 M
   by_cases M0 : 0 < M
-  · filter_upwards [hM, S.scE M, h.eventually_le_const (by positivity : 0 < 1 / (6 * M ^ 2)), h.eventually_lt_const (by positivity : 0 < η ^ 2 / 4)] with n h1 h2 h3 h4
+  · filter_upwards [hM, S.scE, h.eventually_le_const (by positivity : 0 < 1 / (6 * M ^ 2)), h.eventually_lt_const (by positivity : 0 < η ^ 2 / 4)] with n h1 h2 h3 h4
     have k := (S.H n).near h2 h1 h3 (hF n) (F1 n) (half_pos η0)
     rw [Real.dist_eq, sub_zero]
     refine k.trans_lt ?_
-    have : Dl B κ c V1 V2 (X n) M (bb lam X n) / (4 * (η / 2)) < η / 2 := by rw [div_lt_iff₀ (by positivity)]; nlinarith
+    have : Dl (lam n) B κ c V1 V2 (X n) M (bb lam X n) / (4 * (η / 2)) < η / 2 := by rw [div_lt_iff₀ (by positivity)]; nlinarith
     linarith
   · exfalso
     obtain ⟨n, hn⟩ := hM.exists
@@ -364,7 +336,7 @@ lemma mom2 : ∀ᶠ n in atTop, avg (fun x => lam n * m n x) (b n) (J n + vb (m 
     have : 0 ≤ sg (lam n) (m n) (b n) (J n) (u n) (t n) 0 := by
       unfold sg; exact mul_nonneg (sqrt_nonneg _) (by unfold GG; rw [← (S.H n).avg_lo]; exact avg_nonneg' (S.H n).hl _ fun _ => sq_nonneg _)
     linarith
-  filter_upwards [hM, S.scE M, h.eventually_le_const (by positivity : 0 < 1 / (6 * M ^ 2))] with n h1 h2 h3
+  filter_upwards [hM, S.scE, h.eventually_le_const (by positivity : 0 < 1 / (6 * M ^ 2))] with n h1 h2 h3
   have k := (S.H n).keep h2 h1 h3 (bb lam X n) (S.bp n).le le_rfl
   have e1 : ∀ φ, Yu (lam n) (m n) (u n) φ ^ 2 = √(lam n) / (∑ x, m n x) ^ 2 * ls (mu (m n) (u n)) φ ^ 2 := fun φ => by
     unfold Yu; rw [mul_pow, (S.H n).z2, div_pow]; ring
@@ -374,59 +346,102 @@ lemma mom2 : ∀ᶠ n in atTop, avg (fun x => lam n * m n x) (b n) (J n + vb (m 
 
 omit hM
 
-/-- The defect tends to zero, with sources of the size `β/z`. -/
-lemma dd0 (k : ℝ) (k0 : 0 ≤ k) : Tendsto (fun n => Dd (lam n) B c V1 V2 (X n) (bb lam X n) (k * bb lam X n / zz (lam n))) atTop (𝓝 0) := by
+lemma z4 (n : ℕ) : zz (lam n) ^ 4 = lam n := by
+  have : zz (lam n) ^ 4 = (zz (lam n) ^ 2) ^ 2 := by ring
+  rw [this, (S.H n).z2, sq_sqrt (S.H n).l0.le]
+
+/-- The defect tends to zero, with sources of the size `β/z + 1`. -/
+lemma dd0 {k k' : ℝ} (k0 : 0 ≤ k) (k1 : 0 < k') : Tendsto (fun n => Dd (lam n) B c V1 V2 (X n) (bb lam X n) (k * bb lam X n / zz (lam n) + k')) atTop (𝓝 0) ∧ ∀ᶠ n in atTop, Sw (lam n) B c V1 V2 (bb lam X n) (k * bb lam X n / zz (lam n) + k') := by
+  have T0 := (S.H 0).sys (a := 0) (β := 0) le_rfl (by norm_num) le_rfl zero_le_one
+  have kb0 := T0.kb0; have kg0 := T0.kg0; have B0 := (S.H 0).L.B0
+  have cp0 : 0 ≤ Cp B c V1 V2 := zero_le_one.trans (S.H 0).Cp1
   set q := kb B V1 V2 * Cp B c V1 V2 with hq
-  have hs : ∀ n, Sb B c V1 V2 (bb lam X n) (k * bb lam X n / zz (lam n)) = k * q / zz (lam n) := fun n => by
+  have q0 : 0 ≤ q := by positivity
+  set g := 3 * (3 * B + kg B V1 V2) * Cp B c V1 V2 with hg
+  have g0 : 0 ≤ g := by positivity
+  have hs : ∀ n, Sb B c V1 V2 (bb lam X n) (k * bb lam X n / zz (lam n) + k') = k * q / zz (lam n) + k' * q / bb lam X n := fun n => by
     have := (S.bp n).ne'; have := (S.H n).zp.ne'
     unfold Sb; rw [hq]; field_simp
-  have z3 : Tendsto (fun n => zz (lam n) * (√(lam n) * X n)) atTop (𝓝 0) := by simpa using S.zl0.mul S.lX
-  have z4 : Tendsto (fun n => zz (lam n) ^ 2 * √√(yy lam X n)) atTop (𝓝 0) := by simpa using (S.zl0.pow 2).mul S.y4
-  have lim := (((z3.const_mul 3).add (z4.const_mul (3 * (3 * B + kg B V1 V2) * Cp B c V1 V2))).add (S.zl0.const_mul (4 * (k * q) ^ 2))).const_mul (6 * (k * q))
-  simp only [mul_zero, add_zero] at lim
-  refine lim.congr fun n => ?_
-  unfold Dd; rw [hs]
-  have z := (S.H n).zp.ne'
-  have b := (S.bp n).ne'
-  have l : lam n = zz (lam n) ^ 4 := by
-    have : zz (lam n) ^ 4 = (zz (lam n) ^ 2) ^ 2 := by ring
-    rw [this, (S.H n).z2, sq_sqrt (S.H n).l0.le]
-  have y : √√(yy lam X n) = zz (lam n) / bb lam X n := by rw [eq_div_iff b, mul_comm]; exact (S.zb n).symm
-  rw [y, ← (S.H n).z2]
-  generalize zz (lam n) = Z at z l ⊢
-  rw [l]
-  field_simp
+  have lb2 : Tendsto (fun n => lam n / bb lam X n ^ 2) atTop (𝓝 0) := by
+    refine (by simpa using S.lb30.mul S.b0 : Tendsto (fun n => lam n / bb lam X n ^ 3 * bb lam X n) atTop (𝓝 0)).congr fun n => ?_
+    have := (S.bp n).ne'; field_simp
+  have lb1 : Tendsto (fun n => lam n / bb lam X n) atTop (𝓝 0) := by
+    refine (by simpa using lb2.mul S.b0 : Tendsto (fun n => lam n / bb lam X n ^ 2 * bb lam X n) atTop (𝓝 0)).congr fun n => ?_
+    have := (S.bp n).ne'; field_simp
+  have zb1 : Tendsto (fun n => zz (lam n) * (√(lam n) / bb lam X n)) atTop (𝓝 0) := by simpa using S.zl0.mul S.rlb0
+  have z30 : Tendsto (fun n => zz (lam n) ^ 3) atTop (𝓝 0) := by simpa using S.zl0.pow 3
+  constructor
+  · -- the bound, term by term
+    have lim := (((S.zl0.const_mul (k * q) |>.const_mul ((k * q) ^ 2)).add (S.lb30.const_mul ((k' * q) ^ 3))).const_mul 256).add
+      (((((S.z3X0.const_mul 3).add (zb1.const_mul g)).add z30).const_mul (k * q)).add (((((S.lxb0.const_mul 3).add (lb2.const_mul g)).add lb1).const_mul (k' * q))) |>.const_mul 36)
+    simp only [mul_zero, add_zero] at lim
+    refine squeeze_zero (fun n => ?_) (fun n => ?_) lim
+    · have := S.bp n; have := (S.H n).zp; have := (S.H n).l0; have := (S.H n).X0
+      unfold Dd; rw [hs]; positivity
+    · have b := S.bp n; have z := (S.H n).zp; have l0 := (S.H n).l0; have X0 := (S.H n).X0
+      unfold Dd; rw [hs]
+      have r2 := (S.H n).z2
+      have l4 := S.z4 n
+      have e3 : 3 * X n + 3 * (3 * B + kg B V1 V2) * (Cp B c V1 V2 / bb lam X n) + 1 = 3 * X n + g / bb lam X n + 1 := by rw [hg]; ring
+      rw [e3, ← r2]
+      have cube : ∀ x y : ℝ, 0 ≤ x → 0 ≤ y → (x + y) ^ 3 ≤ 4 * (x ^ 3 + y ^ 3) := fun x y hx hy => by nlinarith [mul_nonneg (add_nonneg hx hy) (sq_nonneg (x - y))]
+      have c1 := mul_le_mul_of_nonneg_left (cube (k * q / zz (lam n)) (k' * q / bb lam X n) (by positivity) (by positivity)) l0.le
+      have e4 : lam n * (4 * ((k * q / zz (lam n)) ^ 3 + (k' * q / bb lam X n) ^ 3)) = 4 * ((k * q) ^ 2 * (k * q * zz (lam n)) + (k' * q) ^ 3 * (lam n / bb lam X n ^ 3)) := by
+        have : lam n / zz (lam n) ^ 3 = zz (lam n) := by rw [div_eq_iff (by positivity)]; linear_combination -l4
+        have h : lam n * (4 * ((k * q / zz (lam n)) ^ 3 + (k' * q / bb lam X n) ^ 3)) = 4 * ((k * q) ^ 3 * (lam n / zz (lam n) ^ 3) + (k' * q) ^ 3 * (lam n / bb lam X n ^ 3)) := by field_simp
+        rw [h, this]; ring
+      have e5 : lam n * ((k * q / zz (lam n) + k' * q / bb lam X n) * (3 * X n + g / bb lam X n + 1))
+          = k * q * (3 * (zz (lam n) ^ 3 * X n) + g * (zz (lam n) * (zz (lam n) ^ 2 / bb lam X n)) + zz (lam n) ^ 3) + k' * q * (3 * (lam n * X n / bb lam X n) + g * (lam n / bb lam X n ^ 2) + lam n / bb lam X n) := by
+        have : lam n / zz (lam n) = zz (lam n) ^ 3 := by rw [div_eq_iff z.ne', ← pow_succ]; exact l4.symm
+        have h : lam n * ((k * q / zz (lam n) + k' * q / bb lam X n) * (3 * X n + g / bb lam X n + 1))
+            = k * q * (lam n / zz (lam n)) * (3 * X n + g / bb lam X n + 1) + k' * q * (3 * (lam n * X n / bb lam X n) + g * (lam n / bb lam X n ^ 2) + lam n / bb lam X n) := by field_simp
+        rw [h, this]; field_simp
+      rw [e4] at c1
+      calc _ = 64 * (lam n * (k * q / zz (lam n) + k' * q / bb lam X n) ^ 3) + 36 * (lam n * ((k * q / zz (lam n) + k' * q / bb lam X n) * (3 * X n + g / bb lam X n + 1))) := by ring
+        _ ≤ _ := by rw [e5]; linarith
+  · have lim := ((S.rlb0.const_mul ((k * q) ^ 2)).add (S.lb30.const_mul ((k' * q) ^ 2))).const_mul (128 * q)
+    simp only [mul_zero, add_zero] at lim
+    filter_upwards [lim.eventually_le_const one_pos] with n hn
+    refine le_trans ?_ hn
+    have b := S.bp n; have z := (S.H n).zp; have l0 := (S.H n).l0
+    have r2 := (S.H n).z2
+    have l4 := S.z4 n
+    rw [hs, ← r2]
+    have sqb : (k * q / zz (lam n) + k' * q / bb lam X n) ^ 2 ≤ 2 * ((k * q / zz (lam n)) ^ 2 + (k' * q / bb lam X n) ^ 2) := by nlinarith [sq_nonneg (k * q / zz (lam n) - k' * q / bb lam X n)]
+    have e1 : 64 * (lam n * (kb B V1 V2 * (Cp B c V1 V2 / bb lam X n))) = 64 * q * (lam n / bb lam X n) := by rw [hq]; ring
+    rw [e1]
+    refine (mul_le_mul_of_nonneg_left sqb (by positivity)).trans (le_of_eq ?_)
+    have : lam n / zz (lam n) ^ 2 = zz (lam n) ^ 2 := by rw [div_eq_iff (by positivity), ← pow_add]; exact l4.symm
+    have h : 64 * q * (lam n / bb lam X n) * (2 * ((k * q / zz (lam n)) ^ 2 + (k' * q / bb lam X n) ^ 2)) = 128 * q * ((k * q) ^ 2 * (lam n / zz (lam n) ^ 2 / bb lam X n) + (k' * q) ^ 2 * (lam n / bb lam X n ^ 3)) := by field_simp; ring
+    rw [h, this]
 
 /-- The critical mass is reached up to `β`. -/
 lemma maE {S0 M : ℝ} (S00 : 0 < S0) (h1 : ∀ᶠ n in atTop, S0 ≤ sg (lam n) (m n) (b n) (J n) (u n) (t n) 0) (h2 : ∀ᶠ n in atTop, sg (lam n) (m n) (b n) (J n) (u n) (t n) 0 + 1 ≤ M) :
     ∀ᶠ n in atTop, Ma (lam n) (m n) (b n) (J n) (u n) (e n) B κ c V1 V2 (t n - bb lam X n) (bb lam X n) := by
-  have h : Tendsto (fun n => 8 * (zz (lam n) * √√(yy lam X n) * Kw B κ c V1 V2 M S0)) atTop (𝓝 0) := by simpa using ((S.zl0.mul S.y4).mul_const (Kw B κ c V1 V2 M S0)).const_mul 8
-  filter_upwards [h1, h2, S.scE M, h.eventually_le_const one_pos] with n a1 a2 a3 a4
+  set K := 1 + kT B c V1 V2 * (1 + M) with hK
+  set D := Cu B V2 ^ 2 * (kd B V1 V2 * (V2 + V2 ^ 2)) * K / S0 with hD
+  have h : Tendsto (fun n => 8 * (D * (lam n * X n / bb lam X n + K * (√(lam n) / bb lam X n)))) atTop (𝓝 0) := by simpa using ((S.lxb0.add (S.rlb0.const_mul K)).const_mul D).const_mul 8
+  filter_upwards [h1, h2, S.scE, h.eventually_le_const one_pos] with n a1 a2 a3 a4
   have b := S.bp n
   have t0 : 0 ≤ t n := b.le.trans a3.bt
-  have k := (S.H n).crit_t (M := M) t0 a3.t3 a3.h1 a3.hX S00 a1 (by linarith)
+  have k := (S.H n).crit_t (M := M) t0 a3.t3 a3.h1 S00 a1 (by linarith)
   refine ⟨b, a3.b1, sub_nonneg.2 a3.bt, by linarith [a3.t3], a3.h1, a3.sm _ b.le le_rfl, (S.H n).uu_nu b a3.b1 a3.bt a3.t3 k ?_⟩
-  have e1 : √(lam n) = bb lam X n * (zz (lam n) * √√(yy lam X n)) := by
-    rw [← (S.H n).z2]
-    calc _ = zz (lam n) * (bb lam X n * √√(yy lam X n)) := by rw [← S.zb n, sq]
-      _ = _ := by ring
+  have e1 : 8 * (√(lam n) * Kw B c V1 V2 (√(lam n) * X n) M S0) = bb lam X n * (8 * (D * (lam n * X n / bb lam X n + K * (√(lam n) / bb lam X n)))) := by
+    have r := sq_sqrt (S.H n).l0.le
+    have b' := b.ne'
+    unfold Kw
+    rw [← hK]
+    have h : bb lam X n * (8 * (D * (lam n * X n / bb lam X n + K * (√(lam n) / bb lam X n)))) = 8 * (D * (lam n * X n + K * √(lam n))) := by field_simp
+    rw [h, hD]; linear_combination (8 * (Cu B V2 ^ 2 * (kd B V1 V2 * (V2 + V2 ^ 2)) * K / S0) * X n) * r
   rw [e1]
-  have := mul_le_mul_of_nonneg_left a4 b.le
-  linarith
+  exact mul_le_of_le_one_right b.le a4
 
 /-- The assumptions on the test function `f`, with the solution `q` of `-Δ q = f°`. -/
 structure Ts (_ : Sq lam m b J ρ A e B κ c V1 V2 u θ X t) (f q : ∀ n, ι n → ℝ) (F Q1 Q : ℝ) : Prop where
   bd : ∀ n x, |f n x| ≤ F
-  sp : ∀ n x, u n x < 1 / 2 → f n x = 0
   q1 : ∀ᶠ n in atTop, L1 (m n) (q n) ≤ Q1
   eq : Tendsto (fun n => L1 (m n) fun x => q n x - 2 * ap (m n) (S2 (fun x => lam n * m n x) (b n) (J n)) (q n) x - ap (m n) (S2 (fun x => lam n * m n x) (b n) (J n)) (f n) x) atTop (𝓝 0)
   cov : Tendsto (fun n => ∑ x, m n x * (pr (m n) (u n) (f n) x * q n x)) atTop (𝓝 Q)
-
-omit [∀ n, Fintype (ι n)] [∀ n, DecidableEq (ι n)] S in
-lemma dd_mono {l X β W W' : ℝ} (l0 : 0 ≤ l) (X0 : 0 ≤ X) (β0 : 0 ≤ β) (B0 : 0 ≤ B) (g0 : 0 ≤ kg B V1 V2) (b0 : 0 ≤ kb B V1 V2) (c0 : 0 ≤ Cp B c V1 V2) (W0 : 0 ≤ W) (h : W ≤ W') : Dd l B c V1 V2 X β W ≤ Dd l B c V1 V2 X β W' := by
-  have s : Sb B c V1 V2 β W ≤ Sb B c V1 V2 β W' := mul_le_mul_of_nonneg_right h (by positivity)
-  have s0 : 0 ≤ Sb B c V1 V2 β W := mul_nonneg W0 (by positivity)
-  unfold Dd; gcongr
 
 /-- **The other modes in a source.** -/
 lemma src_lim {S0 M : ℝ} (S00 : 0 < S0) (h1 : ∀ᶠ n in atTop, S0 ≤ sg (lam n) (m n) (b n) (J n) (u n) (t n) 0) (h2 : ∀ᶠ n in atTop, sg (lam n) (m n) (b n) (J n) (u n) (t n) 0 + 1 ≤ M)
@@ -439,48 +454,42 @@ lemma src_lim {S0 M : ℝ} (S00 : 0 < S0) (h1 : ∀ᶠ n in atTop, S0 ≤ sg (la
     simp only [hΦ, e1]; rw [avH_exp]; exact div_pos (ZH_pos (S.H n).hl _) (ZH_pos (S.H n).hl _)
   suffices h : Tendsto (fun n => log (Φ n)) atTop (𝓝 (p ^ 2 * Q / 2)) by
     exact ((continuous_exp.tendsto _).comp h).congr fun n => exp_log (pos n)
-  set k := 2 * Cu B V2 / ε with hk
-  set FF := Fu B V2 (|p| * F) with hFF
+  set k := Cu B V2 / ε with hk
+  set FF := |p| * F * (1 + Cu B V2 ^ 2) with hFF
   set r1 : ℕ → ℝ := fun n => L1 (m n) fun x => q n x - 2 * ap (m n) (S2 (fun x => lam n * m n x) (b n) (J n)) (q n) x - ap (m n) (S2 (fun x => lam n * m n x) (b n) (J n)) (f n) x with hr1
   have C0 := (S.H 0).L.Cu0
   have k0 : 0 ≤ k := by positivity
+  have F0 : 0 ≤ F := by obtain ⟨x0⟩ := (S.H 0).L.ne; exact (abs_nonneg _).trans (T.bd 0 x0)
+  have FF0 : 0 ≤ FF := by positivity
+  obtain ⟨dd, sw⟩ := S.dd0 k0 (by linarith : 0 < FF + 1)
   -- the bound for the error
-  have b1 : Tendsto (fun n => FF * Cu B V2 * (CI B κ V2 * ((1 + Cu B V2 ^ 2) * (V2 * Dd (lam n) B c V1 V2 (X n) (bb lam X n) (k * bb lam X n / zz (lam n)) + |p| * (r1 n + (|t n - 2| + bb lam X n) * Q1))))) atTop (𝓝 0) := by
+  have b1 : Tendsto (fun n => FF * (CI B κ V2 * ((1 + Cu B V2 ^ 2) * (V2 * Dd (lam n) B c V1 V2 (X n) (bb lam X n) (k * bb lam X n / zz (lam n) + (FF + 1)) + |p| * (r1 n + (|t n - 2| + bb lam X n) * Q1))))) atTop (𝓝 0) := by
     have a1 : Tendsto (fun n => |t n - 2| + bb lam X n) atTop (𝓝 0) := by have := (S.t2.sub_const 2).abs.add S.b0; simpa using this
-    have := (((((S.dd0 k k0).const_mul V2).add ((T.eq.add (a1.mul_const Q1)).const_mul |p|)).const_mul (1 + Cu B V2 ^ 2)).const_mul (CI B κ V2)).const_mul (FF * Cu B V2)
+    have := ((((dd.const_mul V2).add ((T.eq.add (a1.mul_const Q1)).const_mul |p|)).const_mul (1 + Cu B V2 ^ 2)).const_mul (CI B κ V2)).const_mul FF
     simpa using this
   have b2 : Tendsto (fun n => p ^ 2 * (∑ x, m n x * (pr (m n) (u n) (f n) x * q n x)) / 2) atTop (𝓝 (p ^ 2 * Q / 2)) := (T.cov.const_mul (p ^ 2)).div_const 2
-  have big : ∀ᶠ n in atTop, FF * √√(yy lam X n) ≤ ε := by
-    have : Tendsto (fun n => FF * √√(yy lam X n)) atTop (𝓝 0) := by simpa using S.y4.const_mul FF
-    exact this.eventually_le_const ε0
-  have main : ∀ᶠ n in atTop, |log (Φ n) - p ^ 2 * (∑ x, m n x * (pr (m n) (u n) (f n) x * q n x)) / 2| ≤ FF * Cu B V2 * (CI B κ V2 * ((1 + Cu B V2 ^ 2) * (V2 * Dd (lam n) B c V1 V2 (X n) (bb lam X n) (k * bb lam X n / zz (lam n)) + |p| * (r1 n + (|t n - 2| + bb lam X n) * Q1)))) := by
-    filter_upwards [S.maE S00 h1 h2, big, T.q1] with n a1 a2 a3
+  have main : ∀ᶠ n in atTop, |log (Φ n) - p ^ 2 * (∑ x, m n x * (pr (m n) (u n) (f n) x * q n x)) / 2| ≤ FF * (CI B κ V2 * ((1 + Cu B V2 ^ 2) * (V2 * Dd (lam n) B c V1 V2 (X n) (bb lam X n) (k * bb lam X n / zz (lam n) + (FF + 1)) + |p| * (r1 n + (|t n - 2| + bb lam X n) * Q1)))) := by
+    filter_upwards [S.maE S00 h1 h2, sw, T.q1] with n a1 a2 a3
     have H := S.H n
     have L := H.L
     have z := H.zp; have bp := S.bp n; have V20 := L.V20; have m0 := L.m0
     have η0 : 0 < η n := ε0.trans_le (l n)
     have sys := H.sys a1.a0 a1.a3 (β := 0) le_rfl zero_le_one
-    have hH : FF ≤ bb lam X n * η n / zz (lam n) := by
-      rw [le_div_iff₀ z, S.zb n]
-      calc _ = bb lam X n * (FF * √√(yy lam X n)) := by ring
-        _ ≤ _ := mul_le_mul_of_nonneg_left (a2.trans (l n)) bp.le
-    have F0 : 0 ≤ F := by obtain ⟨x0⟩ := L.ne; exact (abs_nonneg _).trans (T.bd n x0)
-    have FF0 : 0 ≤ FF := by rw [hFF]; unfold Fu; positivity
+    have hH : |bb lam X n * η n / zz (lam n)| * Cu B V2 + |p| * F * (1 + Cu B V2 ^ 2) ≤ k * bb lam X n / zz (lam n) + (FF + 1) := by
+      rw [abs_of_nonneg (by positivity)]
+      have h1 : bb lam X n * η n / zz (lam n) * Cu B V2 ≤ bb lam X n * (1 / ε) / zz (lam n) * Cu B V2 := by have := r n; gcongr
+      have h2 : bb lam X n * (1 / ε) / zz (lam n) * Cu B V2 = k * bb lam X n / zz (lam n) := by rw [hk]; ring
+      rw [h2] at h1; linarith
     have CI0 : 0 ≤ CI B κ V2 := by have := L.k0; unfold CI; positivity
-    have h := H.cond a1 (f := fun z => p * f n z) (q := fun z => p * q n z) (F := |p| * F) (H0 := bb lam X n * η n / zz (lam n))
-      (fun x => by rw [abs_mul]; exact mul_le_mul_of_nonneg_left (T.bd n x) (abs_nonneg p)) (fun x hx => by rw [T.sp n x hx, mul_zero]) hH
+    have h := H.cond a1 (W0 := by positivity) (sw := a2) (f := fun z => p * f n z) (q := fun z => p * q n z) (F := |p| * F) (H0 := bb lam X n * η n / zz (lam n))
+      (fun x => by rw [abs_mul]; exact mul_le_mul_of_nonneg_left (T.bd n x) (abs_nonneg p)) hH
     have e2 : ∑ x, m n x * (pr (m n) (u n) (fun z => p * f n z) x * (p * q n x)) = p ^ 2 * ∑ x, m n x * (pr (m n) (u n) (f n) x * q n x) := by
       rw [mul_sum]; exact sum_congr rfl fun x _ => by rw [pr_smul]; ring
     rw [e2] at h
     have e3 : Φ n = avH (fun x => lam n * m n x) (b n) (J n + vb (m n) (u n) (t n - bb lam X n) 0) (fun x => m n x * (bb lam X n * η n / zz (lam n) * u n x)) fun φ => exp (ls (fun x => m n x * pr (m n) (u n) (fun z => p * f n z) x) φ) := by
       simp only [hΦ, e1]; rfl
     rw [e3]
-    refine h.trans (mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left (add_le_add (mul_le_mul_of_nonneg_left ?_ V20.le) ?_) (by positivity)) CI0) (mul_nonneg FF0 C0))
-    · refine dd_mono H.l0.le H.X0 bp.le L.B0 sys.kg0 sys.kb0 (zero_le_one.trans H.Cp1) (by positivity) ?_
-      have : k * bb lam X n / zz (lam n) = 2 * (bb lam X n * (1 / ε) / zz (lam n)) * Cu B V2 := by rw [hk]; ring
-      rw [this]
-      have := r n
-      gcongr
+    refine h.trans (mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left (add_le_add le_rfl ?_) (by positivity)) CI0) FF0)
     · set G0 := S2 (fun x => lam n * m n x) (b n) (J n) with hG0
       have e4 : (fun x => p * q n x - (t n - bb lam X n) * ap (m n) G0 (fun z => p * q n z) x - ap (m n) G0 (fun z => p * f n z) x)
           = fun x => p * ((q n x - 2 * ap (m n) G0 (q n) x - ap (m n) G0 (f n) x) + (2 - (t n - bb lam X n)) * ap (m n) G0 (q n) x) := by
@@ -601,13 +610,6 @@ theorem joint {S0 M : ℝ} (S00 : 0 < S0) (h1 : ∀ᶠ n in atTop, S0 ≤ sg (la
   refine fin.congr fun n => ?_
   change _ + C0 * a0 n (g2 n) = a0 n (g1 n)
   ring
-
-/-- **Test functions that are small in `L¹` do not contribute.** -/
-lemma tiny {M : ℝ} (h2 : ∀ᶠ n in atTop, sg (lam n) (m n) (b n) (J n) (u n) (t n) 0 + 1 ≤ M) {g : ∀ n, ι n → ℝ} {F : ℝ} (gF : ∀ n x, |g n x| ≤ F) (g0 : Tendsto (fun n => L1 (m n) (g n)) atTop (𝓝 0)) :
-    Tendsto (fun n => avg (fun x => lam n * m n x) (b n) (J n + vb (m n) (u n) (t n) 0) fun φ => ls (fun x => m n x * pr (m n) (u n) (g n) x) φ ^ 2) atTop (𝓝 0) := by
-  refine squeeze_zero' (Eventually.of_forall fun n => avg_nonneg' (S.H n).hl _ fun _ => sq_nonneg _) ?_ (by simpa using g0.const_mul (F * Ps B κ c V1 V2 M))
-  filter_upwards [h2, S.scE M] with n a1 a2
-  exact (S.H n).psi2 a2 (by linarith) (gF n)
 
 end Sq
 end DSTriviality.Light1

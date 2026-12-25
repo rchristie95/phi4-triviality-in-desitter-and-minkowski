@@ -5,7 +5,7 @@ public import DSTriviality.StatementSphereLight
 /-!
 # Light fields on the sphere: the law of the average, with one logarithm
 
-As `StatementSphereLight.lean`, with a weaker condition on the couplings: `λ log(1/a) → 0` instead of `λ log² → 0`.
+As `StatementSphereLight.lean`, with a weaker condition on the couplings: `λ log(1/a) → 0` instead of `λ log^{3/2} → 0`.
 
 `LightLog` says: for each sequence of critical `φ⁴` models with `a_n → 0` and `(l_n/J_n²) log(1/a_n) → 0` there are radii `T_n → ∞` such that for all finite regions `Λ_n` that lie in the ball `|ax| ≤ T_n` of the chart and exhaust the sphere,
 the average `Y = λ^{1/4} V⁻¹∫χ` has, at suitable bare masses `M²_n`, the limit law with the density `exp(-V (y⁴/4 + κ y²/2))`, for each real `κ`.  A shift of `M²_n` by `θ√λ` is a shift of `κ` by `θ`.

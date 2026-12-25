@@ -5,7 +5,7 @@ public import DSTriviality.ModeInf
 /-!
 # The lowest mode of the infinite lattice tends to one uniformly on compact sets of the chart
 
-As `low_unif` for finite regions: the rows of the two-point function of a large region are close to `1/2`, uniformly in the region (`flat_cmp`), so this holds on the infinite lattice too, and `w - 1` is small in `L¹`.
+As `low_unif` for finite regions: the rows of the two-point function of a large region are close to `1/2`, uniformly in the region (`flat_cmp3`), so this holds on the infinite lattice too, and `w - 1` is small in `L¹`.
 -/
 
 @[expose] public section
@@ -38,7 +38,7 @@ theorem lowInf_unif {l b J a : ℕ → ℝ} (s : SeqInf l b J a) {w : ℕ → Si
   have v0 : 0 < v := by positivity
   set ε' := min ε 1 with hε'
   have ε'0 : 0 < ε' := lt_min ε0 one_pos
-  obtain ⟨K3, κ3, a3, RK3, κ30, a30, -, hcmp⟩ := flat_cmp I R0 (mul_pos (div_pos ε'0 (by norm_num : (0 : ℝ) < 8)) v0)
+  obtain ⟨K3, κ3, a3, RK3, κ30, a30, -, hcmp⟩ := flat_cmp3 I R0 (mul_pos (div_pos ε'0 (by norm_num : (0 : ℝ) < 8)) v0)
   set T := 32 * ((U + 1) * S + 1) / ε' with hT
   have US : 0 ≤ (U + 1) * S := by positivity
   have T0 : 0 < T := by positivity
@@ -46,7 +46,7 @@ theorem lowInf_unif {l b J a : ℕ → ℝ} (s : SeqInf l b J a) {w : ℕ → Si
     rw [hT, div_div_eq_mul_div, div_le_div_iff₀ (by positivity) (by norm_num)]
     nlinarith
   have small : Tendsto (fun n => T ^ 2 * δ n) atTop (𝓝 0) := by simpa using dt.const_mul (T ^ 2)
-  filter_upwards [ev, one, s.small.eventually_le_const κ30, s.lim.eventually_le_const (lt_min a10 (lt_min a30 aS0)), small.eventually_le_const (by positivity : 0 < ε' / 32),
+  filter_upwards [ev, one, s.cub.eventually_le_const κ30, s.lim.eventually_le_const (lt_min a10 (lt_min a30 aS0)), small.eventually_le_const (by positivity : 0 < ε' / 32),
     σt.eventually_const_le (by linarith : 1 / 2 - ε' / 32 < 1 / 2), σt.eventually_le_const (by linarith : 1 / 2 < 1 / 2 + ε' / 32)] with n ⟨L, wU⟩ h g2 g3 g5 t1 t2 x hx
   have a0 := s.pos n
   have hl := s.quartic n

@@ -7,7 +7,7 @@ public import DSTriviality.StatementSphereFull
 
 `u` is a lowest mode of the critical model on the infinite lattice `ℤ⁴`, `Φ̃ = V⁻¹∫uχ` its amplitude, and `Y = λ^{1/4} Φ̃` (in the other files `Y` is the plain average).  `ψ(f) = ∫ f (χ - Φ̃ u)`.
 
-`LightPaper` says, for critical `φ⁴` models with `a_n → 0` and `(l_n/J_n²) log²(1/a_n) → 0`:
+`LightPaper` says, for critical `φ⁴` models with `a_n → 0` and `(l_n/J_n²) log^{3/2}(1/a_n) → 0`:
 * (a) for each real `κ` there are bare masses `M²_n → 0` for which `⟨Y²⟩` on the infinite lattice is, for all large `n`, exactly the second moment of the density `∝ exp(-V (y⁴/4 + κ y²/2))`.  By `FlatTriviality.light_mean` every number `ς > 0` is the second moment for some `κ`;
 * (b) `u_n → 1` in `L²` and uniformly on compact subsets of the chart, and for the masses in (a) the joint law of `Y` and `ψ(f)`, `f = -ΔF + c`, converges: `Y` to the quartic law, `ψ(f)` to a Gaussian with the variance `∫ F(-ΔF)`, and the two are independent in the limit;
 * (c) there are numbers `c_n`, the same for all `κ`, with `c_n √λ → 0`, such that the laws in (b) hold for the masses `(c_n + κ)√λ`.

@@ -264,11 +264,11 @@ theorem inf_exist : InfExist := by
     have p := a0 n
     calc (a n)⁻¹ = a n * (1 / a n ^ 2) := by field_simp
       _ ≤ _ := mul_le_mul_of_nonneg_left (N1 n) p.le) h)
-  refine ⟨l, b, J, s.quartic, s.crit, a0, at0, squeeze_zero' (Eventually.of_forall fun n => mul_nonneg (div_nonneg (s.quartic n).le (sq_nonneg _)) (sq_nonneg _)) ?_ s.small⟩
+  refine ⟨l, b, J, s.quartic, s.crit, a0, at0, squeeze_zero' (Eventually.of_forall fun n => mul_nonneg (div_nonneg (s.quartic n).le (sq_nonneg _)) (Real.rpow_nonneg (zero_le_one.trans (one_lg (by have := a0 n; positivity))) _)) ?_ s.small⟩
   filter_upwards [at0.eventually_le_const one_pos] with n hn
   have p := a0 n
   have k : 1 / a n ≤ (⌈1 / a n ^ 2⌉₊ : ℝ) := (one_div_le_one_div_of_le (by positivity) (by nlinarith)).trans (N1 n)
   have l0 : 0 ≤ Real.log (1 + 1 / a n) := Real.log_nonneg (le_add_of_nonneg_right (by positivity))
-  exact mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (by linarith) (add_le_add le_rfl (Real.log_le_log (by positivity) (by linarith))) 2) (div_nonneg (s.quartic n).le (sq_nonneg _))
+  exact mul_le_mul_of_nonneg_left (Real.rpow_le_rpow (by linarith) (add_le_add le_rfl (Real.log_le_log (by positivity) (by linarith))) (by norm_num)) (div_nonneg (s.quartic n).le (sq_nonneg _))
 
 end FlatTriviality

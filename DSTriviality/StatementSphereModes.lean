@@ -6,7 +6,7 @@ public import DSTriviality.StatementSphereLight
 # Light fields on the sphere, at vanishing coupling: the average together with the other modes
 
 The setting is that of `StatementSphereLight.lean`: `φ⁴` spins on `aℤ⁴` in stereographic coordinates, `χ_x = √J φ_x/(a conf(ax))` the field on the sphere in units with kinetic coefficient one, `(a conf(ax))⁴` the volume of a site,
-coupling `λ → 0` with `λ log²` of the range tending to zero, and bare masses `M²_n → 0` for which the average `Y = λ^{1/4} V⁻¹∫χ` converges to the quartic law `meanL κ`.
+coupling `λ → 0` with `λ log^{3/2}` of the range tending to zero, and bare masses `M²_n → 0` for which the average `Y = λ^{1/4} V⁻¹∫χ` converges to the quartic law `meanL κ`.
 
 *The lowest mode.*  Let `G₀` be the two-point function of `χ` in the critical flat model (`M² = 2`).  `u` is a non-negative eigenfunction of the operator with kernel `G₀` for its largest eigenvalue, normalised by `∫u² = V`.
 It exists for all large `n`, and `∫(u - 1)² → 0`.
@@ -23,7 +23,7 @@ Each smooth function on the sphere is of the form `-Δ F + c`.  This is standard
 
 **What is not said.**
 * `Φ̃` is formed with `u`, not with the constant function `1`.  `Φ̃` is multiplied by a number that grows with `n`, so the convergence `∫(u - 1)² → 0` does not allow one to replace `u` by `1` here.
-* Nothing at a fixed coupling, and nothing for couplings that vanish like `1/log²` or more slowly.
+* Nothing at a fixed coupling, and nothing for couplings that vanish like `1/log^{3/2}` or more slowly.
 * The regions `Λ_n` are finite, with free boundary conditions; the infinite lattice is not covered.
 * The masses `M²_n` are not computed, and there is no rate.
 -/

@@ -190,20 +190,10 @@ theorem lowest_seq {l b J a : ℕ → ℝ} {N : ℕ → ℕ} {Λ : ℕ → Finse
   have J0' : ∀ n, 0 < (J n).toNNReal := fun n => Real.toNNReal_pos.2 (J0 n)
   have JJ : ∀ n, (((J n).toNNReal : ℝ≥0) : ℝ) = J n := fun n => Real.coe_toNNReal _ (J0 n).le
   set X : ℕ → ℝ := fun n => 1 + Real.log (1 + 2 * N n) with hX
-  set Z : ℕ → ℝ := fun n => 1 + Real.log (1 + N n) with hZ
-  have Z1 : ∀ n, 1 ≤ Z n := fun n => le_add_of_nonneg_right (Real.log_nonneg (le_add_of_nonneg_right (Nat.cast_nonneg _)))
-  have X1 : ∀ n, 1 ≤ X n := fun n => le_add_of_nonneg_right (Real.log_nonneg (le_add_of_nonneg_right (by positivity)))
-  have XZ : ∀ n, X n ≤ 2 * Z n := fun n => by
-    have N0 : (0 : ℝ) ≤ N n := Nat.cast_nonneg _
-    have h : Real.log (1 + 2 * N n) ≤ Real.log ((1 + N n) ^ 2) := Real.log_le_log (by positivity) (by nlinarith)
-    rw [Real.log_pow] at h
-    simp only [hX, hZ]; push_cast at h; linarith
-  set uu : ℕ → ℝ := fun n => l n / J n ^ 2 * X n ^ 2 with hu
+  have X1 : ∀ n, 1 ≤ X n := fun n => one_lg (by positivity)
+  set uu : ℕ → ℝ := fun n => (l n / J n ^ 2) ^ 2 * X n ^ 3 with hu
   have q0 : ∀ n, 0 < l n / J n ^ 2 := fun n => div_pos (s.quartic n) (pow_pos (J0 n) 2)
-  have ut : Tendsto uu atTop (𝓝 0) := by
-    refine squeeze_zero (fun n => mul_nonneg (q0 n).le (sq_nonneg _)) (fun n => ?_) (by simpa using s.small.const_mul 4)
-    calc uu n ≤ l n / J n ^ 2 * (2 * Z n) ^ 2 := mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (by linarith [X1 n]) (XZ n) 2) (q0 n).le
-      _ = _ := by simp only [hZ]; ring
+  have ut : Tendsto uu atTop (𝓝 0) := s.cub
   have grow : ∀ r : ℝ, ∀ᶠ n in atTop, ∀ x : Z4, a n * nrm x ≤ r → x ∈ Λ n := fun r => (s.grow r).mono fun n h x hx => h x fun i => by
     rw [abs_mul, abs_of_pos (s.pos n)]
     have : |(x i : ℝ)| ≤ nrm x := by
@@ -214,18 +204,7 @@ theorem lowest_seq {l b J a : ℕ → ℝ} {N : ℕ → ℕ} {Λ : ℕ → Finse
   have lamE : ∀ n, lam n = 4 * (l n / J n ^ 2) := fun n => by simp only [hlam]; unfold lS; rw [JJ, mul_div_assoc]
   have lamL' : ∀ n, lamL (l n) (J n) = lam n := fun n => by rw [lamE]; unfold lamL; rw [mul_div_assoc]
   have lam00 : ∀ n, 0 < lam n := fun n => by rw [lamE]; exact mul_pos (by norm_num) (q0 n)
-  have lam0 : Tendsto lam atTop (𝓝 0) := by
-    refine squeeze_zero (fun n => (lam00 n).le) (fun n => ?_) (by simpa using ut.const_mul 4)
-    rw [lamE]; exact mul_le_mul_of_nonneg_left (le_mul_of_one_le_right (q0 n).le (one_le_pow₀ (X1 n))) (by norm_num)
-  set XX : ℕ → ℝ := fun n => 2 ^ 25 * C ^ 2 * X n with hXX
-  have XX0 : ∀ n, 0 ≤ XX n := fun n => mul_nonneg (by positivity) (zero_le_one.trans (X1 n))
-  have lX : Tendsto (fun n => √(lam n) * XX n) atTop (𝓝 0) := by
-    have h : Tendsto (fun n => lam n * XX n ^ 2) atTop (𝓝 0) := by
-      have := ut.const_mul (4 * (2 ^ 25 * C ^ 2) ^ 2)
-      rw [mul_zero] at this
-      exact this.congr fun n => by rw [lamE]; simp only [hu, hXX]; ring
-    refine (Light1.sq0 h).congr fun n => ?_
-    rw [Real.sqrt_mul (lam00 n).le, Real.sqrt_sq (XX0 n)]
+  have lam0 : Tendsto lam atTop (𝓝 0) := s.lam.congr lamL'
   -- the errors
   obtain ⟨e, et, ev⟩ := diagE (P := fun n η => lam n ≤ 1 ∧ ∃ (ρ : Λ n → ℝ) (A : Finset (Λ n)), Low (fun x : Λ n => ms (a n) x.1) (S2 (fun x : Λ n => lam n * ms (a n) x.1) (bS (2 * b n) (J n).toNNReal (a n) (Λ n)) (JS (J n).toNNReal (a n) (Λ n))) ρ A (2 * η) B κ₁ (1 / 1024) (I4 / 2) (I4 + 1)) e00 fun η η0 hη => by
     obtain ⟨K, κ0, a₀, κ00, a₀0, H⟩ := hok η η0 hη

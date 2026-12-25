@@ -263,8 +263,8 @@ lemma sg_cont (t : ℝ) : Continuous (sg lam m b J u t) := by
   rw [e]
   exact continuous_const.mul (continuous_iff_continuousAt.2 fun β => (avg_deriv H.hl _ _ (npow_tame (ls_tame _) 2) β).continuousAt)
 
-/-- The size of the errors when the second moment is at most `M`. -/
-noncomputable def _root_.DSTriviality.Light1.Ek (B κ c V1 V2 M : ℝ) : ℝ := kX B κ V1 V2 * (1 + (1 + kT B c V1 V2 * (1 + M)) ^ 2)
+/-- The size of the errors when the second moment is at most `M`; `r = √λ X`. -/
+noncomputable def _root_.DSTriviality.Light1.Ek (B κ c V1 V2 r M : ℝ) : ℝ := kX B κ V1 V2 * (1 + (r + (1 + kT B c V1 V2 * (1 + M))) ^ 2)
 
 lemma kT0 : 0 ≤ kT B c V1 V2 := by have := H.L.c0; have := H.L.v0; have := H.L.B0; have := H.L.V20; unfold kT; positivity
 
@@ -274,8 +274,8 @@ lemma kX0 : 0 ≤ kX B κ V1 V2 := by
   unfold kX kr CI; positivity
 
 /-- `λ (X + 1 + T)² ≤ …`. -/
-lemma lamT {a β : ℝ} (a0 : 0 ≤ a) (a3 : a ≤ 3) (β0 : 0 ≤ β) (β1 : β ≤ 1) (h1 : 4 * e * V2 * (1 + kk B V1 V2) ≤ 1) (hX : √lam * (X + 1) ≤ 1) {M : ℝ} (hM : √lam * uu m u (GG lam m b J u a β) ≤ M) :
-    lam * (X + (1 + tt m (GG lam m b J u a β))) ^ 2 ≤ (1 + kT B c V1 V2 * (1 + M)) ^ 2 := by
+lemma lamT {a β : ℝ} (a0 : 0 ≤ a) (a3 : a ≤ 3) (β0 : 0 ≤ β) (β1 : β ≤ 1) (h1 : 4 * e * V2 * (1 + kk B V1 V2) ≤ 1) {M : ℝ} (hM : √lam * uu m u (GG lam m b J u a β) ≤ M) :
+    √lam * (1 + tt m (GG lam m b J u a β)) ≤ 1 + kT B c V1 V2 * (1 + M) ∧ lam * (X + (1 + tt m (GG lam m b J u a β))) ^ 2 ≤ (√lam * X + (1 + kT B c V1 V2 * (1 + M))) ^ 2 := by
   have S := H.sys a0 a3 β0 β1
   have T := S.tot_le h1
   have T0 := S.T0
@@ -285,17 +285,19 @@ lemma lamT {a β : ℝ} (a0 : 0 ≤ a) (a3 : a ≤ 3) (β0 : 0 ≤ β) (β1 : β
   have k := H.kT0
   have X0 := H.X0
   have e : ∀ y : ℝ, lam * y ^ 2 = (√lam * y) ^ 2 := fun y => by rw [mul_pow, r2]
-  rw [e]
   have p1 := S.P1
-  refine pow_le_pow_left₀ (mul_nonneg r0 (by linarith)) ?_ 2
   have h2 := mul_le_mul_of_nonneg_left T r0
   have h3 := mul_le_mul_of_nonneg_left (add_le_add r1 hM) k
+  have h4 : √lam * (1 + tt m (GG lam m b J u a β)) ≤ 1 + kT B c V1 V2 * (1 + M) := by linarith
+  refine ⟨h4, ?_⟩
+  rw [e]
+  refine pow_le_pow_left₀ (mul_nonneg r0 (by linarith)) ?_ 2
   linarith
 
 /-- **The gain of energy.** -/
-lemma gain {t β M : ℝ} (β0 : 0 ≤ β) (β1 : β ≤ 1) (tb : β ≤ t) (t3 : t ≤ 3) (h1 : 4 * e * V2 * (1 + kk B V1 V2) ≤ 1) (hX : √lam * (X + 1) ≤ 1) (s0 : Sm B κ V1 V2 e t) (s1 : Sm B κ V1 V2 e (t - β))
+lemma gain {t β M : ℝ} (β0 : 0 ≤ β) (β1 : β ≤ 1) (tb : β ≤ t) (t3 : t ≤ 3) (h1 : 4 * e * V2 * (1 + kk B V1 V2) ≤ 1) (s0 : Sm B κ V1 V2 e t) (s1 : Sm B κ V1 V2 e (t - β))
     (m0 : sg lam m b J u t 0 ≤ M) (m1 : sg lam m b J u t β ≤ M) :
-    β * (avg (fun x => lam * m x) b (J + vb m u t 0 + β • dv m u) (pair (dv m u)) - avg (fun x => lam * m x) b (J + vb m u t 0) (pair (dv m u))) ≤ β ^ 2 * (V2 * X) + β * Ek B κ c V1 V2 M := by
+    β * (avg (fun x => lam * m x) b (J + vb m u t 0 + β • dv m u) (pair (dv m u)) - avg (fun x => lam * m x) b (J + vb m u t 0) (pair (dv m u))) ≤ β ^ 2 * (V2 * X) + β * Ek B κ c V1 V2 (√lam * X) M := by
   have t0 : 0 ≤ t := β0.trans tb
   unfold sg at m0 m1
   rw [sub_zero] at m0
@@ -303,11 +305,11 @@ lemma gain {t β M : ℝ} (β0 : 0 ≤ β) (β1 : β ≤ 1) (tb : β ≤ t) (t3 
   have S1 := H.sys (sub_nonneg.2 tb) (by linarith) β0 β1
   have e0 := S0.trace s0
   have e1 := S1.trace s1
-  have l0 := H.lamT t0 t3 le_rfl zero_le_one h1 hX m0
-  have l1 := H.lamT (sub_nonneg.2 tb) (by linarith) β0 β1 h1 hX m1
+  have l0 := H.lamT t0 t3 le_rfl zero_le_one h1 m0
+  have l1 := H.lamT (sub_nonneg.2 tb) (by linarith) β0 β1 h1 m1
   have k := H.kX0
-  have c0 := mul_le_mul_of_nonneg_left (add_le_add (le_refl (1 : ℝ)) l0) k
-  have c1 := mul_le_mul_of_nonneg_left (add_le_add (le_refl (1 : ℝ)) l1) k
+  have c0 := mul_le_mul_of_nonneg_left (add_le_add (le_refl (1 : ℝ)) l0.2) k
+  have c1 := mul_le_mul_of_nonneg_left (add_le_add (le_refl (1 : ℝ)) l1.2) k
   rw [← vb_line, H.pair_dv, H.pair_dv]
   have h0 := (abs_le.1 (e0.trans c0)).2
   have h1 := (abs_le.1 (e1.trans c1)).1
@@ -317,37 +319,36 @@ lemma gain {t β M : ℝ} (β0 : 0 ≤ β) (β1 : β ≤ 1) (tb : β ≤ t) (t3 
       _ ≤ _ := mul_le_mul_of_nonneg_right H.L.vol2 H.X0
   have q2 : β * (∑ x, m x * Propagator.cmp m (S2 (fun x => lam * m x) b J) (S2 (fun x => lam * m x) b J) x x - θ ^ 2) ≤ β * (V2 * X) := mul_le_mul_of_nonneg_left (by nlinarith [sq_nonneg θ]) β0
   have q3 : 0 ≤ β * (V2 * X) := by have := H.L.V20; have := H.X0; positivity
-  change _ ≤ Ek B κ c V1 V2 M at h0
-  change -Ek B κ c V1 V2 M ≤ _ at h1
+  change _ ≤ Ek B κ c V1 V2 (√lam * X) M at h0
+  change -Ek B κ c V1 V2 (√lam * X) M ≤ _ at h1
   unfold GG at h0 h1
   set g0 := ∑ x, m x * gam m u (S2 (fun x => lam * m x) b (J + vb m u t 0)) x x
   set g1 := ∑ x, m x * gam m u (S2 (fun x => lam * m x) b (J + vb m u (t - β) β)) x x
-  have : g0 - g1 ≤ β * (V2 * X) + 2 * Ek B κ c V1 V2 M := by linarith
+  have : g0 - g1 ≤ β * (V2 * X) + 2 * Ek B κ c V1 V2 (√lam * X) M := by linarith
   nlinarith
 
 /-- What is assumed for the comparison. -/
-structure _root_.DSTriviality.Light1.Sc (lam e B κ c V1 V2 X t β1 M : ℝ) : Prop where
+structure _root_.DSTriviality.Light1.Sc (e B κ V1 V2 t β1 : ℝ) : Prop where
   b0 : 0 ≤ β1
   b1 : β1 ≤ 1
   bt : β1 ≤ t
   t3 : t ≤ 3
   h1 : 4 * e * V2 * (1 + kk B V1 V2) ≤ 1
-  hX : √lam * (X + 1) ≤ 1
   sm : ∀ β, 0 ≤ β → β ≤ β1 → Sm B κ V1 V2 e (t - β)
 
 /-- The bound for the gain. -/
-noncomputable def _root_.DSTriviality.Light1.Dl (B κ c V1 V2 X M β : ℝ) : ℝ := β ^ 2 * (V2 * X) + β * Ek B κ c V1 V2 M
+noncomputable def _root_.DSTriviality.Light1.Dl (lam B κ c V1 V2 X M β : ℝ) : ℝ := β ^ 2 * (V2 * X) + β * Ek B κ c V1 V2 (√lam * X) M
 
 /-- **The second moment of the lowest mode changes little.** -/
-theorem keep {t β1 M : ℝ} (C : Sc lam e B κ c V1 V2 X t β1 M) (hM : sg lam m b J u t 0 + 1 ≤ M) (sm : Dl B κ c V1 V2 X M β1 ≤ 1 / (6 * M ^ 2)) :
+theorem keep {t β1 M : ℝ} (C : Sc e B κ V1 V2 t β1) (hM : sg lam m b J u t 0 + 1 ≤ M) (sm : Dl lam B κ c V1 V2 X M β1 ≤ 1 / (6 * M ^ 2)) :
     ∀ β, 0 ≤ β → β ≤ β1 → sg lam m b J u t β ≤ M := by
   have s0 : 0 ≤ sg lam m b J u t 0 := by
     unfold sg; exact mul_nonneg (sqrt_nonneg _) (by unfold GG; rw [← H.avg_lo]; exact avg_nonneg' H.hl _ fun _ => sq_nonneg _)
   have M1 : 1 ≤ M := by linarith
-  have Ek0 : 0 ≤ Ek B κ c V1 V2 M := by have := H.kX0; unfold Ek; positivity
+  have Ek0 : 0 ≤ Ek B κ c V1 V2 (√lam * X) M := by have := H.kX0; unfold Ek; positivity
   have D : ∀ β, 0 ≤ β → β ≤ β1 → sg lam m b J u t β ≤ M → sg lam m b J u t β ≤ M - 1 / 4 := fun β β0 hβ hs => by
-    have g := H.gain β0 (hβ.trans C.b1) (hβ.trans C.bt) C.t3 C.h1 C.hX (by simpa using C.sm 0 le_rfl C.b0) (C.sm β β0 hβ) (by linarith) hs
-    have g2 : β ^ 2 * (V2 * X) + β * Ek B κ c V1 V2 M ≤ 1 / (6 * M ^ 2) := by
+    have g := H.gain β0 (hβ.trans C.b1) (hβ.trans C.bt) C.t3 C.h1 (by simpa using C.sm 0 le_rfl C.b0) (C.sm β β0 hβ) (by linarith) hs
+    have g2 : β ^ 2 * (V2 * X) + β * Ek B κ c V1 V2 (√lam * X) M ≤ 1 / (6 * M ^ 2) := by
       refine le_trans ?_ sm
       have := H.L.V20; have := H.X0; unfold Dl; gcongr
     have tp : (0 : ℝ) < 1 / (12 * M ^ 2) := by positivity
@@ -395,10 +396,10 @@ theorem keep {t β1 M : ℝ} (C : Sc lam e B κ c V1 V2 X t β1 M) (hM : sg lam 
   linarith
 
 /-- **The law changes little.** -/
-theorem near {t β1 M : ℝ} (C : Sc lam e B κ c V1 V2 X t β1 M) (hM : sg lam m b J u t 0 + 1 ≤ M) (sm : Dl B κ c V1 V2 X M β1 ≤ 1 / (6 * M ^ 2)) {f : (ι → ℝ) → ℝ} (hf : Tame f) (f1 : ∀ φ, |f φ| ≤ 1) {s : ℝ} (s0 : 0 < s) :
-    |avg (fun x => lam * m x) b (J + vb m u (t - β1) β1) f - avg (fun x => lam * m x) b (J + vb m u t 0) f| ≤ s + Dl B κ c V1 V2 X M β1 / (4 * s) := by
+theorem near {t β1 M : ℝ} (C : Sc e B κ V1 V2 t β1) (hM : sg lam m b J u t 0 + 1 ≤ M) (sm : Dl lam B κ c V1 V2 X M β1 ≤ 1 / (6 * M ^ 2)) {f : (ι → ℝ) → ℝ} (hf : Tame f) (f1 : ∀ φ, |f φ| ≤ 1) {s : ℝ} (s0 : 0 < s) :
+    |avg (fun x => lam * m x) b (J + vb m u (t - β1) β1) f - avg (fun x => lam * m x) b (J + vb m u t 0) f| ≤ s + Dl lam B κ c V1 V2 X M β1 / (4 * s) := by
   have k := H.keep C hM sm
-  have g := H.gain C.b0 C.b1 C.bt C.t3 C.h1 C.hX (by simpa using C.sm 0 le_rfl C.b0) (C.sm β1 C.b0 le_rfl) (k 0 le_rfl C.b0) (k β1 C.b0 le_rfl)
+  have g := H.gain C.b0 C.b1 C.bt C.t3 C.h1 (by simpa using C.sm 0 le_rfl C.b0) (C.sm β1 C.b0 le_rfl) (k 0 le_rfl C.b0) (k β1 C.b0 le_rfl)
   have h := tv (b := b) H.hl (J + vb m u t 0) (dv m u) β1 hf s0
   rw [← vb_line] at h g
   have o : ∀ K, avg (fun x => lam * m x) b K (fun φ => f φ ^ 2) ≤ 1 := fun K => by

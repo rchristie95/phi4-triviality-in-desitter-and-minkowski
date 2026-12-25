@@ -1,11 +1,13 @@
 module
 
 public import DSTriviality.SphSum
+public import DSTriviality.CmpGap
+public import DSTriviality.LayerSum
 
 /-!
 # Row sums of the propagator on the sphere
 
-`up_far`: far out the two-point function summed against the source of `W` is at most `(1 + η) W`.  `low_far`: the propagator on the sphere is bounded below, with a constant that does not depend on the ball.
+`up_far`: far out the two-point function summed against the source of `W` is at most `(1 + η) W`.  `low_far`: the propagator on the sphere is bounded below, with a constant that does not depend on the ball.  Both need only `(l/J_c²) log^{3/2} → 0`.
 -/
 
 @[expose] public section
@@ -57,7 +59,7 @@ lemma nrm_le_sq (v : Z4) {m : ℕ} (h : 1 ≤ nrm v) : 0 < sq2 v := by
 
 /-- **Rows far out.** -/
 theorem up_far {C : ℝ} (I : ∀ {l : ℝ}, 0 < l → ∀ mu, IR l mu (Jc (nphi l mu)) C) {η : ℝ} (η0 : 0 < η) (η1 : η ≤ 1) : ∃ R κ0 a₀ : ℝ, 1 ≤ R ∧ 0 < κ0 ∧ 0 < a₀ ∧ a₀ ≤ 1 ∧ ∀ {l mu a : ℝ} {V : Finset Z4} {N : ℕ}, 0 < l → 0 < a → a ≤ a₀ →
-      l / (Jc (nphi l mu) : ℝ) ^ 2 * (1 + Real.log (1 + 2 * N)) ^ 2 ≤ κ0 → V ⊆ zb N → ∀ x ∈ V, R ≤ a * nrm x → Ug l mu (Jc (nphi l mu)) V (hW a) x ≤ (1 + η) * W (pt a x) := by
+      (l / (Jc (nphi l mu) : ℝ) ^ 2) ^ 2 * (1 + Real.log (1 + 2 * N)) ^ 3 ≤ κ0 → V ⊆ zb N → ∀ x ∈ V, R ≤ a * nrm x → Ug l mu (Jc (nphi l mu)) V (hW a) x ≤ (1 + η) * W (pt a x) := by
   have C1 := (I one_pos 0).one
   set e := η / 16 with he
   have e0 : 0 < e := by positivity
@@ -67,7 +69,7 @@ theorem up_far {C : ℝ} (I : ∀ {l : ℝ}, 0 < l → ∀ mu, IR l mu (Jc (nphi
   set η' := η / (80 * C) with hη'
   have η'0 : 0 < η' := by positivity
   have η'e : η' ≤ e := by rw [hη', he]; exact div_le_div_of_nonneg_left η0.le (by norm_num) (by linarith)
-  obtain ⟨r₀, κ0, r00, κ00, hpt⟩ := flat_pt I e0 (by linarith)
+  obtain ⟨r₀, κ0, r00, κ00, hpt⟩ := Mom.flat_pt3 I e0
   obtain ⟨a1, a10, a11, hup⟩ := hW_sum η'0
   obtain ⟨a2, K', a20, a21, K'0, hlo⟩ := ball_riem (g := fun x => W x ^ 3) (W_cont.pow 3) (by norm_num) (W_dec' 3) (fun x => (pow_pos (W_pos x) 3).le) (half_pos η'0)
   set R := 1 + K' / δ + 1 / e + 2 ^ 14 * C / (δ ^ 6 * η) with hR
@@ -243,9 +245,9 @@ lemma chord (a : ℝ) (x z : Z4) : a ^ 2 * sq2 (x - z) * (W (pt a x) * W (pt a z
 
 /-- **The lower bound.** -/
 theorem low_far {C : ℝ} (I : ∀ {l : ℝ}, 0 < l → ∀ mu, IR l mu (Jc (nphi l mu)) C) {R : ℝ} (R0 : 0 ≤ R) : ∃ K κ0 a₀ : ℝ, 0 < K ∧ 0 < κ0 ∧ 0 < a₀ ∧ a₀ ≤ 1 ∧ ∀ {l mu a : ℝ} {V : Finset Z4} {N : ℕ}, 0 < l → 0 < a → a ≤ a₀ →
-      l / (Jc (nphi l mu) : ℝ) ^ 2 * (1 + Real.log (1 + 2 * N)) ^ 2 ≤ κ0 → V ⊆ zb N → (∀ x : Z4, a * nrm x ≤ K → x ∈ V) → ∀ x z : Z4, a * nrm x ≤ R → a * nrm z ≤ R → 1 / 1024 ≤ Gs l mu (Jc (nphi l mu)) a V x z := by
+      (l / (Jc (nphi l mu) : ℝ) ^ 2) ^ 2 * (1 + Real.log (1 + 2 * N)) ^ 3 ≤ κ0 → V ⊆ zb N → (∀ x : Z4, a * nrm x ≤ K → x ∈ V) → ∀ x z : Z4, a * nrm x ≤ R → a * nrm z ≤ R → 1 / 1024 ≤ Gs l mu (Jc (nphi l mu)) a V x z := by
   have C1 := (I one_pos 0).one
-  obtain ⟨r₀, κ1, r00, κ10, hpt⟩ := flat_pt I (η := 1 / 2) (by norm_num) (by norm_num)
+  obtain ⟨r₀, κ1, r00, κ10, hpt⟩ := Mom.flat_pt3 I (η := 1 / 2) (by norm_num)
   set r := ⌈r₀⌉₊ with hr
   have r1 : 1 ≤ r := Nat.one_le_ceil_iff.2 r00
   have rl : r₀ ≤ r := Nat.le_ceil _
@@ -260,7 +262,7 @@ theorem low_far {C : ℝ} (I : ∀ {l : ℝ}, 0 < l → ∀ mu, IR l mu (Jc (nph
     rw [div_le_iff₀ w0] at this
     have := pow_le_pow_left₀ (by positivity) this 2
     nlinarith
-  refine ⟨K, min κ1 (1 / (2 ^ 50 * C ^ 4)), 1 / (2 * r), by linarith, by positivity, by positivity, ?_, ?_⟩
+  refine ⟨K, min κ1 ((1 / (2 ^ 49 * C ^ 4)) ^ 2), 1 / (2 * r), by linarith, by positivity, by positivity, ?_, ?_⟩
   · rw [div_le_one (by positivity)]; linarith
   intro l mu a V N hl a0 ha hκ hV reg x z hx hz
   have ar : a * r ≤ 1 / 2 := by rw [le_div_iff₀ (by positivity)] at ha; linarith
@@ -314,8 +316,10 @@ theorem low_far {C : ℝ} (I : ∀ {l : ℝ}, 0 < l → ∀ mu, IR l mu (Jc (nph
     have : r ≤ ρ := by exact_mod_cast this
     omega
   have hκ1 := hκ.trans (min_le_left _ _)
-  have hκ2 : l / (J : ℝ) ^ 2 * (1 + Real.log (1 + ((2 * N : ℕ) : ℝ))) ^ 2 ≤ 1 / (2 ^ 50 * C ^ 4) := by push_cast; exact hκ.trans (min_le_right _ _)
-  obtain ⟨-, -, ph2, -, -⟩ := fac hl (I hl mu) hJ hκ2 (le_of_eq (by field_simp)) ρ ρ0 (by omega)
+  have X1 : 1 ≤ 1 + Real.log (1 + 2 * (N : ℝ)) := le_add_of_nonneg_right (Real.log_nonneg (le_add_of_nonneg_right (by positivity)))
+  have hκ2 := one_log (div_nonneg hl.le (sq_nonneg _)) X1 (by positivity) (hκ.trans (min_le_right _ _))
+  rw [le_div_iff₀ (by positivity)] at hκ2
+  obtain ⟨-, -, ph2⟩ := ph_bound1 hl (I hl mu) hJ (L := 2 * N) (by push_cast; linarith) ρ ρ0 (by omega)
   -- the distance
   set v := x - z with hv
   have vR : (nrm v : ℝ) ≤ ρ / 2 := by

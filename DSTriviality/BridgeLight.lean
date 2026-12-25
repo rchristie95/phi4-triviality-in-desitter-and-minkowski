@@ -1,7 +1,7 @@
 module
 
 public import DSTriviality.SphLight
-public import DSTriviality.StatementSphereLight
+public import DSTriviality.LightHyp
 public import DSTriviality.BridgeSmall
 
 /-!
@@ -102,7 +102,7 @@ theorem light_exist : LightExist := by
     obtain ⟨b, hb, -⟩ := crit_mass (l0 n) one_pos
     exact ⟨b, hb⟩
   choose b hb using cr
-  refine ⟨l, b, fun _ => 1, l0, hb, a0, at0, fun n => Finset.Subset.rfl, fun r => ?_, ?_⟩
+  refine ⟨l, b, fun _ => 1, .of_sq l0 hb a0 at0 (fun n => Finset.Subset.rfl) (fun r => ?_) ?_⟩
   · filter_upwards [aN.eventually_ge_atTop r] with n hn x hx
     refine mem_zb.2 (Current.nrm_le.2 fun i => ?_)
     have h := (hx i).trans hn
@@ -128,20 +128,10 @@ theorem light_mean : LightMean := by
     have J0 : ∀ n, 0 < J n := fun n => (s.crit n).1.1
     have J0' : ∀ n, 0 < (J n).toNNReal := fun n => Real.toNNReal_pos.2 (J0 n)
     set X : ℕ → ℝ := fun n => 1 + Real.log (1 + 2 * N n) with hX
-    set Z : ℕ → ℝ := fun n => 1 + Real.log (1 + N n) with hZ
-    have Z1 : ∀ n, 1 ≤ Z n := fun n => le_add_of_nonneg_right (Real.log_nonneg (le_add_of_nonneg_right (Nat.cast_nonneg _)))
-    have X1 : ∀ n, 1 ≤ X n := fun n => le_add_of_nonneg_right (Real.log_nonneg (le_add_of_nonneg_right (by positivity)))
-    have XZ : ∀ n, X n ≤ 2 * Z n := fun n => by
-      have N0 : (0 : ℝ) ≤ N n := Nat.cast_nonneg _
-      have h : Real.log (1 + 2 * N n) ≤ Real.log ((1 + N n) ^ 2) := Real.log_le_log (by positivity) (by nlinarith)
-      rw [Real.log_pow] at h
-      simp only [hX, hZ]; push_cast at h; linarith
-    set u : ℕ → ℝ := fun n => l n / J n ^ 2 * X n ^ 2 with hu
+    have X1 : ∀ n, 1 ≤ X n := fun n => one_lg (by positivity)
+    set u : ℕ → ℝ := fun n => l n / J n ^ 2 * X n with hu
     have q0 : ∀ n, 0 < l n / J n ^ 2 := fun n => div_pos (s.quartic n) (pow_pos (J0 n) 2)
-    have ut : Tendsto u atTop (𝓝 0) := by
-      refine squeeze_zero (fun n => mul_nonneg (q0 n).le (sq_nonneg _)) (fun n => ?_) (by simpa using s.small.const_mul 4)
-      calc u n ≤ l n / J n ^ 2 * (2 * Z n) ^ 2 := mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (by linarith [X1 n]) (XZ n) 2) (q0 n).le
-        _ = _ := by simp only [hZ]; ring
+    have ut : Tendsto u atTop (𝓝 0) := s.one
     have grow : ∀ r : ℝ, ∀ᶠ n in atTop, ∀ x : Z4, a n * nrm x ≤ r → x ∈ Λ n := fun r => (s.grow r).mono fun n h x hx => h x fun i => by
       rw [abs_mul, abs_of_pos (s.pos n)]
       have : |(x i : ℝ)| ≤ nrm x := by
@@ -151,7 +141,7 @@ theorem light_mean : LightMean := by
     -- the errors
     obtain ⟨e, et, ev⟩ := diagE (P := fun n η => 0 ≤ η ∧ ∃ ρ : Λ n → ℝ, Ok B κ₁ (I4 / 2) (I4 + 1) (l n) (2 * b n) (J n).toNNReal (a n) (Λ n) (2 * η) ρ) e00 fun η η0 hη => by
       obtain ⟨K, κ0, a₀, κ00, a₀0, H⟩ := hok η η0 hη
-      filter_upwards [grow K, ut.eventually_le_const κ00, s.lim.eventually_le_const a₀0] with n g1 g2 g3
+      filter_upwards [grow K, s.cub.eventually_le_const κ00, s.lim.eventually_le_const a₀0] with n g1 g2 g3
       refine ⟨η0.le, ?_⟩
       have := H (mu := 2 * b n) (N := N n) (s.quartic n) (s.pos n) g3 (by rw [← c1]; exact g2) (s.inside n) g1
       rw [c2]; exact this
@@ -174,7 +164,7 @@ theorem light_mean : LightMean := by
     have ut' : Tendsto (fun m => u (m + n0)) atTop (𝓝 0) := ut.comp sh
     have lu : ∀ m, (R m).lam ≤ 4 * u (m + n0) := fun m => by
       rw [Rl]
-      have := le_mul_of_one_le_right (q0 (m + n0)).le (one_le_pow₀ (n := 2) (X1 (m + n0)))
+      have := le_mul_of_one_le_right (q0 (m + n0)).le (X1 (m + n0))
       simp only [hu]; linarith
     have h1 : Tendsto (fun n => (R n).lam) atTop (𝓝 0) := squeeze_zero (fun m => (R m).hl.le) lu (by simpa using ut'.const_mul 4)
     have Qb : ∀ m, _ := fun m => Qq_le (s.quartic (m + n0)) (J0' (m + n0)) (s.pos (m + n0)) (hn0 (m + n0) (by omega)).2.1 (hρ m) (by rw [c2]; exact I (s.quartic _) _) (hn0 (m + n0) (by omega)).2.2 (s.inside _)
@@ -184,20 +174,13 @@ theorem light_mean : LightMean := by
       refine squeeze_zero (g := fun m => 4 * D * u (m + n0)) (fun m => mul_nonneg (R m).hl.le (Qb m).1) (fun m => ?_) (by simpa using ut'.const_mul (4 * D))
       refine (mul_le_mul_of_nonneg_left (Qb m).2.1 (R m).hl.le).trans ?_
       rw [Rl]
-      have x1 := X1 (m + n0)
-      have : X (m + n0) ≤ X (m + n0) ^ 2 := by nlinarith
-      calc _ = 4 * D * (l (m + n0) / J (m + n0) ^ 2 * X (m + n0)) := by simp only [hD, hX]; ring
-        _ ≤ _ := mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left this (q0 _).le) (by positivity)
+      exact le_of_eq (by simp only [hD, hu, hX]; ring)
     have h4 : Tendsto (fun n => (R n).lam ^ 2 * Q2 (R n).m (R n).G0) atTop (𝓝 0) := by
       set D' := 16 * ((I4 + 1) * (2 ^ 25 * C ^ 2) ^ 2) with hD'
       refine squeeze_zero (g := fun m => D' * u (m + n0) ^ 2) (fun m => mul_nonneg (sq_nonneg _) (Qb m).2.2.1) (fun m => ?_) (by simpa using (ut'.pow 2).const_mul D')
       refine (mul_le_mul_of_nonneg_left (Qb m).2.2.2 (sq_nonneg _)).trans ?_
       rw [Rl]
-      have x1 := X1 (m + n0)
-      have : X (m + n0) ^ 2 ≤ X (m + n0) ^ 4 := pow_le_pow_right₀ x1 (by norm_num)
-      calc _ = D' * ((l (m + n0) / J (m + n0) ^ 2) ^ 2 * X (m + n0) ^ 2) := by simp only [hD', hX]; ring
-        _ ≤ D' * ((l (m + n0) / J (m + n0) ^ 2) ^ 2 * X (m + n0) ^ 4) := mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left this (sq_nonneg _)) (by positivity)
-        _ = _ := by simp only [hu]; ring
+      exact le_of_eq (by simp only [hD', hu, hX]; ring)
     have h3 : Tendsto (fun n => (R n).e) atTop (𝓝 0) := by
       have := (et.comp sh).const_mul 2
       rw [mul_zero] at this; exact this

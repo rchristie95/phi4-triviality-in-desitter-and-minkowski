@@ -1,6 +1,6 @@
 module
 
-public import DSTriviality.StatementSphereInf
+public import DSTriviality.LightHyp
 public import DSTriviality.RegionGrow
 
 /-!
@@ -32,16 +32,21 @@ lemma log_le4 {y : ℝ} (y0 : 0 < y) : Real.log y ≤ 4 * √√y := by
 
 lemma lam_pos {l J : ℝ} (hl : 0 < l) (J0 : 0 < J) : 0 < lamL l J := by unfold lamL; positivity
 
-lemma inf_lam {l b J a : ℕ → ℝ} (s : SeqInf l b J a) : Tendsto (fun n => lamL (l n) (J n)) atTop (𝓝 0) ∧ Tendsto (fun n => √(lamL (l n) (J n)) * (1 + Real.log (1 + 1 / a n))) atTop (𝓝 0) := by
+/-- `λ → 0`, and `λ^{2/3} log → 0`. -/
+lemma inf_lam {l b J a : ℕ → ℝ} (s : SeqInf l b J a) : Tendsto (fun n => lamL (l n) (J n)) atTop (𝓝 0) ∧ Tendsto (fun n => lamL (l n) (J n) ^ (2 / 3 : ℝ) * (1 + Real.log (1 + 1 / a n))) atTop (𝓝 0) := by
   have J0 : ∀ n, 0 < J n := fun n => (s.crit n).1.1
   have L0 := fun n => lam_pos (s.quartic n) (J0 n)
-  have X1 : ∀ n, 1 ≤ 1 + Real.log (1 + 1 / a n) := fun n => le_add_of_nonneg_right (Real.log_nonneg (le_add_of_nonneg_right (by have := s.pos n; positivity)))
-  have h : Tendsto (fun n => lamL (l n) (J n) * (1 + Real.log (1 + 1 / a n)) ^ 2) atTop (𝓝 0) := by
+  have X1 := s.lg
+  have h : Tendsto (fun n => lamL (l n) (J n) * (1 + Real.log (1 + 1 / a n)) ^ (3 / 2 : ℝ)) atTop (𝓝 0) := by
     have := s.small.const_mul 4
     rw [mul_zero] at this
     exact this.congr fun n => by unfold lamL; ring
-  refine ⟨squeeze_zero (fun n => (L0 n).le) (fun n => le_mul_of_one_le_right (L0 n).le (one_le_pow₀ (X1 n))) h, (Light1.sq0 h).congr fun n => ?_⟩
-  rw [Real.sqrt_mul (L0 n).le, Real.sqrt_sq (zero_le_one.trans (X1 n))]
+  refine ⟨squeeze_zero (fun n => (L0 n).le) (fun n => le_mul_of_one_le_right (L0 n).le ((X1 n).trans (rp32_ge (X1 n)))) h, ?_⟩
+  have h2 := h.rpow_const (p := (2 / 3 : ℝ)) (Or.inr (by norm_num))
+  rw [Real.zero_rpow (by norm_num)] at h2
+  refine h2.congr fun n => ?_
+  have x0 := zero_le_one.trans (X1 n)
+  rw [Real.mul_rpow (L0 n).le (Real.rpow_nonneg x0 _), ← Real.rpow_mul x0]; norm_num
 
 /-- The size of the cubes. -/
 noncomputable def szN (l J a g : ℝ) : ℕ := ⌈g / (a ^ 3 * lamL l J ^ 2)⌉₊ + 1
@@ -60,6 +65,9 @@ lemma cube_ok {l b J a g : ℕ → ℝ} (s : SeqInf l b J a) (g1 : ∀ n, 1 ≤ 
   have L0 : ∀ n, 0 < L n := fun n => lam_pos (s.quartic n) (J0 n)
   set N : ℕ → ℕ := fun n => szN (l n) (J n) (a n) (g n) with hN
   have Ng : ∀ n, g n / (a n ^ 3 * L n ^ 2) ≤ N n := fun n => szN_ge
+  set r : ℕ → ℝ := fun n => L n ^ (2 / 3 : ℝ) with hr
+  have r0 : ∀ n, 0 ≤ r n := fun n => Real.rpow_nonneg (L0 n).le _
+  have rs : ∀ n, L n ≤ 1 → r n ≤ √(L n) := fun n h => by rw [Real.sqrt_eq_rpow]; exact Real.rpow_le_rpow_of_exponent_ge (L0 n) h (by norm_num)
   have ev : ∀ᶠ n in atTop, a n ≤ 1 ∧ L n ≤ 1 := (s.lim.eventually_le_const one_pos).and (Lt.eventually_le_const one_pos)
   have aN : Tendsto (fun n => a n * N n) atTop atTop := by
     have h : Tendsto (fun n => (a n)⁻¹) atTop atTop := (tendsto_nhdsWithin_iff.2 ⟨s.lim, Eventually.of_forall a0⟩).inv_tendsto_nhdsGT_zero
@@ -87,27 +95,35 @@ lemma cube_ok {l b J a g : ℕ → ℝ} (s : SeqInf l b J a) (g1 : ∀ n, 1 ≤ 
       refine (mul_le_mul_of_nonneg_left (log_le4 (by positivity)) (Real.sqrt_nonneg _)).trans (le_of_eq ?_)
       have e : L n ^ 2 + L n = L n ^ 2 * (1 + 1 / L n) := by field_simp
       rw [e, Real.sqrt_mul (sq_nonneg _), Real.sqrt_sq q.le, Real.sqrt_mul q.le]; ring
-    have t2 : Tendsto (fun n => √(L n) * (1 + Real.log (4 * g n * (1 + 1 / a n) ^ 3 * (1 + 1 / L n) ^ 2))) atTop (𝓝 0) := by
-      have r : Tendsto (fun n => √(L n)) atTop (𝓝 0) := by have h := (Real.continuous_sqrt.tendsto 0).comp Lt; rw [Real.sqrt_zero] at h; exact h
-      have := (((r.mul_const (Real.log 4)).add gt).add (sX.const_mul 3)).add (t1.const_mul 2)
+    have t2 : Tendsto (fun n => r n * (1 + Real.log (4 * g n * (1 + 1 / a n) ^ 3 * (1 + 1 / L n) ^ 2))) atTop (𝓝 0) := by
+      have rt : Tendsto (fun n => √(L n)) atTop (𝓝 0) := by have h := (Real.continuous_sqrt.tendsto 0).comp Lt; rw [Real.sqrt_zero] at h; exact h
+      have := (((rt.mul_const (Real.log 4)).add gt).add (sX.const_mul 3)).add (t1.const_mul 2)
       have z : 0 * Real.log 4 + 0 + 3 * 0 + 2 * 0 = (0:ℝ) := by ring
       rw [z] at this
-      refine squeeze_zero (fun n => ?_) (fun n => ?_) this
+      refine squeeze_zero' (.of_forall fun n => ?_) (ev.mono fun n hn => ?_) this
       · have p := a0 n; have q := L0 n
-        refine mul_nonneg (Real.sqrt_nonneg _) (add_nonneg zero_le_one (Real.log_nonneg ?_))
+        refine mul_nonneg (r0 n) (add_nonneg zero_le_one (Real.log_nonneg ?_))
         have h1 : 1 ≤ (1 + 1 / a n) ^ 3 := one_le_pow₀ (le_add_of_nonneg_right (by positivity))
         have h2 : 1 ≤ (1 + 1 / L n) ^ 2 := one_le_pow₀ (le_add_of_nonneg_right (by positivity))
         exact one_le_mul_of_one_le_of_one_le (one_le_mul_of_one_le_of_one_le (by linarith [g1 n]) h1) h2
       · have p := a0 n; have q := L0 n; have g0 : 0 < g n := one_pos.trans_le (g1 n)
         rw [Real.log_mul (by positivity) (by positivity), Real.log_mul (by positivity) (by positivity), Real.log_mul (by norm_num) g0.ne', Real.log_pow, Real.log_pow]
         push_cast
-        have := Real.sqrt_nonneg (L n)
-        nlinarith
-    have t3 := t2.pow 2
-    rw [zero_pow two_ne_zero] at t3
+        have k := rs n hn.2
+        have k1 := mul_le_mul_of_nonneg_right k (Real.log_nonneg (by norm_num : (1 : ℝ) ≤ 4))
+        have k2 := mul_le_mul_of_nonneg_right k (Real.log_nonneg (g1 n))
+        have k3 := mul_le_mul_of_nonneg_right k (Real.log_nonneg (le_add_of_nonneg_right (by positivity : 0 ≤ 1 / L n)))
+        have k4 := r0 n
+        have e : r n * (1 + (Real.log 4 + Real.log (g n) + 3 * Real.log (1 + 1 / a n) + 2 * Real.log (1 + 1 / L n))) = r n + r n * Real.log 4 + r n * Real.log (g n) + 3 * (r n * Real.log (1 + 1 / a n)) + 2 * (r n * Real.log (1 + 1 / L n)) := by ring
+        have e2 : 3 * (r n * (1 + Real.log (1 + 1 / a n))) = 3 * r n + 3 * (r n * Real.log (1 + 1 / a n)) := by ring
+        rw [e]
+        change _ ≤ _ + 3 * (r n * (1 + Real.log (1 + 1 / a n))) + _
+        rw [e2]; linarith
+    have t3 := t2.rpow_const (p := (3 / 2 : ℝ)) (Or.inr (by norm_num))
+    rw [Real.zero_rpow (by norm_num)] at t3
     have t4 := t3.div_const 4
     rw [zero_div] at t4
-    refine squeeze_zero' (Eventually.of_forall fun n => mul_nonneg (div_nonneg (s.quartic n).le (sq_nonneg _)) (sq_nonneg _)) (ev.mono fun n h => ?_) t4
+    refine squeeze_zero' (Eventually.of_forall fun n => mul_nonneg (div_nonneg (s.quartic n).le (sq_nonneg _)) (Real.rpow_nonneg (zero_le_one.trans (one_lg (Nat.cast_nonneg _))) _)) (ev.mono fun n h => ?_) t4
     have p := a0 n; have q := L0 n; have g0 := g1 n
     have b : 1 + (N n : ℝ) ≤ 4 * g n * (1 + 1 / a n) ^ 3 * (1 + 1 / L n) ^ 2 := by
       have c1 : (N n : ℝ) ≤ g n / (a n ^ 3 * L n ^ 2) + 2 := by
@@ -129,9 +145,11 @@ lemma cube_ok {l b J a g : ℕ → ℝ} (s : SeqInf l b J a) (g1 : ∀ n, 1 ≤ 
         _ = _ := by ring
     have lg := Real.log_le_log (by positivity : (0:ℝ) < 1 + N n) b
     have l0 : 0 ≤ Real.log (1 + (N n : ℝ)) := Real.log_nonneg (le_add_of_nonneg_right (Nat.cast_nonneg _))
-    calc l n / J n ^ 2 * (1 + Real.log (1 + (N n : ℝ))) ^ 2 = √(L n) ^ 2 * (1 + Real.log (1 + (N n : ℝ))) ^ 2 / 4 := by rw [Real.sq_sqrt q.le]; simp only [hL]; unfold lamL; ring
-      _ ≤ √(L n) ^ 2 * (1 + Real.log (4 * g n * (1 + 1 / a n) ^ 3 * (1 + 1 / L n) ^ 2)) ^ 2 / 4 := by gcongr
-      _ = _ := by ring
+    have x0 : 0 ≤ 1 + Real.log (1 + (N n : ℝ)) := by linarith
+    have e : l n / J n ^ 2 * (1 + Real.log (1 + (N n : ℝ))) ^ (3 / 2 : ℝ) = (r n * (1 + Real.log (1 + (N n : ℝ)))) ^ (3 / 2 : ℝ) / 4 := by
+      rw [Real.mul_rpow (r0 n) x0, hr, ← Real.rpow_mul q.le, show (2 / 3 : ℝ) * (3 / 2) = 1 by norm_num, Real.rpow_one]; simp only [hL]; unfold lamL; ring
+    rw [e]
+    exact div_le_div_of_nonneg_right (Real.rpow_le_rpow (mul_nonneg (r0 n) x0) (mul_le_mul_of_nonneg_left (add_le_add le_rfl lg) (r0 n)) (by norm_num)) (by norm_num)
   · refine squeeze_zero' (Eventually.of_forall fun n => by have := L0 n; have := a0 n; positivity) (ev.mono fun n h => ?_) s.lim
     have p := a0 n; have q := L0 n
     have c : 1 / (a n * L n) ≤ L n * (a n ^ 2 * N n) := by
@@ -325,7 +343,7 @@ lemma facts_core {l b J a A : ℕ → ℝ} {N : ℕ → ℕ} {R : ℝ} (s : Cube
     have : 0 ≤ √(lamL (l n) (J n)) * (1 + T') := by positivity
     linarith
 
-/-- The case `λ log² → 0`. -/
+/-- The case `λ log^{3/2} → 0`. -/
 lemma facts {l b J a : ℕ → ℝ} {N : ℕ → ℕ} (s : SeqLight l b J a N fun n => cube (N n)) (B : BigCube l J a N) {A : ℕ → ℝ} (At : Tendsto A atTop (𝓝 2)) {K : ℝ}
     (hS : ∀ᶠ n in atTop, gibbsK (phiSpin (l n) (b n)) (siteK (J n) (a n) (2 - A n)) (cube (N n)) (fun φ => avgL (l n) (J n) (a n) (cube (N n)) φ ^ 2) ≤ K) :
     ∃ (C R : ℝ) (Q : ℕ → ℝ), 0 < C ∧ 0 < R ∧ ∀ᶠ n in atTop, lamL (l n) (J n) ≤ 1 ∧ (∀ Λ : Finset Site, cube (N n) ⊆ Λ → Fk (l n) (b n) (J n) (a n) (A n) (N n) Λ C R (Q n)) ∧

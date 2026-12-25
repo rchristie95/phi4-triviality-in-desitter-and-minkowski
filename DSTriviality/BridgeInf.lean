@@ -1,6 +1,7 @@
 module
 
 public import DSTriviality.RegionLaw
+public import DSTriviality.LightHyp
 
 /-!
 # The average of a light field, for all regions that contain a large cube
@@ -178,18 +179,13 @@ structure CubeSeq (l b J a A : ℕ → ℝ) (N : ℕ → ℕ) (R : ℝ) : Prop w
   R0 : 0 < R
   rgn : ∀ᶠ n in atTop, 0 ≤ A n ∧ Rgn R (l n) (b n) (J n) (a n) (A n)
 
-/-- The case `λ log² → 0`. -/
+/-- The case `λ log^{3/2} → 0`. -/
 lemma cube_seq {l b J a : ℕ → ℝ} {N : ℕ → ℕ} (s : SeqLight l b J a N fun n => cube (N n)) {A : ℕ → ℝ} (At : Tendsto A atTop (𝓝 2)) : ∃ R, CubeSeq l b J a A N R := by
   obtain ⟨C, I⟩ := ir_unif
   obtain ⟨R, a₀, R0, a00, a01, H⟩ := region I
   have J0 : ∀ n, 0 < J n := fun n => (s.crit n).1.1
   have L0 : ∀ n, 0 < lamL (l n) (J n) := fun n => by have := s.quartic n; have := J0 n; unfold lamL; positivity
-  refine ⟨R, s.quartic, s.crit, s.pos, s.lim, ?_, s.grow, R0, ?_⟩
-  · refine squeeze_zero (fun n => (L0 n).le) (fun n => ?_) (by simpa using s.small.const_mul 4)
-    have q0 : 0 ≤ l n / J n ^ 2 := div_nonneg (s.quartic n).le (sq_nonneg _)
-    have x1 : 1 ≤ (1 + Real.log (1 + (N n : ℝ))) ^ 2 := one_le_pow₀ (le_add_of_nonneg_right (Real.log_nonneg (le_add_of_nonneg_right (Nat.cast_nonneg _))))
-    have : lamL (l n) (J n) = 4 * (l n / J n ^ 2) := by unfold lamL; ring
-    rw [this]; exact mul_le_mul_of_nonneg_left (le_mul_of_one_le_right q0 x1) (by norm_num)
+  refine ⟨R, s.quartic, s.crit, s.pos, s.lim, s.lam, s.grow, R0, ?_⟩
   · filter_upwards [s.lim.eventually_le_const a00, At.eventually_const_le (by norm_num : (0:ℝ) < 2), At.eventually_le_const (by norm_num : (2:ℝ) < 3)] with n h1 h2 h3
     exact ⟨h2, H (s.quartic n) (s.crit n) (s.pos n) h1 h2 h3⟩
 

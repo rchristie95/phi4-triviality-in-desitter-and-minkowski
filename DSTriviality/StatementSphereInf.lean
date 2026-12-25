@@ -5,7 +5,7 @@ public import DSTriviality.StatementSphereModes
 /-!
 # Light fields on the sphere: regions of any size, and the infinite lattice
 
-`StatementSphereLight.lean` and `StatementSphereModes.lean` are about finite regions whose size enters the hypothesis `λ log² → 0`.  Here the hypothesis is only on the spacing, `λ log²(1 + 1/a) → 0` (`SeqInf`), and the regions may be of any size.
+`StatementSphereLight.lean` and `StatementSphereModes.lean` are about finite regions whose size enters the hypothesis `λ log^{3/2} → 0`.  Here the hypothesis is only on the spacing, `λ log^{3/2}(1 + 1/a) → 0` (`SeqInf`), and the regions may be of any size.
 
 `LightInf`: there are cubes of `N_n` sites such that the statements hold **for all finite regions that contain the cube, uniformly in the region**: the average has the quartic law, for all continuous test functions of exponential growth,
 and the average and the other modes have the joint law of `LightModes`.
@@ -24,13 +24,13 @@ open MeasureTheory Filter Topology
 
 namespace FlatTriviality
 
-/-- A sequence of lattice models with critical couplings, spacings `a → 0`, and couplings that tend to zero faster than `1/log²` of the spacing.  There is no region. -/
+/-- A sequence of lattice models with critical couplings, spacings `a → 0`, and couplings that tend to zero faster than `1/log^{3/2}` of the spacing.  There is no region. -/
 structure SeqInf (l b J a : ℕ → ℝ) : Prop where
   quartic : ∀ n, 0 < l n
   crit : ∀ n, Critical (phiSpin (l n) (b n)) (J n)
   pos : ∀ n, 0 < a n
   lim : Tendsto a atTop (𝓝 0)
-  small : Tendsto (fun n => l n / J n ^ 2 * (1 + Real.log (1 + 1 / a n)) ^ 2) atTop (𝓝 0)
+  small : Tendsto (fun n => l n / J n ^ 2 * (1 + Real.log (1 + 1 / a n)) ^ (3 / 2 : ℝ)) atTop (𝓝 0)
 
 /-- Such sequences exist for all spacings `a_n → 0`. -/
 def InfExist : Prop := ∀ a : ℕ → ℝ, (∀ n, 0 < a n) → Tendsto a atTop (𝓝 0) → ∃ l b J, SeqInf l b J a

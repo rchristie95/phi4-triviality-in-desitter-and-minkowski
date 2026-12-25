@@ -6,7 +6,7 @@ public import DSTriviality.StatementSphereLogInf
 /-!
 # Light fields with one logarithm: Theorem `thm:lightlog` with the lowest mode in the average
 
-As `StatementSphereLogInf.lean`, but with `Y = λ^{1/4} V⁻¹∫uχ`, where `u` is a lowest mode of the critical model on the infinite lattice `ℤ⁴`, as in `StatementSpherePaper.lean`.  There the couplings satisfy `λ log²(1/a) → 0`; here `λ log(1/a) → 0` is enough.
+As `StatementSphereLogInf.lean`, but with `Y = λ^{1/4} V⁻¹∫uχ`, where `u` is a lowest mode of the critical model on the infinite lattice `ℤ⁴`, as in `StatementSpherePaper.lean`.  There the couplings satisfy `λ log^{3/2}(1/a) → 0`; here `λ log(1/a) → 0` is enough.
 
 `LightLogPaper` says, for critical `φ⁴` models with `a_n → 0` and `(l_n/J_n²) log(1/a_n) → 0`:
 * the lowest modes `u_n` tend to one in `L²` of the sphere;

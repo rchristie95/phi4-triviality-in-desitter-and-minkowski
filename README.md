@@ -6,7 +6,7 @@ A Lean 4 formalisation of the triviality of four-dimensional lattice φ⁴ and I
 
 > **Status.** The mathematics and the Lean code were written with AI (Claude). A second AI session, which had not written the code, checked it (see [Checking it](#checking-it)). No human expert has reviewed the Lean code.
 
-**Paper (preprint):** Robson Christie and a few GPUs, *Triviality of four-dimensional φ⁴ and Ising scaling limits in Minkowski, de Sitter and anti-de Sitter space*, [PDF](triviality_paper.pdf), [LaTeX source](triviality_paper.tex), 24 December 2026. It contains results that are not in Lean; its Section S27 says which ones are.
+**Paper (preprint):** Robson Christie and a few GPUs, *Triviality of four-dimensional φ⁴ and Ising scaling limits in Minkowski, de Sitter and anti-de Sitter space*, [PDF](triviality_paper.pdf), [LaTeX source](triviality_paper.tex), 25 December 2026. It contains results that are not in Lean; its Section S27 says which ones are.
 
 ## What is proved
 

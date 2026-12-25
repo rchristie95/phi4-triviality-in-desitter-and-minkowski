@@ -153,32 +153,37 @@ lemma pick {U : Ultrafilter ℝ≥0} {Tc : ℕ → ℝ} {c : ℝ} (hU : (U : Fil
   obtain ⟨J, h1, h2, h3⟩ := (a.and (b.and d)).exists
   exact ⟨J, h1, fun i hi => h2 i (mem_range.2 (by omega)), h3⟩
 
-/-- **Block averages of the critical two-point function at most scales.** -/
-theorem crit_blocks (hD : DCPLaw ρ) : ∃ E : Set ℕ, Thin E ∧ ∀ L : ℕ → ℕ, Tendsto L atTop atTop → (∀ n, Nat.log 2 (L n) ∉ E) →
-    ∃ N : ℕ → ℝ, (∀ n, 0 < N n) ∧ ∀ m : ℕ, 1 ≤ m → ∀ k : Z4, Tendsto (fun n => BB (GJ ρ (Jc ρ)) (L n / m) k / N n) atTop (𝓝 (((m : ℝ) ^ 6)⁻¹ * IK fun j => k j)) := by
-  obtain ⟨U, Tc, c, hU, hT, anti, c0, lo⟩ := crit_theta hρ hL fin bd hD
+/-- The susceptibility in a box at the critical coupling. -/
+lemma chi_Tc {U : Ultrafilter ℝ≥0} {Tc : ℕ → ℝ} (hU : (U : Filter ℝ≥0) ≤ 𝓝[<] (Jc ρ)) (hT : ∀ j, Tendsto (fun J => TJ ρ J j) U (𝓝 (Tc j))) (i : ℕ) :
+    chiB (GJ ρ (Jc ρ)) (4 * 2 ^ i) ≤ 16 * 9 ^ 4 * (Real.pi ^ 2 / 4 * ∫ q, pb q) / (2 * Real.pi) ^ 4 * ((2 ^ (i + 3) : ℝ) ^ 2 * Tc (i + 3)) := by
+  have lt : ∀ᶠ J in (U : Filter ℝ≥0), J < Jc ρ := hU self_mem_nhdsWithin
+  have p2 : ∀ᶠ J in (U : Filter ℝ≥0), 0 < GJ ρ J 0 := ((SS_left hρ hL fin bd 0).mono_left hU).eventually_const_lt (GJ_pos hρ hL fin bd 0)
+  have l : Tendsto (fun J => chiB (GJ ρ J) (4 * 2 ^ i)) U (𝓝 (chiB (GJ ρ (Jc ρ)) (4 * 2 ^ i))) :=
+    tendsto_finsetSum _ fun v _ => (SS_left hρ hL fin bd v).mono_left hU
+  refine le_of_tendsto_of_tendsto l (((hT (i + 3)).const_mul _).const_mul _) ?_
+  filter_upwards [lt, p2] with J hJ h0
+  have := chi_Th (fld_J hρ hL fin bd hJ) h0 (r := 4 * 2 ^ i) (M := 2 ^ (i + 3)) Nat.one_le_two_pow (by rw [pow_add]; omega)
+  push_cast at this
+  exact this
+
+/-- **Block averages at the scales where `θ` varies slowly.** -/
+theorem blocks_of {U : Ultrafilter ℝ≥0} {Tc : ℕ → ℝ} {c : ℝ} (hU : (U : Filter ℝ≥0) ≤ 𝓝[<] (Jc ρ)) (hT : ∀ j, Tendsto (fun J => TJ ρ J j) U (𝓝 (Tc j)))
+    (c0 : 0 < c) (lo : ∀ j : ℕ, c / (1 + j) ≤ Tc j) {L' : ℕ → ℕ} (hL' : Tendsto L' atTop atTop)
+    (sl' : ∀ r, Tendsto (fun n => -Real.log (Tc (Nat.log 2 (L' n) + r)) - -Real.log (Tc (Nat.log 2 (L' n) - r))) atTop (𝓝 0)) :
+    ∃ N : ℕ → ℝ, (∀ n, 0 < N n) ∧ ∀ m : ℕ, 1 ≤ m → ∀ k : Z4, Tendsto (fun n => BB (GJ ρ (Jc ρ)) (L' n / m) k / N n) atTop (𝓝 (((m : ℝ) ^ 6)⁻¹ * IK fun j => k j)) := by
   have Tp : ∀ j, 0 < Tc j := fun j => (by positivity : 0 < c / (1 + (j : ℝ))).trans_le (lo j)
-  obtain ⟨E, thin, sl⟩ := slow (w := fun j => -Real.log (Tc j)) (fun i j h => neg_le_neg (Real.log_le_log (Tp j) (anti h))) (C := -Real.log c) fun j => by
-    have := Real.log_le_log (by positivity) (lo j)
-    rw [Real.log_div c0.ne' (by positivity)] at this
-    linarith
-  refine ⟨E, thin, fun L' hL' hE => ?_⟩
   -- scales at least one
   set L : ℕ → ℕ := fun n => max 1 (L' n) with hLd
   have LL : ∀ᶠ n in atTop, L n = L' n := (hL'.eventually_ge_atTop 1).mono fun n h => max_eq_right h
   have L1 : ∀ n, 1 ≤ L n := fun n => le_max_left _ _
   have hLt : Tendsto L atTop atTop := hL'.congr' (LL.mono fun n h => h.symm)
-  have hE' : ∀ n, Nat.log 2 (L n) ∉ E := fun n => by
-    by_cases h : 1 ≤ L' n
-    · rw [show L n = L' n from max_eq_right h]; exact hE n
-    · have := hE n
-      rw [show L' n = 0 by omega] at this
-      rw [show L n = 1 from max_eq_left (by omega)]; simpa using this
+  have sl : ∀ r, Tendsto (fun n => -Real.log (Tc (Nat.log 2 (L n) + r)) - -Real.log (Tc (Nat.log 2 (L n) - r))) atTop (𝓝 0) := fun r =>
+    (sl' r).congr' (LL.mono fun n h => by simp only [h])
   suffices H : ∃ N : ℕ → ℝ, (∀ n, 0 < N n) ∧ ∀ m : ℕ, 1 ≤ m → ∀ k : Z4, Tendsto (fun n => BB (GJ ρ (Jc ρ)) (L n / m) k / N n) atTop (𝓝 (((m : ℝ) ^ 6)⁻¹ * IK fun j => k j)) by
     obtain ⟨N, N0, h⟩ := H
     exact ⟨N, N0, fun m hm k => (h m hm k).congr' (LL.mono fun n h => by rw [h])⟩
   clear_value L
-  clear hLd LL hE hL'
+  clear hLd LL sl' hL'
   have pi3 := Real.pi_gt_three
   have L0 : ∀ n, (0 : ℝ) < L n := fun n => by exact_mod_cast L1 n
   choose J J1 J2 J3 using fun n => pick hρ hL fin bd hU hT c0 lo n (L n)
@@ -191,6 +196,7 @@ theorem crit_blocks (hD : DCPLaw ρ) : ∃ E : Set ℕ, Thin E ∧ ∀ L : ℕ �
     rw [z, sub_zero, zero_div] at a
     exact absurd (abs_nonpos_iff.1 a) (GJ_pos hρ hL fin bd 0).ne'
   set j : ℕ → ℕ := fun n => Nat.log 2 (L n) with hj
+  replace sl : ∀ r, Tendsto (fun n => -Real.log (Tc (j n + r)) - -Real.log (Tc (j n - r))) atTop (𝓝 0) := sl
   have jt : Tendsto j atTop atTop := tendsto_atTop_atTop.2 fun b => by
     obtain ⟨N, hN⟩ := tendsto_atTop_atTop.1 hLt (2 ^ b)
     exact ⟨N, fun n hn => Nat.le_log_of_pow_le one_lt_two (hN n hn)⟩
@@ -205,7 +211,7 @@ theorem crit_blocks (hD : DCPLaw ρ) : ∃ E : Set ℕ, Thin E ∧ ∀ L : ℕ �
   have rr : ∀ r, Tendsto (fun n => TJ ρ (J n) (j n + r) / TJ ρ (J n) (j n - r)) atTop (𝓝 1) := fun r => by
     have u := ap (fun n => j n + r) (by filter_upwards [jt.eventually_ge_atTop r] with n hn; omega)
     have v := ap (fun n => j n - r) (Eventually.of_forall fun n => by omega)
-    have w := (Real.continuous_exp.tendsto _).comp (sl j jt hE' r).neg
+    have w := (Real.continuous_exp.tendsto _).comp (sl r).neg
     rw [neg_zero, Real.exp_zero] at w
     have := (u.mul w).div v one_ne_zero
     rw [mul_one, div_one] at this
@@ -322,6 +328,20 @@ theorem crit_blocks (hD : DCPLaw ρ) : ∃ E : Set ℕ, Thin E ∧ ∀ L : ℕ �
   have := B.add d
   rw [add_zero] at this
   exact this.congr fun n => by ring
+
+/-- **Block averages of the critical two-point function at most scales.** -/
+theorem crit_blocks (hD : DCPLaw ρ) : ∃ E : Set ℕ, Thin E ∧ ∀ L : ℕ → ℕ, Tendsto L atTop atTop → (∀ n, Nat.log 2 (L n) ∉ E) →
+    ∃ N : ℕ → ℝ, (∀ n, 0 < N n) ∧ ∀ m : ℕ, 1 ≤ m → ∀ k : Z4, Tendsto (fun n => BB (GJ ρ (Jc ρ)) (L n / m) k / N n) atTop (𝓝 (((m : ℝ) ^ 6)⁻¹ * IK fun j => k j)) := by
+  obtain ⟨U, Tc, c, hU, hT, anti, c0, lo⟩ := crit_theta hρ hL fin bd hD
+  have Tp : ∀ j, 0 < Tc j := fun j => (by positivity : 0 < c / (1 + (j : ℝ))).trans_le (lo j)
+  obtain ⟨E, thin, sl⟩ := slow (w := fun j => -Real.log (Tc j)) (fun i j h => neg_le_neg (Real.log_le_log (Tp j) (anti h))) (C := -Real.log c) fun j => by
+    have := Real.log_le_log (by positivity) (lo j)
+    rw [Real.log_div c0.ne' (by positivity)] at this
+    linarith
+  refine ⟨E, thin, fun L hL' hE => blocks_of hρ hL fin bd hU hT c0 lo hL' fun r => sl _ ?_ hE r⟩
+  exact tendsto_atTop_atTop.2 fun b => by
+    obtain ⟨N, hN⟩ := tendsto_atTop_atTop.1 hL' (2 ^ b)
+    exact ⟨N, fun n hn => Nat.le_log_of_pow_le one_lt_two (hN n hn)⟩
 
 /-- **The critical two-point function at most scales.** -/
 theorem crit_free (hD : DCPLaw ρ) : ∃ E : Set ℕ, Thin E ∧ ∀ L : ℕ → ℕ, Tendsto L atTop atTop → (∀ n, Nat.log 2 (L n) ∉ E) →

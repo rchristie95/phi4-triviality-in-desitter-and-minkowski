@@ -737,6 +737,43 @@ At bounded distances: by the field equation and Lebowitz' inequality, every limi
 
 The 29 new files behind this section, and changes to `BridgeExact.lean`, `BridgeInf.lean`, `BridgeInfFinal.lean`, `BridgeInfModes.lean`, `BridgeLight.lean`, `BridgeLow.lean`, `BridgeModes.lean`, `InfraBound.lean`, `LowInfUnif.lean`, `ModeCompare.lean`, `ModeCond.lean`, `ModeFull.lean`, `ModeInf.lean`, `ModeLim.lean`, `ModeSph.lean`, `ModeTv.lean`, `RefSph.lean`, `SphRow.lean` and six statement files, were checked before their conversion by a second AI session, which had not written them. It rebuilt the project, passed the new and changed files through leanchecker and the 5234 theorems then listed in `CheckAxioms.lean` through nanoda, and found only the three standard axioms. In the older statement files one thing had changed besides comments: the condition on the coupling in `FlatTriviality.SeqLight` and `FlatTriviality.SeqInf` is weaker, λ log^(3/2) → 0 in place of λ log² → 0, so the theorems that use these structures say more than before. It read the new statements and followed the main steps of the proof of part (b), but did not read every proof. The same session also checked the converted files (commit 6a18fa9): it rebuilt the project, compared the 29 new files and the 24 changed ones with the earlier version, found only the three standard axioms, passed these 53 files through leanchecker and the 5234 theorems then listed in `CheckAxioms.lean` through nanoda, and found no error.
 
+## Bounded bare masses on the sphere at a small fixed coupling: a conditional theorem (Theorem `thm:bounded` of `triviality_paper.tex`)
+
+**This theorem is conditional.** It rests on published theorems of the renormalisation group that are **not proved in Lean**. They enter as one named hypothesis, `FlatTriviality.RGInput L g`, and no statement of this section is proved without it. The hypothesis is not an axiom, so the list of axioms in `CheckAxioms.lean` does not show it; it stands in the statement of the theorem.
+
+**To check this claim, read `DSTriviality/StatementSmallCoupling.lean`**, one page that uses the definitions of `Statement.lean`, `StatementSphere.lean`, `StatementSphere2.lean` and `StatementTune.lean`, and the types of `FlatTriviality.small_coupling : SmallCoupling` and `FlatTriviality.small_coupling' : SmallCoupling'`.
+
+**The hypothesis.** The model is φ⁴ with one component on the tori ℤ⁴/L^N ℤ⁴, in the notation of Bauerschmidt, Slade, Tomberg and Wallace, arXiv:1511.02790. `RGInput L g` says that there are constants ν_c, A > 0 and 1 + z > 0 such that, for ν = ν_c + ε and ε ↓ 0:
+
+| In the file | In arXiv:1511.02790 |
+|---|---|
+| the limits N → ∞ of the two-point function and of the susceptibility χ exist for small ε > 0 | (1.3), (1.6) |
+| χ ∼ A ε⁻¹ (log ε⁻¹)^{1/3} | (1.7) |
+| the critical two-point function exists as the limit ε ↓ 0, and is ∼ (1 + z) (−Δ)⁻¹ at large distances | (1.8) |
+| ∑ x² G(x)/χ ∼ 8 (A/(1 + z)) ε⁻¹ (log ε⁻¹)^{1/3} | Theorem 1.1, (1.13), for p = 2, with the constant (1.12) |
+
+(1.7) and (1.8) are quoted there from Bauerschmidt, Brydges and Slade, and from Slade and Tomberg, arXiv:1412.2668. `FlatTriviality.PublishedRG` is their theorem in the form "for all large L and all 0 < g < g₀(L)".
+
+| Statement, for the coupling g > 0 and any L ≥ 2 with `RGInput L g` | In Lean |
+|---|---|
+| The model on ℤ⁴ with J = 1 and the weight exp(−(g/4) s⁴ − b s²) is critical for exactly one b | `FlatTriviality.BoundedMass` |
+| At the critical point a³ ∑ f(ax) φ_x converges in law to the massless free field with covariance Z/(4π²\|x − y\|²), along **every** sequence a → 0, with one constant Z > 0 | `FlatTriviality.BoundedMassAt.flat` |
+| On the sphere with M_b² = 2 − t in a site term, condition (R) holds for all \|t\| ≤ T and all small a, with a constant that depends on T | `FlatTriviality.BoundedMassAt.resp` |
+| For all a_n → 0 and all bounded t_n, of either sign, a³ ∑ Ω³ h φ converges in law to the free field with M² = 2, with the covariance Z/(4π²\|p − q\|²) and the same Z | `FlatTriviality.BoundedMassAt.sphere` |
+| The states exist, so the statements are not empty | `FlatTriviality.BoundedMassAt.exist` |
+| The same for all 0 < g < g₀ with some g₀ > 0, if `FlatTriviality.PublishedRG` holds | `FlatTriviality.SmallCoupling'` |
+
+The convergence is that of the characteristic functions for every single test function, which includes linear combinations. That the covariance on the sphere is that of the free field with M² = 2 is in `ConformalField` and needs no hypothesis.
+
+**The argument** differs from that of the paper in what it takes from the literature. It uses neither the bound on the four-field sum, (1.22) of arXiv:1412.2668, nor the asymptotics of the two-point function that are uniform in ε.
+(1) The tori are compared with the infinite lattice with free boundary; this identifies the critical mass and carries the hypothesis over. (2) The critical decay gives θ → Z for the function θ of the section "The critical coupling", hence the free field at all scales. (3) The susceptibility and the second moment give a lower bound for θ at momenta of order a
+in the models with mass shift K a². With the monotonicity in the mass, their block averages at the scale 1/a have the same limit as those of the critical model. (4) So on the sphere the two-point functions for t = −1 and t = 0 differ little. The monotonicity of the four-point function in the masses (`DSTriviality.PhiFour.cjn`, proved here, known as the CJN inequality) gives a differential inequality in t for
+this difference in the Hilbert-Schmidt norm, and it stays small for bounded t. This gives (R), and then the theorems on the sphere from (R) apply. (5) For t ≤ 0 the two-point function lies between that of a mass shift and the critical one.
+
+**What is not proved here.** `RGInput` itself. Any rate. Offsets t_n that grow. Ising spins, the mass in the couplings (bond form), larger g. Uniformity as g → 0. Nothing is said about light fields at a fixed coupling, except that they need unbounded offsets.
+
+The ten new files of this section (from `SmallOde.lean` to `BridgeSmallCoupling.lean`), and `CovFree.lean` and `CritScale.lean`, in which two proofs were split, were checked before their conversion by a second AI session, which had not written them. It rebuilt the project, passed these 12 files through leanchecker and the 5322 theorems then listed in `CheckAxioms.lean` through nanoda, found only the three standard axioms, and found that no older statement had changed. It compared the hypothesis `FlatTriviality.RGInput` line by line with the published paper, arXiv:1511.02790, and found that it says no more than the paper. It did not check the proofs in that paper. The converted files have not been checked independently yet.
+
 ## Fields that are heavier than conformally coupled, in arbitrary regions (Theorem `thm:gauss` of `triviality_paper.tex`)
 
 **To check this claim, read `DSTriviality/StatementRegion.lean`** (one page; it uses `Statement.lean` and the average `gibbsK` of `StatementAdS.lean`), and the type of `FlatTriviality.region_gauss : Region`.
@@ -1250,6 +1287,9 @@ So W_rt ≤ W is never needed; see `second_order`. In (L) it is needed, because 
 - `UrsCluster.lean`, `UrsStar.lean`, `UrsInd.lean`, `UrsMono.lean`: the cluster of two spins, the truncated two-point function in a source, power series with nonnegative coefficients, and the signs and monotonicity of all Ursell functions for Ising spins.
 - `StatementLightGap.lean`, `BridgeLightGap.lean`: Theorem `thm:lightgap` on one page, and the derivation. `FreeBd.lean`: the two-point function at bounded distances. `LightHyp.lean`: forms of the condition λ log^(3/2) → 0. `CmpGap.lean`: finite regions in this range.
 - `UrsRad.lean`, `UrsEval.lean`, `UrsReal.lean`, `UrsLaw.lean`, `UrsPhi.lean`: from the power series to real and imaginary sources, for Ising spins and φ⁴. `UrsSkel.lean`, `UrsZero.lean`, `UrsTwo.lean`, `UrsDef.lean`: the mean in a signed source, the first zero, the two-point function in an imaginary source, and the equation for the mean.
+- `StatementSmallCoupling.lean`, `BridgeSmallCoupling.lean`: bounded bare masses at a small fixed coupling, conditional on published theorems that are not in Lean, on one page, and the end of the derivation.
+- `SmallTor.lean`, `SmallFlat.lean`, `SmallCov.lean`: from the tori to the infinite lattice, the block averages with a mass shift K a², and the covariances with the constant Z.
+- `SmallOde.lean`, `SmallFin.lean`, `SmallVol.lean`, `SmallSph.lean`, `SmallLim.lean`: the differential inequality in the offset, (R) in a finite system, large boxes, the states, and the limits.
 - `SrcWalk.lean`, `SrcGhs.lean`: random-walk inequalities and the GHS inequality in an external field. `LowMode.lean`, `ModeG.lean`, `ModeTv.lean`: the lowest mode, the gap, and the effect of a mass on the other modes.
 - `ModeCond.lean`, `ModeMix.lean`, `ModeLim.lean`, `ModeFull.lean`: the other modes in a fixed external field, the law as a mixture over such fields, and the limit theorems.
 - `StatementMass.lean`, `BridgeMass.lean`: the critical mass and the continuity of the critical coupling, on one page, and the derivation.

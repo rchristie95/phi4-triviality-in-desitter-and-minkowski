@@ -464,3 +464,13 @@ public import DSTriviality.UrsReal
 public import DSTriviality.UrsSkel
 public import DSTriviality.UrsTwo
 public import DSTriviality.UrsZero
+public import DSTriviality.SmallOde
+public import DSTriviality.SmallFin
+public import DSTriviality.SmallTor
+public import DSTriviality.SmallFlat
+public import DSTriviality.SmallCov
+public import DSTriviality.SmallVol
+public import DSTriviality.SmallSph
+public import DSTriviality.SmallLim
+public import DSTriviality.StatementSmallCoupling
+public import DSTriviality.BridgeSmallCoupling

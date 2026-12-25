@@ -154,19 +154,25 @@ lemma sg_up {S : Z4 → ℝ} (S0 : ∀ x, 0 ≤ S x) {L : ℕ} (hL : 1 ≤ L) (j
         sum_le_sum fun x _ => sum_le_sum_of_subset_of_nonneg subset_union_right fun y _ _ => nn x y
     _ ≤ _ := sum_le_sum_of_subset_of_nonneg subset_union_right fun x _ _ => sum_nonneg fun y _ => nn x y
 
+/-- The variance of the sum over a box. -/
+theorem sg_lim {S : ℕ → Z4 → ℝ} (S0 : ∀ n x, 0 ≤ S n x) {L : ℕ → ℕ} (hL : Tendsto L atTop atTop) {N : ℕ → ℝ} (N0 : ∀ n, 0 < N n)
+    (hb : ∀ m : ℕ, 1 ≤ m → ∀ k : Z4, Tendsto (fun n => BB (S n) (L n / m) k / N n) atTop (𝓝 (((m : ℝ) ^ 6)⁻¹ * IK fun j => k j))) :
+    Tendsto (fun n => sg (S n) (L n) / N n) atTop (𝓝 (kmu (bx 1)).toReal) := by
+  have P := fun f g => pos_lim S0 hL N0 hb f g
+  refine tendsto_order.2 ⟨fun a ha => ?_, fun a ha => ?_⟩
+  · obtain ⟨j, hj⟩ := ((bump_int zero_le_one).eventually_const_lt ha).exists
+    filter_upwards [(P (bump 0 zero_le_one j) (bump 0 zero_le_one j)).eventually_const_lt hj, hL.eventually_ge_atTop 1] with n hn l1
+    exact hn.trans_le (div_le_div_of_nonneg_right (sg_low (S0 n) l1 j) (N0 n).le)
+  · obtain ⟨j, hj⟩ := ((bump_int le_rfl).eventually_lt_const ha).exists
+    filter_upwards [(P (bump 1 le_rfl j) (bump 1 le_rfl j)).eventually_lt_const hj, hL.eventually_ge_atTop 1] with n hn l1
+    exact (div_le_div_of_nonneg_right (sg_up (S0 n) l1 j) (N0 n).le).trans_lt hn
+
 /-- **Convergence to the massless free covariance.** -/
 theorem cov_free {S : ℕ → Z4 → ℝ} (S0 : ∀ n x, 0 ≤ S n x) {L : ℕ → ℕ} (hL : Tendsto L atTop atTop) {N : ℕ → ℝ} (N0 : ∀ n, 0 < N n)
     (hb : ∀ m : ℕ, 1 ≤ m → ∀ k : Z4, Tendsto (fun n => BB (S n) (L n / m) k / N n) atTop (𝓝 (((m : ℝ) ^ 6)⁻¹ * IK fun j => k j))) (f g : Test) :
     Tendsto (fun n => cov (S n) (L n) f g) atTop (𝓝 (free f g)) := by
   have P := fun f g => pos_lim S0 hL N0 hb f g
-  have s : Tendsto (fun n => sg (S n) (L n) / N n) atTop (𝓝 (kmu (bx 1)).toReal) := by
-    refine tendsto_order.2 ⟨fun a ha => ?_, fun a ha => ?_⟩
-    · obtain ⟨j, hj⟩ := ((bump_int zero_le_one).eventually_const_lt ha).exists
-      filter_upwards [(P (bump 0 zero_le_one j) (bump 0 zero_le_one j)).eventually_const_lt hj, hL.eventually_ge_atTop 1] with n hn l1
-      exact hn.trans_le (div_le_div_of_nonneg_right (sg_low (S0 n) l1 j) (N0 n).le)
-    · obtain ⟨j, hj⟩ := ((bump_int le_rfl).eventually_lt_const ha).exists
-      filter_upwards [(P (bump 1 le_rfl j) (bump 1 le_rfl j)).eventually_lt_const hj, hL.eventually_ge_atTop 1] with n hn l1
-      exact (div_le_div_of_nonneg_right (sg_up (S0 n) l1 j) (N0 n).le).trans_lt hn
+  have s := sg_lim S0 hL N0 hb
   refine ((P f g).div s bx_pos.ne').congr fun n => ?_
   change nu _ _ _ _ / N n / (_ / N n) = nu _ _ _ _ / _
   rw [div_div_div_cancel_right₀ (N0 n).ne']

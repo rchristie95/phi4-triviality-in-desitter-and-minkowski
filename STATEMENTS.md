@@ -481,9 +481,31 @@ The sphere files were checked, before their conversion, by a second AI session, 
 
 The files on small offsets on the sphere, on the choice of the offset and on uniqueness of the covariance were checked before their conversion by a second AI session, which had not written them. It rebuilt the project, passed the five files through leanchecker and the 2923 theorems then listed in `CheckAxioms.lean` through nanoda, and read the statements and definitions and most of the proofs. No human expert has read any of it. The same session also checked the converted files (commit 7f40357): it rebuilt the project, compared every statement and definition with the earlier version, found only the three standard axioms, passed the five new files through leanchecker and the 2934 theorems then listed in `CheckAxioms.lean` through nanoda, and found no error.
 
+## The critical coupling for φ⁴ models that change with the scale
+
+The sections above on the critical coupling fix the single-spin law. Here the parameters l_n > 0 and b_n of the density exp(−l_n s⁴ − b_n s²) may change with the scale in any way, and J_n is the critical coupling of the model with these parameters.
+
+**To check this claim, read `DSTriviality/StatementCritSeq.lean`**, one page that uses the definitions of `Statement.lean`, `StatementPoint.lean`, `StatementSphere.lean`, `StatementSphere2.lean` and `StatementSphere3.lean`, and the type of `FlatTriviality.crit_free_seq : CritFreeSeq`.
+
+| Statement | In Lean |
+|---|---|
+| Each model (l, b) has a set E of exceptional scales, counted by ⌊log₂⌋, with at most C(1 + log N)³ elements below N. C is the same for all models | first item |
+| Below every spacing a ≤ 1 there is a spacing a′ outside E with log(a/a′) ≤ C(1 + log(1 + log(1/a)))³ | second item |
+| Flat space: if for every n the scale L_n is not in the set of the n-th model, and L_n → ∞, then the smeared fields converge in law to the massless free field, and g_n(x_n)/g_n(L_n e₀) → 1/\|u\|² if x_n/L_n → u ≠ 0, for the critical two-point functions g_n | `FlatTriviality.CritFlat` |
+| Sphere: for spacings a_n → 0 outside the sets and bare masses 2 − t_n with t_n ≥ 0 and t_n S₀ → 0, the averages converge in law to the free field with M² = 2. This holds for the mass in a site term and in the bonds. S₀ is bounded by C, so t_n → 0 is enough | `FlatTriviality.CritSphere` |
+
+There is no further hypothesis. **The set of exceptional scales depends on the model, so for a given sequence of models every scale may be exceptional.** This is not a statement about most scales of a given sequence.
+
+**The argument** is that for a fixed law, with constants that do not depend on the law. (i) The function θ of the two-point function, which measures its strength at a scale, satisfies c/(1 + j) ≤ J_c θ(2^(−j)) ≤ C with c and C the same for all laws (`Flat.crit_theta_unif`). (ii) So log θ can change by a fixed amount only at few scales (`Flat.bad_card`).
+(iii) At the other scales the block averages converge to those of the free field (`Flat.crit_blocks_seq`). (iv) The Gaussian part was already known for changing laws; the response to t is bounded with one constant (`Flat.phi_seq_S0`).
+
+**What is not proved here.** The set E depends on the model. For a given sequence of models and scales all scales may be exceptional, and then only the second item applies. Nothing is said about the scales in E, about t_n S₀ that does not tend to 0, or about a rate. Ising spins are one law and are covered by the sections above.
+
+The six files of this section (from `BadUnif.lean` to `BridgeCritSeq.lean`), and a more general form of a theorem in `PointLim.lean`, were checked before their conversion by a second AI session, which had not written them. It rebuilt the project, passed the six new files and `PointLim.lean` through leanchecker and the 4823 theorems then listed in `CheckAxioms.lean` through nanoda, found only the three standard axioms, and found that no older statement had changed. It read `StatementCritSeq.lean` and `BridgeCritSeq.lean` in full, but not the other proofs. The converted files have not been checked independently yet.
+
 ## The sphere with bare mass² at or above 2
 
-This is the theorem "Masses at or above the conformally coupled value" of the [paper](triviality_paper.pdf), for a fixed single-spin law. On the lattice of the previous section let the bare mass be M_b² ≥ 2. All limits of the averages over the sphere are Gaussian, and they are not zero if M_b² ≤ 2 + T. The single-spin law is fixed, J is its critical
+This is the theorem "Masses at or above the conformally coupled value" of the [paper](triviality_paper.pdf), for a fixed single-spin law. On the lattice of the section "The sphere at the critical coupling" let the bare mass be M_b² ≥ 2. All limits of the averages over the sphere are Gaussian, and they are not zero if M_b² ≤ 2 + T. The single-spin law is fixed, J is its critical
 coupling, and nothing is assumed about the models.
 
 **To check this claim, read `DSTriviality/StatementSphere2.lean`**, two pages that use only the definitions of `StatementSphere.lean` and `StatementAdS.lean`. `FlatTriviality.Heavy` is proved for φ⁴ with l > 0 with the mass in a
@@ -1166,6 +1188,7 @@ So W_rt ≤ W is never needed; see `second_order`. In (L) it is needed, because 
 - `MagCore.lean`, `SuscPower.lean`: the real analysis. `TorBox.lean`, `Susc.lean`, `HomGrow.lean`: tori and boxes, the susceptibility near the critical point.
 - `CritTor.lean`, `CritPhi.lean`, `RightCrit.lean`: the magnetization at the critical point for Ising spins and φ⁴, and the continuity.
 - `StatementStrict.lean`, `Strict.lean`: the critical coupling increases strictly with the mass, on one page, and the proof.
+- `StatementCritSeq.lean`, `BridgeCritSeq.lean`: the critical limits for φ⁴ models that change with the scale, on one page, and the end of the derivation. `BadUnif.lean`, `CritSeq.lean`, `SphSeq.lean`, `SphSeqOff.lean`: the count of the exceptional scales, and the steps in flat space and on the sphere for sequences of laws.
 - `StatementPoint.lean`, `PointLim.lean`, `BridgePoint.lean`: the critical two-point function point by point, on one page, the step from averages to points, and the derivation.
 - `InfraBound.lean`: the infrared bound for one reflection, and J ⟨φ_0²⟩ ≤ C with a constant common to all even laws.
 - `UnifFacts.lean`, `UnifLoc.lean`, `UnifSmall.lean`: (C1) to (C6) with common constants, the comparison with flat space at fixed distances, and the theorems on the sphere for parameters that change with the spacing.

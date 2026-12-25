@@ -211,11 +211,11 @@ lemma BB_up {S : Z4 → ℝ} {c : ℝ} {M : ℕ} {k : Z4} (h : ∀ w : Z4, (∀ 
   simp only [sum_neg_distrib] at this
   linarith
 
-/-- **The limit at a point.** -/
-theorem point_lim {S : Z4 → ℝ} (Mo : Mon S) {L : ℕ → ℕ} (hL : Tendsto L atTop atTop) {N : ℕ → ℝ} (N0 : ∀ n, 0 < N n)
-    (hb : ∀ m : ℕ, 1 ≤ m → ∀ k : Z4, Tendsto (fun n => BB S (L n / m) k / N n) atTop (𝓝 (((m : ℝ) ^ 6)⁻¹ * IK fun j => k j)))
+/-- **The limit at a point**, for functions that may change with `n`. -/
+theorem point_limS {S : ℕ → Z4 → ℝ} (Mo : ∀ n, Mon (S n)) {L : ℕ → ℕ} (hL : Tendsto L atTop atTop) {N : ℕ → ℝ} (N0 : ∀ n, 0 < N n)
+    (hb : ∀ m : ℕ, 1 ≤ m → ∀ k : Z4, Tendsto (fun n => BB (S n) (L n / m) k / N n) atTop (𝓝 (((m : ℝ) ^ 6)⁻¹ * IK fun j => k j)))
     {x : ℕ → Z4} {u : Fin 4 → ℝ} (u0 : u ≠ 0) (hx : ∀ j, Tendsto (fun n => (x n j : ℝ) / L n) atTop (𝓝 (u j))) :
-    Tendsto (fun n => S (x n) * (L n : ℝ) ^ 8 / N n) atTop (𝓝 (1 / (4 * Real.pi ^ 2 * ∑ j, u j ^ 2))) := by
+    Tendsto (fun n => S n (x n) * (L n : ℝ) ^ 8 / N n) atTop (𝓝 (1 / (4 * Real.pi ^ 2 * ∑ j, u j ^ 2))) := by
   have pi0 := Real.pi_pos
   obtain ⟨i, hi⟩ := Function.ne_iff.1 u0
   have ui : 0 < |u i| := abs_pos.2 hi
@@ -273,7 +273,7 @@ theorem point_lim {S : Z4 → ℝ} (Mo : Mon S) {L : ℕ → ℕ} (hL : Tendsto 
       rwa [one_pow, one_mul] at this
     exact tendsto_const_nhds.div h (by positivity)
   -- the scaled averages
-  have sc : ∀ m : ℕ, 1 ≤ m → ∀ k : Z4, Tendsto (fun n => (L n : ℝ) ^ 8 / ((L n / m : ℕ) : ℝ) ^ 8 * (BB S (L n / m) k / N n)) atTop (𝓝 ((m : ℝ) ^ 2 * IK fun j => k j)) := fun m m1 k => by
+  have sc : ∀ m : ℕ, 1 ≤ m → ∀ k : Z4, Tendsto (fun n => (L n : ℝ) ^ 8 / ((L n / m : ℕ) : ℝ) ^ 8 * (BB (S n) (L n / m) k / N n)) atTop (𝓝 ((m : ℝ) ^ 2 * IK fun j => k j)) := fun m m1 k => by
     have m0 : (0 : ℝ) < m := by exact_mod_cast m1
     have q : Tendsto (fun n => (L n : ℝ) / ((L n / m : ℕ) : ℝ)) atTop (𝓝 m) := by
       have Ml : Tendsto (fun n => ((L n / m : ℕ) : ℝ)) atTop atTop := tendsto_natCast_atTop_atTop.comp ((Nat.tendsto_div_const_atTop (by omega)).comp hL)
@@ -302,14 +302,14 @@ theorem point_lim {S : Z4 → ℝ} (Mo : Mon S) {L : ℕ → ℕ} (hL : Tendsto 
     obtain ⟨m, h1, h2, m1⟩ := (((lim c (by linarith)).eventually_const_lt hc).and ((big (c - 1) (by linarith)).and (eventually_ge_atTop 1))).exists
     filter_upwards [(sc m m1 _).eventually_const_lt h1, loc m m1, Mp m m1] with n hn hl M0
     refine hn.trans_le ?_
-    have b := BB_up (S := S) (c := S (x n)) (M := L n / m) (k := fun j => ⌊(m : ℝ) * (c * u j)⌋) fun w hw => by
-      refine Mo.shift' (i := i) _ _ (box m c (by linarith) _ w hw) hl (by nlinarith) fun l _ => ?_
+    have b := BB_up (S := S n) (c := S n (x n)) (M := L n / m) (k := fun j => ⌊(m : ℝ) * (c * u j)⌋) fun w hw => by
+      refine (Mo n).shift' (i := i) _ _ (box m c (by linarith) _ w hw) hl (by nlinarith) fun l _ => ?_
       have ul : 0 ≤ (m : ℝ) * |u l| := by positivity
       by_cases k : 4 ≤ (c - 1) * (m * |u l|)
       · left; linarith
       · right; constructor <;> nlinarith
     have Lp : 0 ≤ (L n : ℝ) ^ 8 := by positivity
-    calc _ ≤ (L n : ℝ) ^ 8 / ((L n / m : ℕ) : ℝ) ^ 8 * (((L n / m : ℕ) : ℝ) ^ 8 * S (x n) / N n) := mul_le_mul_of_nonneg_left (div_le_div_of_nonneg_right b (N0 n).le) (by positivity)
+    calc _ ≤ (L n : ℝ) ^ 8 / ((L n / m : ℕ) : ℝ) ^ 8 * (((L n / m : ℕ) : ℝ) ^ 8 * S n (x n) / N n) := mul_le_mul_of_nonneg_left (div_le_div_of_nonneg_right b (N0 n).le) (by positivity)
       _ = _ := by have := (N0 n).ne'; field_simp
   · obtain ⟨c, hc, c1, c2⟩ : ∃ c : ℝ, 1 / (4 * Real.pi ^ 2 * (c ^ 2 * s)) < a ∧ 1 / 2 < c ∧ c < 1 := by
       have e := (cl.eventually_lt_const ha).filter_mono (nhdsWithin_le_nhds (s := Set.Iio 1))
@@ -317,13 +317,20 @@ theorem point_lim {S : Z4 → ℝ} (Mo : Mon S) {L : ℕ → ℕ} (hL : Tendsto 
     obtain ⟨m, h1, h2, m1⟩ := (((lim c (by linarith)).eventually_lt_const hc).and ((big (1 - c) (by linarith)).and (eventually_ge_atTop 1))).exists
     filter_upwards [(sc m m1 _).eventually_lt_const h1, loc m m1, Mp m m1] with n hn hl M0
     refine lt_of_le_of_lt ?_ hn
-    have b := BB_low (S := S) (c := S (x n)) (M := L n / m) (k := fun j => ⌊(m : ℝ) * (c * u j)⌋) fun w hw => by
-      refine Mo.shift' (i := i) _ _ hl (box m c (by linarith) _ w hw) (by nlinarith) fun l _ => ?_
+    have b := BB_low (S := S n) (c := S n (x n)) (M := L n / m) (k := fun j => ⌊(m : ℝ) * (c * u j)⌋) fun w hw => by
+      refine (Mo n).shift' (i := i) _ _ hl (box m c (by linarith) _ w hw) (by nlinarith) fun l _ => ?_
       have ul : 0 ≤ (m : ℝ) * |u l| := by positivity
       by_cases k : 4 ≤ (1 - c) * (m * |u l|)
       · left; linarith
       · right; constructor <;> nlinarith
-    calc _ = (L n : ℝ) ^ 8 / ((L n / m : ℕ) : ℝ) ^ 8 * (((L n / m : ℕ) : ℝ) ^ 8 * S (x n) / N n) := by have := (N0 n).ne'; field_simp
+    calc _ = (L n : ℝ) ^ 8 / ((L n / m : ℕ) : ℝ) ^ 8 * (((L n / m : ℕ) : ℝ) ^ 8 * S n (x n) / N n) := by have := (N0 n).ne'; field_simp
       _ ≤ _ := mul_le_mul_of_nonneg_left (div_le_div_of_nonneg_right b (N0 n).le) (by positivity)
+
+/-- **The limit at a point.** -/
+theorem point_lim {S : Z4 → ℝ} (Mo : Mon S) {L : ℕ → ℕ} (hL : Tendsto L atTop atTop) {N : ℕ → ℝ} (N0 : ∀ n, 0 < N n)
+    (hb : ∀ m : ℕ, 1 ≤ m → ∀ k : Z4, Tendsto (fun n => BB S (L n / m) k / N n) atTop (𝓝 (((m : ℝ) ^ 6)⁻¹ * IK fun j => k j)))
+    {x : ℕ → Z4} {u : Fin 4 → ℝ} (u0 : u ≠ 0) (hx : ∀ j, Tendsto (fun n => (x n j : ℝ) / L n) atTop (𝓝 (u j))) :
+    Tendsto (fun n => S (x n) * (L n : ℝ) ^ 8 / N n) atTop (𝓝 (1 / (4 * Real.pi ^ 2 * ∑ j, u j ^ 2))) :=
+  point_limS (S := fun _ => S) (fun _ => Mo) hL N0 hb u0 hx
 
 end DSTriviality.Flat

@@ -429,3 +429,9 @@ public import DSTriviality.BridgeWallCond
 public import DSTriviality.ModeLog
 public import DSTriviality.StatementSphereLogPaper
 public import DSTriviality.BridgeLogPaper
+public import DSTriviality.BadUnif
+public import DSTriviality.CritSeq
+public import DSTriviality.SphSeq
+public import DSTriviality.SphSeqOff
+public import DSTriviality.StatementCritSeq
+public import DSTriviality.BridgeCritSeq

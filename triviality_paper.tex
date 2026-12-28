@@ -43,6 +43,7 @@
 \newcommand{\g}{\hat g}
 \newcommand{\gz}{\hat g_0}
 \newcommand{\rs}{\varrho}
+\newcommand{\LL}{\mathcal L}
 \newcommand{\Var}{\operatorname{Var}}
 \newcommand{\Cov}{\operatorname{Cov}}
 \newcommand{\arxiv}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
@@ -86,7 +87,7 @@ For a given bare mass we can in general verify~\eqref{R} only close to $M_b^2=2$
 
 What~\eqref{R} excludes are the \emph{light fields}, whose response grows without bound as $a\to0$. Their average over the sphere is expected to follow the quartic law of~\cite{SY}, and one can only hope that nothing else in the field remembers the interaction. For $\phi^4$ we prove this when the bare coupling tends to zero faster than $1/\log^{3/2}\frac1a$ and the bare mass is tuned (Theorem~\ref{thm:lightgap}). The field then splits into two independent parts: a random number, with the quartic law and a size that grows as $a\to0$, times the lowest mode of the lattice, which is almost constant, and a free massless field. The law of the random number alone holds already if the coupling vanishes faster than $1/\log\frac1a$ (Theorem~\ref{thm:lightlog}). That proof gives no rate and does not reach a fixed coupling.
 
-At a small \emph{fixed} coupling the same picture holds, with a different proof (Theorem~\ref{thm:fixed}). As the bare mass is lowered, one finds first the free fields with $0<M^2\le2$, then a free massless field with an independent Gaussian average, and then, where the variance of the average grows like $(\log\frac1a)^{1/2}$, a free massless field with an independent average that has the quartic law. So one random number is all that is left of the interaction. This proof follows the couplings from scale to scale with the renormalisation group. It exists only in Lean.
+At a small \emph{fixed} coupling the same picture holds, with a different proof (Theorem~\ref{thm:fixed}). As the bare mass is lowered, one finds first the free fields with $0<M^2\le2$, then a free massless field with an independent Gaussian average, and then, where the variance of the average grows like $(\log\frac1a)^{1/2}$, a free massless field with an independent average that has the quartic law. So one random number is all that is left of the interaction. This proof follows the couplings from scale to scale with the renormalisation group (Section~\ref{sec:fixedproof}).
 
 \section{Below the conformal mass in anti-de Sitter space}\label{sec:mads}
 A free field in anti-de Sitter space is stable for $M^2\ge-\frac94$, the bound of Breitenlohner and Freedman~\cite{BF}, so there is a window between $-\frac94$ and $-2$ that our comparison does not reach. There one has to know how quickly the critical correlations decay near the boundary. We show what kind of decay would suffice for small shifts of the bare mass (Theorem~\ref{thm:BF}), but at a fixed coupling we cannot prove it. For $\phi^4$ we can if the coupling tends to zero with the spacing. If it vanishes faster than $1/\log^2\frac1a$, in a box that grows as $a\to0$, we obtain the free field for all masses in a small interval below $-2$; if it vanishes faster than $a$, and the bare masses are tuned, we reach the whole window, again in a growing box (Theorems~\ref{thm:wall} and~\ref{thm:weakads}).
@@ -99,7 +100,7 @@ In anti-de Sitter space the window between $-\frac94$ and $-2$ is open at fixed 
 \section{Earlier work, and how the results were checked}
 In flat space the critical limit was known at weak coupling, through work of Gaw\eogonek dzki and Kupiainen~\cite{GK} and of Slade and Tomberg~\cite{ST} on the two-point function and of Park~\cite{Park} on the torus. For Ising spins and for $\phi^4$ at arbitrary coupling we know of no earlier proof, but the mechanism is that of Qiu, who treats three dimensions~\cite{Qiu,Qiu2}. In anti-de Sitter space we use an inequality for reflections from~\cite{DCP} and, for weak coupling, a method from~\cite{DCPperc,DCPsaw}. In December 2026 we found no earlier proof of triviality for $\phi^4_4$ on the curved spaces (compare~\cite{BSS,GT,GT0}).
 
-The arguments in this paper were developed by an AI system and checked by further instances of it. Most of the theorems have also been proved in Lean~4~\cite{Repo}, Theorems~\ref{thm:main} and~\ref{thm:bond} with~\eqref{R} as the only assumption, Theorem~\ref{thm:BF} with the decay estimate as a hypothesis, and Theorem~\ref{thm:bounded} with the results of~\cite{BBS,ST,BSTW} as one. Theorem~\ref{thm:fixed} is proved there without assumptions, and has no written proof. The written proofs use published theorems and a preprint~\cite{CJNerr} that Lean does not need (Section~\ref{app:status}).
+The arguments in this paper were developed by an AI system and checked by further instances of it. Most of the theorems have also been proved in Lean~4~\cite{Repo}, Theorems~\ref{thm:main} and~\ref{thm:bond} with~\eqref{R} as the only assumption, Theorem~\ref{thm:BF} with the decay estimate as a hypothesis, and Theorem~\ref{thm:bounded} with the results of~\cite{BBS,ST,BSTW} as one. Theorem~\ref{thm:fixed} is proved there without assumptions; its written proof in Section~\ref{sec:fixedproof} leaves some parts to Lean. The written proofs use published theorems and a preprint~\cite{CJNerr} that Lean does not need (Section~\ref{app:status}).
 
 \clearpage
 \begin{center}{\Large\bfseries Supplement: statements and proofs}\end{center}
@@ -260,7 +261,7 @@ Two weakly correlated halves therefore become correlated quickly.
 \end{enumerate}
 
 \subsection{Status of the sources}
-Some proofs are given here as sketches, because the statements have been proved in Lean: those of Theorems~\ref{thm:box}, \ref{thm:nonzero}, \ref{thm:weakads}, \ref{thm:curved}, \ref{thm:light} and~\ref{thm:lightlog} and of Propositions~\ref{prop:growth} and~\ref{prop:wall}. Section~\ref{app:status} says how the formal statements differ. The full written proofs are in the version of this paper at commit \texttt{f4a9061a} of the repository~\cite{Repo}, under the same numbers of sections (not of subsections). The proof of Theorem~\ref{thm:lightgap} is a sketch too; a full written proof of a slightly weaker version is at commit \texttt{10c6182c}. Theorem~\ref{thm:fixed} is proved only in Lean.
+Some proofs are given here as sketches, because the statements have been proved in Lean: those of Theorems~\ref{thm:box}, \ref{thm:nonzero}, \ref{thm:weakads}, \ref{thm:curved}, \ref{thm:light} and~\ref{thm:lightlog} and of Propositions~\ref{prop:growth} and~\ref{prop:wall}. Section~\ref{app:status} says how the formal statements differ. The full written proofs are in the version of this paper at commit \texttt{f4a9061a} of the repository~\cite{Repo}, under the same numbers of sections (not of subsections). The proof of Theorem~\ref{thm:lightgap} is a sketch too; a full written proof of a slightly weaker version is at commit \texttt{10c6182c}. The proof of Theorem~\ref{thm:fixed} in Section~\ref{sec:fixedproof} follows the proof in Lean; it leaves out the proof of one proposition and some routine estimates, which are only in Lean.
 
 All results that the proofs depend on are published, with two exceptions. The erratum~\cite{CJNerr} is a preprint. It is used for (I1), and so in Sections~\ref{sec:cmp}, \ref{sec:dSheavy} and~\ref{sec:light} and in Part~\ref{part:AdS}, but not in Theorems~\ref{thm:main} to~\ref{thm:dSconf}; at four points (I1) has also been checked in Lean, for Ising spins and for every $\phi^4$ law. The part of it that Theorem~\ref{thm:lightgap} needs is proved in Lean for Ising spins. The preprint~\cite{Qiu} is used in the proof of Proposition~\ref{prop:rot}, on which no theorem rests. The inequality (I2) is published~\cite{DSS}, and has further proofs for $\phi^4$ in the preprints~\cite{ABBD,Ho}.
 
@@ -1647,9 +1648,9 @@ For~\eqref{R} let $N(t)=\sup_x\norm{D(x,\cdot)}_{L^2(\sigma)}$. The rows of $A_0
 \end{proof}
 
 \subsection{Light fields at a small fixed coupling}\label{sec:fixed}
-We keep the notation of Section~\ref{sec:lightresult}, with $J=1$. Let $X=\Phi(1)$ be the integral of the field over the sphere, and $S=\ev{X^2}$. States of the infinite lattice are limits of the model in cubes.
+We keep the notation of Section~\ref{sec:lightresult}, with $J=1$. Let $X=\Phi(1)$ be the integral of the field over the sphere, and $S=\ev{X^2}$. The state of the infinite lattice is the limit of the model in centred cubes with zero field outside.
 \begin{theorem}\label{thm:fixed}
-There are $\kappa_2>0$ and $C_2$ such that the following holds for $\phi^4$ on $S^4$ with the site form of the mass and a fixed bare coupling $\kappa\in(0,\kappa_2]$. There are numbers $r>0$ with $\abs{r-1}\le C_2\kappa$ and $c>0$, which depend on $\kappa$ only. Let $a\to0$ along any sequence, with bare masses $M_b(a)^2\le2$ such that $S\le C(\log\frac1a)^{1/2}$ for some constant $C$. Then every subsequence has a further one along which exactly one of the following holds.
+There are $\kappa_2>0$ and $C_2$ such that the following holds for $\phi^4$ on $S^4$ with the site form of the mass and a fixed bare coupling $\kappa\in(0,\kappa_2]$. There is a number $r>0$ with $\abs{r-1}\le C_2\kappa$, which depends on $\kappa$ only. Put $c=8\pi^2/(9r^2)$. Let $a\to0$ along any sequence, with bare masses $M_b(a)^2\le2$ such that $S\le C(\log\frac1a)^{1/2}$ for some constant $C$. Then every subsequence has a further one along which exactly one of the following holds.
 \begin{enumerate}\setlength\itemsep{1pt}
 \item[(a)] $S$ converges, and $\Phi$ converges to the free field with covariance $r(-\Delta_{S^4}+M^2)^{-1}$ for some $0<M^2\le2$.
 \item[(b)] $S\to\infty$ and $S/(\log\frac1a)^{1/2}\to0$. Then $X/\sqrt S$ converges to a standard Gaussian variable, and on functions of mean zero $\Phi$ converges to the free massless field with covariance $r(-\Delta_{S^4})^{-1}$, independent of that variable.
@@ -1659,13 +1660,299 @@ There are $\kappa_2>0$ and $C_2$ such that the following holds for $\phi^4$ on $
 \]
 converges to a variable with density proportional to $\exp[-V(\frac14y^4+\frac12by^2)]$, and on functions of mean zero $\Phi$ converges as in (b), independent of that variable.
 \end{enumerate}
-Convergence is that of the averages against finitely many smooth functions on $S^4$, jointly in law and with all moments. For every $M^2\in(0,2]$ there are bare masses $M_b(a)^2\le2$ for which (a) holds with this $M^2$ along every sequence $a\to0$, and for every $b\in\R$ there are some for which (c) holds with this $b$.
+Convergence is that of the averages against finitely many smooth functions on $S^4$, jointly in law and with all moments. For every $M^2\in(0,2]$ there are bare masses $M_b(a)^2\le2$ for which (a) holds with this $M^2$ along every sequence $a\to0$, and for every $b\in\R$ there are some for which (c) holds with this $b$. If $M_b^2=2$ for all $a$, then (a) holds with $M^2=2$, so that $S\to\frac12rV$; this determines $r$ by the critical model of flat space.
 \end{theorem}
-So at a small fixed coupling no limit of this kind contains an interaction, except for the law of one random number. The number $c$ plays the role of the coupling: $c/\log\frac1a$ replaces the $\lambda$ of Theorem~\ref{thm:light}, as one expects for a running coupling. By Theorem~\ref{thm:bounded}, all limits except those with $M^2=2$ need $M_b^2\to-\infty$.
+So at a small fixed coupling no limit of this kind contains an interaction, except for the law of one random number. The number $c$ plays the role of the coupling: $c/\log\frac1a$ replaces the $\lambda$ of Theorem~\ref{thm:light}, as one expects for a running coupling. All limits except those with $M^2=2$ need $M_b^2\to-\infty$: by~\eqref{fxtau} below, $t=2\tau z_*/r_a$, where $z_*\to\infty$ and $\tau$ has a positive limit. For $\kappa\le\kappa_1$ this also follows from Theorem~\ref{thm:bounded}.
 
-\emph{Limits of the result.} Nothing is said if $S/(\log\frac1a)^{1/2}\to\infty$, that is, in the symmetry-broken phase and on the way to it, or for $M_b^2>2$, for larger couplings, for couplings that change with $a$, for Ising spins, or in real time. $\kappa_2$ is not explicit, and there is no rate. The numbers $r$ and $c$ are only shown to exist. The proof uses the values that the renormalisation group gives, with $c=8\pi^2/(9r^2)$, but the theorem does not state them. How fast $\abs{M_b^2}$ grows is not stated either.
+\emph{Limits of the result.} Nothing is said if $S/(\log\frac1a)^{1/2}\to\infty$, that is, in the symmetry-broken phase and on the way to it, or for $M_b^2>2$, for larger couplings, for couplings that change with $a$, for Ising spins, or in real time. $\kappa_2$ is not explicit, and there is no rate. The number $r$ is not computed beyond $r=1+O(\kappa)$. How $b$ depends on $M_b^2$, and how fast $\abs{M_b^2}$ grows, is not stated: the masses for (c) are found by continuity.
 
-\emph{About the proof.} The theorem has no written proof here. It is proved in Lean, without assumptions, and we only name the steps. The renormalisation-group map is a variant of that of Park~\cite{ParkMap}, which goes back to the work of Bauerschmidt, Brydges and Slade; the parts that are used are proved there again. The map is iterated for the critical model on a torus, and then with the mass term, which depends on the position and stays small as long as the scale is small compared with the sphere. The flow is stopped at a scale that is still small compared with the sphere. One cluster expansion then gives a model on a coarser lattice with a coupling of order $1/\log\frac1a$. Equations between its moments, obtained by integration by parts, determine the law of the average and show that the other modes are free. At the end the torus is compared with the infinite lattice. Several margins in the proof are small powers of $1/\log\frac1a$.
+The theorem is proved in Lean without assumptions, and the proof is described in Section~\ref{sec:fixedproof}.
+
+\section{Proof of Theorem~\ref{thm:fixed}}\label{sec:fixedproof}
+This section follows the proof in Lean. It gives all steps, with the estimates that decide them. Two things are not written out: for the single step of the renormalisation group (Proposition~\ref{prop:rgstep}) we give the statement and the idea, and in other places we leave out routine estimates and say so. The names in brackets are those of the Lean theorems, where every detail can be found.
+
+\subsection{Notation and plan}
+\emph{Model.} As in Section~\ref{sec:lightresult} let $\lambda=4\kappa$. The action of the homogeneous lattice model is $\sum_x[\frac12\abs{\nabla\varphi}^2+\frac\nu2\varphi^2+\frac\lambda4\varphi^4]$, and $\nu_c$ is its critical site mass. On the sphere the site mass is $\nu_c-ta^2\Om(ax)^2$ with $t=2-M_b^2\ge0$, and $\Phi(h)=\int\Om^3h\,\chi$ with $\chi=\varphi/a$ and $h$ read in the chart. \emph{In this section $\int F=\int F(x)\dd x$ is $a^4\sum_xF(x)$, without the weight $\Om^4$}, so $X=\int\Om^3\chi$. Put $\LL=\log\frac1a$, and write $A\lesssim B$ for $A\le C(\log\LL)^CB$.
+
+\emph{Torus.} Let $L$ be a large fixed integer, the ratio of the sides of the blocks at successive scales. Most of the proof takes place on the torus $\T$ of side $L^N$ in lattice units, with $N=N(a)$, where the added mass $\mathsf w\ge0$ vanishes for $\abs x\le\rho=\LL^q$ and is of order $z_*\rho^{-2}$ beyond $\frac32\rho$; the side in the chart is of order $\LL^{q+3}$, and $q$ is large. The added mass makes the region far from the sphere massive. Section~\ref{sec:fxbox} returns to the infinite lattice.
+
+\emph{Orders of magnitude.} The coupling runs from $\lambda$ to a value $g$ of order $1/\LL$. The first flow stops at the block side $1/\Lam_0$ with $\Lam_0^2$ of order $\LL$, and one last step leads to the block side $1/\Lam$ with
+\[
+\Lam^2\text{ of order }\LL^{1/2+e},\qquad e=\tfrac1{100},\qquad\eta:=g\Lam^2\text{ of order }\LL^{-1/2+e}.
+\]
+The mass renormalises by a factor $1/z_*$ with $z_*$ of order $\LL^{1/3}$. Lengths used later are $R_b=\LL^{-2e}$, $A=\LL^{5/16}$ and $r_1=\LL^{1/2}$. We assume $S\le K\LL^{1/2}$ throughout, with a fixed $K$; this is the range of the theorem.
+
+\emph{Plan.} (1) Construct the renormalisation-group trajectory of the critical model, and with it $r$ and $g\LL\to8\pi^2/9$. (2) Add the mass term, which depends on the position, and follow the flow to $\Lam_0$. (3) In one last step integrate the scales between $\Lam_0$ and $\Lam$; the result is a coarse field with an explicit action and small errors. (4) Integrate by parts in the coarse model. This gives closed equations for the moments of $X$, and a Wick rule for the other modes. (5) Compare the torus with the infinite lattice.
+
+\subsection{The step of the renormalisation group}
+Let $C=(-\Delta+m^2)^{-1}$ on $\T$ with $0\le m^2\le L^{-2N}$, and write $C=\sum_j\Gamma_{j+1}+(\text{rest})$, where $\Gamma_{j+1}$ has range below $\frac12L^{j+1}$ and $w_j=\sum_{i\le j}\Gamma_i$. A \emph{potential} $V$ assigns to each site coefficients of the 27 even monomials of dimension at most 4, that is, of $1$, $\varphi^2$, $\varphi^4$ and the products of two fields with one or two derivatives. For a homogeneous flow it has the form
+\[
+V=\sum_x\bigl[\tfrac g4\varphi^4+\tfrac\nu2\varphi^2+\tfrac z2\varphi(-\Delta\varphi)\bigr].
+\]
+Blocks at scale $j$ have side $L^j$; a \emph{polymer} is a finite set of blocks. For a function $K$ of connected polymers, with $K(Y)$ depending on $\varphi$ near $Y$, put
+\[
+(I\circ K)(\varphi)=\sum_Y\prod_{b\not\subset Y}I(b)\prod_{Y'}K(Y'),\qquad I(b)=e^{-V(b)}(1+W(b)),
+\]
+where $Y'$ runs over the components of $Y$ and $W$ is an explicit quadratic function of $V$ (second order of perturbation theory). The norm $\norm K$ is the sum of two weighted Taylor norms, $\norm K_\ell+g^{9/4}\norm K_{\mathfrak h}$. The first measures $K$ on fields of the size $\ell_j=\ell_0L^{-j}$ of the fluctuations, the second on fields of the size $\mathfrak h_j=k_0g^{-1/4}L^{-j}$ at which the quartic term becomes effective. Both contain a factor $\varrho^{(\abs Y-16)_+}$ with small $\varrho$. The first allows the growth $\exp(\sum_{b\subset Y}\xi_b^2)$, where $\xi_b$ is a norm of $\varphi/\ell_j$ near $b$. The second allows only $\exp(\frac12\sum_{b\subset Y}D_b^2)$, where $D_b$ is the same norm modulo affine functions, and it requires the decay $\exp(-\kappa_0\sum_{b\subset Y}\mathrm{avg}_b(\varphi/\mathfrak h_j)^2)$ with a small constant $\kappa_0$.
+
+\begin{proposition}[\texttt{flA\_stepEx}]\label{prop:rgstep}
+Let $L$ be large, let the other constants be chosen suitably, and let $B\ge1$. For $g$ small, depending on $B$, for potentials whose $\varphi^4$ coefficient is between $g/16$ and $g$, whose mass is at most $Bg L^{-2j}$ and whose other coefficients are at most $Cg$ in the units of the block, and for $\norm K\le C_B g^3$ there are $V_+$, $K_+$ and a constant $u$ with
+\[
+\E_{\Gamma_{j+1}}(I\circ K)(\varphi+\zeta)=e^u(I_+\circ K_+)(\varphi)\quad\text{for all }\varphi ,
+\]
+for $j=0$ only with $K=0$. $V_+$ and $K_+$ are analytic in $(V,K)$, $K_+$ satisfies the same bound at the next scale, and $\norm{D_KK_+}\le\frac1{32}L^{-1/2}$. The map is local and commutes with the symmetries of the lattice. At $K=0$ the map $V\mapsto V_+$ is given by perturbation theory to second order.
+\end{proposition}
+\emph{Idea.} This is a variant of the map of Park~\cite{ParkMap}; its properties are proved again in Lean. The parts of $K(Y)$ that would grow, its Taylor coefficients along the 27 monomials for $\abs Y\le16$, are moved into $V$. Then $V$ is integrated to second order, $e^{-V}$ is expanded around the result, and polymers are combined into larger blocks. The finite range of $\Gamma_{j+1}$ makes the expectation factorise over polymers that do not touch. A function of the field whose Taylor coefficients up to dimension 4 vanish shrinks by $CL^{-5}$ when the field is rescaled. There are at most $CL^4$ small polymers in a given large block, so the linear part is at most $C/L$ with $C$ independent of $L$. Large polymers have a smaller closure, and the powers of $\varrho$ gained pay for their number. After the explicit second-order terms are removed, every other term contains three factors of size $g$, or the factor $K$. Bounds on derivatives follow from Cauchy's formula, as all estimates hold for complex $V$ and $K$.
+
+\subsection{The critical trajectory, and the numbers $r$ and $c$}\label{sec:fxcrit}
+Let $\varphi=\sqrt{1+z_0}\,\varphi'$. Then the action of the homogeneous model becomes $\frac12\ip{\varphi'}{(-\Delta+m^2)\varphi'}+V_0(\varphi')$, where $V_0$ has the coefficients $g_0=\lambda(1+z_0)^2$, $\nu_0$, $z_0$ and $(1+z_0)\nu=m^2+\nu_0$, and $K_0=0$.
+
+\begin{proposition}[\texttt{crE\_crit\_a}, \texttt{crG\_act\_log}]\label{prop:fxcrit}
+For small $\lambda$ there are $z_0,\nu_0$ such that the flow started from $V_0$, $K_0=0$ exists up to scale $N-1$, with $g_{j+1}=g_j-\beta_jg_j^2+O(g_j^3)$ up to terms that telescope, $\abs{z_j}\le Cg_j$, $\abs{\nu_j}\le Cg_jL^{-2j}$ and $\norm{K_j}\le Cg_j^3$, uniformly in $N$. Here $\beta_j=9\sum_x(w_{j+1}(x)^2-w_j(x)^2)$. For every $\epsilon>0$ there is $T$, depending on $\epsilon$ and $\lambda$, with
+\begin{equation}\label{fxasy}
+\Bigl|\frac1{g_j}-\frac1\lambda-\beta'j\Bigr|\le\epsilon j+T,\qquad\beta'=\frac{9\log L}{8\pi^2}.
+\end{equation}
+\end{proposition}
+\begin{proof}
+\emph{Second order.} For $K=0$ the map for $g$, $z$ and $\mu=L^{2j}\nu$ is a polynomial that can be written down. After the change of variables $\check g=g+4a_jg\mu$, $\check z=z+2a_jz\mu-b_j\mu^2$, $\check\mu=\mu+a_j\mu^2$, with $a_j=L^{-2j}\sum_xw_j(x)$ and $b_j=\frac12L^{-4j}\sum_xx_0^2w_j(x)$, it is triangular up to third order:
+\[
+\check g'=\check g-\beta_j\check g^2,\qquad\check z'=\check z-\theta_j\check g^2,\qquad\check\mu'=L^2\check\mu(1-\tfrac13\beta_j\check g)+\eta_j\check g+\dots,
+\]
+with bounded coefficients and $\beta_j\ge c>0$. \emph{Fixed point.} $K$ and $g$ are solved forwards from their initial values, $z$ and $\mu$ backwards from the condition that they stay of order $g_j$: $z_j$ is a sum over $l\ge j$ of terms of order $g_l^2$, and $\mu_j$ one of terms $L^{-2(l-j+1)}O(g_l)$. In the space of sequences with $\norm{K_j}\le C\bar g_j^3$, $\abs{g_j-\bar g_j}\le C\bar g_j^2\abs{\log\bar g_j}$, $\abs{z_j},\abs{\mu_j}\le C\bar g_j$, where $\bar g_{j+1}=\bar g_j-\beta_j\bar g_j^2$, this is a contraction: the factor $\frac1{16}$ for $K$ beats $(\bar g_j/\bar g_{j+1})^3\le8$. Such a theorem is due to Bauerschmidt, Brydges and Slade~\cite{BBSflow}. The relation $g_0=\lambda(1+z_0)^2$ is then solved by the intermediate value theorem.
+
+\emph{Growth.} From $\bar g'=\bar g-\beta\bar g^2$ one gets $0\le1/\bar g'-1/\bar g-\beta\le C\log(\bar g/\bar g')$, and the sum of the right side up to $j$ is $O(\log j)$. The sum of the $\beta_i$ telescopes to $9\sum_xw_j(x)^2$. As $w_j(x)$ is close to $1/(4\pi^2\abs x^2)$ for $1\ll\abs x\ll L^j$, this is $9\cdot2\pi^2(4\pi^2)^{-2}\log L^j+O(1)=\beta'j+O(1)$.
+\end{proof}
+
+\begin{proposition}[\texttt{crB\_b}, \texttt{crC\_main}, \texttt{crL\_lim}]\label{prop:fxr}
+The trajectory belongs to the critical point: for $L^{-2N-2}\le m^2\le L^{-2N}$ the site mass $\nu_N=(m^2+\nu_0)/(1+z_0)$ satisfies $\abs{\nu_N-\nu_c}\le CN^3L^{-2N}$. As $N\to\infty$, $1+z_0$ converges to a number $r=r(\lambda)$ with $\abs{r-1}\le C\lambda$.
+\end{proposition}
+\begin{proof}
+The steps are identities, so the flow computes the second moments of the lattice field exactly. At scale $N-1$ the torus consists of $L^4$ blocks, and there $I\circ K=1+O(g_{N-1})$ in the sense of the norms. Integrating the rest of the covariance gives for the momenta $k$ with all $\abs{k_i}\le1$, in units of $2\pi L^{-N}$ and with $\hat\lambda(k)$ the eigenvalue of $-\Delta$,
+\begin{equation}\label{fxprop}
+\ev{\abs{\hat\varphi(k)}^2}=\frac{1+z_0}{\hat\lambda(k)+m^2}\bigl(1+O(g_{N-1})\bigr).
+\end{equation}
+\emph{The site mass.} At $k=0$ the susceptibility $\chi$ of the torus at $\nu_N$ is of order $L^{2N}$. The susceptibility at $\nu_c+s$ is between $\frac1{3s}$ and $Cs^{-1}(1+\log\frac1s)$, on tori whose side is large compared with $s^{-1/2}(1+\log\frac1s)$. This follows from the differential inequalities for $\chi$, from the lower bound of Duminil-Copin and Panis~\cite{DCP}, which gives a set of radius $Cs^{-1/2}(1+\log\frac1s)$ with boundary flux below $\frac12$, and from the Simon--Lieb inequality~\cite{Simon,Lieb}. As $\chi$ decreases in the mass, $\nu_N\le\nu_c+CN^2L^{-2N}$. For the other direction, if $\nu_N<\nu_c$ then $(\nu_c-\nu_N)\chi(\nu_c)\le1+3\lambda\sum_yG_{\nu_N}(y)^2=O(N)$ by the infrared bound~\cite{FSS}, and $\chi(\nu_c)\ge cN^{-2}L^{2N}$.
+
+\emph{The limit.} The step is continuous and does not depend on the size of the torus, as long as the polymers fit. So along subsequences $N\to\infty$ the flows converge to an infinite flow, and this is unique by the argument of Proposition~\ref{prop:fxcrit}. It could still depend on the decomposition of the covariance. Suppose that two decompositions, with the same $L$ and different cuts between the scales, give $r$ and $r'$. Take $m^2=\frac r2L^{-2N}$ for the first and $\frac{r'}2L^{-2N}$ for the second. By~\eqref{fxprop} at $k=0$ both susceptibilities, divided by $L^{2N}$, tend to 2. By Griffiths' inequality the difference of the two values at $k=(1,0,0,0)$ is at most that at $k=0$, so
+\[
+\frac r{4\pi^2+r/2}=\frac{r'}{4\pi^2+r'/2},
+\]
+and $r=r'$.
+\end{proof}
+So $r$ depends on $\lambda$ only. It is the factor by which the long-distance propagator at criticality differs from the free one.
+
+\subsection{The flow with the mass term}
+Write $r_a=1+z_0$ for the torus used at spacing $a$; $r_a\to r$. After division by $\sqrt{r_a}$ the mass term on $\T$ is a perturbation $\frac12t_x\varphi_x^2$ of $V_0$, with $t_x=r_a(-ta^2\Om(ax)^2+a^2\mathsf w)+O(N^3L^{-2N})$. Let $p_j$ be the factor by which the linearised flow multiplies a small constant perturbation of the coefficient of $\frac12\varphi^2$, up to scale $j$.
+\begin{proposition}[\texttt{flP\_prod}, \texttt{flD\_OutThm}]\label{prop:fxmass}
+$p_j$ is between $C^{-1}(g_j/\lambda)^{1/3}$ and $C(g_j/\lambda)^{1/3}$. Let $J$ be a scale at which the block side $1/\Lam_0=aL^J$ satisfies $C^{-1}\le g_J\Lam_0^2\le C$, and let $0\le\frac12p_Jr_at\le\frac32$. Then the flow with the mass term exists up to $J$. There the coefficient of $\frac12\varphi^2$ differs from that of the critical flow by $p_Jt_x$ up to an error of at most $C(\Lam_0^{-1}+g_J)\,a^2\vartheta(x)$, the other coefficients differ by at most $Cg_J\vartheta(x)\Lam_0^{-2}$ in units of the block, and $\norm{K_J}\le Cg_J^3$.
+\end{proposition}
+Here $\vartheta$ is a slowly varying majorant of $a^{-2}p_J\abs{t_x}$, the size of the mass term in units of the chart, with $\vartheta\le C\Om^2+\LL^{-n}$ for $\abs x\le3r_1$, with $n$ as large as we like if $q$ is large.
+\begin{proof}
+\emph{The factor.} By the second-order formulas $g'=g-\beta_jg^2$, while the mass perturbation $d$, after removal of the trivial factor $L^2$, obeys $d'=d(1-\frac13\beta_jg)$. All other terms of first order in $g$ telescope after the same change of variables as above. So $d^3/g$ changes by a factor $1+O(g_j^2)$ in each step, and $\sum_jg_j^2\le C\lambda$.
+
+\emph{Existence.} The perturbation $e_j=p_jL^{2j}\sup\abs{t_x}$ in units of the block grows by about $L^2$ in each step. It is of order $g_J$ at the last scale and smaller before, so Proposition~\ref{prop:rgstep} applies up to $J$. By induction on the difference to the critical flow: the difference of $K$ is contracted and has a source of order $g_je_j$ times $g_j$. The error of the mass has two sources, the variation of $t_x$ over a block, which gains a factor $L$ in each step relative to $t_x$ itself, and terms of second order in $e_j$, which gain $L^2$. Hence the sums of the errors are dominated by their last terms.
+\end{proof}
+Put
+\begin{equation}\label{fxtau}
+z_*=1/p_J,\qquad\tau=\frac{r_at}{2z_*},\qquad g=\text{the coupling at scale }J .
+\end{equation}
+In the chart the mass term at scale $J$ is $-2\tau\Om^2$ for $\abs x\le\rho$, up to small errors. By~\eqref{fxasy} and $L^J=1/(a\Lam_0)$,
+\begin{equation}\label{fxg}
+g\,\LL\longrightarrow\frac{\log L}{\beta'}=\frac{8\pi^2}9 .
+\end{equation}
+Moreover the background satisfies, by summation of the flow of $\nu$ from the end,
+\begin{equation}\label{fxctr}
+\nu_J=-3g\,(C-w_J)(0)+O(g^2L^{-2J}).
+\end{equation}
+So the mass counterterm Wick orders the quartic term with respect to the scales that remain, up to $O(g^2\Lam_0^2)=O(\LL^{-1})$. In the last step criticality enters only here. Later it is used once more, for the bound $C\abs{x-y}^{-2}$ of the two-point function at $t=0$.
+
+\subsection{The last step}\label{sec:fxlast}
+Between $\Lam_0$ and $\Lam$ the mass term is no longer small compared with $g$ in the units of the block, and the map cannot be iterated. But only $m=O(\log\LL)$ scales are left between $\Lam_0$ and $\Lam$. If they are integrated at once, only powers of $\log\LL$ are lost, as long as $g\Lam_0^4/\Lam^4$ is small. Let $\Gamma=\Gamma_{J+1}+\dots+\Gamma_{J+m}$, where $L^m=\Lam_0/\Lam$, and let $\mathsf q=L^{2m}$, which is of order $\LL^{1/2-e}$. Let $C_1$ be the covariance of the remaining scales, and
+\[
+Z(\chi)=\E_\Gamma(I\circ K)_J(\chi+\zeta).
+\]
+From here on fields are in units of the chart. $\chi$ is called \emph{typical} if $\abs{\nabla^i\chi}\le u\Lam^{1+i}$ for all $i$ up to a fixed order, where $u^2=M\log\LL$.
+
+\begin{proposition}[\texttt{lsA\_LastThm}]\label{prop:fxlast}
+Let $0\le\tau\le\frac32$, and let $a$ be small, depending on $M$. Then $Z$ is positive, smooth and even. For typical $\chi$
+\[
+\log Z=\mathrm{const}-V_1+\mathcal Q+\mathcal R,\qquad V_1=\E_\Gamma V_J(\chi+\zeta),
+\]
+with the following properties.
+\begin{enumerate}\setlength\itemsep{1pt}
+\item[(a)] Up to small terms that are proportional to $g\vartheta$,
+\[
+V_1=\int\Bigl[\tfrac g4(\chi^4-6c_1\chi^2)+\tfrac12(-2\tau\Om^2+\mathsf w'+\varpi)\chi^2+\tfrac{\bar z}2\chi(-\Delta\chi)\Bigr],
+\]
+where $c_1=C_1(0)=O(\Lam^2)$, $\mathsf w'=r_a\mathsf w/z_*$ is the renormalised added mass, $\bar z=O(g)$ is a constant, and $\abs\varpi\le C\LL^{-1}+C\LL^{-1/2}\vartheta$.
+\item[(b)] $\mathcal Q$ is an even polynomial in $\chi$ of degree at most $66$, a sum of terms with kernels of range $1/\Lam$ up to exponential tails. In correlations and in its second derivative on typical fields it acts like a mass term with density
+\[
+\omega_Q\lesssim g^2\Lam_0^2+(g+\Lam^{-2})\vartheta ,
+\]
+where further fields count as $\Lam$.
+\item[(c)] For $f$ with a slowly varying majorant $F$ and typical $\chi$, $\abs{D\mathcal R(\chi)f}\lesssim g^3\Lam_0^3\int F$.
+\end{enumerate}
+\end{proposition}
+Note that $g^2\Lam_0^2$ is of order $\LL^{-1}$ and $g^3\Lam_0^3$ of order $\LL^{-3/2}$.
+\begin{proof}
+\emph{Gas.} Let $B$ run over the blocks of side $1/\Lam$. Write the factor of $B$ as $e^{-V_1(B)}(1+x_B)$, where $1+x_B=e^{A_B}\prod_{b\subset B}(1+W_b)$ and $A_B=\E V(B)-V(B)$. Expand the product. As $\Gamma$ has range below half the side of $B$, the expectation factorises over sets that do not touch. So $e^{V_1}Z$ is exactly the partition function of a gas of connected sets $Y$ of blocks $B$ with activities $\alpha(Y)$.
+
+\emph{One block.} For typical $\chi$, $A_B$ has mean zero, and its Taylor norm has an $L^p$ norm in the noise of at most $Cg\mathsf q^{3/2}$ if the derivatives are taken in directions of size $\Lam_0$, and $Cg\mathsf qu$ in directions of size $u\Lam$, in both cases smooth on the length $1/\Lam$. The trivial bound would be $g\mathsf q^2$. The gain comes from the decay $\abs{\Gamma(x)}\le C\abs x^{-2}$, which makes the parts of $A_B$ at different points nearly independent. It follows from a Poincar\'e type inequality of Pisier for polynomials in Gaussian variables. Similarly $\sum_{b\subset B}W_b$ is $O(g^2\mathsf q^2)$.
+
+\emph{Large noise.} The noise is not cut off. The quartic term in $I$, and the decay of $K$ at the size $\mathfrak h$, control large averages of the field over a block $b$. What remains is a product of factors $1+Cge^{CD_b^2}$. As $\E\exp(s\sum_{b\subset Y}D_b^2)\le e^{\abs Y}$ for bounded $s$, such a product has expectation at most $\exp(Cg\mathsf q^2)$ per block $B$, because $B$ contains $\mathsf q^2$ blocks $b$. Here $g\mathsf q^2$ is of order $\LL^{-2e}$, and \emph{this is what limits $\Lam$}: the last step can go down to $\Lam^2=\LL^{1/2+e}$ but not to $\LL^{1/2}$.
+
+\emph{Activities.} Expand $x_B$ in powers of $A_B$ and $W_b$ up to total order 11. The rest is at most $C[(g\mathsf q^{3/2})^{12}+(g\mathsf q)^4]\le Cg^3\mathsf q^2$, and the activities that contain $K$ are at most $Cg^3\mathsf q^2$, since $\norm K\le Cg^3$ and $B$ has $\mathsf q^2$ positions. All activities decay exponentially in $\abs Y$.
+
+\emph{Logarithm.} Let $\Xi_U$ be the partition function of the gas in a set $U$ of blocks. If the blocks of $U$ are added one by one, in a fixed order, each step changes $\Xi$ by a factor within $\frac12$ of 1; the sum of the logarithms of these factors defines $\log\Xi_U$. Put $F_Y=\sum_{U\subset Y}(-1)^{\abs{Y\setminus U}}\log\Xi_U$. Then $\log\Xi_\T=\sum_YF_Y$, and $F_Y=0$ unless $Y$ is connected. If the activities are replaced by $s^{\abs Y}\alpha(Y)$ with complex $s$, $F_Y$ is analytic for $\abs s\le R$ with a large $R$ and vanishes to order $\abs Y$ at $s=0$. By Schwarz' lemma $\abs{F_Y}\le(4/R)^{\abs Y}$. The terms of order at most 11 are the cumulants $\frac1{i!}\kappa_i$ of $-(V-\E V)+\sum W_b$; they form $\mathcal Q$. The rest is $\mathcal R$, with norm at most $Cg^3\mathsf q^2$ per block at field size $\Lam_0$. This gives (c), as $g^3\mathsf q^2\Lam^4/\Lam_0=g^3\Lam_0^3$.
+
+\emph{Density of $\mathcal Q$.} A term of norm $\mathsf b$ per block at field size $h\ge\Lam$ has density at most $\mathsf b\Lam^4h^{-2}$. The mean of $W$ has $\mathsf b=Cg^2\mathsf q^2$ at $h=\Lam_0$, which gives $g^2\Lam_0^2$. The cumulants of order $i+2i'\ge3$, with $i$ factors $A$ and $i'$ factors $W$, have $\mathsf b\lesssim(g\mathsf q)^3$ at $h=u\Lam$, which gives $(g\mathsf q)^3\Lam^2\lesssim\LL^{-1}$. This way of counting is too weak for the second cumulant of $V$, which is therefore written out. By Wick's rule it is
+\[
+\tfrac12\Var_\Gamma V=3\iint g^2\chi_x\chi_y\Gamma^3+\iint a_2a_2\Gamma^2+\tfrac12\iint a_1a_1\Gamma+(\text{gradient terms})+\mathrm{const},
+\]
+with $a_2=\frac32g\chi^2+\frac12\tilde\nu$, $a_1=g\chi^3+\tilde\nu\chi+\bar z(-\Delta\chi)$ and $\tilde\nu=O(g\Lam^2+\vartheta)$ the mass in $V_1$. With $\int\Gamma^3\le C\Lam_0^2$, $\int\Gamma^2\le C\log\mathsf q$ and $\int\abs\Gamma\le C\Lam^{-2}$ the densities are $g^2\Lam_0^2$, $g(g\Lam^2+\vartheta)\log\mathsf q$ and $\Lam^{-2}(g\Lam^2+\vartheta)^2$. This is (b), since $\vartheta$ is bounded.
+
+(a) follows from Wick's rule and~\eqref{fxctr}: the term $\frac32g\Gamma(0)\chi^2$ from the quartic part turns $-3g(C-w_J)(0)$ into $-3gc_1$.
+\end{proof}
+
+\subsection{The coarse field}\label{sec:fxcoarse}
+Let $\ev\cdot$ also denote the expectation in the measure with density $Z(\chi)$ with respect to the Gaussian measure with covariance $C_1$. Let $\phi$ be the field of the spins, $\varphi/(a\sqrt{r_a})$.
+
+\emph{Dictionary} (\texttt{sma\_P1}). If $\chi$ and $\zeta$ are independent Gaussian fields with covariances $C_1$ and $w=C-C_1$, then $\chi$, given $\chi+\zeta$, is $\mathfrak k(\chi+\zeta)$ plus an independent Gaussian field $\xi$ with covariance $C_1-C_1C^{-1}C_1$, where $\mathfrak k=C_1C^{-1}$. Multiply by the density of the spins, a function of $\chi+\zeta$. Since the flow and the last step are identities, the law of the coarse field is \emph{exactly} that of
+\[
+\mathfrak k\phi+\xi .
+\]
+$\mathfrak k$ and the covariance of $\xi$ have range $C/\Lam$ and size $C\Lam^4$ and $C\Lam^2$. So Newman's Gaussian inequality~\cite{NewmanG} for the spins gives
+\begin{equation}\label{fxnewman}
+\Bigl|\Bigl\langle\prod_i\chi(f_i)\Bigr\rangle\Bigr|\le\sum_{\text{pairings}}\prod\bar G(f_i,f_j),\qquad\bar G=\abs{\mathfrak k}G\abs{\mathfrak k}^{\mathsf T}+\abs{\Cov\xi},
+\end{equation}
+with $\bar G(f,f')=\iint\abs f\,\bar G\,\abs{f'}$ and $G$ the two-point function of $\phi$.
+
+\emph{Local propagator} (\texttt{sma\_P2}). For $R_b\le R\le1$ there are translation invariant kernels $u_x(y)$ and $J_x(y)\ge0$ of range $CR$ with
+\[
+C_1^{-1}u_x=\delta_x-J_x,\qquad\abs{u_x(y)}\le C\min(\Lam^2,\abs{x-y}^{-2}),\qquad\abs{J_x}\le CR^{-4},\qquad\abs{u_x(x)-c_1}\le CR^{-2},
+\]
+and $\int J_x\Om=\Om(x)+O(R^2\Om^3)$ for $\abs x\le\LL$. (Cut the Green function off smoothly at the level $R^{-2}$.) Integration by parts in the direction $u_x$ gives, for $F$ supported on typical fields,
+\begin{equation}\label{fxibp}
+\ev{\chi(x)F}=\ev{\chi(J_x)F}+\int u_x(y)\Bigl\langle\frac{\delta F}{\delta\chi(y)}+F\,\frac{\delta\log Z}{\delta\chi(y)}\Bigr\rangle\dd y .
+\end{equation}
+Thus $\chi(x)$ may be replaced by its average over distance $R$, at the cost of one term of the action, which is small if $R$ is small.
+
+\begin{proposition}[\texttt{smb\_P4}, \texttt{sma\_P3}]\label{prop:fxaux}
+Suppose $S\le K\LL^{1/2}$, and let $f\ge0$ have mass $1$.
+\begin{enumerate}\setlength\itemsep{1pt}
+\item[(a)] If $f$ is a bump of radius $1/\Lam$, then $\bar G(f,f)\le C\Lam^2$. The field is typical with probability at least $1-\LL^{-n}$, for any $n$, if $M$ is large.
+\item[(b)] If $f$ is a bump of radius $R_b$ at $x$, then $\bar G(f,f)\lesssim R_b^{-2}+(1+S)\min(1,z_*^2\abs x^{-4})$.
+\item[(c)] If $f$ is a bump of radius $1$ at $x$, then $\bar G(f,\Om^3)\lesssim\min\bigl(1+S,\ (1+z_*S)(1+\abs x^2)^{-1}\bigr)$.
+\item[(d)] If instead $\abs f\le R^{-4}$ and $f$ is supported in $R\le\abs y\le2R$, with $A\le R\le16A$, then $\bar G(f,f)\lesssim R^{-2}+z_*^2(1+S)R^{-4}$.
+\end{enumerate}
+In (b) and (c) $\abs x$ is at most a quarter of the side of the torus.
+\end{proposition}
+\begin{proof}
+(a) By reflections (the site mass increases with each $\abs{x_i}$), averages at any place are bounded by a constant times those at the origin. Let $\mathsf s(t)$ be the square mean of the average over a ball of radius $1/\Lam$ at the origin, divided by $\Lam^2$. At $t=0$ it is bounded, by the infrared bound. Suppose $\mathsf s\le2C_3$. Then the field is typical up to a small probability, by~\eqref{fxnewman}, Sobolev's inequality and Chebyshev's inequality with a high power. So~\eqref{fxibp} may be used with $R$ of order one, and the terms of the action are small. The result is $\mathsf s\le C(1+\Lam^{-2}(1+S))\le C_3$ with $C_3$ independent of the assumption. \emph{Here $S\le K\LL^{1/2}\le\Lam^2$ is used.} As $\mathsf s$ is continuous in $t$, it never exceeds $C_3$.
+
+(b) and (c) for small $\abs x$ follow in the same way. For large $\abs x$, and for (d), start from $G\le G^{(0)}+G^{(0)}(ta^2\Om^2)G$, where $G^{(0)}\le C\abs{x-y}^{-2}$ is the two-point function at $t=0$; this is an inequality for the first use of the mass term along a path. In the units of the chart $t$ is $2\tau z_*/r_a$, which explains the powers of $z_*$. For $\abs x$ large, the integral over $\Om^2\le4\abs y^{-4}$ converges, and one factor $\abs x^{-2}$ is gained for each point that has to be far from the origin.
+\end{proof}
+
+\subsection{Two estimates for the coarse field}
+\begin{proposition}[The cubic term; \texttt{smb\_P5}]\label{prop:fxL}
+Let $J_x$ be as above with $R=R_b$, let $\bar\chi(x)=\chi(J_x)$ and $\abs x\le4r_1$, and let $F$ be a product of linear functions of $\chi$. For each $p>1$
+\[
+\bigl|g\ev{(\chi^3-3c_1\chi-\bar\chi^3)(x)F}\bigr|\lesssim\norm F_p\,\Lam\,\bigl[gR_b^{-2}+\eta^2R_b^2+\eta R_b^2\vartheta(x)\bigr]+g\Lam^2\int\abs{u_x(y)}\,\Bigl\|\frac{\delta F}{\delta\chi(y)}\Bigr\|_p\dd y .
+\]
+If $F=X_1^{2m+1}$ with $X_1=\chi(\Om^3)$, the integral of $g\ev{(\chi^3-3c_1\chi-\bar\chi^3)(x)F}$ against any function $v$ with $\abs v\le\Om$, supported in $\abs x\le4r_1$, is at most $C\LL^{-2e}(1+S)^m$.
+\end{proposition}
+\begin{proof}
+Apply~\eqref{fxibp} three times, to the three factors $\chi(x)$ one after the other. In terms of $Y=\bar\chi(x)$ this is the identity $(\chi-Y)(\chi^2+\chi Y+Y^2-u)=\chi^3-Y^3-u\chi+uY$ with $u=u_x(x)$, in which the contractions of $\chi(x)$ with itself add up to $3u\chi$. As $\abs{u-c_1}\le CR_b^{-2}$, they are the Wick ordering up to $gR_b^{-2}\chi$. Each term from the action contains $\int\abs{u_x}\le CR_b^2$. The quartic vertex gives $g\cdot g\Lam^4R_b^2=\eta^2R_b^2$, and the mass term $g\Lam^2R_b^2\vartheta=\eta R_b^2\vartheta$. The terms from $\mathcal Q$ and $\mathcal R$ are smaller by Proposition~\ref{prop:fxlast}. With H\"older's inequality this is the first claim. For the second, the linear, quartic and gradient terms are estimated by~\eqref{fxnewman}. At least one field near $x$ is paired with $X_1$, so they are at most $\LL^{-1+4e}\int\Om\,\bar G(\cdot,\Om^3)\lesssim\LL^{-1+4e}z_*(1+S)$, relative to $(1+S)^m$. The other terms are estimated by absolute values. The largest are that of the mass, at most $g\Lam^3R_b^2S^{1/2}\int\Om\vartheta$, and those of the densities of order $\LL^{-1}$ in $\mathcal Q$ and $\varpi$, at most $g\Lam^3R_b^2S^{1/2}\cdot\LL^{-1}\int_{\abs x\le4r_1}\Om$. Both are of order $\LL^{-5e/2}$ up to logarithms.
+\end{proof}
+So, apart from the mass $-2\tau\Om^2$, all terms that are linear in the field after the cubic term is removed have a coefficient of at most $\LL^{-1+4e}+C\LL^{-1/2}\vartheta$ in absolute value, up to logarithms. No cancellation between them is needed; the part of $\varpi$ of order $\LL^{-1/2}\vartheta$ is kept, as a shift of the coefficient $\mathsf c$ below.
+
+\begin{proposition}[The field without its average; \texttt{smc\_P6}]\label{prop:fxS}
+Let $f$ be a bump of radius $R_b$ and mass of order one at $x$, $\abs x\le16A$, and
+\[
+\psi(f)=\chi(f)-\frac{X_1}V\int f\Om .
+\]
+Then $\ev{\psi(f)^2}\lesssim R_b^{-2}$.
+\end{proposition}
+\begin{proof}
+For $\abs x\ge A$ this follows from Proposition~\ref{prop:fxaux}(b), since $Sz_*^2A^{-4}$ is of order $\LL^{1/2+2/3-5/4}=\LL^{-1/12}$. Let $\abs x\le A$ and $w=f-\frac1V(\int f\Om)\Om^3$, so that $\psi(f)=\chi(w)$ and $\int w\Om=0$. We need a solution of
+\[
+(-\Delta-2\tau\Om^2)\,\mathsf g=w\quad\text{for }\abs x\lesssim A,\qquad0\le2\tau\le3 .
+\]
+On the sphere the operator is $-\Delta_{S^4}+2(1-\tau)$, and its lowest mode is $\Om$, which $w$ does not contain. The Green function of $-\Delta_{S^4}+2$ has the eigenvalues $\frac12,\frac16,\frac1{12},\dots$. If $\frac1V\cdot\frac13$ is subtracted from its kernel, the first one becomes $\frac16$. In the norm $\int\Om\abs{\,\cdot\,}$ the resulting kernel times $\Om^2$ has norm at most $\frac3{10}$. So the Neumann series in $2\tau\le3$ converges, and $\abs{\mathsf g(y)}\lesssim\min(R_b^{-2},\abs{x-y}^{-2})+\Om(y)$. Now integrate by parts in the direction $\mathsf g$, cut off at a distance of order $A$, with $F=\psi(f)$. The quadratic part of the action has been used up by the choice of $\mathsf g$. The result is
+\[
+\ev{\psi(f)^2}\lesssim R_b^{-2}+(\text{errors})\cdot\ev{\psi(f)^2}^{1/2}+\Bigl|g\int\mathsf g\,\ev{\bar\chi^3\,\psi(f)}\Bigr| .
+\]
+The error of Proposition~\ref{prop:fxL} contributes $\int\abs{\mathsf g}\cdot\Lam(gR_b^{-2}+\eta^2)\lesssim A^2\Lam\LL^{-1+4e}$, of order $\LL^{-1/8+5e}$. In the cubic term put $\bar\chi=\frac{X_1}V(\Om+O(R_b^2\Om^3))+\psi$. The largest parts are of order $gS^{3/2}\ev{\psi^2}^{1/2}$ and $gSz_*\sup\ev{\psi^2}$, that is, $\LL^{-1/4}$ and $\LL^{-1/6}$ up to logarithms. The supremum over all bumps is finite, and is absorbed on the left side.
+\end{proof}
+
+\subsection{The equations for the moments}
+\begin{proposition}[\texttt{smc\_P7}]\label{prop:fxA}
+Let $X'=X/\sqrt{r_a}$. There is a number $\mathsf c=\mathsf c(a,t)$ with $\mathsf c=2(1-\tau)+O(\LL^{-1/4})$ such that for each $m\ge0$, uniformly for $S\le K\LL^{1/2}$,
+\begin{equation}\label{fxmom}
+\mathsf c\,\ev{X'^{2m+2}}+\frac g{V^2}\ev{X'^{2m+4}}=(2m+1)V\ev{X'^{2m}}+O\bigl(\LL^{-1/200}\bigr)(1+S)^m .
+\end{equation}
+\end{proposition}
+\begin{proof}
+Integrate by parts in the direction $\Om$, cut off at a distance of order $r_1$, with $F=X_1^{2m+1}$. In the chart
+\[
+-\Delta\Om=2\Om^3,\qquad\text{so}\qquad(-\Delta-2\tau\Om^2)\Om=2(1-\tau)\Om^3,\qquad\int\Om\cdot\Om^3=V .
+\]
+The quadratic part of the action thus gives $2(1-\tau)\ev{X_1^{2m+2}}$, and the derivative of $F$ gives $(2m+1)V\ev{X_1^{2m}}$. It remains to treat the cubic term and the errors. Relative to $(1+S)^m$ they are as follows, up to logarithms.
+\begin{itemize}\setlength\itemsep{1pt}
+\item \emph{Cubic term, $\abs x\le A$.} By Proposition~\ref{prop:fxL} replace $\chi^3-3c_1\chi$ by $\bar\chi^3$, and insert $\bar\chi=\frac{X_1}V(\Om+O(R_b^2\Om^3))+\psi$. The first part gives $g\int\Om^4\,V^{-3}\ev{X_1^{2m+4}}=\frac g{V^2}\ev{X_1^{2m+4}}$, the main term. The others are $gS^2R_b^2=\LL^{-4e}$ from the average of $\Om$, $gS^{3/2}R_b^{-1}=\LL^{-1/4+2e}$, $gSR_b^{-2}=\LL^{-1/2+4e}$, and $gS^{1/2}A^2R_b^{-3}+gSz_*R_b^{-2}\le\LL^{-1/8+6e}$.
+\item \emph{Cubic term, $\abs x\ge A$.} By~\eqref{fxnewman} and Proposition~\ref{prop:fxaux}(b), (c) it is at most $gR_b^{-2}z_*S+gz_*^3S^2A^{-4}$, that is, $\LL^{-1/6+4e}+\LL^{-1/4}$.
+\item \emph{Error of Proposition~\ref{prop:fxL}.} $\LL^{-2e}$.
+\item \emph{Cut-off.} $z_*Sr_1^{-2}=\LL^{-1/6}$.
+\item $\mathcal Q$: $\LL^{-1}z_*S+(g+\Lam^{-2})S\le\LL^{-1/6}+\LL^{-1/2}+\LL^{-e}$. The gain compared with an estimate by absolute values comes from~\eqref{fxnewman}: at least one of the fields in $D\mathcal Q$ is paired with $X_1$.
+\item $\mathcal R$: $g^3\Lam_0^3r_1^2S^{1/2}=\LL^{-1/4}$, by absolute values.
+\item $\varpi$: the part of order $\LL^{-1}$ is estimated like $\mathcal Q$. In the part of order $\LL^{-1/2}\vartheta$ replace $\chi$ by $\frac{X_1}V\Om+\psi$. This gives a multiple of $\ev{X_1^{2m+2}}$, with a coefficient that does not depend on $m$ and is included in $\mathsf c$, and small terms.
+\item The gradient term gives $gS$. Replacing $X_1$ by $X'$ costs $\Lam^{-2}S=\LL^{-e}$. \qedhere
+\end{itemize}
+\end{proof}
+The margins are small powers of $1/\LL$, and they come from the two sides of the window for $\Lam$: on one side $\Lam^2$ has to be larger than $S$, and $g\mathsf q^2=g\Lam_0^4/\Lam^4$ small; on the other side $g\Lam^2R_b^2S$ has to be small. A term of order $\LL^{-1/2}\vartheta$ in the mass shifts $\mathsf c$ by an amount that matters when $S$ is of order $\LL^{1/2}$. This is harmless, because it is a deterministic mass. But it means that $\mathsf c$ is not computed from $t$ with the accuracy that would be needed to predict the number $b$ of the theorem.
+
+\begin{proposition}[\texttt{smc\_P8}]\label{prop:fxmodes}
+Let $h$ be smooth on $S^4$ and let $F$ be a product of the variables $\Phi'(h_i)=\Phi(h_i)/\sqrt{r_a}$ and of a power of $X'/\sqrt{1+S}$. If $S\to\infty$ and all functions have mean zero, then $\tau\to1$ and
+\[
+\ev{\Phi'(h)F}=\sum_i\ip h{(-\Delta_{S^4})^{-1}h_i}\ev{F_i}+o(1),
+\]
+where $F_i$ is $F$ without the factor $\Phi'(h_i)$. If $S$ is bounded and $\tau\to\tau'<1$, the same holds for all smooth functions $h,h_i$ and for products $F$ of the $\Phi'(h_i)$ alone, with $-\Delta_{S^4}+2(1-\tau')$ in place of $-\Delta_{S^4}$; the average is the case $h_i=1$.
+\end{proposition}
+\begin{proof}
+From~\eqref{fxmom} for $m=0$ and $\ev{X'^4}\le3\ev{X'^2}^2$ one gets $\abs{\mathsf c}S\le C$, so $\tau\to1$ if $S\to\infty$. Let $H$ solve $(-\Delta_{S^4}+2(1-\tau'))H=h$ on the sphere, with $\tau'=1$ and $\int H\Om^4=0$ in the first case. Integrate by parts in the direction $\Om H$, cut off at distance $A$. The derivative of $F$ gives the sum; a factor $X'/\sqrt{1+S}$ contributes $O(S^{-1/2})$ in the first case. The cubic term is now an error: by Propositions~\ref{prop:fxL} and~\ref{prop:fxS} it is at most of order $gS^{3/2}+gA^2R_b^{-3}+A^2\Lam\LL^{-1+4e}$, since $\Om\abs H\le C(1+\abs x)^{-2}$. The last term is the largest, of order at most $\LL^{-1/8+5e}$. The cut-off costs $A^{-1}+z_*S^{1/2}A^{-2}\lesssim\LL^{-1/24}$ by Proposition~\ref{prop:fxaux}(d), and the other terms are smaller. In the first case a term $2(1-\tau)\ev{\Phi'(H)F}$ is left over. It tends to zero, because $\tau\to1$ and $H$ has mean zero, so that the moments of $\Phi'(H)$ are bounded. In the second case the term left over is $2(\tau'-\tau)\ev{\Phi'(H)F}$, which tends to zero as well. The bounds for the moments of the $\Phi'(h)$ follow from the same equation with $F=\Phi'(h)^{2i+1}$, where the highest moment is absorbed on the left side by Young's inequality; there the term that is left over is bounded, since $(1-\tau)^2(1+S)\le C$.
+\end{proof}
+
+\subsection{The limits on the torus}\label{sec:fxlaws}
+\emph{Range of $t$.} $S$ is continuous and non-decreasing in $t$. At $\tau=\frac32$ the coefficient $\mathsf c$ is close to $-1$, and~\eqref{fxmom} for $m=0$ reads $gV^{-2}\ev{X'^4}\ge cS$; but $g\ev{X'^4}\le3g(S/r_a)^2\le C\LL^{-1/2}S$ if $S\le K\LL^{1/2}$, a contradiction. So $S$ reaches $K\LL^{1/2}$ at some $t$ with $\tau<\frac32$. All statements above hold up to there.
+
+\emph{The average.} Take a sequence $a\to0$, and suppose first that $S/\LL^{1/2}$ has a positive limit. Put
+\[
+Y=\Bigl(\frac c\LL\Bigr)^{1/4}\frac XV,\qquad c=\frac{8\pi^2}{9r^2},\qquad b=\lim\,\mathsf c\,g^{-1/2}\ \text{ (along a subsequence)} .
+\]
+By~\eqref{fxg} and $r_a\to r$, $(c/\LL)^{1/4}X=g^{1/4}X'(1+o(1))$. Multiply~\eqref{fxmom} by $V^{-2m-2}g^{m/2}$. For $m=0$ the equation shows that $\mathsf cg^{-1/2}$ is bounded, and in the limit
+\begin{equation}\label{fxquart}
+\ev{Y^{2m+4}}+b\ev{Y^{2m+2}}=\frac{2m+1}V\ev{Y^{2m}}\qquad(m\ge0).
+\end{equation}
+The moments of $Y$ are bounded by Newman's inequality, and any limit law $P$ satisfies $\int e^{sy}\dd P\le e^{Cs^2}$. For such $P$~\eqref{fxquart} says $\int\mathsf f'\dd P=V\int(y^3+by)\mathsf f\,\dd P$ for all polynomials, hence for $\mathsf f(y)=e^{isy}$, and hence for all smooth bounded $\mathsf f$. With $q=\exp[-V(\frac14y^4+\frac12by^2)]$ and $\mathsf f=q^{-1}\int_{-\infty}^y\mathsf hq$, where $\int\mathsf hq=0$, this gives $\int\mathsf h\dd P=0$. So $P$ is proportional to $q$. This is the law in (c). If $S\to\infty$ and $S/\LL^{1/2}\to0$, the quartic term in~\eqref{fxmom} is small compared with the others. For the normalised moments $\ev{X^{2m+2}}/S^{m+1}\to(2m+1)!!$, so the law is Gaussian. If $S$ is bounded, the same argument gives $2(1-\tau)\ev{X'^2}\to V$, and
+\begin{equation}\label{fxS}
+S\longrightarrow\frac{rV}{M^2},\qquad M^2=2(1-\lim\tau)>0 .
+\end{equation}
+
+\emph{All modes.} By Proposition~\ref{prop:fxmodes}, applied repeatedly, each mixed moment of $Y$, or of $X/\sqrt S$, and of the $\Phi(h_i)$ converges to the moment of the average times a Gaussian moment with the covariance $r(-\Delta_{S^4})^{-1}$; the factor $r$ comes from $\Phi=\sqrt{r_a}\Phi'$. This gives the independence at the same time. In the case~\eqref{fxS} it is the Wick rule for the free field with covariance $r(-\Delta_{S^4}+M^2)^{-1}$. As the moments determine these laws, (a), (b) and (c) hold on the torus.
+
+\emph{The numbers $r$ and $c$.} For $t=0$ we have $\tau=0$, so~\eqref{fxS} gives $S\to\frac12rV$ (\texttt{val\_zero}). The model with $t=0$ is the critical model of flat space and does not contain $r$. So $r$ is determined by it. In the case (c), $\ev{Y^2}$ determines $b$, because the variance of the law in~\eqref{fxquart} is strictly decreasing in $b$; it takes all values in $(0,\infty)$.
+
+\subsection{From the torus to the infinite lattice}\label{sec:fxbox}
+\begin{proposition}[\texttt{bxS\_boxProp}]\label{prop:fxbox}
+Let $0\le t\le Cz_*$, and fix $p$, $k$ and $m$. If $q$ is large enough, the following holds for small $a$. If $S\le\LL^p$ on the infinite lattice or on the torus, then all mixed moments of order at most $m$ of variables $\Phi(h_i)$ with $\abs{h_i}\le1$ differ on the two by at most $\LL^{-k}$.
+\end{proposition}
+\begin{proof}
+Compare both with the infinite lattice with the added mass, and with the cube of the size of the torus with zero field outside. By Griffiths' inequality the moments are ordered. (i) \emph{Far region.} At criticality the two-point function is at most $C\abs{x-y}^{-2}$. By the inequality for the first use of the mass term, $\ev{\chi(x)X}\le C(1+t)^3(1+S)\Om(x)$. So the part of $X$ from $\abs x\ge\LL^{K'}$, and the effect of the added mass, which lives at $\abs x\ge\LL^q$, are smaller than any given power of $1/\LL$ if $q$ is large. (ii) \emph{Boundary of the cube.} Where the added mass is present, the Simon--Lieb inequality~\cite{Simon,Lieb} gives exponential decay on a length much smaller than the side of the torus, so the boundary changes the moments by less than $Ca^4$. (iii) \emph{Closing the argument.} If couplings are added along a path of models, and the added terms are bounded by $\epsilon(1+S)^2$ as in (i) and (ii), then Lebowitz' inequality~\cite{Lebowitz} gives $\frac{\dd S}{\dd s}\le C\epsilon(1+S)^2$, so $\frac1{1+S}$ changes by at most $C\epsilon$. Hence if one of the systems has $S\le\LL^p$, so have all. Higher moments follow from the inequalities of Griffiths, of Griffiths, Hurst and Sherman~\cite{GHS}, and of Newman.
+\end{proof}
+
+\emph{End of the proof of Theorem~\ref{thm:fixed}.} Let $S\le C'\LL^{1/2}$ on the infinite lattice, and take $K\ge C'+1$. On the torus $S$ reaches $K\LL^{1/2}$ at some $t_1$. By Proposition~\ref{prop:fxbox} and monotonicity in $t$ the given $t$ is below $t_1$, so Section~\ref{sec:fxlaws} applies on the torus, and the moments on the infinite lattice have the same limits. The three cases exclude each other by the behaviour of $S$, and $M^2$ and $b$ are determined by the limits of $S$ and $S/\LL^{1/2}$. For given $M^2\in(0,2]$ take $\tau=1-\frac12M^2$, that is, $t=2\tau z_*/r_a$. For all smaller $t$ we have $\mathsf c\ge\frac12M^2$ for small $a$, and~\eqref{fxmom} for $m=0$ gives $S\le C$, so this $t$ is below $t_1$. For given $b\in\R$ take $K$ larger than the value of $S/\LL^{1/2}$ that belongs to $b$, and choose $t$, by continuity of $S$ in $t$, such that $S/\LL^{1/2}$ on the torus has this value. \qed
+
+\emph{Where the proof stops.} $S$ enters through $S\le\Lam^2$, and $\Lam^2$ cannot be taken below $\LL^{1/2+}$, because the last step needs $g\Lam_0^4/\Lam^4\to0$. So the method, as it stands, ends at $S$ of order $\LL^{1/2}$, where the quartic law appears. The symmetry-broken phase begins beyond it.
 
 \part{Open problems, and what has been checked}
 \section{What stays open}\label{sec:open}
@@ -1711,7 +1998,7 @@ The arguments were developed by an AI system in working notes and earlier drafts
 
 The Lean files are public~\cite{Repo}; this section describes commit
 \begin{center}\small\nolinkurl{498f70b0c4a2b5628c3eaa6dff43e0997668bf16}.\end{center}
-The file \texttt{STATEMENTS.md} there lists the statements with their hypotheses; its theorem numbers are those of earlier drafts. The files for Theorem~\ref{thm:fixed} are newer: they were added in commit \texttt{6c80b7f5}, in the folder \texttt{FixedCoupling}. Unless a hypothesis is named below, nothing is assumed about the models. On flat space and on anti-de Sitter space the spacing is $1/L$ with an integer $L$; on the sphere it is any real number. Limits exist along subsequences, unless convergence is stated. ``Fixed law'' means Ising spins or $\phi^4$ with fixed $\lambda_0>0$ and $\mu\in\R$; ``changing laws'' means arbitrary $\lambda_0>0$ and $\mu\in\R$ for each $a$, with $J$ the critical coupling of that law.
+The file \texttt{STATEMENTS.md} there lists the statements with their hypotheses; its theorem numbers are those of earlier drafts. The files for Theorem~\ref{thm:fixed} are newer: they were added in commit \texttt{6c80b7f5}, in the folder \texttt{FixedCoupling}, and the theorem has had its present form since commit \texttt{43cdc00b}. Unless a hypothesis is named below, nothing is assumed about the models. On flat space and on anti-de Sitter space the spacing is $1/L$ with an integer $L$; on the sphere it is any real number. Limits exist along subsequences, unless convergence is stated. ``Fixed law'' means Ising spins or $\phi^4$ with fixed $\lambda_0>0$ and $\mu\in\R$; ``changing laws'' means arbitrary $\lambda_0>0$ and $\mu\in\R$ for each $a$, with $J$ the critical coupling of that law.
 
 \subsection{Flat space, Minkowski space, and the inputs}
 \begin{itemize}\setlength\itemsep{1pt}
@@ -1738,7 +2025,7 @@ Not in Lean: the constant $\zeta_a$ and the criterion in Theorem~\ref{thm:crit}(
 \item \emph{Theorem~\ref{thm:lightlog}} (\texttt{StatementSphere\allowbreak LogPaper.lean}), for changing laws, on the infinite lattice and with the lowest mode $u$ in $Y$, in the same sense as in the last item; also $\int(u-1)^2\to0$. The formula for $m_a$ at the end of Section~\ref{sec:lightlog} is not proved there. The proof differs from the written one: it uses neither the slow variation of $\mathsf Z$ nor B\^ocher's theorem, but bounds for the critical two-point function relative to its own constant $\zeta$, and Proposition~\ref{prop:exit} with one logarithm. A constant factor $\zeta$ changes the lowest eigenvalue and not the lowest mode. For the plain average in finite regions the convergence of all moments is proved too (\texttt{StatementSphere\allowbreak LogInf.lean}).
 \item \emph{Theorem~\ref{thm:lightgap}} (\texttt{StatementLight\allowbreak Gap.lean}), for changing laws, in the same sense as Theorem~\ref{thm:light}. The bound in (a) is uniform: it holds up to the distance $H$ if $\kappa^2(1+\log(1+H))^3\le\kappa_0$. For (a) the formal proof changes the coupling of a torus instead of the mass and ends with a compactness argument. The signs and the monotonicity of the $U_{2k}$ are proved for Ising spins and all $k$; for $\phi^4$ only the consequences that are used are proved.
 \item \emph{Theorem~\ref{thm:bounded}} (\texttt{StatementSmall\allowbreak Coupling.lean}), \emph{from the hypothesis} \texttt{RGInput}. For one $L\ge2$ and the given coupling it states, for tori of side $L^N$ and in the form in which~\cite{BSTW} quotes or proves them, the asymptotics of the susceptibility, of the critical two-point function and of the correlation length of order 2. It is not proved in Lean. That the limits of tori are the states used here is proved, and so is (I1). Under the same hypothesis the limit of the critical model on $\R^4$ is proved along every sequence $a\to0$.
-\item \emph{Theorem~\ref{thm:fixed}} (\texttt{RgAuStatement.lean} and \texttt{RgFinal.lean} in the folder \texttt{FixedCoupling}), without assumptions; \texttt{RGInput} is not used. The statement is written with Mathlib only. An instance of the AI system wrote it from the text of a working note before it had read the definitions used in the proof, and it was then derived from the theorem in the form in which that was proved. A second proof checker accepted both forms. No human has checked the statement or the proof.
+\item \emph{Theorem~\ref{thm:fixed}} (\texttt{RgAuStatement.lean} and \texttt{RgFinal.lean} in the folder \texttt{FixedCoupling}), without assumptions; \texttt{RGInput} is not used. The statement is written with Mathlib only. An instance of the AI system wrote it from the text of a working note before it had read the definitions used in the proof, and it was then derived from the theorem in the form in which that was proved. A second proof checker accepted both forms. Three clauses were changed after that: the states on the infinite lattice are claimed to exist for $a\le1$ only, the value $c=8\pi^2/(9r^2)$ was added, and so was the limit of $S$ at $M_b^2=2$. Further instances, which had not written the files, then read the definitions, the main statements and part of the proof, recomputed the constants and exponents by hand, and found no error; they did not read every proof. Two instances compared Section~\ref{sec:fixedproof} with Lean; what they found is corrected, and they compared the corrections with Lean once more. No human has checked the statement or the proof.
 \item \emph{The remark on the symmetry-broken phase} in Section~\ref{sec:open}, for finite systems and under the assumptions named there (\texttt{StatementBroken.lean}).
 \end{itemize}
 Not in Lean: the hypothesis \texttt{RGInput}; that $m_a\to0$ in Theorem~\ref{thm:lightlog}; that at a small fixed coupling Theorems~\ref{thm:mink}, \ref{thm:conf} and~\ref{thm:curved} hold on all scales; outside Theorems~\ref{thm:bounded} and~\ref{thm:fixed}, the covariance of the limit, if $t\,\mathsf S_0$ does not tend to 0, and on the exceptional scales.
@@ -1777,6 +2064,7 @@ Several elementary statements were also tested by exact computation on small sys
 \bibitem{AIS} S.~J.~Avis, C.~J.~Isham and D.~Storey, \emph{Quantum field theory in anti-de Sitter space-time}, Phys.\ Rev.\ D \textbf{18} (1978) 3565.
 \bibitem{BeMo} M.~Beneke and P.~Moch, \emph{On ``dynamical mass'' generation in Euclidean de Sitter space}, \arxiv{1212.3058}.
 \bibitem{BBS} R.~Bauerschmidt, D.~C.~Brydges and G.~Slade, \emph{Scaling limits and critical behaviour of the 4-dimensional $n$-component $|\varphi|^4$ spin model}, J.\ Stat.\ Phys.\ \textbf{157} (2014) 692, \arxiv{1403.7424}.
+\bibitem{BBSflow} R.~Bauerschmidt, D.~C.~Brydges and G.~Slade, \emph{Structural stability of a dynamical system near a non-hyperbolic fixed point}, Ann.\ Henri Poincar\'e \textbf{16} (2015) 1033.
 \bibitem{BSTW} R.~Bauerschmidt, G.~Slade, A.~Tomberg and B.~C.~Wallace, \emph{Finite-order correlation length for 4-dimensional weakly self-avoiding walk and $|\varphi|^4$ spins}, Ann.\ Henri Poincar\'e \textbf{18} (2017) 375, \arxiv{1511.02790}. Numbers refer to arXiv version 2.
 \bibitem{BOO} I.~H.~Brevik, H.~Ocampo and S.~D.~Odintsov, \emph{$\epsilon$-expansion in quantum field theory in curved spacetime}, \arxiv{hep-th/9712060}.
 \bibitem{BSS} I.~Bertan, I.~Sachs and E.~Skvortsov, \emph{Quantum $\phi^4$ theory in AdS$_4$ and its CFT dual}, \arxiv{1810.00907}.

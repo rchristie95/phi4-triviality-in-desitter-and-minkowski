@@ -1,5 +1,5 @@
 name = "DSTriviality"
-defaultTargets = ["DSTriviality", "Challenge", "Solution", "ChallengeMinkowski", "SolutionMinkowski"]
+defaultTargets = ["DSTriviality", "Challenge", "Solution", "ChallengeMinkowski", "SolutionMinkowski", "FixedCoupling"]
 
 [[require]]
 name = "mathlib"
@@ -24,3 +24,8 @@ roots = ["ChallengeMinkowski"]
 [[lean_lib]]
 name = "SolutionMinkowski"
 roots = ["SolutionMinkowski"]
+
+# light fields on the sphere at a small fixed coupling; these files do not use the module system
+[[lean_lib]]
+name = "FixedCoupling"
+allowNonModules = true

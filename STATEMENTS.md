@@ -737,6 +737,24 @@ At bounded distances: by the field equation and Lebowitz' inequality, every limi
 
 The 29 new files behind this section, and changes to `BridgeExact.lean`, `BridgeInf.lean`, `BridgeInfFinal.lean`, `BridgeInfModes.lean`, `BridgeLight.lean`, `BridgeLow.lean`, `BridgeModes.lean`, `InfraBound.lean`, `LowInfUnif.lean`, `ModeCompare.lean`, `ModeCond.lean`, `ModeFull.lean`, `ModeInf.lean`, `ModeLim.lean`, `ModeSph.lean`, `ModeTv.lean`, `RefSph.lean`, `SphRow.lean` and six statement files, were checked before their conversion by a second AI session, which had not written them. It rebuilt the project, passed the new and changed files through leanchecker and the 5234 theorems then listed in `CheckAxioms.lean` through nanoda, and found only the three standard axioms. In the older statement files one thing had changed besides comments: the condition on the coupling in `FlatTriviality.SeqLight` and `FlatTriviality.SeqInf` is weaker, λ log^(3/2) → 0 in place of λ log² → 0, so the theorems that use these structures say more than before. It read the new statements and followed the main steps of the proof of part (b), but did not read every proof. The same session also checked the converted files (commit 6a18fa9): it rebuilt the project, compared the 29 new files and the 24 changed ones with the earlier version, found only the three standard axioms, passed these 53 files through leanchecker and the 5234 theorems then listed in `CheckAxioms.lean` through nanoda, and found no error.
 
+## Light fields on the sphere at a small fixed coupling (Theorem `thm:fixed` of `triviality_paper.tex`)
+
+**To check this claim, read `FixedCoupling/RgAuStatement.lean`**, which uses Mathlib only, and the type of `RgAu.main_claim : RgAu.MainClaim` in `FixedCoupling/RgFinal.lean`. There is no hypothesis; in particular `FlatTriviality.RGInput` is not used.
+
+| Statement | In Lean |
+|---|---|
+| The theorem, with definitions from Mathlib only | `RgAu.main_claim` |
+| The same in the form in which it is proved | `Rg.main_claim : Rg.sh_MainClaim`, with definitions in `RgShDef.lean` and `RgBxDef.lean` |
+| The second form implies the first | `RgAu.bridge` |
+
+Checks of the statement are in `RgAu1.lean` and `RgAuC1.lean` to `RgAuC3.lean`: the action and the critical mass are the intended ones, all three cases occur, the limits are not degenerate, and the constant of the quartic law is determined by the statement.
+
+**What is not proved here.** That the numbers r and c are those of the renormalisation group, with c = 8π²/(9r²): the proof uses this, but the theorem does not state it. A rate, or a bound for the largest coupling. S/(log 1/a)^(1/2) → ∞, bare M² > 2, couplings that change with a, Ising spins, real time.
+
+**The proof** uses a renormalisation-group map with coefficients that depend on the position, a variant of the one of J. Park, arXiv:2511.03495 (`st_propStep`); the flow of the critical model on tori (`crE_crit_a`, `crB_b`, `crF_c`, `crF_lim`); the flow with the mass term (`flC_FlowThm`, `flP_prod`, `flD_OutThm`); one cluster expansion step (`lsA_LastThm`); the comparison of the infinite lattice with the torus (`bxS_boxShort`); and eight statements on moments (`sm_P1` to `sm_P8`), from which `mainOf_parts` derives the claim. All names are in the namespace `Rg`. No estimate of the preprint is assumed.
+
+Comments in these files refer to working notes, such as `small_coupling_revised.tex`, `laststep.md` and `t3_covariance.md`, which are not in this repository. Definitions named "statement" or "package" there are propositions; where a comment says that one is not proved, it is not used. The version before the conversion has some more files, on lemmas that the theorem does not need.
+
 ## Bounded bare masses on the sphere at a small fixed coupling: a conditional theorem (Theorem `thm:bounded` of `triviality_paper.tex`)
 
 **This theorem is conditional.** It rests on published theorems of the renormalisation group that are **not proved in Lean**. They enter as one named hypothesis, `FlatTriviality.RGInput L g`, and no statement of this section is proved without it. The hypothesis is not an axiom, so the list of axioms in `CheckAxioms.lean` does not show it; it stands in the statement of the theorem.

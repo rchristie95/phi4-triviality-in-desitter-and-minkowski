@@ -4,9 +4,9 @@ A Lean 4 formalisation of the triviality of four-dimensional lattice φ⁴ and I
 
 "Trivial" means that every scaling limit is a Gaussian field, so there is no interaction left in the continuum.
 
-> **Status.** The mathematics and the Lean code were written with AI (Claude). A second AI session, which had not written the code, checked it (see [Checking it](#checking-it)). No human expert has reviewed the Lean code.
+> **Status.** The mathematics and the Lean code were written with AI (Claude). A second AI session, which had not written the code, checked the files in `DSTriviality/` (see [Checking it](#checking-it)). The files in `FixedCoupling/` have not had this check of the proofs; what was done for them is said there too. No human expert has reviewed the Lean code.
 
-**Paper (preprint):** Robson Christie and a few GPUs, *Triviality of four-dimensional φ⁴ and Ising scaling limits in Minkowski, de Sitter and anti-de Sitter space*, [PDF](triviality_paper.pdf), [LaTeX source](triviality_paper.tex), 25 December 2026. It contains results that are not in Lean; its Section S27 says which ones are.
+**Paper (preprint):** Robson Christie and a few GPUs, *Triviality of four-dimensional φ⁴ and Ising scaling limits in Minkowski, de Sitter and anti-de Sitter space*, [PDF](triviality_paper.pdf), [LaTeX source](triviality_paper.tex), 28 December 2026. It contains results that are not in Lean; its Section S27 says which ones are.
 
 ## What is proved
 
@@ -34,6 +34,7 @@ A Lean 4 formalisation of the triviality of four-dimensional lattice φ⁴ and I
 | The same: the other modes of the field, that is, the field without its lowest mode | They are asymptotically Gaussian with covariance (−Δ)⁻¹ on functions of mean zero, and independent of the average. **Only at a vanishing coupling, in finite regions** | Nothing about the models |
 | Light fields on the sphere, φ⁴ with (l/J²)(1 + log(1 + 1/a))^(3/2) → 0, in **all finite regions that contain a large cube**, and on the infinite lattice | The average and the other modes have the same limits, uniformly in the region. On the infinite lattice this is proved for characteristic functions, and the lowest mode is that of the infinite lattice. The average may be formed with the lowest mode, as in the paper, or as the plain average | Nothing about the models |
 | Light fields on the sphere, φ⁴ with a coupling that may vanish more slowly: (l/J²) log(1/a) → 0, in all finite regions that contain a large cube, and on the infinite lattice | **The average of the field over the sphere only,** plain or against the lowest mode: it has the same limit law, at suitable bare masses. On the infinite lattice this is proved for characteristic functions | Nothing about the models |
+| Four-sphere, light and massive fields at a **small fixed coupling**: φ⁴ at the critical point, bare M² ≤ 2H² in a site term, variance S of the integral of the field over the sphere at most of order (log 1/a)^(1/2) | Along subsequences exactly one of three cases: the free field with 0 < M² ≤ 2H²; the free massless field and an independent Gaussian average; the free massless field and an independent average with density ∝ exp(−V(y⁴/4 + κy²/2)). Every such M² and every real κ occurs. **Nothing on the broken phase, and no rate** | Nothing about the models |
 | Euclidean anti-de Sitter space (half-space lattice), zero field at the boundary, couplings up to the flat critical one, bare M² ≥ −2 | Scaling limits of the field smeared inside the space are Gaussian, for φ⁴ with parameters that may change with the spacing and for Ising spins with the mass in the couplings | Nothing about the models |
 | The same, with bounded bare masses, −2 ≤ M² ≤ B | The limits are not zero | Nothing about the models |
 | The same, at the critical coupling and bare M² = −2, on most scales, counted logarithmically | The covariance lies between those of two known Gaussian fields. **Which free field the limit is, is not proved** | Nothing about the models |
@@ -196,7 +197,22 @@ In all these versions it is not proved that the bare masses tend to 0, and nothi
 - *The critical two-point function on ℤ⁴ at weak coupling.* Let C₀ be the propagator of the free massless field on ℤ⁴. For every η > 0 there is κ₀ > 0, common to all φ⁴ models, such that J⟨φ₀φ_x⟩/C₀(x) differs from 1 by at most η for all x with max|x_i| ≤ H, if (l/J²)²(1 + log(1 + H))³ ≤ κ₀. This is not new: Slade and Tomberg [ST] prove more by the renormalisation group.
 - *The Ursell functions of all orders, for Ising spins.* Their signs are those found by Shlosman, and their absolute values increase with the couplings (`DSTriviality.Urs.ursell_all`). This is the theorem of Camia, Jiang and Newman [CJN]. For φ⁴ only the consequences that are used here are proved.
 
-**What is not covered:** a fixed coupling, a coupling that vanishes like 1/log(1/a) or more slowly, the other modes if the coupling vanishes like 1/log^(3/2)(1/a) or more slowly, Ising spins, the values of the masses M_n², and a rate.
+**What is not covered in this section:** a fixed coupling (see the next section), a coupling that vanishes like 1/log(1/a) or more slowly, the other modes if the coupling vanishes like 1/log^(3/2)(1/a) or more slowly, Ising spins, the values of the masses M_n², and a rate.
+
+### Light fields on the sphere at a small fixed coupling
+
+This is Theorem 23 of the paper, `RgAu.main_claim` in [RgFinal.lean](FixedCoupling/RgFinal.lean). No published theorem is assumed. The paper has no written proof of it; the proof is only here, in the folder [FixedCoupling](FixedCoupling).
+
+Take φ⁴ with a small fixed coupling at its critical point, on the sphere of radius one, with bare M² ≤ 2 in a site term that may change with the spacing a. Let X be the integral of the field over the sphere, and suppose that S = ⟨X²⟩ is at most a constant times (log 1/a)^(1/2). Then every sequence a → 0 has a subsequence along which exactly one of the following holds, for averages against smooth functions, jointly in law and with all moments:
+1. S converges, and the field converges to the free field with covariance r(−Δ + M²)⁻¹ for some 0 < M² ≤ 2.
+2. S → ∞ and S/(log 1/a)^(1/2) → 0. X/√S converges to a standard Gaussian variable, and on functions of mean zero the field converges to the free massless field, independent of it.
+3. S/(log 1/a)^(1/2) has a positive limit. (c/log(1/a))^(1/4) X/V converges to a density proportional to exp(−V(y⁴/4 + κy²/2)) for some real κ, V = 8π²/3, and on functions of mean zero the field converges to the free massless field, independent of it.
+
+Every 0 < M² ≤ 2 and every real κ occurs. So all that is left of the interaction is the law of one random number.
+
+**To check the claim, read [RgAuStatement.lean](FixedCoupling/RgAuStatement.lean).** It states the theorem with Mathlib only (`RgAu.MainClaim`).
+
+**What is not covered:** S/(log 1/a)^(1/2) → ∞, that is, the broken phase and the way to it; bare M² > 2; larger couplings; couplings that change with a; Ising spins; real time; a rate. The numbers r, with |r − 1| at most a constant times the coupling, and c > 0 are only shown to exist.
 
 ### Euclidean anti-de Sitter space
 
@@ -288,11 +304,12 @@ You need [elan](https://github.com/leanprover/elan). The project uses Lean 4.37.
 lake exe cache get
 lake build
 lake env lean CheckAxioms.lean
+lake env lean CheckAxiomsFixedCoupling.lean
 lake comparator --config comparator.json
 lake comparator --config comparator-minkowski.json
 ```
 
-Apart from the placeholders in `Challenge.lean` (ten) and `ChallengeMinkowski.lean` (six) there is no `sorry`, and there is no added axiom. `CheckAxioms.lean` should list only `propext`, `Classical.choice` and `Quot.sound`, the standard axioms of Lean. This shows that the proofs are complete. `lake comparator` (Linux, needs `bwrap`) checks that `Solution.lean` and `SolutionMinkowski.lean` prove exactly the statements in `Challenge.lean` and `ChallengeMinkowski.lean`.
+Apart from the placeholders in `Challenge.lean` (ten) and `ChallengeMinkowski.lean` (six) there is no `sorry`, and there is no added axiom. `CheckAxioms.lean` and `CheckAxiomsFixedCoupling.lean` should list only `propext`, `Classical.choice` and `Quot.sound`, the standard axioms of Lean. This shows that the proofs are complete. `lake comparator` (Linux, needs `bwrap`) checks that `Solution.lean` and `SolutionMinkowski.lean` prove exactly the statements in `Challenge.lean` and `ChallengeMinkowski.lean`.
 
 A second AI session, which had not written the code, did the following on 23 December 2026, for the first version of the project, before the conversion described below. It rebuilt all 126 files from source and found that every constant of the project uses only these three axioms. It passed all 1051 theorems listed in `CheckAxioms.lean` through a separate checker, [nanoda](https://github.com/ammkrn/nanoda_lib), without errors. It also wrote the flat theorem again from scratch, with Mathlib only, and derived that version from the theorems here (`Statement.lean` and `Bridge.lean`; the author later added the part on nonzero limits, which that session checked). It found no error and no hidden assumption. It read the main statements and definitions, but not all of the proofs, which only the machine has checked.
 
@@ -353,6 +370,8 @@ The six files on the critical limits for φ⁴ models that change with the scale
 The 29 files on the larger range of couplings for light fields (from `StatementFlatFree.lean` to `UrsZero.lean` in the list in `DSTriviality.lean`), and changes to `BridgeExact.lean`, `BridgeInf.lean`, `BridgeInfFinal.lean`, `BridgeInfModes.lean`, `BridgeLight.lean`, `BridgeLow.lean`, `BridgeModes.lean`, `InfraBound.lean`, `LowInfUnif.lean`, `ModeCompare.lean`, `ModeCond.lean`, `ModeFull.lean`, `ModeInf.lean`, `ModeLim.lean`, `ModeSph.lean`, `ModeTv.lean`, `RefSph.lean`, `SphRow.lean` and six statement files, were added after that. They were checked before their conversion by the same session. It rebuilt the project, passed the new and changed files through leanchecker and the 5234 theorems then listed in `CheckAxioms.lean` through nanoda, and found only the three standard axioms. In the older statement files one thing had changed besides comments: the condition on the coupling in `FlatTriviality.SeqLight` and `FlatTriviality.SeqInf` is weaker, λ log^(3/2) → 0 in place of λ log² → 0, so the theorems that use these structures say more than before. It read the new statements and followed the main steps of the proof of part (b), but did not read every proof. The same session also checked the converted files (commit 6a18fa9): it rebuilt the project, compared the 29 new files and the 24 changed ones with the earlier version, found only the three standard axioms, passed these 53 files through leanchecker and the 5234 theorems then listed in `CheckAxioms.lean` through nanoda, and found no error.
 
 The ten files on bounded bare masses at a small fixed coupling, a theorem that is conditional on published results (from `SmallOde.lean` to `BridgeSmallCoupling.lean` in the list in `DSTriviality.lean`), and changes to `CovFree.lean` and `CritScale.lean`, in which two proofs were split, were added after that. They were checked before their conversion by the same session. It rebuilt the project, passed these 12 files through leanchecker and the 5322 theorems then listed in `CheckAxioms.lean` through nanoda, found only the three standard axioms, and found that no older statement had changed. It compared the hypothesis `FlatTriviality.RGInput` line by line with the published paper, arXiv:1511.02790, and found that it says no more than the paper. It did not check the proofs in that paper. The same session also checked the converted files (commit 58a04d2): it rebuilt the project, compared the ten new files and the two changed ones with the earlier version, found only the three standard axioms, passed these 12 files through leanchecker and the 5322 theorems then listed in `CheckAxioms.lean` through nanoda, and found no error.
+
+The folder `FixedCoupling` was added on 28 December 2026. Its files do not use the module system of Lean. The version before the conversion was built from source, all theorems on its list use only the three standard axioms, and nanoda accepted `RgAu.main_claim`. Three AI sessions examined the statement, not the proofs. One of them wrote `RgAuStatement.lean` from the text of a working note, before it had read the definitions used in the proof, and derived it from the theorem in the form in which that was proved; one clause of its text was changed afterwards (the infinite lattice is claimed to exist for a ≤ 1 and not for all a > 0). The converted files here were built from source as well, the theorems on `CheckAxiomsFixedCoupling.lean` use only the three standard axioms, and nanoda accepted `RgAu.main_claim` and `Rg.main_claim` again. The proofs have been checked by machine only.
 
 No human expert has reviewed the statements or the proofs. Whether the definitions and statements say what is claimed above has to be read by a person. Good places to start are `Challenge.lean`, `ChallengeMinkowski.lean`, the theorems named above, `Flat.Jc` in [CritPoint.lean](DSTriviality/CritPoint.lean), and `IsState` in [IsingState.lean](DSTriviality/IsingState.lean) and [PhiState.lean](DSTriviality/PhiState.lean).
 

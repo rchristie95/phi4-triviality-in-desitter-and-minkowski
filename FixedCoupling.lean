@@ -752,6 +752,8 @@ import FixedCoupling.RgStSpec8
 import FixedCoupling.RgStSpec9
 import FixedCoupling.RgStSpecT
 import FixedCoupling.RgStSpecU
+import FixedCoupling.RgVal1
+import FixedCoupling.RgValDef
 import FixedCoupling.SphSolve
 import FixedCoupling.StatementSphereLaw
 import FixedCoupling.StatementSphereTilt

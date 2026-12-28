@@ -1,7 +1,9 @@
 import Mathlib
 
 /-! The main claim of `small_coupling_revised.tex`, written from the text only.
-Everything below is defined from Mathlib. No definition of the project is used. -/
+Everything below is defined from Mathlib. No definition of the project is used.
+Three clauses of `MainClaim` were changed later: the infinite lattice is claimed to exist for `a ≤ 1` only, the limit of the running coupling
+is given, and the clause for `z = 0` was added. -/
 
 open MeasureTheory Filter Topology ProbabilityTheory
 noncomputable section
@@ -119,12 +121,16 @@ def OneCase (lam μ r : ℝ) (g : ℝ → ℝ) (a z : ℕ → ℝ) : Prop :=
 /-- The spacings tend to zero through positive values. -/
 def ToZero (a : ℕ → ℝ) : Prop := (∀ j, 0 < a j) ∧ Tendsto a atTop (𝓝 0)
 
-/-- The claim. `lam` is the bare coupling, `r` and `g` (running coupling) depend on it only. -/
+/-- The claim. `lam` is the bare coupling, `r` and `g` (running coupling) depend on it only. Both are determined:
+`r` by the critical model without the mass term (second clause), and `g a ~ 8π² / (9 r² log (1/a))`. -/
 def MainClaim : Prop :=
   ∃ lams > 0, ∃ Cr : ℝ, ∀ lam, 0 < lam → lam ≤ lams →
   ∃ μ, IsCritical lam μ ∧ ∃ r > 0, |r - 1| ≤ Cr * lam ∧
   ∃ g : ℝ → ℝ, (∀ a, 0 < g a) ∧
-    (∃ γ > 0, Tendsto (fun a => g a * Real.log (1 / a)) (𝓝[>] 0) (𝓝 γ)) ∧
+    Tendsto (fun a => g a * Real.log (1 / a)) (𝓝[>] 0) (𝓝 (8 * Real.pi ^ 2 / (9 * r ^ 2))) ∧
+  -- `z = 0`, the critical model of flat space: `S` does not contain `r` here (`SS_zero`), so this determines `r`
+  (∀ a : ℕ → ℝ, ToZero a → Tendsto (fun j => SS lam μ r (a j) 0) atTop (𝓝 (r * vS / 2)) ∧
+    Case1 lam μ r a (fun _ => 0) 2) ∧
   -- the infinite lattice exists (first text: without `a ≤ 1`)
   (∀ a z : ℝ, 0 < a → a ≤ 1 → 0 ≤ z → ∀ (c : ℝ) (k : ℕ) (F : Fin k → E5 → ℝ), (∀ i, Smooth (F i)) →
     ∀ G, Obs k G → ∃ l, Tendsto (fun n => boxE lam (nuAt μ r a z) n fun φ =>
@@ -139,5 +145,11 @@ def MainClaim : Prop :=
     ∀ a : ℕ → ℝ, ToZero a → Case1 lam μ r a (z ∘ a) M2) ∧
   (∀ κ : ℝ, ∃ z : ℝ → ℝ, (∀ a, 0 ≤ z a) ∧
     ∀ a : ℕ → ℝ, ToZero a → Case3 lam μ r g a (z ∘ a) κ)
+
+/-- Without the mass term nothing depends on `r`. -/
+theorem SS_zero (lam μ r r' a : ℝ) : SS lam μ r a 0 = SS lam μ r' a 0 := by
+  have h : nuAt μ r a 0 = nuAt μ r' a 0 := funext fun x => by simp [nuAt]
+  unfold SS state
+  rw [h]
 
 end RgAu

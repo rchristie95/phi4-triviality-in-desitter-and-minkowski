@@ -744,16 +744,17 @@ The 29 new files behind this section, and changes to `BridgeExact.lean`, `Bridge
 | Statement | In Lean |
 |---|---|
 | The theorem, with definitions from Mathlib only | `RgAu.main_claim` |
-| The same in the form in which it is proved | `Rg.main_claim : Rg.sh_MainClaim`, with definitions in `RgShDef.lean` and `RgBxDef.lean` |
+| The same in the form in which it is proved | `Rg.main_claimV : Rg.sh_MainClaimV`, with definitions in `RgValDef.lean`, `RgShDef.lean` and `RgBxDef.lean` |
+| An earlier form, without the values of r and c | `Rg.main_claim : Rg.sh_MainClaim` |
 | The second form implies the first | `RgAu.bridge` |
 
 Checks of the statement are in `RgAu1.lean` and `RgAuC1.lean` to `RgAuC3.lean`: the action and the critical mass are the intended ones, all three cases occur, the limits are not degenerate, and the constant of the quartic law is determined by the statement.
 
-**What is not proved here.** That the numbers r and c are those of the renormalisation group, with c = 8π²/(9r²): the proof uses this, but the theorem does not state it. A rate, or a bound for the largest coupling. S/(log 1/a)^(1/2) → ∞, bare M² > 2, couplings that change with a, Ising spins, real time.
+**What is not proved here.** The number r beyond |r − 1| ≤ constant × coupling; it is determined by the case without a mass term, S → rV/2. How κ depends on the bare mass. A rate, or a bound for the largest coupling. S/(log 1/a)^(1/2) → ∞, bare M² > 2, couplings that change with a, Ising spins, real time.
 
 **The proof** uses a renormalisation-group map with coefficients that depend on the position, a variant of the one of J. Park, arXiv:2511.03495 (`st_propStep`); the flow of the critical model on tori (`crE_crit_a`, `crB_b`, `crF_c`, `crF_lim`); the flow with the mass term (`flC_FlowThm`, `flP_prod`, `flD_OutThm`); one cluster expansion step (`lsA_LastThm`); the comparison of the infinite lattice with the torus (`bxS_boxShort`); and eight statements on moments (`sm_P1` to `sm_P8`), from which `mainOf_parts` derives the claim. All names are in the namespace `Rg`. No estimate of the preprint is assumed.
 
-Comments in these files refer to working notes, such as `small_coupling_revised.tex`, `laststep.md` and `t3_covariance.md`, which are not in this repository. Definitions named "statement" or "package" there are propositions; where a comment says that one is not proved, it is not used. The version before the conversion has some more files, on lemmas that the theorem does not need.
+Comments in these files refer to working notes, such as `small_coupling_revised.tex`, `laststep.md` and `t3_covariance.md`, which are not in this repository. Definitions named "statement" or "package" there are propositions; where a comment says that one is not proved, it is not used, or it is proved in a later file. The version before the conversion has some more files, on lemmas that the theorem does not need.
 
 ## Bounded bare masses on the sphere at a small fixed coupling: a conditional theorem (Theorem `thm:bounded` of `triviality_paper.tex`)
 

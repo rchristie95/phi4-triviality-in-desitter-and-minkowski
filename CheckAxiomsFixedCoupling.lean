@@ -1031,6 +1031,11 @@ import FixedCoupling
 #print axioms Rg.mainOf_parts
 #print axioms Rg.main_parts
 #print axioms Rg.main_claim
+#print axioms Rg.val_inputs
+#print axioms Rg.sm_cg_pos
+#print axioms Rg.val_zero
+#print axioms Rg.main_claimV
+#print axioms Rg.sh_MainClaimV.old
 #print axioms Rg.sma_gauss
 #print axioms Rg.sma_G_dec
 #print axioms Rg.sma_C1_pos
@@ -1231,4 +1236,5 @@ import FixedCoupling
 #print axioms Rg.auC_all
 #print axioms Rg.auC_family
 #print axioms Rg.auC_inputs
+#print axioms RgAu.SS_zero
 #print axioms RgAu.main_claim

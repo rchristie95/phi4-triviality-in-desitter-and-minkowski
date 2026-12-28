@@ -48,7 +48,7 @@ theorem auC_family : ∃ ls : ℝ, 0 < ls ∧ ∀ l, 0 < l → l ≤ ls → ∃ 
   obtain ⟨t1, ht1, -⟩ := sm_hit B hK S0 (h K hK).1
   exact ⟨t1, ht1.mono fun a h => ⟨h.1, h.2.1, h.2.2⟩⟩
 
-/-- The interface, without hypotheses. The step to `sh_MainClaim` is `bxS_claim`; it cannot be imported here together with the packages (name clash of the flat copies). -/
+/-- The interface, without hypotheses. The step to `sh_MainClaim` is `bxS_claim`, see `RgMainOf.lean`. -/
 theorem auC_inputs : sh_SDInputs := sm_inputs crE_crit_a auC_crit_c auC_lim crG_asy auC_last auC_parts
 
 end Rg

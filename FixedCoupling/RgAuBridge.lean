@@ -1,5 +1,6 @@
 import FixedCoupling.RgAuB5
-/-! # The bridge: `Rg.sh_MainClaim` implies the independent restatement `RgAu.MainClaim` -/
+import FixedCoupling.RgValDef
+/-! # The bridge: `Rg.sh_MainClaimV` implies the independent restatement `RgAu.MainClaim` -/
 open MeasureTheory Filter Topology FlatTriviality ProbabilityTheory
 namespace RgAu
 open Rg DSTriviality DSTriviality.PhiFour
@@ -100,12 +101,15 @@ lemma ex23 {μ : ℝ} {g : ℝ → ℝ} {κ : ℝ} (h2 : Case2 l μ r a z) (h3 :
   obtain ⟨⟨c, c0, hc⟩, -⟩ := h3
   exact c0.ne' (tendsto_nhds_unique hc h2.2.1)
 
-/-- **`Rg.sh_MainClaim` implies the restatement.** -/
-theorem bridge (H : sh_MainClaim) : MainClaim := by
+/-- **`Rg.sh_MainClaimV` implies the restatement.** -/
+theorem bridge (H : sh_MainClaimV) : MainClaim := by
   obtain ⟨ls, l0, Cr, H⟩ := H
   refine ⟨ls, l0, Cr, fun l hl hls => ?_⟩
   obtain ⟨⟨b, hb, -⟩, H⟩ := H l hl hls
-  obtain ⟨r, cg, r0, r1, g0, M⟩ := H b hb
+  obtain ⟨r, r0, r1, M, Z⟩ := H b hb
+  obtain ⟨cg, hcg⟩ : ∃ cg, cg = 8 * Real.pi ^ 2 / 9 / r ^ 2 := ⟨_, rfl⟩
+  have g0 : 0 < cg := by rw [hcg]; positivity
+  rw [← hcg] at M
   have ex : ∀ a t : ℝ, ∃ σ, 0 ≤ t → bx_IsSt l b a t σ := fun a t => by
     by_cases t0 : 0 ≤ t
     · have hl4 : 0 < l / 4 := by positivity
@@ -115,7 +119,12 @@ theorem bridge (H : sh_MainClaim) : MainClaim := by
       exact ⟨σ, fun h => absurd h t0⟩
   choose τ hτ using ex
   have sq : ∀ (a z : ℕ → ℝ), (∀ j, 0 ≤ z j) → ∀ j, bx_IsSt l b (a j) (2 * z j / r) (τ (a j) (2 * z j / r)) := fun a z z0 j => hτ _ _ (by have := z0 j; positivity)
-  refine ⟨2 * b - 8, crit_iff hl hb, r, r0, r1, gg cg, gg_pos g0, ⟨cg, g0, gg_lim cg⟩, ?_, ?_, ?_, ?_⟩
+  refine ⟨2 * b - 8, crit_iff hl hb, r, r0, r1, gg cg, gg_pos g0, by rw [← div_div, ← hcg]; exact gg_lim cg, ?_, ?_, ?_, ?_, ?_⟩
+  · intro a ha
+    have s0 : ∀ j, bx_IsSt l b (a j) (2 * (0 : ℝ) / r) (τ (a j) 0) := fun j => by rw [mul_zero, zero_div]; exact hτ _ _ le_rfl
+    have c := Z a ha.1 ha.2 _ fun j => hτ (a j) 0 le_rfl
+    refine ⟨?_, case1 (z := fun _ => 0) hl r0 ha (fun _ => le_rfl) s0 two_pos c⟩
+    exact c.1.congr' ((SS_ev (z := fun _ => 0) hl r0 ha (fun _ => le_rfl) s0).mono fun _ e => e.symm)
   · intro a z a0 a1 z0 c k F hF G hG
     exact ⟨_, box_state hl r0 a0 a1 z0 (hτ _ _ (by positivity)) c F hF G hG⟩
   · intro a z ha z0 hC s hs

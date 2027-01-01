@@ -29,3 +29,8 @@ roots = ["SolutionMinkowski"]
 [[lean_lib]]
 name = "FixedCoupling"
 allowNonModules = true
+
+# real time and renormalisation: results added after the paper; these files do not use the module system
+[[lean_lib]]
+name = "RealTime"
+allowNonModules = true

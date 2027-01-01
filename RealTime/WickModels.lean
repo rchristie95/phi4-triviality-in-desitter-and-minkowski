@@ -107,7 +107,7 @@ lemma in_parts {f : (Fin 4 → ℝ) → ℝ} (hf : Inside f) : Inside (fun y => 
   · rw [max_eq_left h, max_eq_right (by linarith)]; ring
   · rw [max_eq_right h, max_eq_left (by linarith)]; ring
 
-/-- The space of test functions on the half-space. -/
+/-- The space of test functions with support in the half-space `x₃ > 0`. -/
 def ins : Submodule ℝ ((Fin 4 → ℝ) → ℝ) where
   carrier := {f | Inside f}
   add_mem' {f h} hf hh := by have := in_comb hf hh 1; simp only [one_mul] at this; exact this
@@ -171,7 +171,7 @@ lemma wt_le (S : ℝ) (L : ℕ) {f h : (Fin 4 → ℝ) → ℝ} (hf : Inside f) 
     have := inv_pos.2 (pow_pos c 4)
     exact div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left (k _) this.le) c.le) (Real.sqrt_nonneg _)
 
-/-- **Anti-de Sitter space**: the fields on the half-space. -/
+/-- **Anti-de Sitter space**: the critical fields on the whole lattice `ℤ⁴`, tested in the half-space `x₃ > 0`, and their even and odd parts. -/
 theorem half_moments (ok : LatOK ρ) (hJ : Critical ρ J) (hL : Tendsto L atTop atTop) (hμ : ∀ n, State ρ J (μ n))
     (ch : ∀ f, Inside f → Tendsto (fun n => ∫ φ, Complex.exp (Complex.I * TA (Sig (μ n) (L n)) (L n) f φ) ∂(μ n : Measure (Site → ℝ))) atTop (𝓝 (Real.exp (-(covH greenHalf f f) / 2)))) :
     MomentsTo {f | Inside f} μ (fun n => TA (Sig (μ n) (L n)) (L n)) (covH greenHalf) := by

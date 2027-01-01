@@ -10,10 +10,13 @@ import RealTime.WickFields
 * `FieldOps` (in `WickFields.lean`): on a common dense domain `D`, which is the set of polynomials in the fields applied to the vacuum, there are operators `φ(h) : D → D` that generate the groups
   `t ↦ Φ(t h)`; they are symmetric and essentially self-adjoint, and the closure is the full generator; they satisfy the commutation relations; **Wick's theorem** holds for the vacuum expectation values of all
   products, and the connected functions of `n ≠ 2` fields vanish; the vacuum expectation values are Hermitian and positive.
-* `MinkowskiField`: for the field on Minkowski space in addition covariance, invariance, locality, the wave equation `φ(□h) = 0`, temperedness of all Wightman functions, the spectral condition in every Lorentz
-  frame, and clustering.  Together with `FreeField`, these are the axioms of Wightman.
+* `MinkowskiField`: for the field on Minkowski space in addition covariance, invariance, locality (also for supports that are not compact, for example in two opposite wedges), the wave equation `φ(□h) = 0`, the
+  spectral condition for every timelike direction, and: every Wightman function of `n` fields is given by exactly one tempered distribution in `4n` variables (the nuclear theorem of Schwartz, proved in `WickNuc*.lean`).
+  Clustering and mixing hold along **every** family of Poincaré transformations that leaves all compact sets (the theorem of Howe and Moore, proved for this case in `WickMaut.lean`, `WickKak.lean`, `WickPoin.lean`):
+  translations in space, in time and along the light cone, boosts, and all combinations.  Together with `FreeField`, these are the axioms of Wightman.
 * `CurvedField`: for the fields on de Sitter and anti-de Sitter space in addition covariance, invariance, locality, the Klein–Gordon equation `φ((□ - M²)f) = 0`,
-  continuity of all Wightman functions in the test functions, and clustering.
+  continuity of all Wightman functions in the test functions, which on test functions with support in a compact set are given by distributions in all variables jointly, and clustering and mixing along every family
+  of isometries that leaves all compact sets (`WickHowe.lean`).
 * `CritMinkowski`, `CritDeSitter`, `CritAntiDeSitter`: **one statement from the lattice to the Wightman field.**  At the critical coupling and along all sequences of scales that avoid a set of density zero the
   characteristic functions of the lattice fields converge, and the limits are the inner products in a Hilbert space on which these field operators act.  Along the same sequences **all `n`-point functions of the
   lattice fields converge** to the sums over pairings with the covariance of the Euclidean field, and the connected `n`-point functions with `n ≠ 2` converge to zero (`MomentsTo`).
@@ -22,12 +25,13 @@ import RealTime.WickFields
 * As in the earlier files: nothing about the exceptional scales, about couplings that change with the scale, or about a rate of convergence.
 * The `n`-point functions of the lattice converge for smeared fields, in the Euclidean region.  They are not said to converge at fixed points in space-time.  The functions in real time are defined by the field
   operators on the limiting Hilbert space; there is no dynamics in real time on the lattice here.
-* "Tempered" means: the Wightman function of `n` fields is a continuous multilinear function of `n` Schwartz functions.  That such a function is a distribution in `4n` variables is the nuclear theorem, which is not
-  used.
-* For the curved spaces: clustering along other sequences of isometries than the one-parameter groups conjugate to `trans`.
-* Test functions are real.  The field operator for a complex test function is `φ(h₁) + i φ(h₂)`.
-* The spectral condition is stated for translations in the directions `Λe₀`, `Λ` a Lorentz transformation, `e₀` the direction of time.  (These are all timelike unit vectors that point to the future; this fact is not
-  stated.)  A joint spectral measure of energy and momentum is not constructed.
+* There is no rate of convergence in the clustering and mixing statements.
+* For the curved spaces the distributions in `5n` variables may depend on the compact set `B` that contains the supports; it is not said that they come from one tempered distribution for all `B`, and no uniqueness is
+  stated.  They are distributions on the surrounding space `(ℝ⁵)ⁿ`; only the values on the hyperboloid matter by `surface`.
+* For the curved spaces locality is stated with the supports (`Apart`), which are compact for all test functions there.
+* Test functions are real.  The field operator for a complex test function is `φ(h₁) + i φ(h₂)`.  (The distributions in `4n` variables act on complex functions.)
+* The spectral condition is stated for the translations in each timelike direction separately.  A joint spectral measure of energy and momentum is not constructed, and the analytic continuation of the Wightman
+  functions of `n` fields to the forward tube is not stated.
 -/
 
 open MeasureTheory Filter Topology FlatTriviality LineDeriv
@@ -55,6 +59,10 @@ noncomputable def axis (i : Fin 4) : EuclideanSpace ℝ (Fin 4) := EuclideanSpac
 noncomputable def box (h : Schw) : Schw :=
   ∂_{axis 0} (∂_{axis 0} h) - ∂_{axis 1} (∂_{axis 1} h) - ∂_{axis 2} (∂_{axis 2} h) - ∂_{axis 3} (∂_{axis 3} h)
 
+/-- The points of `{h ≠ 0}` are spacelike to the points of `{g ≠ 0}`.  The supports need not be compact, and their closures may contain points at lightlike separation.  For example `h` and `g` may be functions that vanish
+outside of the two opposite wedges `x₁ > |x₀|` and `x₁ < -|x₀|`.  The relation `Spacelike` of `ChallengeMinkowski.lean`, which requires compact supports, is a special case (`Spacelike.separated` in `WickLoc.lean`). -/
+def Separated (h g : Schw) : Prop := ∀ x y : Fin 4 → ℝ, at' h x ≠ 0 → at' g y ≠ 0 → lorentzSq (x - y) < 0
+
 /-- **The field operators on Minkowski space.**  The notation is that of `FreeField`: `w h` is the one-particle vector `φ(h)Ω`, `Γ` the representation of the Poincaré group, `Φ h = exp(i φ(h))`, `Ω` the vacuum.
 `φ`, `D`, `Ω₀` are as in `FieldOps`. -/
 structure MinkowskiField {H : Type} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H] (w : Schw → OnePart) (Γ : (Fin 4 → ℝ) → Matrix (Fin 4) (Fin 4) ℝ → H →L[ℂ] H)
@@ -70,21 +78,32 @@ structure MinkowskiField {H : Type} [NormedAddCommGroup H] [InnerProductSpace �
   cov : ∀ a Λ h h', Lorentz Λ → Moved a Λ h h' → ∀ x y : D, Γ a Λ (x : H) = y → Γ a Λ (φ h x : H) = φ h' y
   /-- **Invariance of all Wightman functions** under the Poincaré group. -/
   invariant : ∀ a Λ (l l' : List Schw), Lorentz Λ → List.Forall₂ (Moved a Λ) l l' → wightman φ Ω₀ l = wightman φ Ω₀ l'
-  /-- **Locality**: field operators at spacelike separation commute. -/
-  local_comm : ∀ h g, Spacelike h g → φ h * φ g = φ g * φ h
+  /-- **Locality**: field operators at spacelike separation commute.  The supports need not be compact. -/
+  local_comm : ∀ h g, Separated h g → φ h * φ g = φ g * φ h
+  /-- The same for the unitary operators `Φ h = exp(i φ(h))`. -/
+  local_weyl : ∀ h g, Separated h g → Φ h * Φ g = Φ g * Φ h
   /-- **The field equation** `□φ = 0`. -/
   wave_eq : ∀ h, φ (box h) = 0
   /-- On every vector of the domain the field is continuous in the test function. -/
   cont : ∀ x : D, Continuous fun h => (φ h x : H)
   /-- **Temperedness**: every Wightman function is a continuous multilinear function of its test functions, for the topology of Schwartz space. -/
   tempered : ∀ n : ℕ, ∃ M : ContinuousMultilinearMap ℝ (fun _ : Fin n => Schw) ℂ, ∀ h, M h = wightman φ Ω₀ (List.ofFn h)
-  /-- **The spectral condition**: in every Lorentz frame the energy is positive.  The matrix elements of the translations `t Λe₀` in time are the boundary values of bounded analytic functions in the upper
-  half-plane. -/
-  spectrum : ∀ Λ, Lorentz Λ → ∀ x y : H, ∃ F : ℂ → ℂ, ContinuousOn F {z | 0 ≤ z.im} ∧ DifferentiableOn ℂ F {z | 0 < z.im} ∧ (∀ z, 0 ≤ z.im → ‖F z‖ ≤ ‖x‖ * ‖y‖) ∧
-    ∀ t : ℝ, F t = inner ℂ x (Γ (Λ *ᵥ timeVec t) 1 y)
-  /-- **Clustering**: if some of the fields are moved to infinity in space by `v`, the Wightman functions factorise. -/
-  cluster : ∀ (l m : List Schw) (m' : Mom → List Schw), (∀ v, List.Forall₂ (Moved ![0, v 0, v 1, v 2] 1) m (m' v)) →
-    Tendsto (fun v => wightman φ Ω₀ (l ++ m' v)) (cocompact Mom) (𝓝 (wightman φ Ω₀ l * wightman φ Ω₀ m))
+  /-- **The Wightman functions are tempered distributions in all variables**: there is exactly one continuous linear functional `W` on the Schwartz functions of `n` points, with
+  `W(F) = ⟨Ω, φ(h₁) ⋯ φ(h_n) Ω⟩` for the products `F(x₁, …, x_n) = h₁(x₁) ⋯ h_n(x_n)`.  (These products are Schwartz functions; this is `ten` in `WickNucF.lean`.) -/
+  distr : ∀ n : ℕ, ∃! W : 𝓢(Fin n → EuclideanSpace ℝ (Fin 4), ℂ) →L[ℂ] ℂ, ∀ (h : Fin n → Schw) (F : 𝓢(Fin n → EuclideanSpace ℝ (Fin 4), ℂ)),
+    (∀ x, F x = ∏ i, (h i (x i) : ℂ)) → W F = wightman φ Ω₀ (List.ofFn h)
+  /-- **The spectral condition**: for every timelike direction `a` that points to the future the generator of the translations `t a` is nonnegative.  The matrix elements are the boundary values of bounded analytic
+  functions in the upper half-plane. -/
+  spectrum : ∀ a : Fin 4 → ℝ, 0 < a 0 → 0 < lorentzSq a → ∀ x y : H, ∃ F : ℂ → ℂ, ContinuousOn F {z | 0 ≤ z.im} ∧ DifferentiableOn ℂ F {z | 0 < z.im} ∧ (∀ z, 0 ≤ z.im → ‖F z‖ ≤ ‖x‖ * ‖y‖) ∧
+    ∀ t : ℝ, F t = inner ℂ x (Γ (t • a) 1 y)
+  /-- **Clustering in all directions**: if some of the fields are moved by Poincaré transformations `(a i, Λ i)` that leave all compact sets, the Wightman functions factorise.  Examples are translations to infinity in
+  spacelike, timelike or lightlike directions, with `Λ i = 1`, and boosts whose velocity tends to that of light, with any translations. -/
+  cluster : ∀ (ι : Type) (L : Filter ι) (a : ι → Fin 4 → ℝ) (Λ : ι → Matrix (Fin 4) (Fin 4) ℝ), (∀ i, Lorentz (Λ i)) → Tendsto (fun i => (a i, Λ i)) L (cocompact ((Fin 4 → ℝ) × Matrix (Fin 4) (Fin 4) ℝ)) →
+    ∀ (l m : List Schw) (m' : ι → List Schw), (∀ i, List.Forall₂ (Moved (a i) (Λ i)) m (m' i)) →
+      Tendsto (fun i => wightman φ Ω₀ (l ++ m' i)) L (𝓝 (wightman φ Ω₀ l * wightman φ Ω₀ m))
+  /-- **Mixing**: along the same families the operators `Γ(a, Λ)` converge weakly to the projection on the vacuum. -/
+  mixing : ∀ (ι : Type) (L : Filter ι) (a : ι → Fin 4 → ℝ) (Λ : ι → Matrix (Fin 4) (Fin 4) ℝ), (∀ i, Lorentz (Λ i)) → Tendsto (fun i => (a i, Λ i)) L (cocompact ((Fin 4 → ℝ) × Matrix (Fin 4) (Fin 4) ℝ)) →
+    ∀ x y : H, Tendsto (fun i => inner ℂ x (Γ (a i) (Λ i) y)) L (𝓝 (inner ℂ x Ω * inner ℂ Ω y))
 
 /-- The vector of the functional `exp(i φ(f))` of the Euclidean field, for a test function `f` at positive times. -/
 noncomputable def eucVec {H : Type} [NormedAddCommGroup H] [InnerProductSpace ℂ H] (k : Test → OnePart) (e : OnePart → H) (f : Test) : H :=
@@ -157,10 +176,19 @@ structure CurvedField (S : Space) {K : Type} [NormedAddCommGroup K] [InnerProduc
   cont : ∀ (B : TopologicalSpace.Compacts (Fin 5 → ℝ)) (x : D), Continuous fun f : 𝓓_{B}(Fin 5 → ℝ, ℝ) => (φ (toTest f) x : H)
   /-- **All Wightman functions are continuous multilinear functions** of test functions with support in a fixed compact set.  Thus they are distributions in each variable. -/
   distr : ∀ (B : TopologicalSpace.Compacts (Fin 5 → ℝ)) (n : ℕ), ∃ M : ContinuousMultilinearMap ℝ (fun _ : Fin n => 𝓓_{B}(Fin 5 → ℝ, ℝ)) ℂ, ∀ f, M f = wightman φ Ω₀ (List.ofFn fun i => toTest (f i))
-  /-- **Clustering**: if some of the fields are moved by the isometries `trans S a`, `a → ∞`, the Wightman functions factorise.  (`trans S a` is an isometry, and by `invariant` the same holds for all conjugate
-  one-parameter groups.) -/
-  cluster : (∀ a, Isom S (trans S a)) ∧ ∀ (l m : List TestFn) (m' : ℝ → List TestFn), (∀ a, List.Forall₂ (Carried S (trans S a)) m (m' a)) →
-    Tendsto (fun a => wightman φ Ω₀ (l ++ m' a)) atTop (𝓝 (wightman φ Ω₀ l * wightman φ Ω₀ m))
+  /-- **They are distributions in all variables**: for test functions with support in a fixed compact set there is a tempered distribution `W` in `n` points of `ℝ⁵` with `W(F) = ⟨Ω, φ(f₁) ⋯ φ(f_n) Ω⟩` for the products
+  `F(X₁, …, X_n) = f₁(X₁) ⋯ f_n(X_n)`. -/
+  distr_joint : ∀ (B : TopologicalSpace.Compacts (Fin 5 → ℝ)) (n : ℕ), ∃ W : 𝓢(Fin n → Fin 5 → ℝ, ℂ) →L[ℂ] ℂ, ∀ (f : Fin n → 𝓓_{B}(Fin 5 → ℝ, ℝ)) (F : 𝓢(Fin n → Fin 5 → ℝ, ℂ)),
+    (∀ X, F X = ∏ i, (f i (X i) : ℂ)) → W F = wightman φ Ω₀ (List.ofFn fun i => toTest (f i))
+  /-- **Clustering**: if some of the fields are moved by isometries `Λ i` that leave all compact sets, the Wightman functions factorise. -/
+  cluster : ∀ (ι : Type) (L : Filter ι) (Λ : ι → Matrix (Fin 5) (Fin 5) ℝ), (∀ i, Isom S (Λ i)) → Tendsto Λ L (cocompact (Matrix (Fin 5) (Fin 5) ℝ)) →
+    ∀ (l m : List TestFn) (m' : ι → List TestFn), (∀ i, List.Forall₂ (Carried S (Λ i)) m (m' i)) →
+      Tendsto (fun i => wightman φ Ω₀ (l ++ m' i)) L (𝓝 (wightman φ Ω₀ l * wightman φ Ω₀ m))
+  /-- **Mixing**: along the same families the operators `Γ(Λ)` converge weakly to the projection on the vacuum. -/
+  mixing : ∀ (ι : Type) (L : Filter ι) (Λ : ι → Matrix (Fin 5) (Fin 5) ℝ), (∀ i, Isom S (Λ i)) → Tendsto Λ L (cocompact (Matrix (Fin 5) (Fin 5) ℝ)) →
+    ∀ x y : H, Tendsto (fun i => inner ℂ x (Γ (Λ i) y)) L (𝓝 (inner ℂ x Ω * inner ℂ Ω y))
+  /-- An example for the last two: the isometries `trans S a` leave all compact sets as `a → ∞`. -/
+  example_trans : (∀ a, Isom S (trans S a)) ∧ Tendsto (trans S) atTop (cocompact (Matrix (Fin 5) (Fin 5) ℝ))
 
 /-- **The Euclidean field `E` continues to the free field on `S` with two-point function `W`, with its field operators.**  This is `Continues` of `StatementCurved.lean` with the field operators added.  `Z` is a set of
 sequences of characteristic functionals of lattice fields; the reflected expectations converge to the inner products of the vectors `exp(-cov f f / 2) e(i q f)` of the functionals `exp(i φ(f))` of the Euclidean
@@ -183,13 +211,15 @@ def CritDeSitter (ρ : Measure ℝ) : Prop := (∃ J, Critical ρ J) ∧ ∃ E :
   {z | ∃ J, Critical ρ J ∧ ∃ a : ℕ → ℝ, (∀ n, 0 < a n) ∧ Tendsto a atTop (𝓝 0) ∧ (∀ n, Nat.log 2 ⌊1 / a n⌋₊ ∉ E) ∧ ∃ μ : ℕ → ProbabilityMeasure (Site → ℝ), (∀ n, State ρ J (μ n)) ∧
     z = fun n h => ∫ φ, Complex.exp (Complex.I * sphT (μ n) (a n) h φ) ∂(μ n : Measure (Site → ℝ))}
 
-/-- The characteristic functionals of the critical lattice fields in the half-space (see `StatementAdS3.lean`), for scales `L_n → ∞` with `⌊log₂ L_n⌋ ∉ E`.  `P φ` is the field `φ` itself, or its even or odd
+/-- The characteristic functionals of the critical lattice fields, observed in the half-space `x₃ > 0` (see `StatementAdS3.lean`).  The model lives on the whole lattice `ℤ⁴`, there is no boundary condition at
+`x₃ = 0`; only the test functions have their support in the half-space.  This is for scales `L_n → ∞` with `⌊log₂ L_n⌋ ∉ E`.  `P φ` is the field `φ` itself, or its even or odd
 part under the reflection `x₃ ↦ -x₃`. -/
 def halfSeqs (ρ : Measure ℝ) (E : Set ℕ) (P : (Site → ℝ) → Site → ℝ) : Set (ℕ → ((Fin 4 → ℝ) → ℝ) → ℂ) :=
   {z | ∃ J, Critical ρ J ∧ ∃ L : ℕ → ℕ, Tendsto L atTop atTop ∧ (∀ n, Nat.log 2 (L n) ∉ E) ∧ ∃ μ : ℕ → ProbabilityMeasure (Site → ℝ), (∀ n, State ρ J (μ n)) ∧
     z = fun n f => ∫ φ, Complex.exp (Complex.I * TA (Sig (μ n) (L n)) (L n) f (P φ)) ∂(μ n : Measure (Site → ℝ))}
 
-/-- **From the lattice to the Wightman fields on anti-de Sitter space**, `M² = -2`: for the field in the half-space without a wall, for its even part (`Δ = 1`) and for its odd part (`Δ = 2`).
+/-- **From the lattice to the Wightman fields on anti-de Sitter space**, `M² = -2`: for the critical field on the whole lattice `ℤ⁴`,
+observed at `x₃ > 0` by test functions with support there, for its even part (`Δ = 1`) and for its odd part (`Δ = 2`) under `x₃ ↦ -x₃`.
 Along the same sequences all `n`-point functions of the lattice fields converge to the sums over pairings.  For the even and the odd part this is stated for all joint `n`-point functions: a pair `(f, h)` stands
 for the even part against `f` plus the odd part against `h`, and there are no correlations between the two. -/
 def CritAntiDeSitter (ρ : Measure ℝ) : Prop := (∃ J, Critical ρ J) ∧ ∃ E : Set ℕ, DensityZero E ∧

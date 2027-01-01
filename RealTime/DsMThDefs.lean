@@ -39,6 +39,11 @@ def EnergyBelow {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] (V 
   ∀ φ ψ : H, ∃ 𝓕 : ℂ → ℂ, ContinuousOn 𝓕 {z | 0 ≤ z.im} ∧ DifferentiableOn ℂ 𝓕 {z | 0 < z.im} ∧ (∃ C : ℝ, ∀ z, 0 ≤ z.im → ‖𝓕 z‖ ≤ C) ∧
     ∀ s : ℝ, 𝓕 s = Complex.exp (Complex.I * c * s) * inner ℂ φ (V s ψ)
 
+/-- **Passivity** (Pusz and Woronowicz): a unitary operation `W` in `𝔄` does not lower the energy of `Ω`.  With `Γ s = exp(isA)` the number `E` in the definition is the mean energy `⟨WΩ, A WΩ⟩` after the
+operation, defined as the derivative of `⟨WΩ, Γ(s) WΩ⟩` at `s = 0` divided by `i`; for an invariant `Ω` the energy before the operation is zero. -/
+def Passive {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H] (𝔄 : Set (H →L[ℂ] H)) (Γ : ℝ → H →L[ℂ] H) (Ω : H) : Prop :=
+  ∀ W ∈ 𝔄, W ∈ unitary (H →L[ℂ] H) → ∀ E : ℝ, HasDerivAt (fun s : ℝ => inner ℂ (W Ω) (Γ s (W Ω))) (Complex.I * E) 0 → 0 ≤ E
+
 /-! ### The observer -/
 
 /-- The boost in the plane `(X₀, X₄)`. -/
@@ -71,5 +76,43 @@ def patch (Λ : Matrix (Fin 5) (Fin 5) ℝ) : AddSubgroup TestFn where
     have h : X ∈ tsupport f.1 := hX
     rw [Set.mem_ofPred_eq] at hf
     exact hf X h p
+
+/-- `∫ f(X) (X₄ + σ X₀)^(-Δ) dX` over de Sitter space, in the coordinates of the observer.  In the static patch `X₄ ± X₀ = √(1 - ρ²) e^{±s}`, where `s` is the time of the observer and `ρ` the distance
+to him, so that for `σ = 1` this is the overlap of `f` with the function `(1 - ρ²)^(-Δ/2) e^{-Δ s}`, which decays in time. -/
+noncomputable def overlap (Λ : Matrix (Fin 5) (Fin 5) ℝ) (Δ σ : ℝ) (f : TestFn) : ℝ := ∫ X, f.1 X * ((Λ⁻¹ *ᵥ X) 4 + σ * (Λ⁻¹ *ᵥ X) 0) ^ (-Δ) ∂vol .dS
+
+/-- **The observer.**  For every isometry `Λ`:
+* his time translations are a one-parameter group of isometries; they move him along his world line and map the static patch to itself;
+* on the world line `X(s)·X(t) = cosh(s - t)`, so that `s` is the proper time and the world line is a geodesic, and it runs in the static patch;
+* a point `X` is in the static patch if and only if it is timelike to the observer (`X·X(s) > 1`) both at all sufficiently late and at all sufficiently early times. -/
+def Observer : Prop := ∀ Λ, Isom .dS Λ →
+  ((∀ s, Isom .dS (time Λ s)) ∧ time Λ 0 = 1 ∧ (∀ s t, time Λ (s + t) = time Λ s * time Λ t)) ∧
+  (∀ (s : ℝ) (z : ℂ), mv (time Λ s) (path Λ z) = path Λ (z + s)) ∧
+  (∀ z z' : ℂ, formC .dS (path Λ z) (path Λ z') = Complex.cosh (z - z')) ∧
+  (∀ X s, InPatch Λ X → InPatch Λ (time Λ s *ᵥ X)) ∧
+  ∀ s : ℝ, ∃ P, path Λ s = real P ∧ Pt .dS P ∧ InPatch Λ P ∧
+    ∀ X, Pt .dS X → (InPatch Λ X ↔ (∃ S : ℝ, ∀ t : ℝ, S ≤ t → 1 < (formC .dS (real X) (path Λ t)).re) ∧ ∃ S : ℝ, ∀ t : ℝ, t ≤ S → 1 < (formC .dS (real X) (path Λ t)).re)
+
+/-! ### The sphere -/
+
+/-- The rotation of the sphere by the angle `θ` in the plane `(p₀, p₄)`, from the axis `p₀` towards the axis `p₄`.  As `turn (rotS θ) g` is `g ∘ rotS θ`, it is the function `g` moved by the angle `θ` in the other
+direction, from the axis `p₄` towards the axis `p₀`. -/
+noncomputable def rotS (θ : ℝ) : R5 ≃ₗᵢ[ℝ] R5 where
+  toFun p := !₂[Real.cos θ * p 0 - Real.sin θ * p 4, p 1, p 2, p 3, Real.sin θ * p 0 + Real.cos θ * p 4]
+  invFun p := !₂[Real.cos θ * p 0 + Real.sin θ * p 4, p 1, p 2, p 3, -Real.sin θ * p 0 + Real.cos θ * p 4]
+  map_add' p q := by ext i; fin_cases i <;> simp <;> ring
+  map_smul' c p := by ext i; fin_cases i <;> simp <;> ring
+  left_inv p := by
+    have h := Real.sin_sq_add_cos_sq θ
+    ext i; fin_cases i <;> simp <;> first | linear_combination (p 0) * h | linear_combination (p 4) * h
+  right_inv p := by
+    have h := Real.sin_sq_add_cos_sq θ
+    ext i; fin_cases i <;> simp <;> first | linear_combination (p 0) * h | linear_combination (p 4) * h
+  norm_map' p := by
+    have h := Real.sin_sq_add_cos_sq θ
+    rw [EuclideanSpace.norm_eq, EuclideanSpace.norm_eq]
+    congr 1
+    simp [Fin.sum_univ_five, sq_abs]
+    linear_combination (p 0 ^ 2 + p 4 ^ 2) * h
 
 end RealTime.DsM.Th

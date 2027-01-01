@@ -1,4 +1,4 @@
-import RealTime.GapCont
+import RealTime.GapSign
 
 /-!
 # The reflection inequality for continuum limits: the theorems
@@ -18,7 +18,7 @@ variable {ρ ρ' : Measure ℝ} (M : Mod ρ ρ') (g : Good ρ ρ') (g2 : Good2 �
 
 include g kl in
 /-- The covariance converges to that of the limit in law. -/
-lemma half_mom {J : ℕ → ℝ} {L : ℕ → ℕ} {μ σ : ℕ → ProbabilityMeasure (Site → ℝ)} (s : Seq ρ K J (fun _ => -2) L μ σ) {f h : Test} (hf : PosIn f) (hh : PosIn h) {ν : ProbabilityMeasure (Fin 2 → ℝ)}
+lemma half_mom {J : ℕ → ℝ} {L : ℕ → ℕ} {μ σ : ℕ → ProbabilityMeasure (Site → ℝ)} (s : Seq ρ K J (fun _ => -2) L μ σ) {f h : Test} (hf : In f) (hh : In h) {ν : ProbabilityMeasure (Fin 2 → ℝ)}
     (lim : ∀ F : BoundedContinuousFunction (Fin 2 → ℝ) ℂ, Tendsto (fun n => ∫ φ, F ![T (μ n) (L n) f φ, T (μ n) (L n) h φ] ∂(σ n : Measure (Site → ℝ))) atTop (𝓝 (∫ x, F x ∂(ν : Measure (Fin 2 → ℝ))))) :
     Integrable (fun x => x 0 * x 1) (ν : Measure (Fin 2 → ℝ)) ∧
     Tendsto (fun n => ∫ φ, T (μ n) (L n) f φ * T (μ n) (L n) h φ ∂(σ n : Measure (Site → ℝ))) atTop (𝓝 (∫ x, x 0 * x 1 ∂(ν : Measure (Fin 2 → ℝ)))) := by
@@ -29,8 +29,8 @@ lemma half_mom {J : ℕ → ℝ} {L : ℕ → ℕ} {μ σ : ℕ → ProbabilityM
     have Fd : ∀ y, (f + e • h : Test) y ≠ 0 → 0 < y 3 := fun y hy => by
       by_cases k : f y = 0
       · have : h y ≠ 0 := fun k' => hy (by change f y + e * h y = 0; rw [k, k']; ring)
-        exact hh.2 (subset_tsupport _ this)
-      · exact hf.2 (subset_tsupport _ k)
+        exact hh (subset_tsupport _ this)
+      · exact hf (subset_tsupport _ k)
     obtain ⟨⟨C, hC⟩, b⟩ := near_core kl s' (F := (f + e • h : Test)) (f + e • h : Test).continuous (f + e • h : Test).hasCompactSupport fun L hL x hx => by
       have p := Fd _ hx
       have l : (0 : ℝ) < L := by exact_mod_cast hL
@@ -98,18 +98,20 @@ theorem refl_cont : ReflCont ρ K := fun J hJ L hL μ σ hμ hσ => by
     have s : Seq ρ K (fun n => J (ns (ms n) + N)) (fun _ => -2) (fun n => L (ns (ms n) + N)) (fun n => μ (ns (ms n) + N)) fun n => σ (ns (ms n) + N) :=
       ⟨fun n => hJ _, fun _ => le_rfl, hL.comp m'.tendsto_atTop, fun n => hμ _, fun n => hσ _⟩
     obtain ⟨i, l⟩ := half_mom g kl s hf hh lν
-    have B : ∀ n, Flat.cov (GJ ρ' (J (ns (ms n) + N)).toNNReal) (L (ns (ms n) + N)) f h - Flat.cov (GJ ρ' (J (ns (ms n) + N)).toNNReal) (L (ns (ms n) + N)) f (h.comp thR) ≤
-          ∫ φ, T (μ (ns (ms n) + N)) (L (ns (ms n) + N)) f φ * T (μ (ns (ms n) + N)) (L (ns (ms n) + N)) h φ ∂(σ (ns (ms n) + N) : Measure Cfg) ∧
-        ∫ φ, T (μ (ns (ms n) + N)) (L (ns (ms n) + N)) f φ * T (μ (ns (ms n) + N)) (L (ns (ms n) + N)) h φ ∂(σ (ns (ms n) + N) : Measure Cfg) ≤ Flat.cov (GJ ρ' (J (ns (ms n) + N)).toNNReal) (L (ns (ms n) + N)) f h := fun n => by
-      have := between g g2 hK (hJ (ns (ms n) + N)) (hμ _) (hσ _) (L := L (ns (ms n) + N)) (by have := hN (ns (ms n) + N) (Nat.le_add_left _ _); omega) (up3_in hf) (up3_in hh) (up3_nn hf) (up3_nn hh)
-      simp only [TA_up3 hf, TA_up3 hh, WW_up3 hf, WW_up3 hh] at this
-      exact this
     have l1 := (lim f h).comp hms.tendsto_atTop
-    have l2 := (lim f (h.comp thR)).comp hms.tendsto_atTop
-    exact ⟨i, le_of_tendsto_of_tendsto' (l1.sub l2) l fun n => (B n).1, le_of_tendsto_of_tendsto' l l1 fun n => (B n).2⟩
+    have L2 : ∀ n, 1 ≤ L (ns (ms n) + N) := fun n => by have := hN (ns (ms n) + N) (Nat.le_add_left _ _); omega
+    refine ⟨i, ?_, fun pf ph => ?_⟩
+    · exact le_of_tendsto_of_tendsto' (l.sub l1).abs ((lim (absT f) ((absT h).comp thR)).comp hms.tendsto_atTop) fun n =>
+        half_sign M g g2 kl hK (hJ _) (hμ _) (hσ _) (L2 n) hf hh
+    · have B := fun n => half_pos g g2 hK (hJ (ns (ms n) + N)) (hμ _) (hσ _) (L2 n) pf ph
+      have l2 := (lim f (h.comp thR)).comp hms.tendsto_atTop
+      exact ⟨le_of_tendsto_of_tendsto' (l1.sub l2) l fun n => (B n).1, le_of_tendsto_of_tendsto' l l1 fun n => (B n).2⟩
 
 include M g g2 hK in
-theorem refl_crit : ReflCrit ρ K := fun J hJ a ap a0 cr σ hσ f h hf hh ε ε0 => by
+theorem refl_crit_pos {J : ℝ} (hJ : Critical ρ J) {a : ℕ → ℝ} (ap : ∀ n, 0 < a n) (a0 : Tendsto a atTop (𝓝 0)) (cr : Slow ρ J a) {σ : ℕ → ProbabilityMeasure (Site → ℝ)} (hσ : ∀ n, AdsState ρ (K J (-2)) (σ n))
+    {f h : Test} (hf : PosIn f) (hh : PosIn h) {ε : ℝ} (ε0 : 0 < ε) : ∀ᶠ n in atTop,
+    massless f h - massless f (h.comp thR) - ε ≤ (zeta ρ J (a n))⁻¹ * ∫ φ, chi J (a n) f φ * chi J (a n) h φ ∂(σ n : Measure (Site → ℝ)) ∧
+      (zeta ρ J (a n))⁻¹ * ∫ φ, chi J (a n) f φ * chi J (a n) h φ ∂(σ n : Measure (Site → ℝ)) ≤ massless f h + ε := by
   classical
   have J0 : 0 < J := hJ.1.1
   obtain ⟨-, -, D, -⟩ := critA_of M J hJ a ap a0 cr
@@ -197,6 +199,27 @@ theorem refl_crit : ReflCrit ρ K := fun J hJ a ap a0 cr σ hσ f h hf hh ε ε0
     rw [← mul_sub]
     exact mul_le_mul_of_nonneg_left k1 i0
   · exact (mul_le_mul_of_nonneg_left k2 i0).trans q1.le
+
+include M g g2 kl hK in
+theorem refl_crit : ReflCrit ρ K := fun J hJ a ap a0 cr σ hσ f h hf hh ε ε0 => by
+  have e0 : 0 < ε / 12 := by linarith
+  have P := posT_in hf
+  have P' := posT_in (neg_in hf)
+  have Q := posT_in hh
+  have Q' := posT_in (neg_in hh)
+  have pos := fun (pf : PosIn f) (ph : PosIn h) => refl_crit_pos M g g2 hK hJ ap a0 cr hσ pf ph ε0
+  have all : ∀ᶠ n in atTop, PosIn f → PosIn h → massless f h - massless f (h.comp thR) - ε ≤ (zeta ρ J (a n))⁻¹ * ∫ φ, chi J (a n) f φ * chi J (a n) h φ ∂(σ n : Measure (Site → ℝ)) ∧
+      (zeta ρ J (a n))⁻¹ * ∫ φ, chi J (a n) f φ * chi J (a n) h φ ∂(σ n : Measure (Site → ℝ)) ≤ massless f h + ε := by
+    by_cases pf : PosIn f
+    · by_cases ph : PosIn h
+      · exact (pos pf ph).mono fun n k _ _ => k
+      · exact Eventually.of_forall fun n _ k => absurd k ph
+    · exact Eventually.of_forall fun n k _ => absurd k pf
+  filter_upwards [all, refl_crit_pos M g g2 hK hJ ap a0 cr hσ P Q e0, refl_crit_pos M g g2 hK hJ ap a0 cr hσ P Q' e0, refl_crit_pos M g g2 hK hJ ap a0 cr hσ P' Q e0,
+    refl_crit_pos M g g2 hK hJ ap a0 cr hσ P' Q' e0] with n h0 h1 h2 h3 h4
+  refine ⟨?_, h0⟩
+  have := sign_bound ((chi_bil g kl hJ.1.1.le (ap n) (hσ n)).smul (zeta ρ J (a n))⁻¹) massless_bil massless_bil.refl e0.le f h ⟨h1, h2, h3, h4⟩
+  linarith
 
 end main
 

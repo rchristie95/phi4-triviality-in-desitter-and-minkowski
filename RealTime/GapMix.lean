@@ -27,7 +27,7 @@ lemma finAv_smul {c : V → ℝ≥0∞} (c0 : ∀ x, c x ≠ 0) (c1 : ∀ x, c x
     infer_instance
   have e : Measure.pi (fun x => c x • (μ x : Measure ℝ)) = (∏ x, c x) • Measure.pi fun x => (μ x : Measure ℝ) := by
     refine Measure.pi_eq fun s _ => ?_
-    simp only [Measure.smul_apply, smul_eq_mul, Measure.pi_pi, Finset.prod_mul_distrib]
+    simp only [_root_.smul_apply, smul_eq_mul, Measure.pi_pi, Finset.prod_mul_distrib]
   unfold finAv
   rw [e, integral_smul_measure, integral_smul_measure, smul_eq_mul, smul_eq_mul, mul_div_mul_left]
   exact (ENNReal.toReal_pos (Finset.prod_ne_zero_iff.2 fun x _ => c0 x) (ENNReal.prod_ne_top fun x _ => c1 x)).ne'

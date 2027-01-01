@@ -34,7 +34,7 @@ theorem phi_minkowski {l : ℝ} (hl : 0 < l) (b : ℝ) : CritMinkowski (phiSpin 
 theorem ising_de_sitter : CritDeSitter isingSpin := crit_de_sitter ok_ising sphere_free_ising
 theorem phi_de_sitter {l : ℝ} (hl : 0 < l) (b : ℝ) : CritDeSitter (phiSpin l b) := crit_de_sitter (ok_phi hl b) (sphere_free_phi hl b)
 
-/-- The same for the lattice fields in the half-space and the fields on anti-de Sitter space, `M² = -2`. -/
+/-- The same for the critical lattice fields on `ℤ⁴`, observed at `x₃ > 0`, and for their even and odd parts under `x₃ ↦ -x₃`, and the fields on anti-de Sitter space, `M² = -2`. -/
 theorem ising_anti_de_sitter : CritAntiDeSitter isingSpin := crit_anti_de_sitter ok_ising conf_ising
 theorem phi_anti_de_sitter {l : ℝ} (hl : 0 < l) (b : ℝ) : CritAntiDeSitter (phiSpin l b) := crit_anti_de_sitter (ok_phi hl b) (conf_phi hl b)
 

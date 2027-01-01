@@ -1,5 +1,9 @@
 import RealTime.DsMFree
 import RealTime.DsMGreenLim
+import RealTime.DsMThRate
+import RealTime.DsMThTie
+import RealTime.DsMThPass
+import RealTime.DsMThTail3
 import RealTime.DsMStatement
 import FixedCoupling.RgVal1
 import FixedCoupling.RgSmcC39
@@ -7,7 +11,8 @@ import FixedCoupling.RgSmcC39
 /-!
 # Light scalar fields on de Sitter space in real time: the proofs of the statements
 
-`deSitter_all_masses`, `green_massive`, `two_pt_two`, `lattice_to_real_time`, `lattice_inner`.
+`deSitter_all_masses`, `green_massive`, `two_pt_two`, `lattice_to_real_time`, `lattice_inner`; and for the dynamics seen by an observer `observer_geometry`, `short_distance`, `thermal_all_masses`,
+`relax_all_masses`, `late_times`, `relax_rate`, `late_tail`, `late_commutator`, `second_law`, `no_lowest_energy`, `detector_all_masses`, `detector_formula`, `lattice_dynamics`.
 -/
 
 open MeasureTheory ProbabilityTheory Filter Topology FlatTriviality
@@ -122,9 +127,11 @@ lemma gauss_cos {v : ℝ} (h : 0 ≤ v) : ∫ y, Real.cos y ∂gaussianReal 0 v.
     rw [Real.coe_toNNReal v h]; push_cast; ring
   rw [this, ← Complex.ofReal_exp, Complex.ofReal_re]
 
-lemma smooth_turn {f : C(S4, ℝ)} (h : Rg.bx_Smooth f) : Rg.bx_Smooth (turn flipS f) := by
+lemma smooth_turn' (R : R5 ≃ₗᵢ[ℝ] R5) {f : C(S4, ℝ)} (h : Rg.bx_Smooth f) : Rg.bx_Smooth (turn R f) := by
   obtain ⟨H, hH, e⟩ := h
-  exact ⟨fun x => H (flipS x), hH.comp flipS.contDiff, fun p => e _⟩
+  exact ⟨fun x => H (R x), hH.comp R.contDiff, fun p => e _⟩
+
+lemma smooth_turn {f : C(S4, ℝ)} (h : Rg.bx_Smooth f) : Rg.bx_Smooth (turn flipS f) := smooth_turn' flipS h
 
 lemma smooth_sub {f g : C(S4, ℝ)} (h : Rg.bx_Smooth f) (h' : Rg.bx_Smooth g) : Rg.bx_Smooth (f - g) := by
   obtain ⟨H, hH, e⟩ := h
@@ -165,5 +172,195 @@ theorem lattice_inner : LatticeInner := fun M2 r a σ h0 h2 r0 T => by
   have c := (Complex.continuous_ofReal.tendsto _).comp (lat_cos h0 h2 r0 T (smooth_sub hg (smooth_turn hf)))
   have x := X.rec_inner f g pf pg
   exact x ▸ c
+
+/-! ### The dynamics seen by an observer -/
+
+/-- **The geometry of the observer.** -/
+theorem observer_geometry : Th.Observer := Th.observer
+
+theorem short_distance : ShortDistance := fun M2 r h0 _ => by
+  have t := (FM_near (kap_lt h0)).const_mul r
+  rw [mul_one_div] at t
+  refine t.congr fun b => ?_
+  rw [dSW_eq, Complex.re_ofReal_mul]; ring
+
+theorem thermal_all_masses : ThermalAllMasses := fun _ _ h0 r0 _ _ _ _ _ _ _ _ P _ l =>
+  ⟨fun _ hf _ hg => Th.particle_kms (kap_lt h0) r0 P l hf hg, fun _ _ _ _ _ _ _ F => Th.field_thermal (kap_lt h0) r0 P F l⟩
+
+theorem relax_all_masses : RelaxAllMasses := by
+  intro M2 r h0 r0 K _ _ _ k w U q P Λ l
+  have m := Th.time_mix (kap_lt h0) r0 P l
+  refine ⟨m, ?_⟩
+  intro H _ _ _ e Γ Φ F B hB x y
+  exact ⟨(Th.field_weyl P F l).relax m F.e_dense hB x y (Or.inl rfl), (Th.field_weyl P F l).relax m F.e_dense hB x y (Or.inr rfl)⟩
+
+theorem late_times : LateTimes := fun _ _ h0 r0 _ _ _ _ _ _ _ _ P _ l _ _ hV hZ =>
+  ⟨fun h1 => Th.late_point h0 h1 r0 P l hV hZ, fun _ d0 hd => Th.late_bound d0 hd r0 P l hV hZ⟩
+
+theorem no_lowest_energy : NoLowestEnergy := fun _ _ h0 r0 _ _ _ _ _ _ _ _ P _ l =>
+  ⟨(Th.time_no_ground (kap_lt h0) r0 P l).1, fun H _ _ _ e Γ Φ F => (Th.time_no_ground (kap_lt h0) r0 P l).2 H e Γ Φ F⟩
+
+theorem detector_all_masses : DetectorAllMasses := by
+  intro M2 r h0 r0
+  have km := kap_lt h0
+  choose x x0 hx using Th.JE_nonneg km
+  have ev : ∀ E, x (-E) = x E := fun E => by exact_mod_cast (hx (-E)).symm.trans ((Th.JE_even M2 E).trans (hx E))
+  have four : ∀ ε, 0 < ε → ε < 2 * Real.pi → ∀ E : ℝ, Integrable (fun s : ℝ => Complex.exp (-(Complex.I * E * s)) * dSW M2 r (Complex.cosh (s - Complex.I * ε))) ∧
+      ∫ s : ℝ, Complex.exp (-(Complex.I * E * s)) * dSW M2 r (Complex.cosh (s - Complex.I * ε)) = ((Real.exp (ε * E) * (r * (Real.exp (-(Real.pi * E)) * x E)) : ℝ) : ℂ) := fun ε e0 e1 E => by
+    obtain ⟨i, v⟩ := Th.rate_eq km E e0 e1
+    have e : ∀ s : ℝ, Complex.exp (-(Complex.I * E * s)) * dSW M2 r (Complex.cosh (s - Complex.I * ε)) = r * (Complex.exp (-(Complex.I * E * s)) * FM M2 (Complex.cosh (s - Complex.I * ε))) := fun s => by
+      rw [dSW_eq]; ring
+    simp only [e]
+    refine ⟨i.const_mul _, ?_⟩
+    rw [integral_const_mul, v, hx]; push_cast; ring
+  refine ⟨fun E => r * (Real.exp (-(Real.pi * E)) * x E), fun E => ⟨by have := x0 E; positivity, ?_⟩, ?_, four, fun E => ?_, ?_⟩
+  · simp only
+    have : Real.exp (-(Real.pi * -E)) = Real.exp (2 * Real.pi * E) * Real.exp (-(Real.pi * E)) := by rw [← Real.exp_add]; congr 1; ring
+    rw [ev, this]; ring
+  · obtain ⟨E, hE⟩ := Th.JE_ne km
+    refine ⟨E, mul_ne_zero r0.ne' (mul_ne_zero (Real.exp_pos _).ne' fun z => hE ?_)⟩
+    rw [hx, z, Complex.ofReal_zero]
+  · have c : Continuous fun ε : ℝ => ((Real.exp (ε * E) * (r * (Real.exp (-(Real.pi * E)) * x E)) : ℝ) : ℂ) := by fun_prop
+    have t := (c.tendsto 0).mono_left (nhdsWithin_le_nhds (s := Set.Ioi 0))
+    rw [zero_mul, Real.exp_zero, one_mul] at t
+    refine t.congr' ?_
+    filter_upwards [Ioo_mem_nhdsGT (by have := Real.pi_pos; positivity : (0 : ℝ) < 2 * Real.pi)] with ε hε using (four ε hε.1 hε.2 E).2.symm
+  · intro K _ _ _ k w U q P Λ l ε e0 e1 s
+    have t := fun s : ℝ => Th.path_tube l s (half_pos e0) (by linarith : ε / 2 < Real.pi)
+    have t0 := t 0
+    rw [Complex.ofReal_zero, zero_add] at t0
+    refine ⟨t s, ?_⟩
+    rw [P.k_inner _ _ (t s) t0, Th.path_bar, Th.path_form l, ← Complex.cosh_neg]
+    congr 2
+    simp only [map_add, map_mul, Complex.conj_ofReal, Complex.conj_I]; push_cast; ring
+
+/-- **The detector in closed form.** -/
+theorem detector_formula : DetectorFormula := by
+  intro M2 r h0 r0
+  have km := kap_lt h0
+  choose x x0 hx using Th.JE_pos km
+  refine ⟨fun E => r * (Real.exp (-(Real.pi * E)) * x E), fun E => by have := x0 E; positivity, fun ν hν E => ?_, fun ε e0 e1 E => ?_⟩
+  · have j := (hx E).symm.trans (Th.JE_eq km hν E)
+    push_cast at j ⊢
+    rw [j]; ring
+  · obtain ⟨i, v⟩ := Th.rate_eq km E e0 e1
+    have e : ∀ s : ℝ, Complex.exp (-(Complex.I * E * s)) * dSW M2 r (Complex.cosh (s - Complex.I * ε)) = r * (Complex.exp (-(Complex.I * E * s)) * FM M2 (Complex.cosh (s - Complex.I * ε))) := fun s => by
+      rw [dSW_eq]; ring
+    simp only [e]
+    refine ⟨i.const_mul _, ?_⟩
+    rw [integral_const_mul, v, hx]; push_cast; ring
+
+/-- **The rate of the return to equilibrium.** -/
+theorem relax_rate : RelaxRate := by
+  intro M2 r h0 r0 K _ _ _ k w U q P Λ l δ d0 d1 d2
+  have hk : kap M2 ≤ 3 / 2 - δ := by unfold kap; linarith
+  have R : ∀ f ∈ Th.patch Λ, ∀ g ∈ Th.patch Λ, ∃ C : ℝ, ∀ s : ℝ, ‖(inner ℂ (w f) (U (Th.time Λ s) (w g)) : ℂ)‖ ≤ C * Real.exp (-(δ * |s|)) := fun f hf g hg => by
+    have := Th.particle_rate (kap_lt h0) r0 P l hf hg hk (by linarith) (by linarith)
+    rwa [sub_sub_cancel] at this
+  refine ⟨R, ?_⟩
+  intro H _ _ _ e Γ Φ F f hf g hg h hh
+  exact (Th.field_weyl P F l).rate d0.le (R f hf g hg) (R h hh g hg)
+
+lemma tailC_eq {m r : ℝ} (h0 : 0 < m) (h1 : m < 9 / 4) : r * Th.CL (kap m) = tailC r (3 / 2 - kap m) := by
+  have k0 : 0 < kap m := Real.sqrt_pos.2 (by linarith)
+  rw [Th.CL_eq k0 (kap_lt h0), tailC, sub_sub_cancel]
+
+/-- **The leading term at late times.** -/
+theorem late_tail : LateTail := by
+  intro M2 r h0 h1 r0 K _ _ _ k w U q P Λ l Δ hΔ
+  have hΔ : Δ = 3 / 2 - kap M2 := hΔ
+  have k0 : 0 < kap M2 := Real.sqrt_pos.2 (by linarith)
+  have k1 := kap_lt h0
+  subst hΔ
+  refine ⟨fun f hf g hg => ?_, ?_, fun f hf f0 ne => Th.ov_pos l _ hf f0 ne⟩
+  · have t := Th.particle_tail h0 h1 r0 P l hf hg
+    rw [tailC_eq h0 h1, mul_comm (3 / 2 - kap M2) Real.pi] at t
+    exact t
+  · have a := Real.Gamma_pos_of_pos (show 0 < 3 / 2 - (3 / 2 - kap M2) by linarith)
+    have b := Real.Gamma_pos_of_pos (show 0 < 3 / 2 - kap M2 by linarith)
+    have := Real.pi_pos
+    unfold tailC; positivity
+
+/-- **The commutator at late times.** -/
+theorem late_commutator : LateCommutator := by
+  intro M2 r h0 h1 r0 K _ _ _ k w U q P Λ l Δ hΔ f hf g hg
+  obtain ⟨T, c0, ov⟩ := late_tail M2 r h0 h1 r0 K k w U q P Λ l Δ hΔ
+  have k0 : 0 < √(9 / 4 - M2) := Real.sqrt_pos.2 (by linarith)
+  have k1 : √(9 / 4 - M2) < 3 / 2 := kap_lt h0
+  have t := (Complex.continuous_im.tendsto _).comp (T f hf g hg)
+  have t' : Tendsto (fun s : ℝ => Real.exp (Δ * s) * (inner ℂ (w f) (U (Th.time Λ s) (w g)) : ℂ).im) atTop (𝓝 (tailC r Δ * Real.sin (Real.pi * Δ) * (Th.overlap Λ Δ (-1) f * Th.overlap Λ Δ 1 g))) := by
+    refine (t.congr fun s => ?_).trans_eq ?_
+    · simp only [Function.comp]; rw [Complex.im_ofReal_mul]
+    · rw [Complex.im_ofReal_mul, mul_comm Complex.I, Complex.exp_ofReal_mul_I_im]; congr 1; ring
+  refine ⟨t', fun e => ?_, fun ne f0 fn g0 gn => ?_, ?_⟩
+  · have : Δ = 1 := by
+      rw [hΔ, e, show (9 / 4 - 2 : ℝ) = (1 / 2) ^ 2 by norm_num, Real.sqrt_sq (by norm_num)]; norm_num
+    rw [this, mul_one, Real.sin_pi]
+  · have sn : Real.sin (Real.pi * Δ) ≠ 0 := fun z => by
+      obtain ⟨n, hn⟩ := Real.sin_eq_zero_iff.1 z
+      have hn : (n : ℝ) = Δ := by
+        rw [mul_comm] at hn; exact mul_left_cancel₀ Real.pi_pos.ne' hn
+      have a : (0 : ℝ) < n := by rw [hn, hΔ]; linarith
+      have b : (n : ℝ) < 2 := by rw [hn, hΔ]; linarith
+      have a' : 0 < n := by exact_mod_cast a
+      have b' : n < 2 := by exact_mod_cast b
+      have n1 : n = 1 := by omega
+      rw [n1, Int.cast_one] at hn
+      have s2 : √(9 / 4 - M2) = 1 / 2 := by linarith
+      have := Real.sq_sqrt (show 0 ≤ 9 / 4 - M2 by linarith)
+      rw [s2] at this
+      exact ne (by linarith)
+    have p1 := (ov f hf f0 fn).2
+    have p2 := (ov g hg g0 gn).1
+    have nz : tailC r Δ * Real.sin (Real.pi * Δ) * (Th.overlap Λ Δ (-1) f * Th.overlap Λ Δ 1 g) ≠ 0 := mul_ne_zero (mul_ne_zero c0.ne' sn) (mul_pos p1 p2).ne'
+    exact (t'.eventually_ne nz).mono fun s hs z => hs (by rw [z, mul_zero])
+  · intro H _ _ _ e Γ Φ F s x
+    have W := Th.field_weyl P F l
+    obtain ⟨g', hg', c⟩ := Th.patch_move l s hg
+    have cw := P.cov (Th.time Λ s) g g' (Th.time_isom l s) c
+    have cΦ : ∀ y, Γ (Th.time Λ s) (Φ g (Γ (Th.time Λ (-s)) y)) = Φ g' y := fun y => by
+      have := F.Φ_cov (Th.time Λ s) g g' (Th.time_isom l s) c
+      have a : Γ (Th.time Λ s) (Φ g (Γ (Th.time Λ (-s)) y)) = Φ g' (Γ (Th.time Λ s) (Γ (Th.time Λ (-s)) y)) := congrArg (fun A : H →L[ℂ] H => A (Γ (Th.time Λ (-s)) y)) this
+      rw [a, W.Γ_grp.cancel]
+    rw [cΦ, cΦ, cw]
+    have h1 : Φ f (Φ g' x) = Complex.exp (-Complex.I * ((inner ℂ (w f) (w g')).im : ℂ)) • Φ (f + g') x := congrArg (fun A : H →L[ℂ] H => A x) (F.Φ_mul f g')
+    have h2 : Φ g' (Φ f x) = Complex.exp (-Complex.I * ((inner ℂ (w g') (w f)).im : ℂ)) • Φ (g' + f) x := congrArg (fun A : H →L[ℂ] H => A x) (F.Φ_mul g' f)
+    rw [h1, h2, add_comm g' f, smul_smul, ← Complex.exp_add]
+    congr 2
+    have : (inner ℂ (w g') (w f) : ℂ).im = -(inner ℂ (w f) (w g') : ℂ).im := by rw [← inner_conj_symm, Complex.conj_im]
+    rw [this]; push_cast; ring
+
+/-- **The second law for an observer.** -/
+theorem second_law : SecondLaw := by
+  intro M2 r h0 r0 K _ _ _ k w U q P Λ l H _ _ _ e Γ Φ F
+  have W := Th.field_weyl P F l
+  have T := (Th.field_thermal (kap_lt h0) r0 P F l).1
+  have A := Th.thermal_passive (by have := Real.pi_pos; positivity) (Th.vN_star (W.star_range (Th.patch Λ))) W.Γ_grp F.vac_norm W.vac_inv T
+  refine ⟨A, fun f hf => ?_⟩
+  have m : Φ f ∈ Th.vN (Φ '' Th.patch Λ) := Set.subset_centralizer_centralizer (Set.mem_image_of_mem Φ hf)
+  obtain ⟨y, hy⟩ := Th.particle_gen (kap_lt h0) r0 P l hf
+  obtain ⟨E, hE⟩ := W.energy hy
+  exact ⟨m, W.unitary f, E, A _ m (W.unitary f) E hE, hE⟩
+
+theorem lattice_dynamics : LatticeDynamics := by
+  intro M2 r a σ h0 h2 r0 T K _ _ _ k w U q P H _ _ _ e Γ Φ v F hv
+  have km := kap_lt h0
+  have v' : v = Th.ev M2 r q e := funext hv
+  refine ⟨by rw [v']; exact Th.ev_zero P, by rw [v']; exact F.rec_dense, fun f g hf hg pf θ₀ t0 pg => ?_⟩
+  obtain ⟨𝓕, c, d, b, x⟩ := Th.tie km r0 P F f g pg
+  have z0 : turn (Th.rotS 0) g = g := by
+    ext p
+    refine congrArg g (Subtype.ext ?_)
+    ext i; fin_cases i <;> simp [Th.rotS]
+  refine ⟨𝓕, c, d, b, fun s => ?_, fun θ hθ => ?_⟩
+  · have := x 0 ⟨le_rfl, t0⟩ s
+    rw [z0, Complex.ofReal_zero, mul_zero, add_zero] at this
+    rw [v']; exact this
+  · have y := x θ hθ 0
+    have t : Th.time 1 0 = 1 := Th.time_zero DSTriviality.Mink.isom_one
+    rw [t, F.Γ_one, Complex.ofReal_zero, zero_add] at y
+    have l := (Complex.continuous_ofReal.tendsto _).comp (lat_cos h0 h2 r0 T (smooth_sub (smooth_turn' (Th.rotS θ) hg) (smooth_turn hf)))
+    have z : 𝓕 (Complex.I * θ) = ((Real.exp (-((sphereM M2 r).cov (turn (Th.rotS θ) g - turn flipS f) (turn (Th.rotS θ) g - turn flipS f)) / 2) : ℝ) : ℂ) := y.trans (F.rec_inner f (turn (Th.rotS θ) g) pf (pg θ hθ))
+    rw [z]; exact l
 
 end RealTime.DsM

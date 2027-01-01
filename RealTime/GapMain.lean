@@ -3,7 +3,11 @@ import RealTime.GapBridge4
 import RealTime.GapScales
 import RealTime.GapLight
 import RealTime.GapSite
+import RealTime.GapMix
 import RealTime.GapCont2
+import RealTime.GapConf2
+import RealTime.GapSeqD
+import RealTime.GapMass3
 
 /-!
 # The critical two-point function at all scales, the lowest mode, and the reflection inequality: theorems
@@ -58,7 +62,7 @@ theorem phi_sphereCrit_bond {l : ℝ} (hl : 0 < l) (b : ℝ) : SphereCrit (phiSp
 
 /-! ### The lowest mode on the sphere -/
 
-/-- **The lowest mode is unique.** -/
+/-- **There is at most one lowest mode.** -/
 theorem lowUnique : LowUnique := low_unique
 /-- **Theorem light** with the lowest mode and all test functions of class `C³`. -/
 theorem lightOne : LightOne := light_one
@@ -69,10 +73,14 @@ theorem lightOne : LightOne := light_one
 theorem reflPhi : ReflPhi := refl_phi_all
 /-- **Theorem refl** on finite sets, Ising. -/
 theorem reflIsing : ReflIsing := refl_ising_all
+/-- **Theorem refl** on finite sets, with Ising spins at some sites and `φ⁴` spins at the others. -/
+theorem reflMix : ReflMix := refl_mix
 
 theorem ising_reflHalf : ReflHalf isingSpin isingK := refl_half good_ising good2_ising flat_isingK
 theorem ising_reflCont : ReflCont isingSpin isingK := refl_cont mod_ising good_ising good2_ising le_ising flat_isingK
-theorem ising_reflCrit : ReflCrit isingSpin isingK := refl_crit mod_ising good_ising good2_ising flat_isingK
+theorem ising_reflCrit : ReflCrit isingSpin isingK := refl_crit mod_ising good_ising good2_ising le_ising flat_isingK
+/-- **Theorem conf**, Ising. -/
+theorem ising_confCrit : ConfCrit isingSpin isingK := conf_crit mod_ising good_ising good2_ising le_ising flat_isingK
 
 section phi
 variable {l : ℝ} (hl : 0 < l) (b : ℝ)
@@ -80,7 +88,31 @@ include hl
 
 theorem phi_reflHalf : ReflHalf (phiSpin l b) phiK := refl_half (good_phi hl b) (good2_phi hl b) flat_phiK
 theorem phi_reflCont : ReflCont (phiSpin l b) phiK := refl_cont (mod_phi hl b) (good_phi hl b) (good2_phi hl b) le_phi flat_phiK
-theorem phi_reflCrit : ReflCrit (phiSpin l b) phiK := refl_crit (mod_phi hl b) (good_phi hl b) (good2_phi hl b) flat_phiK
+theorem phi_reflCrit : ReflCrit (phiSpin l b) phiK := refl_crit (mod_phi hl b) (good_phi hl b) (good2_phi hl b) le_phi flat_phiK
+/-- **Theorem conf**, `φ⁴`. -/
+theorem phi_confCrit : ConfCrit (phiSpin l b) phiK := conf_crit (mod_phi hl b) (good_phi hl b) (good2_phi hl b) le_phi flat_phiK
 
 end phi
+
+/-! ### All models together -/
+
+/-- **Bounds for `ζ`**, with constants that are the same for all models. -/
+theorem zetaBounds_all : ∃ c C : ℝ, 0 < c ∧ ZetaBounds isingSpin c C ∧ ∀ l b : ℝ, 0 < l → ZetaBounds (phiSpin l b) c C := by
+  obtain ⟨c, C, c0, h⟩ := zeta_bounds
+  exact ⟨c, C, c0, h mod_ising, fun _ b hl => h (mod_phi hl b)⟩
+
+/-- **Critical `φ⁴` models that change with the spacing.** -/
+theorem critLaws : CritLaws := crit_laws
+
+/-! ### The correlation length and the mass gap -/
+
+theorem ising_corrLen : CorrLen isingSpin := corrLen_of mod_ising
+theorem phi_corrLen {l : ℝ} (hl : 0 < l) (b : ℝ) : CorrLen (phiSpin l b) := corrLen_of (mod_phi hl b)
+
+theorem ising_gapLimits : GapLimits isingSpin := gapLimits_of mod_ising
+theorem phi_gapLimits {l : ℝ} (hl : 0 < l) (b : ℝ) : GapLimits (phiSpin l b) := gapLimits_of (mod_phi hl b)
+
+theorem ising_massiveLimits : MassiveLimits isingSpin := massiveLimits_of mod_ising states_ising
+theorem phi_massiveLimits {l : ℝ} (hl : 0 < l) (b : ℝ) : MassiveLimits (phiSpin l b) := massiveLimits_of (mod_phi hl b) (states_phi hl b)
+
 end RealTime.Gap

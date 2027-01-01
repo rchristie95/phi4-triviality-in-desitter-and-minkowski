@@ -68,15 +68,15 @@ lemma mom_lim {k : ℕ} {X : ℕ → Cfg → Fin k → ℝ} {P : ℕ → Probabi
 /-- `y₃³ f`. -/
 noncomputable def up3 (f : Test) (y : Fin 4 → ℝ) : ℝ := y 3 ^ 3 * f y
 
-lemma up3_in {f : Test} (hf : PosIn f) : Inside (up3 f) := by
+lemma up3_in {f : Test} (hf : In f) : Inside (up3 f) := by
   have s : Function.support (up3 f) ⊆ Function.support f := fun y hy h => hy (by change y 3 ^ 3 * f y = 0; rw [h, mul_zero])
-  refine ⟨((continuous_apply 3).pow 3).mul f.continuous, f.hasCompactSupport.mono s, (closure_mono s).trans hf.2⟩
+  refine ⟨((continuous_apply 3).pow 3).mul f.continuous, f.hasCompactSupport.mono s, (closure_mono s).trans hf⟩
 
-lemma ww_up3 {f : Test} (hf : PosIn f) : ww (up3 f) = f := by
+lemma ww_up3 {f : Test} (hf : In f) : ww (up3 f) = f := by
   ext y
   by_cases h : f y = 0
   · simp [ww, up3, h]
-  · have : 0 < y 3 := hf.2 (subset_tsupport _ h)
+  · have : 0 < y 3 := hf (subset_tsupport _ h)
     unfold ww up3
     field_simp
 
@@ -87,9 +87,9 @@ lemma up3_nn {f : Test} (hf : PosIn f) (y : Fin 4 → ℝ) : 0 ≤ up3 f y := by
     have := hf.1 y
     unfold up3; positivity
 
-lemma WW_up3 {f : Test} (hf : PosIn f) : WW (up3_in hf) = f := by ext y; exact congrFun (ww_up3 hf) y
+lemma WW_up3 {f : Test} (hf : In f) : WW (up3_in hf) = f := by ext y; exact congrFun (ww_up3 hf) y
 
-lemma TA_up3 {f : Test} (hf : PosIn f) (μ : ProbabilityMeasure (Site → ℝ)) (L : ℕ) (φ : Site → ℝ) : TA (Sig μ L) L (up3 f) φ = T μ L f φ := by
+lemma TA_up3 {f : Test} (hf : In f) (μ : ProbabilityMeasure (Site → ℝ)) (L : ℕ) (φ : Site → ℝ) : TA (Sig μ L) L (up3 f) φ = T μ L f φ := by
   rw [TA_TT (up3_in hf), ww_up3 hf]; rfl
 
 end RealTime.Gap

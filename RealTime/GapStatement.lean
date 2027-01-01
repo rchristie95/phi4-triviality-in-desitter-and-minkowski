@@ -3,9 +3,11 @@ import DSTriviality.StatementRight
 import DSTriviality.StatementSphere3
 import FixedCoupling.StatementSphereLaw
 import DSTriviality.StatementAdS3
+import DSTriviality.StatementCritSeq
+import DSTriviality.StatementPoint
 
 /-!
-# Statements: the critical two-point function at all scales, the lowest mode on the sphere, and the reflection inequality
+# Statements: the critical two-point function at all scales, the lowest mode on the sphere, the reflection inequality, and the correlation length
 
 The models are the nearest-neighbour models on `ℤ⁴` of `Statement.lean`, with a fixed single-spin measure `ρ`: Ising spins (`isingSpin`), or `φ⁴` spins (`phiSpin l b` with `l > 0` and any real `b`).
 `J` is the critical coupling, unless said otherwise.  The proofs are in `GapMain.lean`.
@@ -31,13 +33,28 @@ The models are the nearest-neighbour models on `ℤ⁴` of `Statement.lean`, wit
 * `ReflCont`: the same for the continuum limits, at any couplings `0 < J_n ≤ J_c` and along all scales.  Every sequence has a subsequence along which the model on the whole lattice converges to a Gaussian field on `ℝ⁴`
   with a covariance `C` that is invariant under all rotations and translations, and then every limit of the model on the half-space satisfies `C(f,h) - C(f,θh) ≤ ⟨φ(f) φ(h)⟩ ≤ C(f,h)` for test functions `f, h ≥ 0` inside the half-space,
   and `|⟨φ(f) φ(h)⟩ - C(f,h)| ≤ C(|f|, θ|h|)` for all test functions inside the half-space, of any sign.
-* `ReflCrit` (Theorem `thm:conf`(c) in units of `ζ(a)`): at the critical coupling and under the criterion `Slow`, `C` is the massless covariance.
+* `ReflCrit`: the covariance bounds of Theorem `thm:conf`(c) in units of `ζ(a)`: at the critical coupling and under the criterion `Slow`, `C` is the massless covariance.  Only covariances are treated there; that the limits are Gaussian is part of `ConfCrit`.
+* `ConfCrit` (Theorem `thm:conf`, all of it, in units of `ζ(a)^(1/2)` and for real spacings `a`): under the criterion `Slow`, (a) the critical model on the whole lattice, seen in the half-space, converges to the Gaussian field with covariance
+  `½(G₁ + G₂)`; (b) its even and odd parts converge jointly to independent free fields with `Δ = 1` and `Δ = 2`; (c) for the model on the half-space with zero field at the boundary and `M² = -2`, limits in law exist along subsequences,
+  every limit is a centred Gaussian vector, and its covariance lies between those of `G₂` and `½(G₁ + G₂)` for test functions `≥ 0`, with the corresponding bound for test functions of any sign.
+* `ZetaBounds`: `c/(1 + log(1/a)) ≤ ζ(a) ≤ C` for `0 < a ≤ 1`, with constants that are the same for all models.  So `ζ` may tend to zero, but not faster than `1/log(1/a)`.
+* `CritLaws`: Proposition `prop:rot` in momentum space, and Theorems `thm:crit`(a), (c) and `thm:dSconf` in units of `ζ(a)`, for `φ⁴` models whose parameters `l_n, b_n` change with the spacing in any way; and for `thm:crit`(b) the following.  The criterion holds outside
+  exceptional scales, and the exceptional scales of a model are at most `C (1 + log N)³` below `N`,
+  with one `C` for all models.
+* `CorrLen`: the correlation length.  The two-point function decays exponentially along the axes, `invLen ρ J` is the exact rate, and `⟨φ_0 φ_x⟩ ≤ ⟨φ_0²⟩ exp(-invLen ρ J |x_i|)`.  The rate is positive for `J < J_c`, zero at `J_c`,
+  continuous and non-increasing in `J`, and takes all values in `(0, ∞)`.  Exponential decay holds if and only if `J < J_c`: the critical coupling, which is defined by the susceptibility in `Statement.lean`, is the one defined by the correlation length.
+* `GapLimits`, `MassiveLimits`: if the correlation length is at most `L_n/M` asymptotically, the scaling limits have a mass gap of at least `M` in real time; and for every `M > 0` there are couplings `J_n < J_c`, `J_n → J_c`, with correlation length
+  exactly `L_n/M`, at any fixed bare parameters.  So the mass can be kept positive in the limit, but the limit is a free field all the same.
 
 **What is not said.**  Nothing is said about a rate.  That `ζ` has a positive limit at `0` is not claimed; nor that the profile of `AllScales` is `1/r²` at all scales.  Different subsequences may have different profiles.
 `RotAsym`, `RotLaws` and `RotLimits` do not say that the limit is the massless free field.  `RotLimits` does not identify the theory in real time, and does not exclude that its Hilbert space contains only the vacuum: for white noise, which has an invariant covariance, this is so.
 That the measure `ν` of `AllScales` has no mass at `v = 0` (no white noise in the limit) is not claimed either, except under the criterion `Slow`, where the limit is the massless free field.
 `LowUnique` does not say that a lowest mode exists; that is part of `LightOne`, along the sequences considered there.  It says nothing about eigenfunctions that change sign.
-For the reflection inequality: nothing is said about which of the covariances between the two bounds occurs.
+For the reflection inequality and in `ConfCrit` (c): nothing is said about which of the covariances between the two bounds occurs.
+In `CorrLen`: `invLen` is not said to be strictly decreasing in `J`, and its behaviour near `J_c` (the exponent `1/2` with a logarithm) is not proved.
+In `GapLimits` and `MassiveLimits`: the gap of the limit may be larger than `M`; it is not excluded that the limit is white noise, for which the Hilbert space contains only the vacuum and `MassGap C M` holds for every `M`.
+The limit is not said to be the free field with mass `M`.
+In `CritLaws` the exceptional set depends on the model; for a given sequence of models and spacings it is possible that all scales are exceptional, and then only the bounds for `ζ` and `SeqAllScales` apply.
 -/
 
 open MeasureTheory Filter Topology
@@ -237,5 +254,122 @@ def ReflCrit (ρ : Measure ℝ) (K : ℝ → ℝ → Site → Site → ℝ) : Pr
     |(zeta ρ J (a n))⁻¹ * ∫ φ, chi J (a n) f φ * chi J (a n) h φ ∂(σ n : Measure (Site → ℝ)) - massless f h| ≤ massless (absT f) ((absT h).comp thR) + ε ∧
     (PosIn f → PosIn h → massless f h - massless f (h.comp thR) - ε ≤ (zeta ρ J (a n))⁻¹ * ∫ φ, chi J (a n) f φ * chi J (a n) h φ ∂(σ n : Measure (Site → ℝ)) ∧
       (zeta ρ J (a n))⁻¹ * ∫ φ, chi J (a n) f φ * chi J (a n) h φ ∂(σ n : Measure (Site → ℝ)) ≤ massless f h + ε)
+
+/-! ### The free fields on anti-de Sitter space, in units of `ζ(a)` -/
+
+/-- The field `z χ` of anti-de Sitter space, `χ = √J φ/a`, smeared with `f` and the volume `d⁴y/z⁴`: the sum `∑ a⁴ z⁻⁴ f(y) z χ(y)` over the points `y = a x`, with `z = a x₃`. -/
+noncomputable def chiH (J a : ℝ) (f : (Fin 4 → ℝ) → ℝ) (φ : Site → ℝ) : ℝ := a ^ 4 * ∑' x : Site, ((a * x 3) ^ 4)⁻¹ * f (fun i => a * x i) * (a * x 3 * (√J * φ x / a))
+
+/-- The covariance `∬ f(x) h(y) g(cosh d(x,y))` with the volume `d⁴x/x₃⁴` of anti-de Sitter space; `dens` is its integrand. -/
+noncomputable def covA (g : ℝ → ℝ) (f h : (Fin 4 → ℝ) → ℝ) : ℝ := ∫ z, dens g f h z
+
+/-- **Theorem `thm:conf`**, for the single-spin measure `ρ` and the couplings `K` of the model on the half-space.  (`Inside f`: `f` is continuous, with compact support in `x₃ > 0`; `green1`, `green2`, `greenHalf` are the propagators of `StatementAdS3.lean`.) -/
+def ConfCrit (ρ : Measure ℝ) (K : ℝ → ℝ → Site → Site → ℝ) : Prop := ∀ J, Critical ρ J → ∀ a : ℕ → ℝ, (∀ n, 0 < a n) → Tendsto a atTop (𝓝 0) → Slow ρ J a →
+  (∀ μ : ℕ → ProbabilityMeasure (Site → ℝ), (∀ n, State ρ J (μ n)) →
+    -- (a)
+    (∀ f, Inside f → Tendsto (fun n => ∫ φ, Complex.exp (Complex.I * (chiH J (a n) f φ / √(zeta ρ J (a n)) : ℝ)) ∂(μ n : Measure (Site → ℝ))) atTop (𝓝 (Real.exp (-(covA greenHalf f f) / 2)))) ∧
+    -- (b): the joint law of the even part, smeared with `f`, and the odd part, smeared with `h`
+    ∀ f h, Inside f → Inside h → Tendsto (fun n => ∫ φ, Complex.exp (Complex.I * ((chiH J (a n) f (fun x => (φ x + φ (flp x)) / √2) + chiH J (a n) h (fun x => (φ x - φ (flp x)) / √2)) / √(zeta ρ J (a n)) : ℝ))
+      ∂(μ n : Measure (Site → ℝ))) atTop (𝓝 (Real.exp (-(covA green1 f f) / 2) * Real.exp (-(covA green2 h h) / 2)))) ∧
+  -- (c)
+  ∀ σ : ℕ → ProbabilityMeasure (Site → ℝ), (∀ n, AdsState ρ (K J (-2)) (σ n)) → ∀ (k : ℕ) (f : Fin k → (Fin 4 → ℝ) → ℝ), (∀ i, Inside (f i)) →
+    -- limits in law exist along subsequences
+    (∃ ms : ℕ → ℕ, StrictMono ms ∧ ∃ ν : ProbabilityMeasure (Fin k → ℝ), ∀ F : BoundedContinuousFunction (Fin k → ℝ) ℂ,
+      Tendsto (fun n => ∫ φ, F (fun i => chiH J (a (ms n)) (f i) φ / √(zeta ρ J (a (ms n)))) ∂(σ (ms n) : Measure (Site → ℝ))) atTop (𝓝 (∫ x, F x ∂(ν : Measure (Fin k → ℝ))))) ∧
+    -- every limit is Gaussian, with the bounds for the covariance
+    ∀ ms : ℕ → ℕ, StrictMono ms → ∀ ν : ProbabilityMeasure (Fin k → ℝ), (∀ F : BoundedContinuousFunction (Fin k → ℝ) ℂ,
+      Tendsto (fun n => ∫ φ, F (fun i => chiH J (a (ms n)) (f i) φ / √(zeta ρ J (a (ms n)))) ∂(σ (ms n) : Measure (Site → ℝ))) atTop (𝓝 (∫ x, F x ∂(ν : Measure (Fin k → ℝ))))) →
+      (∀ c : Fin k → ℝ, ∃ v : ℝ≥0, (ν : Measure (Fin k → ℝ)).map (fun x => ∑ i, c i * x i) = ProbabilityTheory.gaussianReal 0 v) ∧
+      ∀ i j, Integrable (fun x => x i * x j) (ν : Measure (Fin k → ℝ)) ∧
+        ((∀ y, 0 ≤ f i y) → (∀ y, 0 ≤ f j y) → covA green2 (f i) (f j) ≤ ∫ x, x i * x j ∂(ν : Measure (Fin k → ℝ)) ∧ ∫ x, x i * x j ∂(ν : Measure (Fin k → ℝ)) ≤ covA greenHalf (f i) (f j)) ∧
+        |∫ x, x i * x j ∂(ν : Measure (Fin k → ℝ)) - covA greenHalf (f i) (f j)| ≤ covA greenHalf (fun y => |f i y|) (fun y => |f j y|) - covA green2 (fun y => |f i y|) fun y => |f j y|
+
+/-! ### Models that change with the spacing -/
+
+/-- **Bounds for `ζ`.** -/
+def ZetaBounds (ρ : Measure ℝ) (c C : ℝ) : Prop := ∀ J, Critical ρ J → ∀ a : ℝ, 0 < a → a ≤ 1 → c / (1 + Real.log (1 / a)) ≤ zeta ρ J a ∧ zeta ρ J a ≤ C
+
+/-- The criterion for a sequence of `φ⁴` models, each with its own function `ζ`. -/
+def SlowSeq (l b J a : ℕ → ℝ) : Prop := ∀ k : ℝ, 0 < k → Tendsto (fun n => zeta (phiSpin (l n) (b n)) (J n) (k * a n) / zeta (phiSpin (l n) (b n)) (J n) (a n)) atTop (𝓝 1)
+
+/-- The massless free field on `ℝ⁴` as the limit of a sequence of critical models, in units of `ζ(a_n)`. -/
+def SeqFlat (l b J a : ℕ → ℝ) : Prop :=
+  -- momentum space
+  (∀ p : Fin 4 → ℝ, p ≠ 0 → Tendsto (fun n => a n ^ 2 * (J n * critHat (phiSpin (l n) (b n)) (J n) fun i => a n * p i) / zeta (phiSpin (l n) (b n)) (J n) (a n)) atTop (𝓝 (1 / ∑ i, p i ^ 2))) ∧
+  -- the two-point function at points
+  (∀ (x : ℕ → Site) (u : Fin 4 → ℝ), u ≠ 0 → (∀ j, Tendsto (fun n => a n * x n j) atTop (𝓝 (u j))) →
+    Tendsto (fun n => (zeta (phiSpin (l n) (b n)) (J n) (a n))⁻¹ * (J n * twoPt (phiSpin (l n) (b n)) (J n) (x n) / a n ^ 2)) atTop (𝓝 (1 / (4 * Real.pi ^ 2 * ∑ j, u j ^ 2)))) ∧
+  -- as a distribution
+  (∀ f g : Test, Tendsto (fun n => (zeta (phiSpin (l n) (b n)) (J n) (a n))⁻¹ * (a n ^ 8 * ∑' x : Site, ∑' y : Site, f (fun i => a n * x i) * g (fun i => a n * y i) *
+    (J n * twoPt (phiSpin (l n) (b n)) (J n) (x - y) / a n ^ 2))) atTop (𝓝 (massless f g))) ∧
+  -- the fields, in law
+  ∀ μ : ℕ → ProbabilityMeasure (Site → ℝ), (∀ n, State (phiSpin (l n) (b n)) (J n) (μ n)) → ∀ f : Test,
+    Tendsto (fun n => ∫ φ, Complex.exp (Complex.I * (chi (J n) (a n) f φ / √(zeta (phiSpin (l n) (b n)) (J n) (a n)) : ℝ)) ∂(μ n : Measure (Site → ℝ))) atTop (𝓝 (Real.exp (-(massless f f) / 2)))
+
+/-- The free field with `M² = 2` on the sphere as the limit of a sequence of critical models with bare masses `2 - t_n`, in units of `ζ(a_n)`. -/
+def SeqSphere (K : ℝ → ℝ → ℝ → Site → Site → ℝ) (l b J a : ℕ → ℝ) : Prop :=
+  ∀ t : ℕ → ℝ, (∀ n, 0 ≤ t n) → Tendsto (fun n => t n * zeta (phiSpin (l n) (b n)) (J n) (a n)) atTop (𝓝 0) →
+    ∀ σ : ℕ → ProbabilityMeasure (Site → ℝ), (∀ n, StateK (phiSpin (l n) (b n)) (K (J n) (a n) (2 - t n)) (σ n)) →
+      ∀ h : C(S4, ℝ), Tendsto (fun n => ∫ φ, Complex.exp (Complex.I * (√(J n) * a n ^ 3 * sphField (a n) h φ / √(zeta (phiSpin (l n) (b n)) (J n) (a n)) : ℝ)) ∂(σ n : Measure (Site → ℝ))) atTop
+        (𝓝 (Real.exp (-(∫ z : S4 × S4, h z.1 * h z.2 * green z.1 z.2 ∂area.prod area) / 2)))
+
+/-- Proposition `prop:rot` for a sequence of critical models, without any criterion: as `AllScales`. -/
+def SeqAllScales (l b J a : ℕ → ℝ) : Prop :=
+  ∃ φ : ℕ → ℕ, StrictMono φ ∧ ∃ κ : ℝ → ℝ, ContinuousOn κ (Set.Ioi 0) ∧ κ 1 = 1 ∧
+    (∃ ν : Measure (Set.Icc (0 : ℝ) 1), IsFiniteMeasure ν ∧ ∀ r : ℝ, 0 < r → κ r = ∫ v, 1 / (1 - (v : ℝ) + v * r ^ 2) ∂ν) ∧
+    ∀ p : Fin 4 → ℝ, p ≠ 0 → Tendsto (fun n => a (φ n) ^ 2 * (J (φ n) * critHat (phiSpin (l (φ n)) (b (φ n))) (J (φ n)) fun i => a (φ n) * p i) / zeta (phiSpin (l (φ n)) (b (φ n))) (J (φ n)) (a (φ n)))
+      atTop (𝓝 (κ √(∑ i, p i ^ 2)))
+
+/-- **Critical `φ⁴` models that change with the spacing.** -/
+def CritLaws : Prop := ∃ (C : ℝ) (E : ℝ → ℝ → Set ℕ),
+  -- the exceptional sets are small, uniformly in the model
+  (∀ l b, 0 < l → ∀ N : ℕ, 1 ≤ N → ((E l b ∩ Set.Iio N).ncard : ℝ) ≤ C * (1 + Real.log N) ^ 3) ∧
+  ∀ l b J, CritSeq l b J → ∀ a : ℕ → ℝ, (∀ n, 0 < a n) → Tendsto a atTop (𝓝 0) →
+    -- at all scales the limits along subsequences depend only on the length of the momentum
+    SeqAllScales l b J a ∧
+    -- the criterion holds outside the exceptional sets
+    ((∀ n, Nat.log 2 ⌊1 / a n⌋₊ ∉ E (l n) (b n)) → SlowSeq l b J a) ∧
+    -- and it implies the limits
+    (SlowSeq l b J a → SeqFlat l b J a ∧ SeqSphere siteK l b J a ∧ SeqSphere bondK l b J a)
+
+/-! ### The correlation length, and limits with a mass gap -/
+
+/-- **The inverse correlation length**: the rate at which the two-point function decays along an axis, `lim -log⟨φ_0 φ_(n,0,0,0)⟩/n`.  (That the limit exists for `0 < J ≤ J_c` is part of `CorrLen`.) -/
+noncomputable def invLen (ρ : Measure ℝ) (J : ℝ) : ℝ := limUnder atTop fun n : ℕ => -Real.log (twoPt ρ J (onAxis n)) / n
+
+/-- **The correlation length.**  `Jc` is the critical coupling, defined by the susceptibility. -/
+def CorrLen (ρ : Measure ℝ) : Prop := ∀ Jc, Critical ρ Jc →
+  -- the limit exists, and gives a bound without an additional constant in all directions
+  (∀ J, 0 < J → J ≤ Jc → Tendsto (fun n : ℕ => -Real.log (twoPt ρ J (onAxis n)) / n) atTop (𝓝 (invLen ρ J)) ∧
+    ∀ (x : Site) (i : Fin 4), twoPt ρ J x ≤ twoPt ρ J 0 * Real.exp (-(invLen ρ J * |(x i : ℝ)|))) ∧
+  -- the inverse correlation length as a function of `J`
+  (∀ J, 0 < J → J < Jc → 0 < invLen ρ J) ∧ invLen ρ Jc = 0 ∧ AntitoneOn (invLen ρ) (Set.Ioc 0 Jc) ∧ ContinuousOn (invLen ρ) (Set.Ioc 0 Jc) ∧ Tendsto (invLen ρ) (𝓝[>] 0) atTop ∧
+  (∀ m, 0 < m → ∃ J, 0 < J ∧ J < Jc ∧ invLen ρ J = m) ∧
+  -- the critical coupling is the one at which exponential decay ends
+  ∀ J, 0 ≤ J → ((∃ C m : ℝ, 0 < m ∧ ∀ (x : Site) (i : Fin 4), twoPt ρ J x ≤ C * Real.exp (-(m * |(x i : ℝ)|))) ↔ J < Jc)
+
+/-- **A mass gap**: in every realisation of the theory in real time that belongs to the covariance `C`, the energy is at least `M` on the one-particle space (first part), and at least `M` on the
+vectors orthogonal to the vacuum `v 0` (second part).  As the evolution `E z` is `exp(-zH)`, this is said by `‖exp(-tH) x‖ ≤ exp(-M t) ‖x‖` for `t ≥ 0`.  The spaces and vectors are those of `RealTime C`. -/
+def MassGap (C : Test → Test → ℝ) (M : ℝ) : Prop :=
+  (∀ (K : Type) [NormedAddCommGroup K] [InnerProductSpace ℂ K] (k : Test → K) (E₁ : ℂ → K →L[ℂ] K), (∀ f g, PosTime f → PosTime g → inner ℂ (k f) (k g) = (C (timeRefl f) g : ℂ)) → Evolution k E₁ →
+    ∀ t : ℝ, 0 ≤ t → ∀ x, ‖E₁ t x‖ ≤ Real.exp (-(M * t)) * ‖x‖) ∧
+  ∀ (H : Type) [NormedAddCommGroup H] [InnerProductSpace ℂ H] (v : Test → H) (E : ℂ → H →L[ℂ] H),
+    (∀ f g, PosTime f → PosTime g → inner ℂ (v f) (v g) = (Real.exp (-(C (g - timeRefl f) (g - timeRefl f)) / 2) : ℂ)) → Evolution v E →
+    ∀ t : ℝ, 0 ≤ t → ∀ x, inner ℂ (v 0) x = 0 → ‖E t x‖ ≤ Real.exp (-(M * t)) * ‖x‖
+
+/-- **Scaling limits near the critical coupling have a mass gap**: if the correlation length in units of the scale `L_n` is asymptotically at most `1/M`, then every Gaussian scaling limit has a gap of at least `M`. -/
+def GapLimits (ρ : Measure ℝ) : Prop := ∀ (J : ℕ → ℝ) (_ : ∀ n, AtMostCritical ρ (J n)) (L : ℕ → ℕ) (_ : Tendsto L atTop atTop)
+  (μ : ℕ → ProbabilityMeasure (Site → ℝ)) (_ : ∀ n, State ρ (J n) (μ n)) (M : ℝ), (∀ ε : ℝ, 0 < ε → ∀ᶠ n in atTop, M - ε ≤ invLen ρ (J n) * L n) →
+  ∀ (ns : ℕ → ℕ) (C : Test → Test → ℝ), StrictMono ns → EuclidCov C →
+    (∀ f : Test, Tendsto (fun n => ∫ φ, Complex.exp (Complex.I * T (μ (ns n)) (L (ns n)) f φ) ∂(μ (ns n) : Measure (Site → ℝ))) atTop (𝓝 (Real.exp (-(C f f) / 2)))) → MassGap C M
+
+/-- **Theories with a mass gap `≥ M` for every `M > 0`, at any bare coupling.**  For all scales `L_n → ∞` there are couplings `J_n` below the critical one whose correlation length is exactly `L_n/M`.  For these, and all states, there are
+scaling limits along subsequences; they are Gaussian, not zero, invariant under all Euclidean transformations, and have a theory in real time in which the energy is at least `M` above the vacuum. -/
+def MassiveLimits (ρ : Measure ℝ) : Prop := ∀ M : ℝ, 0 < M → ∀ L : ℕ → ℕ, (∀ n, 1 ≤ L n) → Tendsto L atTop atTop →
+  ∃ J : ℕ → ℝ, (∀ n, AtMostCritical ρ (J n) ∧ Subcrit ρ (J n) ∧ invLen ρ (J n) * L n = M) ∧ (∀ Jc, Critical ρ Jc → Tendsto J atTop (𝓝 Jc)) ∧ (∃ μ : ℕ → ProbabilityMeasure (Site → ℝ), ∀ n, State ρ (J n) (μ n)) ∧
+    ∀ μ : ℕ → ProbabilityMeasure (Site → ℝ), (∀ n, State ρ (J n) (μ n)) → ∃ (ns : ℕ → ℕ) (C : Test → Test → ℝ), StrictMono ns ∧ EuclidCov C ∧
+      (∀ O h f g, C (f.comp (rot O h)) (g.comp (rot O h)) = C f g) ∧
+      (∀ f : Test, Tendsto (fun n => ∫ φ, Complex.exp (Complex.I * T (μ (ns n)) (L (ns n)) f φ) ∂(μ (ns n) : Measure (Site → ℝ))) atTop (𝓝 (Real.exp (-(C f f) / 2)))) ∧
+      (∀ f : Test, (∀ y, 0 ≤ f y) → (∀ y, (∀ i, |y i| ≤ 1) → 1 ≤ f y) → 1 ≤ C f f) ∧ RealTime C ∧ MassGap C M
 
 end RealTime.Gap

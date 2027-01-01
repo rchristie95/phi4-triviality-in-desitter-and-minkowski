@@ -1,4 +1,4 @@
-import RealTime.WickCurv
+import RealTime.WickCurvField
 import RealTime.WickModels
 import DSTriviality.BridgeCurved
 

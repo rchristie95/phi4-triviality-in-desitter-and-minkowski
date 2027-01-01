@@ -81,6 +81,9 @@ def patch (Λ : Matrix (Fin 5) (Fin 5) ℝ) : AddSubgroup TestFn where
 to him, so that for `σ = 1` this is the overlap of `f` with the function `(1 - ρ²)^(-Δ/2) e^{-Δ s}`, which decays in time. -/
 noncomputable def overlap (Λ : Matrix (Fin 5) (Fin 5) ℝ) (Δ σ : ℝ) (f : TestFn) : ℝ := ∫ X, f.1 X * ((Λ⁻¹ *ᵥ X) 4 + σ * (Λ⁻¹ *ᵥ X) 0) ^ (-Δ) ∂vol .dS
 
+/-- The same integral with a complex exponent `Δ`, where the base `X₄ + σ X₀` is positive in the static patch for `σ = ± 1`. -/
+noncomputable def overlapC (Λ : Matrix (Fin 5) (Fin 5) ℝ) (Δ : ℂ) (σ : ℝ) (f : TestFn) : ℂ := ∫ X, (f.1 X : ℂ) * (((Λ⁻¹ *ᵥ X) 4 + σ * (Λ⁻¹ *ᵥ X) 0 : ℝ) : ℂ) ^ (-Δ) ∂vol .dS
+
 /-- **The observer.**  For every isometry `Λ`:
 * his time translations are a one-parameter group of isometries; they move him along his world line and map the static patch to itself;
 * on the world line `X(s)·X(t) = cosh(s - t)`, so that `s` is the proper time and the world line is a geodesic, and it runs in the static patch;

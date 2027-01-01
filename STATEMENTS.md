@@ -2,9 +2,11 @@
 
 Lean 4.37.0, Mathlib v4.37.0. The overview is in [README.md](README.md). Theorem numbers are those of a draft, `ds_triviality.tex`;
 a second table covers another draft, `sphere_paper.tex`. Neither draft is in this repository. The files were written with AI.
-A clean `lake build` succeeds. Apart from the placeholders in `Challenge.lean` (ten) and `ChallengeMinkowski.lean` (six), which `Solution.lean` and `SolutionMinkowski.lean` prove, there is no `sorry`, and there is no added axiom: `CheckAxioms.lean` lists only `propext`,
+A clean `lake build` succeeds. Apart from the placeholders in `Challenge.lean` (ten) and `ChallengeMinkowski.lean` (six), which `Solution.lean` and `SolutionMinkowski.lean` prove, there is no `sorry`, and there is no added axiom: `CheckAxioms.lean`, `CheckAxiomsFixedCoupling.lean` and `CheckAxiomsRealTime.lean` list only `propext`,
 `Classical.choice` and `Quot.sound` for every main statement.
 A second AI session, which had not written the code, checked the files of the first version on 23 December 2026: it rebuilt all 126 files from source, found only these three axioms in every constant of the project, and passed all 1051 theorems listed in `CheckAxioms.lean` through the separate checker nanoda. After that the files were converted to the module system of Lean (headers, a few added Mathlib imports, one namespace renamed) and `Exist.lean` was added. The same session later checked the converted version (commit a31ff8f): it rebuilt it, compared every old statement with the earlier version, read `Challenge.lean`, and passed the 1062 theorems then listed in `CheckAxioms.lean` and the ten in `Solution.lean` through nanoda. It found no error. The files on real time, the critical coupling, Minkowski space and the sphere at the critical coupling (sections below) were added later; that session checked them before their conversion to the module system. The same session checked the converted version (commit 3b7a0fa): it rebuilt it, compared every statement with the earlier version, read `ChallengeMinkowski.lean`, found only the three standard axioms, and passed the 1774 theorems then listed in `CheckAxioms.lean` and the 16 in the two solution files through nanoda. It read the statements and definitions, not every proof. The files on anti-de Sitter space, on the sphere with bare mass² at or above 2, on real time in curved spaces, on a rapidly vanishing coupling, on the broken phase, on small offsets on the sphere, on the growth inequality, on continuity at the critical point, on bounds common to all φ⁴ models, on φ⁴ models that change with the spacing, on the effect of the wall, on the critical mass, on free boxes above the critical coupling, on the sphere from (R) alone, on anti-de Sitter space at and below bare mass² −2 at small coupling, and on light fields on the sphere are newer; what was checked is said in their sections. No human expert has reviewed the files.
+
+**Newer files.** The paragraphs "What is not proved here" below are about the files of their own section. The folder `RealTime` settles some of the points listed there, see [Real time and renormalisation](#real-time-and-renormalisation-the-folder-realtime) near the end.
 
 **To check the claim on flat space, read `DSTriviality/Statement.lean`.** Its first part states the theorem on one page with Mathlib only (`FlatTriviality.LimitsGaussian`), and that session wrote it without using the project's definitions. `Bridge.lean` derives it from the project's theorems, for Ising spins (`FlatTriviality.adc_ising`) and for every φ⁴ model with l > 0 (`FlatTriviality.adc_phi`).
 
@@ -357,7 +359,7 @@ because the Fourier transform at p + π(1,1,0,0) is at most that at p.
 
 *Differences from the original.* The original lets the size of the box and L go to infinity together; here the infinite-volume state is taken first, and then L_n → ∞.
 The original lets the parameters of the model change along the sequence; in the theorems without hypotheses above J_n may change, up to J_c, but l and μ are fixed. For φ⁴ this restriction is removed in `FlatTriviality.flat_seq`, see "φ⁴ models that change with the spacing" below. The original defines
-the critical coupling by the correlation length; here J_c is the supremum of all J with ∑_x ⟨φ_0 φ_x⟩ < ∞. The two agree by standard arguments that are not in Lean.
+the critical coupling by the correlation length; here J_c is the supremum of all J with ∑_x ⟨φ_0 φ_x⟩ < ∞. The two agree: this is now proved in `RealTime.Gap.ising_corrLen` and `RealTime.Gap.phi_corrLen`.
 "Gaussian" allows variance zero in `Flat.ising_near_gaussian` and `Flat.phi_near_gaussian`; `Flat.ising_near_nonzero` and `Flat.phi_near_nonzero` show that the limits are not zero. The limits are joint laws of finitely many averages; a random field on ℝ⁴ is not constructed.
 The original gives a rate, a power of log L, for L up to the correlation length; the theorems here are about limits only and give
 no rate, but need no relation between L_n and J_n. In the mixing theorem
@@ -758,6 +760,8 @@ Comments in these files refer to working notes, such as `small_coupling_revised.
 
 ## Bounded bare masses on the sphere at a small fixed coupling: a conditional theorem (Theorem `thm:bounded` of `triviality_paper.tex`)
 
+**A version without the hypothesis** is `RealTime.Mass.bounded_mass_small`, for all couplings below some g₀ > 0. The rest of this section is about the older theorem.
+
 **This theorem is conditional.** It rests on published theorems of the renormalisation group that are **not proved in Lean**. They enter as one named hypothesis, `FlatTriviality.RGInput L g`, and no statement of this section is proved without it. The hypothesis is not an axiom, so the list of axioms in `CheckAxioms.lean` does not show it; it stands in the statement of the theorem.
 
 **To check this claim, read `DSTriviality/StatementSmallCoupling.lean`**, two pages that use the definitions of `Statement.lean`, `StatementSphere.lean`, `StatementSphere2.lean` and `StatementTune.lean`, and the types of `FlatTriviality.small_coupling : SmallCoupling` and `FlatTriviality.small_coupling' : SmallCoupling'`.
@@ -1134,6 +1138,43 @@ of one particle are stated), and the universal cover, where time is not periodic
 the vectors `w f` are determined by the conditions, but they are not stated as the boundary value of W (the iε formula), unlike in the part "Minkowski space" of `Statement.lean`.
 
 The files of this section were checked, before their conversion to the module system, by a second AI session, which had not written them. It rebuilt the project, passed the 17 new files through leanchecker and the 2376 theorems then listed in `CheckAxioms.lean` through nanoda, and compared the statements and definitions with the claim. It did not read every proof, and no human expert has read any of it. That session also checked the converted files (commit a64f2ae): it rebuilt the project, compared every statement and definition with the earlier version, found only the three standard axioms, passed the 17 new files through leanchecker and the 2294 theorems then listed in `CheckAxioms.lean` through nanoda, and found no error.
+
+## Real time and renormalisation: the folder `RealTime`
+
+These files (316, without the module system) contain newer results. For each part `X` the file `RealTime/XStatement.lean` has the statements with comments that say what is not claimed, and `RealTime/XMain.lean` (for some theorems another file) the proofs. Nothing is assumed about the models, except the condition `Spread` in two families of theorems on anti-de Sitter space.
+All limits are free fields. The limit a → 0 is taken in the Euclidean theory and then continued to real time; the lattice has no dynamics in real time here.
+
+| Theorem | Statement |
+|---|---|
+| `RealTime.lattice_mass_to_real_time` (`Together.lean`) | φ⁴ at a small fixed coupling g and the critical point. There are r > 0, \|r − 1\| ≤ Cg, and Zs(a) between two constants times log(1/a)^(1/3), such that for every 0 < M² < 5 and a_n → 0 the lattice fields with bare masses 2 − (1 − M²/2) Zs(a_n) converge in law, for smooth test functions, to the Gaussian field on the sphere with covariance r(−Δ + M²)⁻¹, and this field continues to the free field of mass M on de Sitter space |
+| `Scale.no_exceptional_scales`, `Scale.every_scale_real_time` | φ⁴ at a small fixed coupling l and the critical point: G(x) 4π²\|x\|² → r with 1 − Cl ≤ r ≤ 1. The limits on flat space, on the sphere for 0 ≤ t_n → 0, and the statements of `FlatTriviality.AdsConf` hold along every sequence of spacings, and so do the theorems in real time |
+| `Scale.weak_coupling` | The same with r = 1 for critical models with l_n/J_n² → 0 |
+| `Scale.light_log_zero`, `Scale.light_log_paper_zero` | With the additional conclusion M²_n → 0: the first, the theorem on the plain average in regions that grow slowly (`LightLog`); the second, Theorem `thm:lightlog`, where also the eigenvalue of the lowest mode tends to 1/2 |
+| `Mass.bounded_mass_small` | `BoundedMassAt` of `StatementSmallCoupling.lean` for all small g, without `RGInput` |
+| `Mass.mass_law`, `Mass.full_mass_law` | Bare mass 2 − t_n with t_n/Zs(a_n) → τ gives M² = 2(1 − τ), for −3/2 < τ < 1; the converse, in terms of the second moment of the average over the sphere; every 0 < M² < 5 is reached. (`mass_law`: t_n ≥ 0, M² ≤ 2; `full_mass_law`: also t_n ≤ 0, M² < 5) |
+| `DsM.deSitter_all_masses`, `DsM.green_massive`, `DsM.two_pt_two`, `DsM.short_distance` | The free field on de Sitter space for every M² > 0, from its covariance on the sphere, which is that of −Δ + M² |
+| `DsM.lattice_to_real_time`, `DsM.lattice_inner`, `DsM.lattice_dynamics` | For 0 < M² ≤ 2: convergence jointly with all moments, and lattice expectations as inner products and as values of the continued correlation functions |
+| `DsM.observer_geometry`, `DsM.thermal_all_masses`, `DsM.relax_all_masses`, `DsM.no_lowest_energy`, `DsM.second_law`, `DsM.detector_all_masses`, `DsM.detector_formula` | For every M² > 0 and every freely falling observer: equilibrium at the temperature 1/2π, return to it, and a detector |
+| `DsM.late_times`, `DsM.relax_rate`, `DsM.late_tail`, `DsM.late_commutator`, `DsM.critical_tail`, `DsM.heavy_rate`, `DsM.heavy_tail`, `DsM.field_tail` | Rates and leading terms at late times for M² < 9/4, M² = 9/4 and M² > 9/4 |
+| `DsM.light_field`, `DsM.light_field_sphere`, `DsM.massless_walk`, `DsM.slow_relaxation` | The limit M² → 0 of two-point functions, after a → 0. No theory at M² = 0 is constructed |
+| `Kms.de_sitter_*`, `Kms.minkowski_*`, `Kms.unruh_planck_holds`, `Kms.ising_thermal`, `Kms.phi_thermal` | De Sitter space with M² = 2, and wedges in Minkowski space for the massless field: the KMS condition, Planck's formula, Reeh–Schlieder, uniqueness of the equilibrium among vectors of the Fock space, rates, passivity; the last two give the KMS condition on de Sitter space starting from the lattice |
+| `AdsT.time_*` | Half-space model with zero field at the boundary, 0 < J_n ≤ J_c, bare M² ≥ −2: limits along subsequences are Gaussian and have a theory in Poincaré time with positive energy and only one state of energy zero |
+| `AdsT.below_*`, `AdsT.noise_*` | J_n ≤ J′ < J_c: white noise, the theory has only the vacuum |
+| `AdsT.particle_*`, `AdsT.conf_time_*` | At J_c, on most scales, for bounded bare masses: the theory has particles; for M² = −2 also bounds for the covariance |
+| `AdsT.spread_*` | The same for any sequence of couplings at most critical with bounded bare masses, **under the condition `Spread`** on block spins |
+| `AdsT.rg_*`, `AdsT.rg_crit_*`, `AdsT.noise_rg`, `AdsT.theory_unique` | Changes of scale act on these theories; at J_c, on most scales, without anomalous dimension |
+| `AdsT.free_time`, `AdsT.weak_time`, `AdsT.small_time` | The free fields with M² = Δ(Δ − 3), Δ > 1/2, in Poincaré time; they are limits at vanishing coupling |
+| `Wick.fock_fields`, `Wick.*_minkowski`, `Wick.*_de_sitter`, `Wick.*_anti_de_sitter` | Unbounded field operators, all Wightman functions and their properties, and convergence of all n-point functions of the smeared lattice fields, at J_c on most scales. De Sitter space: M² = 2; anti-de Sitter space: M² = −2, from the model on the whole lattice, not the half-space model |
+| `Spec.minkowski_spectrum`, `Spec.ads_energy`, `Spec.ads_two_fields`, `Spec.boundary_values` | The joint spectrum on Fock space, the energy on anti-de Sitter space, the fields with Δ = 1 and Δ = 2 together, two-point functions at real points |
+| `Gap.*_transform`, `Gap.*_critA`, `Gap.*_critScales`, `Gap.*_sphereCrit*`, `Gap.*_confCrit`, `Gap.comparable_all`, `Gap.zetaBounds_all`, `Gap.critLaws` | The function ζ and the criterion of Theorem `thm:crit`(a), in units of ζ(a), on flat space, the sphere and the half-space, also for laws that change with a |
+| `Gap.*_allScales`, `Gap.*_rotAsym`, `Gap.*_rotLaws`, `Gap.*_rotLimits` | Proposition `prop:rot`, and invariance under rotations of all limits for 0 < J_n ≤ J_c |
+| `Gap.*_corrLen`, `Gap.*_gapLimits`, `Gap.*_massiveLimits` | The correlation length; limits with a mass gap |
+| `Gap.lowUnique`, `Gap.lightOne` | φ⁴: at most one lowest mode; exactly one for small spacings along the sequences of Theorem `thm:light`, and that theorem with it |
+| `Gap.reflPhi`, `Gap.reflIsing`, `Gap.reflMix`, `Gap.*_reflHalf`, `Gap.*_reflCont`, `Gap.*_reflCrit` | Theorem `thm:refl` for φ⁴, Ising and mixed systems, and its consequences for the half-space |
+
+**What is not proved here.** The hypothesis `RGInput` for tori. At a fixed coupling that is not small, or for Ising spins: that the limit on the exceptional scales is the free field, the mass law, and light fields. Limits for M² ≥ 5. That Zs(a)/log(1/a)^(1/3) converges. The values of the constants, and rates. In anti-de Sitter space: which field the limit of the half-space model is, its symmetries beyond those listed, masses below −2 at a fixed coupling, (BD), and the condition `Spread` in general. In the limits with a mass gap it is not excluded that the theory contains only the vacuum. The symmetry-broken phase. Convergence of correlations in real time on the lattice.
+
+**How they were checked.** `CheckAxiomsRealTime.lean` lists the axioms of the 3408 named theorems; every one of the 6903 constants in these files uses only `propext`, `Classical.choice` and `Quot.sound`. AI sessions that had not written the files compared the statements with their descriptions, looked for vacuous or misleading statements, and recomputed some constants numerically. What they found was corrected and looked at again. They did not read every proof. The check of these files with leanchecker and nanoda is not finished. No human has read them.
 
 ## How (S) avoids the monotonicity of |U₄|
 

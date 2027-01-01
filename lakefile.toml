@@ -1,5 +1,5 @@
 name = "DSTriviality"
-defaultTargets = ["DSTriviality", "Challenge", "Solution", "ChallengeMinkowski", "SolutionMinkowski", "FixedCoupling"]
+defaultTargets = ["DSTriviality", "Challenge", "Solution", "ChallengeMinkowski", "SolutionMinkowski", "FixedCoupling", "RealTime"]
 
 [[require]]
 name = "mathlib"
@@ -30,7 +30,7 @@ roots = ["SolutionMinkowski"]
 name = "FixedCoupling"
 allowNonModules = true
 
-# real time and renormalisation: results added after the paper; these files do not use the module system
+# real time and renormalisation; these files do not use the module system
 [[lean_lib]]
 name = "RealTime"
 allowNonModules = true

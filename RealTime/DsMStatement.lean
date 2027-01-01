@@ -1,5 +1,6 @@
 import RealTime.DsMDefs
 import RealTime.DsMThDefs
+import RealTime.DsMM0Defs
 import FixedCoupling.RgValDef
 
 /-!
@@ -29,14 +30,25 @@ realisation of the theory and every observer:
 * `NoLowestEnergy`: the energy of the observer is not bounded below;
 * `DetectorAllMasses`: the transition rates of a detector obey detailed balance at the temperature `1/(2π)`;
 * `DetectorFormula`: these rates in closed form, as a product of four Gamma functions; they are positive at every energy;
-* `RelaxRate`: for test functions in the static patch, and for the field operators `exp(iφ(f))`, the decay in both directions of time with the optimal rate;
-* `LateTail`: for `M² < 9/4` the exact leading term at late times for test functions, with its constant and its phase; `LateCommutator`: the commutator of the fields, which has a tail inside the light cone for
-  every `M² ≠ 2`, and a smaller one for `M² = 2`;
+* `RelaxRate`: for test functions in the static patch, and for the field operators `exp(iφ(f))`, an upper bound for the decay in both directions of time, for `M² < 9/4` with the rate `3/2 - √(9/4 - M²)`;
+* `LateTail`: for `M² < 9/4` the exact leading term at late times for test functions, with its constant and its phase, which shows that this rate is optimal for one particle; `LateCommutator`: for `M² < 9/4` the
+  leading term of the commutator of the fields; for `M² ≠ 2` it gives a tail inside the light cone, and for `M² = 2` it is zero;
+* `HeavyRate`, `HeavyTail`: for `M² > 9/4` the decay with the exact rate `3/2`, and the leading term, a damped oscillation with the frequencies `± √(M² - 9/4)`;
+* `CriticalTail`: for `M² = 9/4`, where the two regimes meet, the decay `s e^{-3s/2}` with its constant;
+* `FieldTail`: the same leading terms for the correlation functions of the field operators `exp(iφ(f))` in Fock space, for every `M² > 0`, with an exact formula; the rates are optimal there as well;
 * `SecondLaw`: no unitary operation in the static patch lowers the energy of the vacuum;
 * `LatticeDynamics`: these correlation functions in real time are the analytic continuations of the limits of the lattice expectations, in the angle of rotation of the sphere.
 
+**The limit `M² → 0`.**  The two-point functions have no limit, but the divergent part is a constant:
+
+* `LightField`: `W_M(b) = 3r/(8π² M²) + r W0(b) + o(1)`, with an explicit function `W0` (`DsMM0Defs.lean`), which solves `□ W0 = 3/(8π²)`;
+* `LightFieldSphere`: the same for the covariance on the sphere; `W0` is the Green function of `-Δ` on the functions with mean zero;
+* `MasslessWalk`: in the limit the field seen by an observer performs a random walk: the mean square of its change in the time `s` is `~ r s/(4π²)`, while at a positive mass it tends to a constant, which is
+  `~ 3r/(4π² M²)` for light fields;
+* `SlowRelaxation`: the passage between the two, at times `s = τ/M²`: the correlations are `3r/(8π² M²) · e^{-M² s/3}`, those of an Ornstein–Uhlenbeck process.
+
 **What is not said.**  The lattice models themselves have no real-time dynamics here: the limit is taken first, on the sphere, and then it is continued.  For `M² > 2` the free theory is constructed
-but it is not obtained from a lattice.  `M² = 0` is not treated.  In the limit from the lattice the test functions on the sphere are smooth,
+here but not obtained from a lattice; `Together.lean` does this for all `0 < M² < 5`.  At `M² = 0` itself no theory is constructed; only the limit `M² → 0` of two-point functions is treated.  In the limit from the lattice the test functions on the sphere are smooth,
 while `sphereM` uses all continuous ones.  The other cases of the main claim (intermediate and light window, where the constant mode is not Gaussian or diverges) are not continued.
 As in `StatementCurved.lean` the field operators enter through the Weyl operators `exp(i φ(f))`.
 -/
@@ -118,7 +130,8 @@ open Th in
   and small for light fields;
 * for every `M² > 0` and every `δ` with `0 < δ < 3/2 - Re √(9/4 - M²)` the correlation function is `O(e^{-δs})`.  (In Lean `√` of a negative number is `0`, so for `M² ≥ 9/4` this is `δ < 3/2`.)
 
-What is not said: a rate that is uniform in the vectors; the asymptotic form for `M² ≥ 9/4`.  For the vectors `w f` of test functions see `RelaxRate` and `LateTail`. -/
+What is not said: a rate that is uniform in the vectors; the asymptotic form of these matrix elements for `M² ≥ 9/4`.  For the vectors `w f` of test functions see `RelaxRate`, `LateTail`, `CriticalTail` and
+`HeavyTail`. -/
 def LateTimes : Prop := ∀ M2 r : ℝ, 0 < M2 → 0 < r → ∀ (K : Type) [NormedAddCommGroup K] [InnerProductSpace ℂ K] [CompleteSpace K] (k : (Fin 5 → ℂ) → K) (w : TestFn → K)
   (U : Matrix (Fin 5) (Fin 5) ℝ → K →L[ℂ] K) (q : C(S4, ℝ) → K), Particle .dS (dSW M2 r) 0 (sphereM M2 r) k w U q → ∀ Λ, Isom .dS Λ → ∀ V Z, Tube .dS V → Tube .dS Z →
     (M2 < 9 / 4 → ∃ c : ℂ, c ≠ 0 ∧ Tendsto (fun s : ℝ => (Real.exp ((3 / 2 - √(9 / 4 - M2)) * s) : ℂ) * inner ℂ (k V) (U (time Λ s) (k Z))) atTop (𝓝 c)) ∧
@@ -169,7 +182,8 @@ negative number is `0`.)  For test functions `f`, `g`, `h` in the static patch o
 * `|⟨φ(f) φ(g moved by s)⟩| ≤ C e^{-δ|s|}`;
 * `|⟨x, B(s) y⟩ - ⟨x, y⟩⟨Ω, B Ω⟩| ≤ C e^{-δ|s|}` for the states `x = exp(iφ(f))Ω`, `y = exp(iφ(h))Ω`.
 
-For one particle and `M² < 9/4` the rate cannot be improved, by `LateTail`.  What is not said: a rate for all vectors or all operators (`C` depends on `f`, `g`, `h`); the rate `3/2` itself for `M² ≥ 9/4`. -/
+For `M² < 9/4` the rate cannot be improved, by `LateTail` for one particle and by `FieldTail` for the field.  What is not said: a rate for all vectors or all operators (`C` depends on `f`, `g`, `h`); the exact
+decay for `M² ≥ 9/4`, for which see `CriticalTail` and `HeavyRate`. -/
 def RelaxRate : Prop := ∀ M2 r : ℝ, 0 < M2 → 0 < r → ∀ (K : Type) [NormedAddCommGroup K] [InnerProductSpace ℂ K] [CompleteSpace K] (k : (Fin 5 → ℂ) → K) (w : TestFn → K)
   (U : Matrix (Fin 5) (Fin 5) ℝ → K →L[ℂ] K) (q : C(S4, ℝ) → K), Particle .dS (dSW M2 r) 0 (sphereM M2 r) k w U q → ∀ Λ, Isom .dS Λ → ∀ δ : ℝ, 0 < δ → δ < 3 / 2 → δ ≤ 3 / 2 - √(9 / 4 - M2) →
     (∀ f ∈ patch Λ, ∀ g ∈ patch Λ, ∃ C : ℝ, ∀ s : ℝ, ‖(inner ℂ (w f) (U (time Λ s) (w g)) : ℂ)‖ ≤ C * Real.exp (-(δ * |s|))) ∧
@@ -185,7 +199,7 @@ open Th in
 `e^{Δs} ⟨φ(f) φ(g moved by s)⟩ → r Γ(Δ) Γ(3/2 - Δ)/(4 π^{5/2}) · e^{iπΔ} · ∫ f (X₄ - X₀)^(-Δ) · ∫ g (X₄ + X₀)^(-Δ)`,
 with the coordinates of the observer and the invariant volume (`overlap`).  So the correlation function factorises at late times: `g` enters only through its overlap with one mode, which decays like `e^{-Δs}` in
 the time of the observer.  The two overlaps are positive for test functions that are non-negative and do not vanish on de Sitter space.  Then the limit is not zero, and the rate of `RelaxRate` is optimal for one
-particle.  What is not said: the next terms; `M² ≥ 9/4`, where the leading term oscillates. -/
+particle.  What is not said: the next terms; `M² ≥ 9/4`, for which see `CriticalTail` and `HeavyTail`. -/
 def LateTail : Prop := ∀ M2 r : ℝ, 0 < M2 → M2 < 9 / 4 → 0 < r → ∀ (K : Type) [NormedAddCommGroup K] [InnerProductSpace ℂ K] [CompleteSpace K] (k : (Fin 5 → ℂ) → K) (w : TestFn → K)
   (U : Matrix (Fin 5) (Fin 5) ℝ → K →L[ℂ] K) (q : C(S4, ℝ) → K), Particle .dS (dSW M2 r) 0 (sphereM M2 r) k w U q → ∀ Λ, Isom .dS Λ → ∀ Δ : ℝ, Δ = 3 / 2 - √(9 / 4 - M2) →
     (∀ f ∈ patch Λ, ∀ g ∈ patch Λ, Tendsto (fun s : ℝ => (Real.exp (Δ * s) : ℂ) * inner ℂ (w f) (U (time Λ s) (w g))) atTop
@@ -209,6 +223,96 @@ def LateCommutator : Prop := ∀ M2 r : ℝ, 0 < M2 → M2 < 9 / 4 → 0 < r →
     ∀ (H : Type) [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H] (e : K → H) (Γ : Matrix (Fin 5) (Fin 5) ℝ → H →L[ℂ] H) (Φ : TestFn → H →L[ℂ] H),
       FreeTheory .dS (sphereM M2 r) w U q e Γ Φ → ∀ (s : ℝ) (x : H), Φ f (Γ (time Λ s) (Φ g (Γ (time Λ (-s)) x))) =
         Complex.exp (-(Complex.I * (2 * (inner ℂ (w f) (U (time Λ s) (w g)) : ℂ).im : ℝ))) • Γ (time Λ s) (Φ g (Γ (time Λ (-s)) (Φ f x)))
+
+open Th in
+/-- **The rate for heavy fields.**  Let `M² > 9/4`.  With the notation of `RelaxRate`, for test functions in the static patch of an observer and for all times:
+* `|⟨φ(f) φ(g moved by s)⟩| ≤ C e^{-3|s|/2}`;
+* `|⟨x, B(s) y⟩ - ⟨x, y⟩⟨Ω, B Ω⟩| ≤ C e^{-3|s|/2}`.
+
+The rate does not depend on the mass, and it cannot be improved, by `HeavyTail` for one particle and by `FieldTail` for the field.  What is not said: `C` depends on the test functions.  For `M² = 9/4` there is an
+additional factor `|s|`, see `CriticalTail`. -/
+def HeavyRate : Prop := ∀ M2 r : ℝ, 9 / 4 < M2 → 0 < r → ∀ (K : Type) [NormedAddCommGroup K] [InnerProductSpace ℂ K] [CompleteSpace K] (k : (Fin 5 → ℂ) → K) (w : TestFn → K)
+  (U : Matrix (Fin 5) (Fin 5) ℝ → K →L[ℂ] K) (q : C(S4, ℝ) → K), Particle .dS (dSW M2 r) 0 (sphereM M2 r) k w U q → ∀ Λ, Isom .dS Λ →
+    (∀ f ∈ patch Λ, ∀ g ∈ patch Λ, ∃ C : ℝ, ∀ s : ℝ, ‖(inner ℂ (w f) (U (time Λ s) (w g)) : ℂ)‖ ≤ C * Real.exp (-(3 / 2 * |s|))) ∧
+    ∀ (H : Type) [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H] (e : K → H) (Γ : Matrix (Fin 5) (Fin 5) ℝ → H →L[ℂ] H) (Φ : TestFn → H →L[ℂ] H),
+      FreeTheory .dS (sphereM M2 r) w U q e Γ Φ → ∀ f ∈ patch Λ, ∀ g ∈ patch Λ, ∀ h ∈ patch Λ, ∃ C : ℝ, ∀ s : ℝ,
+        ‖(inner ℂ (Φ f (e 0)) (Γ (time Λ s) (Φ g (Γ (time Λ (-s)) (Φ h (e 0))))) - inner ℂ (Φ f (e 0)) (Φ h (e 0)) * inner ℂ (e 0) (Φ g (e 0)) : ℂ)‖ ≤ C * Real.exp (-(3 / 2 * |s|))
+
+/-- The constant `r Γ(ν) Γ(3/2 - ν)/(4 π^{5/2}) · e^{iπ(3/2 - ν)}` of a leading term for heavy fields. -/
+noncomputable def ringC (r : ℝ) (ν : ℂ) : ℂ :=
+  r * (Complex.Gamma ν * Complex.Gamma (3 / 2 - ν) / ((4 * Real.pi ^ (5 / 2 : ℝ) : ℝ) : ℂ)) * Complex.exp (Complex.I * (Real.pi * (3 / 2 - ν)))
+
+open Th in
+/-- **The ringing of a heavy field at late times.**  Let `M² > 9/4` and `μ = √(M² - 9/4)`.  For test functions `f`, `g` in the static patch of an observer put, for `ν = iμ` and `ν = -iμ`,
+`A(ν) = r Γ(ν) Γ(3/2 - ν)/(4 π^{5/2}) · e^{iπ(3/2 - ν)} · ∫ f (X₄ - X₀)^(ν - 3/2) · ∫ g (X₄ + X₀)^(ν - 3/2)`,
+with the coordinates of the observer and the invariant volume (`overlapC`).
+* As `s → ∞`: `e^{3s/2} ⟨φ(f) φ(g moved by s)⟩ - (e^{iμs} A(iμ) + e^{-iμs} A(-iμ)) → 0`.  So the correlation function oscillates with the frequency `μ` and is damped with the rate `3/2`.
+* If one of the two amplitudes `A(± iμ)` is not zero, `e^{3s/2} ⟨φ(f) φ(g moved by s)⟩` does not tend to zero.
+* In every static patch there are `f`, `g` with both amplitudes different from zero.  So the rate `3/2` in `HeavyRate` is optimal for one particle.
+
+What is not said: the next terms; that the amplitudes are different from zero for all positive test functions (a phase `(X₄ ± X₀)^{± iμ}` can cancel the integral). -/
+def HeavyTail : Prop := ∀ M2 r : ℝ, 9 / 4 < M2 → 0 < r → ∀ (K : Type) [NormedAddCommGroup K] [InnerProductSpace ℂ K] [CompleteSpace K] (k : (Fin 5 → ℂ) → K) (w : TestFn → K)
+  (U : Matrix (Fin 5) (Fin 5) ℝ → K →L[ℂ] K) (q : C(S4, ℝ) → K), Particle .dS (dSW M2 r) 0 (sphereM M2 r) k w U q → ∀ Λ, Isom .dS Λ → ∀ μ : ℝ, μ = √(M2 - 9 / 4) →
+    ∀ A : TestFn → TestFn → ℂ → ℂ, (∀ f g ν, A f g ν = ringC r ν * (overlapC Λ (3 / 2 - ν) (-1) f * overlapC Λ (3 / 2 - ν) 1 g)) →
+    (∀ f ∈ patch Λ, ∀ g ∈ patch Λ,
+      Tendsto (fun s : ℝ => (Real.exp (3 / 2 * s) : ℂ) * inner ℂ (w f) (U (time Λ s) (w g)) -
+        (Complex.exp (Complex.I * μ * s) * A f g (Complex.I * μ) + Complex.exp (-(Complex.I * μ) * s) * A f g (-(Complex.I * μ)))) atTop (𝓝 0) ∧
+      (A f g (Complex.I * μ) ≠ 0 ∨ A f g (-(Complex.I * μ)) ≠ 0 → ¬ Tendsto (fun s : ℝ => (Real.exp (3 / 2 * s) : ℂ) * inner ℂ (w f) (U (time Λ s) (w g))) atTop (𝓝 0))) ∧
+    ∃ f ∈ patch Λ, ∃ g ∈ patch Λ, A f g (Complex.I * μ) ≠ 0 ∧ A f g (-(Complex.I * μ)) ≠ 0
+
+open Th in
+/-- **The critical mass `M² = 9/4`**, between the light fields, which decay without oscillation, and the heavy fields, which oscillate.  For test functions `f`, `g`, `h` in the static patch of an observer, with the
+notation of `LateTail` and `RelaxRate`:
+* `s⁻¹ e^{3s/2} ⟨φ(f) φ(g moved by s)⟩ → -i r/(4π²) · ∫ f (X₄ - X₀)^(-3/2) · ∫ g (X₄ + X₀)^(-3/2)` as `s → ∞`;
+* the absolute value is `≤ C (1 + |s|) e^{-3|s|/2}` for all times `s`, and so is the deviation from equilibrium for `exp(iφ(g))` between the states of `exp(iφ(f))` and `exp(iφ(h))`;
+* if `f`, `g` are non-negative and do not vanish on de Sitter space, the two overlaps are positive.  So the limit is not zero, the factor `s` is really there, and the commutator `2 Im⟨φ(f) φ(g moved by s)⟩` is negative
+  at all late times.
+
+What is not said: the next terms; `C` depends on the test functions.  The leading term for the field operators is in `FieldTail`. -/
+def CriticalTail : Prop := ∀ r : ℝ, 0 < r → ∀ (K : Type) [NormedAddCommGroup K] [InnerProductSpace ℂ K] [CompleteSpace K] (k : (Fin 5 → ℂ) → K) (w : TestFn → K)
+  (U : Matrix (Fin 5) (Fin 5) ℝ → K →L[ℂ] K) (q : C(S4, ℝ) → K), Particle .dS (dSW (9 / 4) r) 0 (sphereM (9 / 4) r) k w U q → ∀ Λ, Isom .dS Λ →
+    (∀ f ∈ patch Λ, ∀ g ∈ patch Λ,
+      Tendsto (fun s : ℝ => ((Real.exp (3 / 2 * s) / s : ℝ) : ℂ) * inner ℂ (w f) (U (time Λ s) (w g))) atTop
+        (𝓝 (((r / (4 * Real.pi ^ 2) * (overlap Λ (3 / 2) (-1) f * overlap Λ (3 / 2) 1 g) : ℝ) : ℂ) * -Complex.I)) ∧
+      (∃ C : ℝ, ∀ s : ℝ, ‖(inner ℂ (w f) (U (time Λ s) (w g)) : ℂ)‖ ≤ C * ((1 + |s|) * Real.exp (-(3 / 2 * |s|)))) ∧
+      ((∀ X, Pt .dS X → 0 ≤ f.1 X) → (∃ X, Pt .dS X ∧ f.1 X ≠ 0) → (∀ X, Pt .dS X → 0 ≤ g.1 X) → (∃ X, Pt .dS X ∧ g.1 X ≠ 0) →
+        0 < overlap Λ (3 / 2) (-1) f ∧ 0 < overlap Λ (3 / 2) 1 g ∧ ∀ᶠ s : ℝ in atTop, (inner ℂ (w f) (U (time Λ s) (w g)) : ℂ).im < 0)) ∧
+    ∀ (H : Type) [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H] (e : K → H) (Γ : Matrix (Fin 5) (Fin 5) ℝ → H →L[ℂ] H) (Φ : TestFn → H →L[ℂ] H),
+      FreeTheory .dS (sphereM (9 / 4) r) w U q e Γ Φ → ∀ f ∈ patch Λ, ∀ g ∈ patch Λ, ∀ h ∈ patch Λ, ∃ C : ℝ, ∀ s : ℝ,
+        ‖(inner ℂ (Φ f (e 0)) (Γ (time Λ s) (Φ g (Γ (time Λ (-s)) (Φ h (e 0))))) - inner ℂ (Φ f (e 0)) (Φ h (e 0)) * inner ℂ (e 0) (Φ g (e 0)) : ℂ)‖ ≤ C * ((1 + |s|) * Real.exp (-(3 / 2 * |s|)))
+
+open Th in
+/-- **The leading terms for the field operators.**  For every `M² > 0`, every realisation and every observer let `E = ⟨x, y⟩⟨Ω, B Ω⟩` be the value in equilibrium and `G(s) = ⟨x, B(s) y⟩`, for `B = exp(iφ(g))` and the states
+`x = exp(iφ(f))Ω`, `y = exp(iφ(h))Ω` (`RelaxRate`).
+* `E ≠ 0`, and for all test functions and all times `G(s) = E · exp(⟨φ(f) φ(g moved by s)⟩ - conj ⟨φ(h) φ(g moved by s)⟩)`.
+* Let `f`, `g`, `h` be supported in the static patch and `s → ∞`.
+  For `M² < 9/4`, with `Δ` and `tailC` of `LateTail`: `e^{Δs} (G(s) - E) → E tailC (e^{iπΔ} ∫ f (X₄ - X₀)^(-Δ) - e^{-iπΔ} ∫ h (X₄ - X₀)^(-Δ)) ∫ g (X₄ + X₀)^(-Δ)`.
+  For `M² = 9/4`: `s⁻¹ e^{3s/2} (G(s) - E) → -i E r/(4π²) (∫ f (X₄ - X₀)^(-3/2) + ∫ h (X₄ - X₀)^(-3/2)) ∫ g (X₄ + X₀)^(-3/2)`.
+  For `M² > 9/4`, with `μ` and `A` of `HeavyTail` and `R_f(s) = e^{iμs} A(f, g, iμ) + e^{-iμs} A(f, g, -iμ)`: `e^{3s/2} (G(s) - E) - E (R_f(s) - conj R_h(s)) → 0`.
+* **The rates are optimal**: in every static patch there are `f`, `g` for which, with `h = 0`, so that `y = Ω` is the vacuum, the left hand side of the first two limits, and `e^{3s/2} (G(s) - E)` in the third case, do not
+  tend to zero.
+
+What is not said: the next terms; for which `f`, `g`, `h` the leading term vanishes; a leading term for other operators of the von Neumann algebra. -/
+def FieldTail : Prop := ∀ M2 r : ℝ, 0 < M2 → 0 < r → ∀ (K : Type) [NormedAddCommGroup K] [InnerProductSpace ℂ K] [CompleteSpace K] (k : (Fin 5 → ℂ) → K) (w : TestFn → K)
+  (U : Matrix (Fin 5) (Fin 5) ℝ → K →L[ℂ] K) (q : C(S4, ℝ) → K), Particle .dS (dSW M2 r) 0 (sphereM M2 r) k w U q → ∀ Λ, Isom .dS Λ →
+    ∀ (H : Type) [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H] (e : K → H) (Γ : Matrix (Fin 5) (Fin 5) ℝ → H →L[ℂ] H) (Φ : TestFn → H →L[ℂ] H),
+      FreeTheory .dS (sphereM M2 r) w U q e Γ Φ →
+    ∀ (E : TestFn → TestFn → TestFn → ℂ) (G : TestFn → TestFn → TestFn → ℝ → ℂ), (∀ f g h, E f g h = inner ℂ (Φ f (e 0)) (Φ h (e 0)) * inner ℂ (e 0) (Φ g (e 0))) →
+      (∀ f g h s, G f g h s = inner ℂ (Φ f (e 0)) (Γ (time Λ s) (Φ g (Γ (time Λ (-s)) (Φ h (e 0)))))) →
+    (∀ f g h, E f g h ≠ 0 ∧ ∀ s, G f g h s = E f g h * Complex.exp (inner ℂ (w f) (U (time Λ s) (w g)) - (starRingEnd ℂ) (inner ℂ (w h) (U (time Λ s) (w g))))) ∧
+    (M2 < 9 / 4 → ∀ Δ : ℝ, Δ = 3 / 2 - √(9 / 4 - M2) →
+      (∀ f ∈ patch Λ, ∀ g ∈ patch Λ, ∀ h ∈ patch Λ, Tendsto (fun s : ℝ => (Real.exp (Δ * s) : ℂ) * (G f g h s - E f g h)) atTop (𝓝 (E f g h * (tailC r Δ *
+        (Complex.exp (Complex.I * (Real.pi * Δ : ℝ)) * overlap Λ Δ (-1) f - Complex.exp (-(Complex.I * (Real.pi * Δ : ℝ))) * overlap Λ Δ (-1) h) * overlap Λ Δ 1 g)))) ∧
+      ∃ f ∈ patch Λ, ∃ g ∈ patch Λ, ¬ Tendsto (fun s : ℝ => (Real.exp (Δ * s) : ℂ) * (G f g 0 s - E f g 0)) atTop (𝓝 0)) ∧
+    (M2 = 9 / 4 →
+      (∀ f ∈ patch Λ, ∀ g ∈ patch Λ, ∀ h ∈ patch Λ, Tendsto (fun s : ℝ => ((Real.exp (3 / 2 * s) / s : ℝ) : ℂ) * (G f g h s - E f g h)) atTop (𝓝 (E f g h *
+        (((r / (4 * Real.pi ^ 2) * ((overlap Λ (3 / 2) (-1) f + overlap Λ (3 / 2) (-1) h) * overlap Λ (3 / 2) 1 g) : ℝ) : ℂ) * -Complex.I)))) ∧
+      ∃ f ∈ patch Λ, ∃ g ∈ patch Λ, ¬ Tendsto (fun s : ℝ => ((Real.exp (3 / 2 * s) / s : ℝ) : ℂ) * (G f g 0 s - E f g 0)) atTop (𝓝 0)) ∧
+    (9 / 4 < M2 → ∀ μ : ℝ, μ = √(M2 - 9 / 4) → ∀ R : TestFn → TestFn → ℝ → ℂ,
+      (∀ f g s, R f g s = Complex.exp (Complex.I * μ * s) * (ringC r (Complex.I * μ) * (overlapC Λ (3 / 2 - Complex.I * μ) (-1) f * overlapC Λ (3 / 2 - Complex.I * μ) 1 g)) +
+        Complex.exp (-(Complex.I * μ) * s) * (ringC r (-(Complex.I * μ)) * (overlapC Λ (3 / 2 - -(Complex.I * μ)) (-1) f * overlapC Λ (3 / 2 - -(Complex.I * μ)) 1 g))) →
+      (∀ f ∈ patch Λ, ∀ g ∈ patch Λ, ∀ h ∈ patch Λ, Tendsto (fun s : ℝ => (Real.exp (3 / 2 * s) : ℂ) * (G f g h s - E f g h) - E f g h * (R f g s - (starRingEnd ℂ) (R h g s))) atTop (𝓝 0)) ∧
+      ∃ f ∈ patch Λ, ∃ g ∈ patch Λ, ¬ Tendsto (fun s : ℝ => (Real.exp (3 / 2 * s) : ℂ) * (G f g 0 s - E f g 0)) atTop (𝓝 0))
 
 open Th in
 /-- **The second law for an observer, for every mass.**  No unitary operation in the von Neumann algebra of the static patch lowers the mean energy of the vacuum (`Passive`).  For the operations `exp(iφ(f))`, `f`
@@ -240,5 +344,65 @@ def LatticeDynamics : Prop := ∀ (M2 r : ℝ) (a : ℕ → ℝ) (σ : ℕ → P
     ∀ f g : C(S4, ℝ), Rg.bx_Smooth f → Rg.bx_Smooth g → tsupport f ⊆ {p | 0 < (p : R5) 0} → ∀ θ₀ : ℝ, 0 ≤ θ₀ → (∀ θ ∈ Set.Icc 0 θ₀, tsupport (turn (rotS θ) g) ⊆ {p | 0 < (p : R5) 0}) →
       ∃ 𝓕 : ℂ → ℂ, ContinuousOn 𝓕 (strip θ₀) ∧ DifferentiableOn ℂ 𝓕 (strip' θ₀) ∧ (∃ C : ℝ, ∀ z ∈ strip θ₀, ‖𝓕 z‖ ≤ C) ∧ (∀ s : ℝ, 𝓕 s = inner ℂ (v f) (Γ (time 1 s) (v g))) ∧
         ∀ θ ∈ Set.Icc 0 θ₀, Tendsto (fun n => ((∫ φ, Real.cos (a n ^ 3 * sphField (a n) (turn (rotS θ) g - turn flipS f) φ) ∂(σ n : Measure (Site → ℝ)) : ℝ) : ℂ)) atTop (𝓝 (𝓕 (Complex.I * θ)))
+
+/-! ### The limit `M² → 0` -/
+
+/-- **The two-point function of a light field.**  For all `b` outside of the cut `dSW M2 r b - 3r/(8π² M²) → r W0 b` as `M² → 0`, `M² > 0`.  So the two-point function diverges, but only by a constant.  The limit `W0` does not
+solve the massless equation: `□ W0 = 3/(8π²)`, which is the inverse of the volume `8π²/3` of the sphere.
+
+In `LatticeToRealTime` the number `r` does not depend on `M²`, so this is the limit `M² → 0` of the theories that come from the lattice models with one fixed bare coupling, taken after the limit of the lattice spacing.
+What is not said: the limits in the other order; the size of the error term. -/
+def LightField : Prop := (∀ (r : ℝ) (b : ℂ), ¬(b.im = 0 ∧ 1 ≤ b.re) → Tendsto (fun M2 : ℝ => dSW M2 r b - 3 * r / (8 * Real.pi ^ 2 * M2)) (𝓝[>] 0) (𝓝 (r * W0 b))) ∧
+  ∃ W' W'' : ℂ → ℂ, ∀ b : ℂ, ¬(b.im = 0 ∧ 1 ≤ b.re) → HasDerivAt W0 (W' b) b ∧ HasDerivAt W' (W'' b) b ∧ (1 - b ^ 2) * W'' b - 4 * b * W' b = 3 / (8 * (Real.pi : ℂ) ^ 2)
+
+/-- **The covariance of a light field on the sphere.**
+* For all continuous `f`, `g`: `cov(f, g) - 3r/(8π² M²) ∫f ∫g → r ∬ f(p) g(p') W0(p·p')` as `M² → 0`.  So the covariance converges if `f` has mean zero; if `∫f ≠ 0` then `cov(f, f) → ∞`.
+* The volume of the sphere is `8π²/3`, and `W0` is the Green function of `-Δ` on the functions with mean zero: `∫ W0(p·p') (-ΔF)(p) dp = F(p') - 3/(8π²) ∫F`.
+* The form of `W0` is not negative on smooth functions with mean zero.
+
+What is not said: a Gaussian field with the covariance `W0` is not constructed. -/
+def LightFieldSphere : Prop := (∀ (r : ℝ) (f g : C(S4, ℝ)), Integrable (fun z : S4 × S4 => f z.1 * g z.2 * (W0 (inner ℝ (z.1 : R5) (z.2 : R5) : ℝ)).re) (area.prod area) ∧
+    Tendsto (fun M2 : ℝ => (sphereM M2 r).cov f g - 3 * r / (8 * Real.pi ^ 2 * M2) * ((∫ p, f p ∂area) * ∫ p, g p ∂area)) (𝓝[>] 0)
+      (𝓝 (r * ∫ z : S4 × S4, f z.1 * g z.2 * (W0 (inner ℝ (z.1 : R5) (z.2 : R5) : ℝ)).re ∂area.prod area))) ∧
+  (∀ (r : ℝ) (f : C(S4, ℝ)), 0 < r → ∫ p, f p ∂area ≠ 0 → Tendsto (fun M2 : ℝ => (sphereM M2 r).cov f f) (𝓝[>] 0) atTop) ∧
+  area.real (Set.univ : Set S4) = 8 * Real.pi ^ 2 / 3 ∧
+  (∀ F : R5 → ℝ, ContDiff ℝ 2 F → ∀ q : S4, Integrable (fun p : S4 => (W0 (inner ℝ (p : R5) (q : R5) : ℝ)).re * -sphLap F p) area ∧
+    ∫ p : S4, (W0 (inner ℝ (p : R5) (q : R5) : ℝ)).re * -sphLap F p ∂area = F q - 3 / (8 * Real.pi ^ 2) * ∫ p : S4, F p ∂area) ∧
+  ∀ f : C(S4, ℝ), Rg.bx_Smooth f → ∫ p, f p ∂area = 0 → 0 ≤ ∫ z : S4 × S4, f z.1 * f z.2 * (W0 (inner ℝ (z.1 : R5) (z.2 : R5) : ℝ)).re ∂area.prod area
+
+open Th in
+/-- **The random walk of the massless field in real time.**  Let `V` be a point of the complex domain `Tube`, `k V` its vector `φ(V)Ω`, and `Λ` an observer with the time translations `U(s) = U (time Λ s)`.
+* The expectation `‖k V‖²` is `3r/(8π² M²) + r Re W0(V·V̄) + o(1)` as `M² → 0`, and it diverges.
+* The change `‖U(s) k V - k V‖²` of the field in the time `s` converges as `M² → 0`, for every `s`, to `spread r Λ V s`.  Both limits are uniform in the realisations.
+* **The limit grows linearly**: `spread r Λ V s / s → r/(4π²)` as `s → ∞`, for every `V` and every observer.  This is the law of a random walk; for `r = 1` it is the known growth `H³ t/(4π²)` of the square of a massless field in the
+  inflating universe with the Hubble constant `H = 1`.
+* At a fixed `M² > 0` there is no such growth: `‖U(s) k V - k V‖² → 2 ‖k V‖²` as `s → ∞`.
+* `W0` is positive up to constants: `∑ᵢⱼ c̄ᵢ cⱼ W0(Vⱼ·V̄ᵢ) ≥ 0` for all points `Vᵢ` of `Tube` and all `c` with `∑ᵢ cᵢ = 0`.
+
+So the linear growth belongs to the limit; at each positive mass the change stays bounded.  For the passage from one to the other see `SlowRelaxation`.  What is not said: a theory at `M² = 0` is not constructed (the last part
+is the positivity that is needed for a theory of the differences of the field); the same for the vectors `w f` of real test functions. -/
+def MasslessWalk : Prop := (∀ r : ℝ, 0 < r → ∀ Λ, Isom .dS Λ → ∀ V, Tube .dS V →
+    (∀ s ε : ℝ, 0 < ε → ∃ δ > 0, ∀ M2 : ℝ, 0 < M2 → M2 < δ → ∀ (K : Type) [NormedAddCommGroup K] [InnerProductSpace ℂ K] [CompleteSpace K] (k : (Fin 5 → ℂ) → K) (w : TestFn → K)
+      (U : Matrix (Fin 5) (Fin 5) ℝ → K →L[ℂ] K) (q : C(S4, ℝ) → K), Particle .dS (dSW M2 r) 0 (sphereM M2 r) k w U q →
+        |‖k V‖ ^ 2 - 3 * r / (8 * Real.pi ^ 2 * M2) - r * (W0 (formC .dS V (bar V))).re| < ε ∧ |‖U (time Λ s) (k V) - k V‖ ^ 2 - spread r Λ V s| < ε) ∧
+    Tendsto (fun s : ℝ => spread r Λ V s / s) atTop (𝓝 (r / (4 * Real.pi ^ 2))) ∧
+    ∀ M2 : ℝ, 0 < M2 → ∀ (K : Type) [NormedAddCommGroup K] [InnerProductSpace ℂ K] [CompleteSpace K] (k : (Fin 5 → ℂ) → K) (w : TestFn → K)
+      (U : Matrix (Fin 5) (Fin 5) ℝ → K →L[ℂ] K) (q : C(S4, ℝ) → K), Particle .dS (dSW M2 r) 0 (sphereM M2 r) k w U q →
+        Tendsto (fun s : ℝ => ‖U (time Λ s) (k V) - k V‖ ^ 2) atTop (𝓝 (2 * ‖k V‖ ^ 2))) ∧
+  ∀ (n : ℕ) (V : Fin n → Fin 5 → ℂ) (c : Fin n → ℂ), (∀ i, Tube .dS (V i)) → ∑ i, c i = 0 → ∃ x : ℝ, 0 ≤ x ∧ ∑ i, ∑ j, (starRingEnd ℂ) (c i) * c j * W0 (formC .dS (V j) (bar (V i))) = x
+
+open Th in
+/-- **The slow relaxation of a light field**: times of the order `1/M²`.  Let `V`, `Z` be points of `Tube`, `Λ` an observer and `τ ≥ 0`.  As `M² → 0`, uniformly in the realisations,
+* `M² ⟨k V, U(τ/M²) k Z⟩ → 3r/(8π²) · e^{-τ/3}`;
+* `M² ‖U(τ/M²) k V - k V‖² → 3r/(4π²) · (1 - e^{-τ/3})`.
+
+So in the time `s` the correlations of a light field decay like `e^{-M² s/3}` from the value `3r/(8π² M²)`, and the points `V`, `Z` do not matter: this is the covariance of a stationary Ornstein–Uhlenbeck process, the known stochastic
+picture of a light field in an inflating universe (for `H = 1`).  For small `τ` the second limit is `r τ/(4π²) + O(τ²)`, the random walk of `MasslessWalk`.  What is not said: higher correlation functions in this limit, which are
+those of a Gaussian field; the same for the vectors `w f` of real test functions; an interaction. -/
+def SlowRelaxation : Prop := ∀ r : ℝ, 0 < r → ∀ Λ, Isom .dS Λ → ∀ V Z, Tube .dS V → Tube .dS Z → ∀ τ : ℝ, 0 ≤ τ → ∀ ε : ℝ, 0 < ε → ∃ δ > 0, ∀ M2 : ℝ, 0 < M2 → M2 < δ →
+  ∀ (K : Type) [NormedAddCommGroup K] [InnerProductSpace ℂ K] [CompleteSpace K] (k : (Fin 5 → ℂ) → K) (w : TestFn → K) (U : Matrix (Fin 5) (Fin 5) ℝ → K →L[ℂ] K) (q : C(S4, ℝ) → K),
+    Particle .dS (dSW M2 r) 0 (sphereM M2 r) k w U q →
+      ‖(M2 : ℂ) * inner ℂ (k V) (U (time Λ (τ / M2)) (k Z)) - ((3 * r / (8 * Real.pi ^ 2) * Real.exp (-(τ / 3)) : ℝ) : ℂ)‖ < ε ∧
+      |M2 * ‖U (time Λ (τ / M2)) (k V) - k V‖ ^ 2 - 3 * r / (4 * Real.pi ^ 2) * (1 - Real.exp (-(τ / 3)))| < ε
 
 end RealTime.DsM

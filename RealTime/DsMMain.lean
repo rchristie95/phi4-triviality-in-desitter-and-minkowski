@@ -4,7 +4,10 @@ import RealTime.DsMThRate
 import RealTime.DsMThTie
 import RealTime.DsMThPass
 import RealTime.DsMThTail3
+import RealTime.DsMThHv5
 import RealTime.DsMStatement
+import RealTime.DsMLate
+import RealTime.DsMLight
 import FixedCoupling.RgVal1
 import FixedCoupling.RgSmcC39
 
@@ -12,7 +15,8 @@ import FixedCoupling.RgSmcC39
 # Light scalar fields on de Sitter space in real time: the proofs of the statements
 
 `deSitter_all_masses`, `green_massive`, `two_pt_two`, `lattice_to_real_time`, `lattice_inner`; and for the dynamics seen by an observer `observer_geometry`, `short_distance`, `thermal_all_masses`,
-`relax_all_masses`, `late_times`, `relax_rate`, `late_tail`, `late_commutator`, `second_law`, `no_lowest_energy`, `detector_all_masses`, `detector_formula`, `lattice_dynamics`.
+`relax_all_masses`, `late_times`, `relax_rate`, `late_tail`, `late_commutator`, `heavy_rate`, `heavy_tail`, `second_law`, `no_lowest_energy`, `detector_all_masses`, `detector_formula`, `lattice_dynamics`.
+`critical_tail`, `field_tail` are in `DsMLate.lean`, `light_field`, `massless_walk`, `slow_relaxation` in `DsMLight.lean`, and `light_field_sphere` is here.
 -/
 
 open MeasureTheory ProbabilityTheory Filter Topology FlatTriviality
@@ -153,6 +157,16 @@ lemma cov_nonneg {M2 r : ℝ} (h0 : 0 < M2) (h2 : M2 ≤ 2) (r0 : 0 < r) {h : C(
   rw [integral_add i1 i2]
   exact add_nonneg (lap_pos G2) (integral_nonneg fun p => mul_nonneg h0.le (sq_nonneg _))
 
+/-- **The covariance of a light field on the sphere.** -/
+theorem light_field_sphere : LightFieldSphere := by
+  refine ⟨fun r f g => ⟨(cvM_zero f g).1, light_cov r f g⟩, fun r f r0 h => light_div r0 f h, area_val, fun F hF q => ?_, fun f hf z => ?_⟩
+  · have g := W0_green hF q
+    exact ⟨g.1, g.2.2⟩
+  · have t := light_cov 1 f f
+    simp only [z, mul_zero, sub_zero, one_mul] at t
+    refine ge_of_tendsto t ?_
+    filter_upwards [Ioo_mem_nhdsGT (show (0 : ℝ) < 2 by norm_num)] with m hm using cov_nonneg hm.1 hm.2.le one_pos hf
+
 lemma lat_cos {M2 r : ℝ} (h0 : 0 < M2) (h2 : M2 ≤ 2) (r0 : 0 < r) {a : ℕ → ℝ} {σ : ℕ → ProbabilityMeasure (Site → ℝ)} (T : ToSphere M2 r a σ) {h : C(S4, ℝ)} (hh : Rg.bx_Smooth h) :
     Tendsto (fun n => ∫ φ, Real.cos (a n ^ 3 * sphField (a n) h φ) ∂(σ n : Measure (Site → ℝ))) atTop (𝓝 (Real.exp (-((sphereM M2 r).cov h h) / 2))) := by
   obtain ⟨ν, g, l⟩ := T 1 (fun _ => h) fun _ => hh
@@ -261,10 +275,6 @@ theorem relax_rate : RelaxRate := by
   intro H _ _ _ e Γ Φ F f hf g hg h hh
   exact (Th.field_weyl P F l).rate d0.le (R f hf g hg) (R h hh g hg)
 
-lemma tailC_eq {m r : ℝ} (h0 : 0 < m) (h1 : m < 9 / 4) : r * Th.CL (kap m) = tailC r (3 / 2 - kap m) := by
-  have k0 : 0 < kap m := Real.sqrt_pos.2 (by linarith)
-  rw [Th.CL_eq k0 (kap_lt h0), tailC, sub_sub_cancel]
-
 /-- **The leading term at late times.** -/
 theorem late_tail : LateTail := by
   intro M2 r h0 h1 r0 K _ _ _ k w U q P Λ l Δ hΔ
@@ -280,6 +290,32 @@ theorem late_tail : LateTail := by
     have b := Real.Gamma_pos_of_pos (show 0 < 3 / 2 - kap M2 by linarith)
     have := Real.pi_pos
     unfold tailC; positivity
+
+/-- **The rate for heavy fields.** -/
+theorem heavy_rate : HeavyRate := by
+  intro M2 r hm r0 K _ _ _ k w U q P Λ l
+  have R : ∀ f ∈ Th.patch Λ, ∀ g ∈ Th.patch Λ, ∃ C : ℝ, ∀ s : ℝ, ‖(inner ℂ (w f) (U (Th.time Λ s) (w g)) : ℂ)‖ ≤ C * Real.exp (-(3 / 2 * |s|)) :=
+    fun f hf g hg => Th.particle_rate_hv hm r0 P l hf hg
+  refine ⟨R, ?_⟩
+  intro H _ _ _ e Γ Φ F f hf g hg h hh
+  exact (Th.field_weyl P F l).rate (by norm_num) (R f hf g hg) (R h hh g hg)
+
+/-- **The ringing of a heavy field.** -/
+theorem heavy_tail : HeavyTail := by
+  intro M2 r hm r0 K _ _ _ k w U q P Λ l μ hμ A hA
+  have m0 : 0 < μ := by rw [hμ]; exact Real.sqrt_pos.2 (by linarith)
+  have mc : Complex.I * (μ : ℂ) ≠ 0 := mul_ne_zero Complex.I_ne_zero (Complex.ofReal_ne_zero.2 m0.ne')
+  have T := fun (f : TestFn) (hf : f ∈ Th.patch Λ) (g : TestFn) (hg : g ∈ Th.patch Λ) => Th.particle_ring hm r0 P l hf hg hμ (R := A f g) fun ν => hA f g ν
+  refine ⟨fun f hf g hg => ⟨T f hf g hg, fun ne z => ?_⟩, ?_⟩
+  · have d := z.sub (T f hf g hg)
+    rw [sub_zero] at d
+    obtain ⟨a, b⟩ := Th.osc_zero m0 (d.congr fun s => sub_sub_cancel _ _)
+    exact ne.elim (fun h => h a) fun h => h b
+  · obtain ⟨f, hf, H⟩ := Th.ovC_ex l μ
+    have c : ∀ ν : ℂ, ν.re = 0 → ν ≠ 0 → |ν.im| ≤ μ → A f f ν ≠ 0 := fun ν h1 h2 h3 => by
+      rw [hA]
+      exact mul_ne_zero (mul_ne_zero (mul_ne_zero (Complex.ofReal_ne_zero.2 r0.ne') (Th.CH_ne h1 h2)) (Complex.exp_ne_zero _)) (mul_ne_zero (H ν h3).2 (H ν h3).1)
+    exact ⟨f, hf, f, hf, c _ (by simp) mc (by simp [abs_of_pos m0]), c _ (by simp) (neg_ne_zero.2 mc) (by simp [abs_of_pos m0])⟩
 
 /-- **The commutator at late times.** -/
 theorem late_commutator : LateCommutator := by
@@ -362,5 +398,6 @@ theorem lattice_dynamics : LatticeDynamics := by
     have l := (Complex.continuous_ofReal.tendsto _).comp (lat_cos h0 h2 r0 T (smooth_sub (smooth_turn' (Th.rotS θ) hg) (smooth_turn hf)))
     have z : 𝓕 (Complex.I * θ) = ((Real.exp (-((sphereM M2 r).cov (turn (Th.rotS θ) g - turn flipS f) (turn (Th.rotS θ) g - turn flipS f)) / 2) : ℝ) : ℂ) := y.trans (F.rec_inner f (turn (Th.rotS θ) g) pf (pg θ hθ))
     rw [z]; exact l
+
 
 end RealTime.DsM

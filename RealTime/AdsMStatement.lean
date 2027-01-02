@@ -12,7 +12,8 @@ limit is the free field of mass `M²` with the boundary dimension `Δ = 3/2 + �
 
 **What is not said.**  Nothing about `m_n < 0`, that is about masses `-9/4 ≤ M² < -2` at a fixed coupling, and nothing about the other choice `Δ = 3/2 - √(9/4 + M²)` or other boundary conditions.  (For `m_n < 0` of the order `log(1/a)^{1/3}` the naive
 statement is not expected to be true: a bare mass that is constant in space has an effective size `(log(1/a)/log(x₃))^{1/3}` near the wall, where `x₃` is in lattice units, which is beyond the Breitenlohner-Freedman bound.  This is a heuristic remark,
-and nothing is proved about it.)  No rates of convergence.  Only the site form of the mass, not the bond form `isingK`.  The real-time theory is given in Poincaré time with translations and dilatations; the continuation to the whole of anti-de Sitter space
+and nothing is proved about it.)  For `large` only the two-point functions are stated to vanish, and nothing is said about the field divided by its standard deviation.  Convergence of the real-time correlation functions of the lattice models
+(`LatWStatement.lean`) is proved in this library along every sequence only for `M² = -2`.  No rates of convergence.  Only the site form of the mass, not the bond form `isingK`.  The real-time theory is given in Poincaré time with translations and dilatations; the continuation to the whole of anti-de Sitter space
 with all isometries is in this library only for `Δ = 1, 2` and not for general `Δ`.  All limits are free fields: this is triviality.
 -/
 open MeasureTheory Filter Topology

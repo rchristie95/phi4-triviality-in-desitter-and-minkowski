@@ -23,17 +23,23 @@ def meet(args):
     return d, R, hits, n
 
 def ising(args):
+    """Swendsen-Wang cluster updates on a periodic L^4 lattice; returns a slice and the history of |m|."""
     J, L, sweeps, seed = args
+    from scipy.sparse import coo_matrix
+    from scipy.sparse.csgraph import connected_components
     rng = np.random.default_rng(seed)
-    s = np.where(rng.random((L,)*4) < (1.0 if J > .15 else .5), 1, -1).astype(np.int8)
-    g = np.indices((L,)*4).sum(0) % 2
-    th = np.array([1/(1+np.exp(-2*J*h)) for h in range(-8, 9)], np.float32)
+    N = L**4; idx = np.arange(N).reshape((L,)*4)
+    nb = [np.roll(idx, -1, k).ravel() for k in range(4)]
+    s = rng.integers(0, 2, N).astype(np.int8)*2 - 1
+    p = 1 - np.exp(-2*J); hist = []
     for _ in range(sweeps):
-        for c in (0, 1):
-            h = sum(np.roll(s, e, k) for k in range(4) for e in (1, -1))
-            new = np.where(rng.random(s.shape, np.float32) < th[h + 8], 1, -1).astype(np.int8)
-            s = np.where(g == c, new, s)
-    return s[:, :, 0, 0]
+        a = []; b = []
+        for n in nb:
+            k = np.flatnonzero((s == s[n]) & (rng.random(N, np.float32) < p)); a.append(k); b.append(n[k])
+        a = np.concatenate(a); b = np.concatenate(b)
+        c, lab = connected_components(coo_matrix((np.ones(a.size, np.int8), (a, b)), shape=(N, N)), directed=False)
+        s = (rng.integers(0, 2, c).astype(np.int8)*2 - 1)[lab]; hist.append(abs(s.mean()))
+    return s.reshape((L,)*4)[:, :, 0, 0]*(1 if J < .15 or s.mean() > 0 else -1), np.array(hist)
 
 if __name__ == '__main__':
     Rs = [4, 8, 16, 32, 64]
@@ -41,10 +47,10 @@ if __name__ == '__main__':
             for d in (2, 3, 4, 5) for R in Rs for k in range({2: 8, 3: 8, 4: 24, 5: 40}[d])]
     with ProcessPoolExecutor(4) as ex:
         res = list(ex.map(meet, jobs[::-1]))
-        pics = list(ex.map(ising, [(.135, 48, 120, 1), (.149694, 48, 400, 2), (.160, 48, 120, 3)]))
+        pics = list(ex.map(ising, [(.11, 32, 60, 1), (.149694, 32, 150, 2), (.160, 32, 60, 3)]))
     hit = np.zeros((6, len(Rs))); tot = hit.copy()
     for d, R, h, n in res:
         hit[d, Rs.index(R)] += h; tot[d, Rs.index(R)] += n
-    np.savez_compressed('simulations.npz', Rs=Rs, hit=hit, tot=tot, pics=np.array(pics))
+    np.savez_compressed('simulations.npz', Rs=Rs, hit=hit, tot=tot, pics=np.array([p for p, _ in pics]), mcrit=pics[1][1])
     for d in (2, 3, 4, 5): print(d, np.round(hit[d]/tot[d], 4))
-    print([p.mean() for p in pics])
+    print([p.mean() for p, _ in pics], [h[-20:].mean() for _, h in pics], pics[1][1][::15])

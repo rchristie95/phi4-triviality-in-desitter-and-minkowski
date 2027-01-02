@@ -186,7 +186,7 @@ def ads():
     a.axvspan(-2.6, -2.25, color='#ec4647', alpha=.16, lw=0); a.axvspan(-2.25, -2, color='#f2a600', alpha=.25, lw=0); a.axvspan(-2, 1.2, color='#257de0', alpha=.1, lw=0)
     a.plot(M, 1.5+rt, color=C[0]); k_ = M < -1.25; a.plot(M[k_], 1.5-rt[k_], color=C[0], ls='--')
     a.plot(-2, 2, 'o', color=C[1], ms=6.5, zorder=5); a.annotate(r'$\Delta=2$', (-2, 2), (-1.45, 1.55), arrowprops=dict(arrowstyle='-', lw=.6), fontsize=9)
-    a.set_xlim(-2.6, 1.2); a.set_ylim(.4, 3.6); a.set_xlabel('$M^2$'); a.set_ylabel(r'decay exponent $\Delta$')
+    a.set_xlim(-2.6, 1.2); a.set_ylim(.4, 3.6); a.set_xlabel('$M^2$ (curve), $M_b^2$ (colours)'); a.set_ylabel(r'decay exponent $\Delta$')
     a.text(-2.425, 3.5, 'unstable', rotation=90, va='top', ha='center', fontsize=8); a.text(-2.125, 3.5, 'window', rotation=90, va='top', ha='center', fontsize=8); a.text(-.3, 3.35, 'all limits Gaussian', ha='center', fontsize=8.5)
     a = ax[1]; z = np.linspace(-1.2, 3, 500); z0 = 1; k = 1.
     for m, col in ((0, '#9ec5f4'), (3, '#4a96e8'), (30, '#1f66b8'), (1000, '#12407a')):

@@ -6,7 +6,8 @@ import RealTime.AdsTStatement
 # The quantum theory of the lattice model
 
 The statements proved in `LatMain.lean`.  The lattice field theory with coupling `J` on `ℤ⁴` (Euclidean) has its own Hilbert space, Hamiltonian and unitary time evolution,
-obtained from the transfer matrix `T`, the shift by one lattice step in time.  The operators are bounded throughout: fields enter as exponentials `exp(i φ(h))`.
+obtained from the transfer matrix `T`, the shift by one lattice step in time.  The operators are bounded throughout: fields enter as exponentials `exp(i φ(h))`, and
+convergence of correlation functions means those of these exponentials.
 -/
 
 open Finset Filter Topology MeasureTheory
@@ -117,7 +118,7 @@ noncomputable def euclid : List (ℕ × ((Fin 3 → ℤ) →₀ ℝ)) → (Site 
 /-- The site `b` of space as a translation of `ℤ⁴`. -/
 def spc (b : Fin 3 → ℤ) : Site := Fin.cons 0 b
 
-/-- **Every lattice model has a quantum theory of its own.**  For every coupling `J ≥ 0` (also above the critical one) and every state `μ` of the infinite lattice:
+/-- **Every lattice model has a quantum theory of its own.**  For every coupling `J ≥ 0` (also above the critical one) and every state `μ` of the infinite lattice that is obtained with free boundary conditions (`State`):
 * there is a Hilbert space with the vectors `exp(i φ(f)) Ω`, a transfer matrix `T`, field operators and an evolution `E`, as described at `Theory`.
 
 And for every such theory, whatever its realisation:
@@ -125,9 +126,10 @@ And for every such theory, whatever its realisation:
 * the evolution in real time is unitary, and the operators `exp(i φ(h))` are isometries;
 * the evolution is determined by `T`: another family `E'` with the properties `EvoK` agrees with `E` for `Re z ≥ 0`;
 * at imaginary integer times it gives back the Euclidean model: the vacuum expectation of `exp(i φ(h₁)) E(n₁) exp(i φ(h₂)) E(n₂) ⋯` is `∫ exp(i ∑ φ(h_j at time n₁ + ⋯ + n_{j-1})) dμ`;
-* translations of space by lattice vectors act by unitary operators `P b` that commute with `T` and move the fields.
+* translations of space by lattice vectors act by unitary operators `P b` that commute with `T` and move the vectors `v f`.
 
-Not stated: that `T` has no kernel.  If `T x = 0` the energy of `x` is infinite; `E (i s) x = x` for such `x` is a convention. -/
+`T` can have a kernel: for `J = 0` it is the projection onto `Ω`, and then `E (i s) = 1` by convention.  If `T x = 0` the energy of `x` is infinite; `E (i s) x = x` for such `x` is a convention.  That the kernel is zero for `J > 0`
+is not proved.  Not stated either: that the vacuum is the only state invariant under `T`; above the critical coupling this is not expected for these states. -/
 def LatticeTheory (ρ : Measure ℝ) : Prop := ∀ J : ℝ, 0 ≤ J → ∀ μ : ProbabilityMeasure (Site → ℝ), State ρ J μ →
   (∃ (H : Type) (_ : NormedAddCommGroup H) (_ : InnerProductSpace ℂ H) (_ : CompleteSpace H) (v : Fut → H) (T : H →L[ℂ] H) (W : ((Fin 3 → ℤ) →₀ ℝ) → H →L[ℂ] H) (E : ℂ → H →L[ℂ] H), Theory μ v T W E) ∧
   ∀ (H : Type) [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H] (v : Fut → H) (T : H →L[ℂ] H) (W : ((Fin 3 → ℤ) →₀ ℝ) → H →L[ℂ] H) (E : ℂ → H →L[ℂ] H), Theory μ v T W E →
@@ -166,7 +168,9 @@ noncomputable def wick (E₁ : ℂ → OnePart →L[ℂ] OnePart) (ψ : Test3 �
 for all states `μ_n`, all realisations of the lattice theories `H_n`, all realisations of the free massless field (`OneParticle`, `FreeField`), its time-zero one-particle vectors `ψ h` and Weyl operators `A h = exp(i φ(h))`,
 * `⟨v_n f, exp(i φ_n(h₁)) E_n(z₁/a_n) exp(i φ_n(h₂)) E_n(z₂/a_n) ⋯ v_n g⟩ → ⟨exp(i φ(f))Ω, exp(i φ(h₁)) E(z₁) exp(i φ(h₂)) E(z₂) ⋯ exp(i φ(g))Ω⟩` for all complex times with `Re z_j ≥ 0`, in particular for **all real times** `z_j = i s_j`.
   Here `φ_n(h)` is the lattice field at the sharp time zero, smeared with `h` on space only, and the evolution by `z/a_n` lattice steps is the evolution by the physical time `z`;
-* for `f = g = 0` and real times, that is for vacuum expectations of `exp(i φ_n(h₁)) e^{-i s₁ H_n} exp(i φ_n(h₂)) ⋯`, the limit is `exp(-wick)`, an explicit function of the one-particle vectors. -/
+* for `f = g = 0` and real times, that is for vacuum expectations of `exp(i φ_n(h₁)) e^{-i s₁ H_n} exp(i φ_n(h₂)) ⋯`, the limit is `exp(-wick)`, an explicit function of the one-particle vectors.
+
+These are correlations of the bounded operators `exp(i φ(h))`, with `φ` divided by `√z_n`.  Not stated: convergence of correlations of `φ` itself (moments), rates, uniformity in the times. -/
 def LatticeLimit (ρ : Measure ℝ) (J : ℝ) (a : ℕ → ℝ) : Prop :=
   ∀ μ : ℕ → ProbabilityMeasure (Site → ℝ), (∀ n, State ρ J (μ n)) →
   -- the lattice theories
@@ -201,14 +205,14 @@ def SmallRealTime : Prop := ∃ l₀ : ℝ, 0 < l₀ ∧ ∀ l : ℝ, 0 < l → 
 
 /-! ## Anti-de Sitter space
 
-The same for the models on the half-space `x₃ > 0`, for which coordinate `0` is the Poincaré time of anti-de Sitter space.  The fields at the sites outside the half-space are zero. -/
+A weaker statement for the models on the half-space `x₃ > 0`: matrix elements of the evolution between vectors of Euclidean fields, with one time and no field operators in between.  Here coordinate `0` is the Poincaré time of anti-de Sitter space.  The fields at the sites outside the half-space are zero. -/
 
 /-- **The lattice evolution converges to the evolution in Poincaré time of the limit.**  `σ_n` are the states of the lattice models on the half-space, `L_n = 1/a_n` the scales.  Whenever the smeared Euclidean fields converge along a subsequence,
 to the Gaussian field with covariance `C` (`FieldLim`), then for every realisation of the lattice theories of `σ_n` and every realisation of the theory in real time that belongs to `C` (`AdsT.Theory`):
 `⟨v_n f, E_n(L_n z) v_n g⟩ → ⟨v f, E(z) v g⟩` for all `f, g` at positive Euclidean times and all `Re z ≥ 0`, in particular for real times `z = i s`.  Here `v_n f` is the vector `exp(i T_f) Ω` of the field `T_f = TA …` of anti-de Sitter space
 smeared with `f` and normalised as in `AdsTime`, and `L_n z` lattice steps are the time `z`.
 
-Not stated: convergence for fields at a sharp time; and the limit is not unique, because `C` may depend on the subsequence (`AdsTime`). -/
+Not stated: convergence for fields at a sharp time and for words with several times; and the limit is not unique, because `C` may depend on the subsequence (`AdsTime`). -/
 def AdsLatticeLimit (L : ℕ → ℕ) (μ σ : ℕ → ProbabilityMeasure (Site → ℝ)) : Prop :=
   ∀ (H : ℕ → Type) [∀ n, NormedAddCommGroup (H n)] [∀ n, InnerProductSpace ℂ (H n)] [∀ n, CompleteSpace (H n)] (v : ∀ n, Fut → H n) (T : ∀ n, H n →L[ℂ] H n) (W : ∀ n, ((Fin 3 → ℤ) →₀ ℝ) → H n →L[ℂ] H n)
     (E : ∀ n, ℂ → H n →L[ℂ] H n), (∀ n, Theory (σ n) (v n) (T n) (W n) (E n)) →
@@ -222,7 +226,10 @@ def AdsLatticeLimit (L : ℕ → ℕ) (μ σ : ℕ → ProbabilityMeasure (Site 
 def AdsFields (L : ℕ → ℕ) (μ : ℕ → ProbabilityMeasure (Site → ℝ)) : Prop := ∀ f : AdsT.HTest, AdsT.PosT f → ∃ F : ℕ → Fut, ∀ n φ, pr (F n).1 φ = TA (Sig (μ n) (L n)) (L n) f.1 φ
 
 /-- **Lattice dynamics in anti-de Sitter space**, for all couplings at most critical and all bare masses `M²_n ≥ -2`, which may change with the scale: every lattice model on the half-space has its own quantum theory with a transfer matrix in
-Poincaré time, and its real-time evolution converges along every subsequence along which the Euclidean fields converge.  By `AdsTime` such subsequences exist, and every limit `C` has a theory in real time. -/
+Poincaré time, and its real-time evolution converges along every subsequence along which the Euclidean fields converge.  By `AdsTime` such subsequences exist, and every limit `C` has a theory in real time.
+
+If the couplings stay below some `J' < J_c` the limit is white noise, its Hilbert space contains only the vacuum (`AdsBelow`), and the convergence of the evolution has no content.  By `AdsParticle` there are particles at the critical
+coupling on most scales, for bounded bare masses.  `C` is not shown here to have the symmetries of anti-de Sitter space. -/
 def AdsLatticeTime (ρ : Measure ℝ) (K : ℝ → ℝ → Site → Site → ℝ) : Prop := ∀ J M2 L μ σ, Seq ρ K J M2 L μ σ →
   (∀ n, ∃ (H : Type) (_ : NormedAddCommGroup H) (_ : InnerProductSpace ℂ H) (_ : CompleteSpace H) (v : Fut → H) (T : H →L[ℂ] H) (W : ((Fin 3 → ℤ) →₀ ℝ) → H →L[ℂ] H) (E : ℂ → H →L[ℂ] H), Theory (σ n) v T W E) ∧
   AdsFields L μ ∧ AdsLatticeLimit L μ σ

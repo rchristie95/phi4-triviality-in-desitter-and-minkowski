@@ -12,7 +12,7 @@ open MeasureTheory Filter Topology
 namespace RealTime.Heavy
 open FlatTriviality Mass
 
-/-- **The mass law for all masses**, at one coupling `g`, the critical `b`, with the field strength `r` and the scale `Zs(a) ≍ log(1/a)^{1/3}`.  For `a_n → 0`, every sequence `t_n` of real numbers (of any sign) and all
+/-- **The mass law for all masses**, at one coupling `g`, the critical `b`, with the field strength `r` and the scale `Zs(a) ≍ log(1/a)^{1/3}` (this order is `MassLawAt.third` in `AllMassLaw`).  For `a_n → 0`, every sequence `t_n` of real numbers (of any sign) and all
 states `σ_n` of the model with the bare mass `2 - t_n`:
 
 * `law`: if `t_n / Zs(a_n) → τ < 1`, the limit is `√r` times the free field of mass `M² = 2(1-τ)`: in law for every smooth test function (`FreeLimit`); for the average over the whole sphere in law and with the second
@@ -23,7 +23,7 @@ states `σ_n` of the model with the bare mass `2 - t_n`:
 * `off_conv`: conversely, if the second moment of the average over the whole sphere tends to `0`, then `t_n / Zs(a_n) → -∞`.
 
 *What is not said*: nothing for `τ ≥ 1` (see `MassLawAt`); no rates, and no uniformity in `M²`; the convergence of `Zs(a)/log(1/a)^{1/3}` is not shown.  In `off` nothing is said about the field after division by
-its standard deviation, except that it is asymptotically Gaussian if `t_n ≤ 0` (`Mass.LargeMassAt.gauss`): the covariance of that limit is not identified. -/
+its standard deviation.  `Mass.LargeMassAt.gauss` does not help there: it is about the undivided average, whose variance tends to `0`. -/
 structure AllMassAt (g b r : ℝ) (Zs : ℝ → ℝ) : Prop where
   law : ∀ (a t : ℕ → ℝ) (σ : ℕ → ProbabilityMeasure (Site → ℝ)) (τ : ℝ), (∀ n, 0 < a n) → Tendsto a atTop (𝓝 0) → (∀ n, StateK (phiSpin (g / 4) b) (siteK 1 (a n) (2 - t n)) (σ n)) →
     τ < 1 → Tendsto (fun n => t n / Zs (a n)) atTop (𝓝 τ) → FreeLimit r (2 * (1 - τ)) a σ ∧ ZeroModeLimit r (2 * (1 - τ)) a σ ∧ DsM.ToSphere (2 * (1 - τ)) r a σ
@@ -54,7 +54,8 @@ def LatticeInnerAll : Prop := ∀ (M2 r : ℝ) (a : ℕ → ℝ) (σ : ℕ → P
 
 open DsM.Th in
 /-- **The real-time dynamics comes from the lattice, for every `M² > 0`.**  This is `DsM.LatticeDynamics` without the restriction `M² ≤ 2`: in every realisation of the free field of mass `M` on de Sitter space the
-correlation functions in the time of the standard observer are the analytic continuations of the limits of the lattice expectations, in the angle of rotation of the sphere. -/
+correlation functions in the time of the standard observer are the analytic continuations of the limits of the lattice expectations, in the angle of rotation of the sphere
+(for `θ₀ > 0`; for `θ₀ = 0` the clause only gives the value at `s = 0`). -/
 def LatticeDynamicsAll : Prop := ∀ (M2 r : ℝ) (a : ℕ → ℝ) (σ : ℕ → ProbabilityMeasure (Site → ℝ)), 0 < M2 → 0 < r → DsM.ToSphere M2 r a σ →
   ∀ (K : Type) [NormedAddCommGroup K] [InnerProductSpace ℂ K] [CompleteSpace K] (k : (Fin 5 → ℂ) → K) (w : TestFn → K) (U : Matrix (Fin 5) (Fin 5) ℝ → K →L[ℂ] K) (q : C(S4, ℝ) → K),
     Particle .dS (DsM.dSW M2 r) 0 (DsM.sphereM M2 r) k w U q →
@@ -75,7 +76,7 @@ with moments.  `b` is the critical value of the flat model.  There are a field s
 
 By `LatticeInnerAll` and `LatticeDynamicsAll` the lattice expectations converge to inner products and to continued correlation functions of this theory.
 
-*What is not said*: nothing about Ising spins or about the mass in the couplings; no explicit `g₀`, no rates; the convergence of `Zs(a)/log(1/a)^{1/3}` is not shown.  The lattice itself has no real-time dynamics: the limit is
+*What is not said*: nothing about Ising spins or about the mass in the couplings; no explicit `g₀`, no rates; the convergence of `Zs(a)/log(1/a)^{1/3}` is not shown.  No real-time dynamics is given to the lattice model on the sphere (unlike the flat and the half-space models in `LatStatement.lean`): the limit is
 taken first, on the sphere, and then continued. -/
 def LatticeAllMassToRealTime : Prop := ∃ g₀ C : ℝ, 0 < g₀ ∧ ∀ g, 0 < g → g < g₀ → (∃! b, Critical (phiSpin (g / 4) b) 1) ∧ ∀ b, Critical (phiSpin (g / 4) b) 1 →
   ∃ (r : ℝ) (Zs : ℝ → ℝ), 0 < r ∧ |r - 1| ≤ C * g ∧ OneThird Zs ∧ ∀ M2 : ℝ, 0 < M2 →

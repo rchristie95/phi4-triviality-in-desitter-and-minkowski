@@ -9,7 +9,7 @@ The field is smeared as `a³ ∑_x f(ax) φ_x` (`aver a f φ`).  Conventions: `-
 
 * `HalfUpperAt`, `HalfUpper`: the critical model on the half-space `x₃ > 0` with zero field at the boundary (only spins with `x₃ ≥ 1`; this is `AdsState` with `phiK 1 (-2)`) has a limit covariance of at most `r` times the Dirichlet
   Green function, with the **same** `r` as the full model.
-* `SoftLaw`: a potential `½ Zs(a) a² V(ax) φ_x²` in the action.
+* `potK`, `lap`: the couplings with a potential `½ m a² V(ax) φ_x²` in the action, used for `SoftLaw` in `RealTime/SoftLawStatement.lean`.
 -/
 open MeasureTheory Filter Topology
 namespace RealTime.Soft

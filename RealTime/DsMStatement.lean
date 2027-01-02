@@ -48,7 +48,7 @@ realisation of the theory and every observer:
 * `SlowRelaxation`: the passage between the two, at times `s = τ/M²`: the correlations are `3r/(8π² M²) · e^{-M² s/3}`, those of an Ornstein–Uhlenbeck process.
 
 **What is not said.**  The lattice models themselves have no real-time dynamics here: the limit is taken first, on the sphere, and then it is continued.  For `M² > 2` the free theory is constructed
-here but not obtained from a lattice; `Together.lean` does this for all `0 < M² < 5`.  At `M² = 0` itself no theory is constructed; only the limit `M² → 0` of two-point functions is treated.  In the limit from the lattice the test functions on the sphere are smooth,
+here but not obtained from a lattice; `HeavyStatement.lean` does this for all `M² > 0`.  At `M² = 0` itself no theory is constructed; only the limit `M² → 0` of two-point functions is treated.  In the limit from the lattice the test functions on the sphere are smooth,
 while `sphereM` uses all continuous ones.  The other cases of the main claim (intermediate and light window, where the constant mode is not Gaussian or diverges) are not continued.
 As in `StatementCurved.lean` the field operators enter through the Weyl operators `exp(i φ(f))`.
 -/

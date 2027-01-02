@@ -22,7 +22,7 @@ states `σ_n` of the model with the bare mass `2 - t_n`:
 * `off`: if `t_n / Zs(a_n) → -∞`, the field disappears: for every continuous `h` the second moment of the average against `h` tends to `0`, and the average tends to `0` in law;
 * `off_conv`: conversely, if the second moment of the average over the whole sphere tends to `0`, then `t_n / Zs(a_n) → -∞`.
 
-*What is not said*: nothing for `τ ≥ 1` (see `MassLawAt`); no rates, and no uniformity in `M²`; the convergence of `Zs(a)/log(1/a)^{1/3}` is not shown.  In `off` nothing is said about the field after division by
+*What is not said*: nothing for `τ ≥ 1` (see `MassLawAt`); no rates, and no uniformity in `M²`; the convergence of `Zs(a)/log(1/a)^{1/3}` is not shown here, but in `Soft.MassConst` for every scale with these properties.  In `off` nothing is said about the field after division by
 its standard deviation.  `Mass.LargeMassAt.gauss` does not help there: it is about the undivided average, whose variance tends to `0`. -/
 structure AllMassAt (g b r : ℝ) (Zs : ℝ → ℝ) : Prop where
   law : ∀ (a t : ℕ → ℝ) (σ : ℕ → ProbabilityMeasure (Site → ℝ)) (τ : ℝ), (∀ n, 0 < a n) → Tendsto a atTop (𝓝 0) → (∀ n, StateK (phiSpin (g / 4) b) (siteK 1 (a n) (2 - t n)) (σ n)) →
@@ -76,7 +76,7 @@ with moments.  `b` is the critical value of the flat model.  There are a field s
 
 By `LatticeInnerAll` and `LatticeDynamicsAll` the lattice expectations converge to inner products and to continued correlation functions of this theory.
 
-*What is not said*: nothing about Ising spins or about the mass in the couplings; no explicit `g₀`, no rates; the convergence of `Zs(a)/log(1/a)^{1/3}` is not shown.  No real-time dynamics is given to the lattice model on the sphere (unlike the flat and the half-space models in `LatStatement.lean`): the limit is
+*What is not said*: nothing about Ising spins or about the mass in the couplings; no explicit `g₀`, no rates; for the convergence of `Zs(a)/log(1/a)^{1/3}` see `Soft.MassConst`.  No real-time dynamics is given to the lattice model on the sphere (unlike the flat and the half-space models in `LatStatement.lean`): the limit is
 taken first, on the sphere, and then continued. -/
 def LatticeAllMassToRealTime : Prop := ∃ g₀ C : ℝ, 0 < g₀ ∧ ∀ g, 0 < g → g < g₀ → (∃! b, Critical (phiSpin (g / 4) b) 1) ∧ ∀ b, Critical (phiSpin (g / 4) b) 1 →
   ∃ (r : ℝ) (Zs : ℝ → ℝ), 0 < r ∧ |r - 1| ≤ C * g ∧ OneThird Zs ∧ ∀ M2 : ℝ, 0 < M2 →

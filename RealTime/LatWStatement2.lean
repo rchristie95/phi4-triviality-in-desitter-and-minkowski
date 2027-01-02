@@ -24,10 +24,11 @@ open DSTriviality.Mink (hp quart)
 
 /-- **The free field on anti-de Sitter space is the theory in Poincaré time of the Euclidean field with covariance `covH g`.**  The theory exists (`Continues`), and in every realisation of it there are `kk, E₁, v, E` such that
 * they form the theory `AdsT.Theory`, where the translations of space are the isometries `para a`, with the exponential vectors `e` of the free theory;
-* the vectors `kk f` are the vectors `q f` of the free theory (for supports strictly at positive times; the others are limits);
+* the vectors `kk f` are the vectors `q f` of the free theory (for supports strictly at positive times; nothing is said here about the others);
 * `E₁ z = exp(-zH)` shifts the time of the complex points: `E₁ z (k (y₀, y₁, y₂, y₃)) = k (y₀ + z, y₁, y₂, y₃)`, Euclidean times;
 * at real times, `z = i s`, the evolution is the isometry `x₀ ↦ x₀ - s`, on one particle and on the Fock space;
-* the one-particle vector `ψ` of the field at the sharp time zero, smeared with `h`, is given by the two-point function at the real points `pt0 y` of anti-de Sitter space with `x₀ = 0`, with the volume `dy₀ dy₁ dy₂/y₂⁴`. -/
+* the one-particle vector `ψ` of the field at the sharp time zero, smeared with `h`, if it exists (for `Δ = 2` it does, by `WordsSmall`), has inner products with the vectors `k V` given by the two-point function at the real points `pt0 y` of anti-de Sitter space with `x₀ = 0`, with `dy₀ dy₁ dy₂/y₂⁴`.
+This is the 4-volume without the differential of the time, not the induced volume `dy₀ dy₁ dy₂/y₂³` of the slice. -/
 def PoincareTime (W : ℂ → ℂ) (Δ : ℤ) (g : ℝ → ℝ) : Prop := Continues .adS W Δ (halfE g) ∧
   ∀ (K : Type) [NormedAddCommGroup K] [InnerProductSpace ℂ K] [CompleteSpace K] (k : (Fin 5 → ℂ) → K) (w : TestFn → K) (U : Matrix (Fin 5) (Fin 5) ℝ → K →L[ℂ] K) (q : (halfE g).T → K), Particle .adS W Δ (halfE g) k w U q →
   ∀ (H : Type) [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H] (e : K → H) (Γ : Matrix (Fin 5) (Fin 5) ℝ → H →L[ℂ] H) (Φ : TestFn → H →L[ℂ] H), FreeTheory .adS (halfE g) w U q e Γ Φ →
@@ -60,7 +61,7 @@ def AdsFree (a q : ℕ → ℝ) (σ : ℕ → ProbabilityMeasure (Site → ℝ))
       Tendsto (fun n => inner ℂ (v n (F n)) (word (fun h => Wn n (sharpA (q n) (a n) h)) (fun z => E n (z / a n)) (realWord l) (v n (F' n)))) atTop
         (𝓝 (inner ℂ ((Real.exp (-(Wall.two f f) / 2) : ℂ) • e (Complex.I • qq ⇑f.1)) (word A (fun z => Γ (para (tvec (-z.im)))) (realWord l) ((Real.exp (-(Wall.two g g) / 2) : ℂ) • e (Complex.I • qq ⇑g.1)))))
 
-/-- **`φ⁴` at small fixed coupling on the half-space at `M² = -2` converges at real times to the free field on anti-de Sitter space with `Δ = 2`**, along every sequence of real spacings `a_n → 0`, with the constant normalisation `√(r unit)`, and along every sequence
+/-- **`φ⁴` at small fixed coupling on the half-space at `M² = -2` converges at real times to the free field on anti-de Sitter space with `Δ = 2`**, along every sequence of real spacings `a_n → 0`, with the field divided by the constant `√(r unit)`, and along every sequence
 of integer scales with the normalisation of the library.  (States exist: `WordsSmall`.) -/
 def WordsFree : Prop := ∃ l₀ : ℝ, 0 < l₀ ∧ ∀ l : ℝ, 0 < l → l ≤ l₀ → (∃! b, Critical (phiSpin l b) 1) ∧ ∀ b, Critical (phiSpin l b) 1 →
   (∃ r : ℝ, 0 < r ∧ r ≤ 1 ∧ Tendsto (Gap.zeta (phiSpin l b) 1) (𝓝[>] 0) (𝓝 r) ∧

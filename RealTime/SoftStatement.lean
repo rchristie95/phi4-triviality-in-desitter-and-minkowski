@@ -49,8 +49,7 @@ open Classical in
 /-- Coupling `1` between neighbours, and the term `-½ a² m V(ax) φ_x²` in the exponent: a soft wall with potential `m V`. -/
 noncomputable def potK (a m : ℝ) (V : (Fin 4 → ℝ) → ℝ) (x y : Site) : ℝ := if nbr x y then 1 else if x = y then -(a ^ 2 * m * V fun i => a * x i) else 0
 
-/-- **The equation with a potential**, in weak form: for a smooth `F` with compact support, the two-point function of the model with the potential `m V` smeared with `-ΔF + V F` and `h` converges to `r ∫ F h`.  So the limit covariance
-is `r (-Δ + V)⁻¹`.  `lap` is the Laplacian. -/
+/-- The Laplacian on `ℝ⁴`. -/
 noncomputable def lap (F : (Fin 4 → ℝ) → ℝ) (x : Fin 4 → ℝ) : ℝ := ∑ i, iteratedDeriv 2 (fun s => F (Function.update x i s)) (x i)
 
 end RealTime.Soft

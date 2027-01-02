@@ -18,13 +18,13 @@ open FlatTriviality
 /-- `u = (-Δ)⁻¹ (J - V u)` on `ℝ⁴`, that is `(-Δ + V) u = J` with `u` vanishing at infinity. -/
 def Solves (V J u : (Fin 4 → ℝ) → ℝ) : Prop := Continuous u ∧ ∀ x, u x = ∫ y, greenFlat x y * (J y - V y * u y)
 
-/-- **The law for all potentials**, at the coupling `g` and the critical `b`. -/
+/-- **The law for all smooth potentials `V ≥ 0` with compact support**, at the coupling `g` and the critical `b`. -/
 structure SoftLawAt (g b r : ℝ) (Zs : ℝ → ℝ) : Prop where
   /-- The order of the renormalisation. -/
   third : ∃ c C : ℝ, 0 < c ∧ ∀ᶠ a in 𝓝[>] (0 : ℝ), c * Real.log (1 / a) ^ (1 / 3 : ℝ) ≤ Zs a ∧ Zs a ≤ C * Real.log (1 / a) ^ (1 / 3 : ℝ)
   /-- The equation has exactly one solution. -/
   solvable : ∀ V J : (Fin 4 → ℝ) → ℝ, ContDiff ℝ (⊤ : ℕ∞) V → HasCompactSupport V → (∀ y, 0 ≤ V y) → Continuous J → HasCompactSupport J → ∃! u, Solves V J u
-  /-- It is the equation `(-Δ + V) u = J`. -/
+  /-- Every smooth `F` with compact support is the solution for `J = -ΔF + V F`.  (For general `J` it is not stated that `u` solves the differential equation.) -/
   classical : ∀ V F : (Fin 4 → ℝ) → ℝ, ContDiff ℝ (⊤ : ℕ∞) V → ContDiff ℝ (⊤ : ℕ∞) F → HasCompactSupport F → Solves V (fun x => -lap F x + V x * F x) F
   /-- The models exist. -/
   exist : ∀ (a m : ℝ) (V : (Fin 4 → ℝ) → ℝ), 0 ≤ m → (∀ y, 0 ≤ V y) → ∃ σ, StateK (phiSpin (g / 4) b) (potK a m V) σ
@@ -39,7 +39,7 @@ structure SoftLawAt (g b r : ℝ) (Zs : ℝ → ℝ) : Prop where
     ∀ J u : (Fin 4 → ℝ) → ℝ, Continuous J → HasCompactSupport J → Solves V J u →
       Tendsto (fun n => ∫ φ, Complex.exp (Complex.I * (aver (a n) J φ : ℂ)) ∂(σ n : Measure (Site → ℝ))) atTop (𝓝 (Real.exp (-(r * ∫ x, J x * u x) / 2)))
 
-/-- **Soft walls at every small fixed bare coupling**, with the field strength `r = 1 + O(g)` of the model without potential (`FlatLimit`); `g₀` does not depend on `V`. -/
+/-- **Soft walls at every small fixed bare coupling**, for smooth `V ≥ 0` with compact support, with the field strength `r = 1 + O(g)` of the model without potential (`FlatLimit`); `g₀` does not depend on `V`. -/
 def SoftLaw : Prop := ∃ g₀ C : ℝ, 0 < g₀ ∧ ∀ g, 0 < g → g < g₀ → ∀ b, Critical (phiSpin (g / 4) b) 1 → ∃ (r : ℝ) (Zs : ℝ → ℝ), 0 < r ∧ |r - 1| ≤ C * g ∧ FlatLimit g b r ∧ SoftLawAt g b r Zs
 
 end RealTime.Soft

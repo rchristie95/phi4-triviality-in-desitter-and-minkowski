@@ -4,7 +4,7 @@ import RealTime.WallSoft
 # The half-space at the critical coupling and `M² = -2`: what is proved
 
 See `WallStatement.lean` for the statements.  Unconditional: `wall_below_*` (the limits are not zero, decay no faster at the boundary than the field with `Δ = 2`, and no gap in the real-time theory), `wall_criterion_*`, `wall_slow_*` (the limit
-is the free field with `Δ = 2` exactly if the upper bound holds), `two_theory`.  **Conditional** on the upper bound `UpperSmall` (or `Soft.HalfUpper`), which is not proved in the `Wall` files: `wall_free_of_upper`, `wall_free_of_soft`.
+is the free field with `Δ = 2` exactly if the upper bound holds), `two_theory`.  **Conditional** on the upper bound `UpperSmall` (or `Soft.HalfUpper`), which is not proved in the `Wall` files but in `RealTime/SoftUpper.lean` (there `Soft.wall_free` is the theorem without hypotheses): `wall_free_of_upper`, `wall_free_of_soft`.
 -/
 
 open FlatTriviality RealTime.AdsT DSTriviality DSTriviality.Flat RealTime.Gap

@@ -191,8 +191,9 @@ theorem mass_const : MassConst := by
     show Am / 2 * F.ra a / (F.zs a / bx_LL a ^ (1 / 3 : ℝ)) = Am / 2 * bx_LL a ^ (1 / 3 : ℝ) * F.ra a / F.zs a
     rw [div_div_eq_mul_div]; ring
 
-/-- **The running coupling of the flow** (internal to the proof; a restatement of `Rg.crG_asy` and `Rg.crG_bt`): along every critical flow `1/g_j = 1/g + β_L j + o(j)`, uniformly in the size of the torus, with `β_L = (9/(8π²)) log L`;
-at the scale `L^j ~ 1/a` this is `g_j log(1/a) → 8π²/9`. -/
+/-- **The running coupling of the flow** (internal to the proof; a restatement of `Rg.crG_asy` and `Rg.crG_bt`): along every flow with the bounds `crit_Good`, the reference coupling `ḡ_j`
+satisfies `|1/ḡ_j - 1/g - β_L j| ≤ ε j + T_ε`, uniformly in the size of the torus, with `β_L = (9/(8π²)) log L` by definition.  It follows, but is not stated here, that `ḡ_j log(1/a) → 8π²/9` at the scale `L^j ~ 1/a`.  The actual
+`g_j` is compared with `ḡ_j` in `crit_Good.g_near`. -/
 theorem running_coupling : crit_asy ∧ ∀ L : ℕ, 2 ≤ L → 0 < crit_bt L ∧ Real.log L / crit_bt L = 8 * Real.pi ^ 2 / 9 := ⟨crG_asy, fun _ h => crG_bt h⟩
 
 end RealTime.Soft

@@ -47,7 +47,7 @@ def Solvable : Prop := ∀ M2 : ℝ, 0 < M2 → ∀ H : R5 → ℝ, ContDiff ℝ
 
 So the bare mass is renormalised multiplicatively by a factor of the order `log(1/a)^{-1/3}`: `2 - M² = 2 t/Zs(a)`.  The exponent `1/3` is the one of the mass operator `φ²` of the model with one component.
 
-*What is not said*: the limit `Zs(a)/log(1/a)^{1/3}` is not shown to exist, only bounds above and below; masses `M² > 2` (that is `t_n → -∞`) are not covered here, see `LargeMassAt`; `τ ≥ 1` is not covered either.  There the average over the sphere has to be
+*What is not said*: the limit `Zs(a)/log(1/a)^{1/3}` is not shown to exist here, only bounds above and below (`Soft.MassConst` gives this law with the scale exactly `A log(1/a)^{1/3}`); masses `M² > 2` (that is `t_n → -∞`) are not covered here, see `LargeMassAt`; `τ ≥ 1` is not covered either.  There the average over the sphere has to be
 rescaled; this is the subject of `FixedCoupling` (`bx_Case2`: after division by the standard deviation the limit is Gaussian; `bx_Case3`, the light window: it is not Gaussian). -/
 structure MassLawAt (g b r : ℝ) (Zs : ℝ → ℝ) : Prop where
   third : OneThird Zs
@@ -79,7 +79,7 @@ def ZeroModeLimit (r M2 : ℝ) (a : ℕ → ℝ) (σ : ℕ → ProbabilityMeasur
 * `reach`: every `M² ∈ [2, 5)` is reached, along every `a_n → 0`, with `t_n = (1 - M²/2) Zs(a_n)`.
 
 *What is not said*: `law` is about smooth test functions; for a merely continuous `h` only `gauss` is stated here (for bounded `t_n` see `BoundedMassAt`).  If the variance tends to `0`, `gauss` only says that the average does.
-The bound `-3/2 < τ` comes from the range in which the flow is controlled; the limit is not identified for `M² ≥ 5`.  No rates are stated. -/
+The bound `-3/2 < τ` comes from the range in which the flow is controlled; the limit is not identified here for `M² ≥ 5`; see `HeavyStatement.lean` for all `M² > 0`.  No rates are stated. -/
 structure LargeMassAt (g b r : ℝ) (Zs : ℝ → ℝ) : Prop where
   gauss : ∀ (a t : ℕ → ℝ) (σ : ℕ → ProbabilityMeasure (Site → ℝ)), (∀ n, 0 < a n) → Tendsto a atTop (𝓝 0) → (∀ n, t n ≤ 0) → (∀ n, StateK (phiSpin (g / 4) b) (siteK 1 (a n) (2 - t n)) (σ n)) → ∀ h : C(S4, ℝ),
     Tendsto (fun n => ∫ φ, Complex.exp (Complex.I * ((a n ^ 3 * sphField (a n) h φ : ℝ) : ℂ)) ∂(σ n : Measure (Site → ℝ)) -

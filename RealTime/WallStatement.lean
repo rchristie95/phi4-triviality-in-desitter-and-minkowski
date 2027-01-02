@@ -10,16 +10,16 @@ is Gaussian with a covariance `C` between that of the free field with `Δ = 2` (
 The lower bound is the reflection inequality `⟨φ_x φ_y⟩ - ⟨φ_x φ_{θy}⟩ ≤ ⟨φ_x φ_y⟩_{x₃ > 0}`, which is contained in the work of Duminil-Copin and Panis.  This file draws consequences.
 
 **Proved without hypotheses, at a fixed critical coupling:**
-* `WallBelow` (most scales, every `φ⁴` law and Ising spins), `WallBelowSmall` (all scales, `φ⁴` at small fixed coupling): `LowerDecay`, the limit field vanishes at the boundary not faster than `z²`, and its correlations in Euclidean Poincaré time
+* `WallBelow` (most scales, every `φ⁴` law and Ising spins), `WallBelowSmall` (all scales, `φ⁴` at small fixed coupling): `LowerDecay`, the limit field `z χ`, tested with functions `≥ 0`, vanishes at the boundary not faster than `z²`, and its correlations in Euclidean Poincaré time
   do not decay faster than `1/t⁴`; `Gapless`, every theory in real Poincaré time has one-particle energies arbitrarily close to zero.
 * `WallCriterion`, `WallCriterionSmall`: the limit **is** the free field with `Δ = 2`, along the whole sequence, if and only if the variances of the field have the right upper bound for one test function on each compact set (`Upper`).
   `WallSlow` is the version for real spacings in units of `ζ(a)`.
 * `TwoTheory`: what the free field with `Δ = 2` is in real time.
 
-**Proved only under a hypothesis**, which is a hypothesis of the theorem and not a known fact:
+**Proved in the `Wall` files only under a hypothesis.**  The hypothesis is proved in `RealTime/SoftUpper.lean` (`Soft.half_upper`), so that `WallFree` holds without hypotheses (`Soft.wall_free`):
 * `WallFree`: at a small fixed `φ⁴` coupling the half-space model has the limit `Δ = 2` along every sequence of spacings.  It follows from the upper bound `UpperSmall`.  `UpperSmall` is *not* proved in this file.
 
-**What is not said.**  The matching upper bound is not proved for any law here.  For Ising spins, and for `φ⁴` at a coupling that is not small, no proof of it is known to us.  `Gapless` is about Poincaré time; the energies in global time are
+**What is not said.**  The matching upper bound is not proved here; for `φ⁴` at a small fixed coupling see `SoftUpper.lean`.  For Ising spins, and for `φ⁴` at a coupling that is not small, no proof of it is known to us.  `Gapless` is about Poincaré time; the energies in global time are
 identified only together with the covariance.  The constants in `LowerDecay` depend on the test functions.
 -/
 
@@ -89,18 +89,18 @@ def WallSlow (ρ : Measure ℝ) (K : ℝ → ℝ → Site → Site → ℝ) : Pr
 /-! ### The free field with `Δ = 2` -/
 
 /-- **The theory of the limit**: `green2` is the propagator with `M² = -2` and boundary dimension `Δ = 2`, the only one; in Poincaré time the field has a Hilbert space with `H ≥ 0`, unitary translations and dilatations, and the vacuum as the only state of energy
-zero; and it continues to the free scalar field on anti-de Sitter space, with a unitary representation of all isometries, locality, and the energies `{0, 2, 3, 4, …}` in global time. -/
+zero; and it continues to the free scalar field on anti-de Sitter space, with a unitary representation of all isometries that preserve the direction of time, locality, and the energies `{0, 2, 3, 4, …}` in global time. -/
 def TwoTheory : Prop := (IsGreen 2 green2 ∧ ∀ g, IsGreen 2 g → ∀ d, 0 < d → g (Real.cosh d) = green2 (Real.cosh d)) ∧ ScaleField 0 two ∧
   Continues .adS w2 2 (halfE green2) ∧ Spec.HasEnergy w2 2 (halfE green2)
 
-/-! ### Small fixed coupling: the conditional theorem -/
+/-! ### Small fixed coupling: the theorem that is conditional here -/
 
 /-- **THE HYPOTHESIS: the upper bound at the wall at small fixed coupling.**  For `φ⁴` with the law `exp(-l s⁴ - b s²)`, `0 < l ≤ l₀`, the coupling `1` and the critical `b`, whenever `r` is the field strength of the model on the whole lattice
-(`ζ(a) → r`), the half-space model satisfies `limsup ⟨χ(f) χ(h)⟩ ≤ r covA green2 f h` for `f, h ≥ 0` inside the half-space, along every sequence of spacings.  It is not proved here. -/
+(`ζ(a) → r`), the half-space model satisfies `limsup ⟨χ(f) χ(h)⟩ ≤ r covA green2 f h` for `f, h ≥ 0` inside the half-space, along every sequence of spacings.  It is not proved here, but in `RealTime/SoftUpper.lean` (`Soft.half_upper`). -/
 def UpperSmall : Prop := ∃ l₀ : ℝ, 0 < l₀ ∧ ∀ l : ℝ, 0 < l → l ≤ l₀ → ∀ b, Critical (phiSpin l b) 1 → ∀ r : ℝ, Tendsto (Gap.zeta (phiSpin l b) 1) (𝓝[>] 0) (𝓝 r) →
   ∀ a : ℕ → ℝ, (∀ n, 0 < a n) → Tendsto a atTop (𝓝 0) → ∀ σ : ℕ → ProbabilityMeasure (Site → ℝ), (∀ n, AdsState (phiSpin l b) (phiK 1 (-2)) (σ n)) → UpperLim 1 a (fun _ => 1) σ r
 
-/-- **The half-space at `M² = -2` is the free field with `Δ = 2`**, for `φ⁴` at every small fixed coupling, along every sequence of scales: with the field strength `r` of the whole lattice, `1 - C l ≤ r ≤ 1`, for all real spacings `a_n → 0`
+/-- **The half-space at `M² = -2` is the free field with `Δ = 2`** (a statement; `Soft.wall_free` proves it, `wall_free_of_upper` only from `UpperSmall`), for `φ⁴` at every small fixed coupling, along every sequence of scales: with the field strength `r` of the whole lattice, `1 - C l ≤ r ≤ 1`, for all real spacings `a_n → 0`
 (`TwoLim`), and in the normalisation of the library at the scales `L_n` (`FieldLim`).  States exist. -/
 def WallFree : Prop := TwoTheory ∧ ∃ l₀ C : ℝ, 0 < l₀ ∧ ∀ l : ℝ, 0 < l → l ≤ l₀ → (∃! b, Critical (phiSpin l b) 1) ∧ ∀ b, Critical (phiSpin l b) 1 →
   (∃ σ, AdsState (phiSpin l b) (phiK 1 (-2)) σ) ∧

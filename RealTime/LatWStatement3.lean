@@ -10,7 +10,7 @@ time zero, smeared with `h` over space only, and `φ_n(h) Ω_n` is defined in th
 * `TwoPointMink`: on `ℤ⁴` they converge for all real times `s` to the two-point function of the free massless field, `∫ conj ψ(p) e^{-i s|p|} ψ'(p) d³p/2|p|`; `CritTwoPoint`: at the critical coupling on most scales; `SmallTwoPoint`: at small fixed coupling for every `a_n → 0`.
 * `AdsTwo`: the same on the half-space, that is on anti-de Sitter space, in Poincaré time; `SmallAdsTwo`, `CritAdsTwo`.
 
-Not stated: higher moments with several real times, such as `⟨φ e^{-isH} φ e^{-is'H} φ e^{-is''H} φ⟩`.  Already the product `φ_n(h) e^{-i s H_n} φ_n(h') Ω_n` needs that `e^{-i s H_n} φ_n(h') Ω_n` is in the domain of the unbounded operator `φ_n(h)`, which is not known.
+Not stated: higher moments with several real times, such as `⟨φ e^{-isH} φ e^{-is'H} φ e^{-is''H} φ⟩`.  Already the product `φ_n(h) e^{-i s H_n} φ_n(h') Ω_n` needs that `e^{-i s H_n} φ_n(h') Ω_n` is in the domain of the unbounded operator `φ_n(h)`, which is not proved here.
 -/
 
 open MeasureTheory Filter Topology
@@ -22,7 +22,8 @@ open FlatTriviality
 open RealTime.AdsT (HTest FieldLim)
 
 /-- **The two-point function at real times on Minkowski space.**  For all states `μ_n` and all realisations of the lattice theories: the vectors `φ(u) Ω_n` exist for all `u`, and are unique; and for all test functions `h`, `h'` on space, with the one-particle
-vectors `ψ`, `ψ'` (their Fourier transforms, `IsSharp`) and all real times `s`, positive or negative, `⟨φ_n(h) Ω_n, e^{-i s H_n/a_n} φ_n(h') Ω_n⟩ → ∫ conj ψ(p) e^{-i s|p|} ψ'(p) d³p/2|p|`. -/
+vectors `ψ`, `ψ'` (their Fourier transforms, `IsSharp`) and all real times `s`, positive or negative, `⟨φ_n(h) Ω_n, e^{-i s H_n/a_n} φ_n(h') Ω_n⟩ → ∫ conj ψ(p) e^{-i s|p|} ψ'(p) d³p/2|p|`.
+Here `φ_n(h)` is the field `χ = √J φ/a` divided by `√ζ(a_n)`, as in `sharp`.  (The limit is the function `1/(4π²(|x-y|² - (s - i0)²))` smeared with `h` and `h'`; this form is not stated here.) -/
 def TwoPointMink (ρ : Measure ℝ) (J : ℝ) (a : ℕ → ℝ) : Prop :=
   ∀ μ : ℕ → ProbabilityMeasure (Site → ℝ), (∀ n, State ρ J (μ n)) →
   ∀ (H : ℕ → Type) [∀ n, NormedAddCommGroup (H n)] [∀ n, InnerProductSpace ℂ (H n)] [∀ n, CompleteSpace (H n)] (v : ∀ n, Fut → H n) (T : ∀ n, H n →L[ℂ] H n) (W : ∀ n, ((Fin 3 → ℤ) →₀ ℝ) → H n →L[ℂ] H n)
@@ -40,7 +41,8 @@ def SmallTwoPoint : Prop := ∃ l₀ : ℝ, 0 < l₀ ∧ ∀ l : ℝ, 0 < l → 
   ∀ b, Critical (phiSpin l b) 1 → (∃ μ, State (phiSpin l b) 1 μ) ∧ ∀ a : ℕ → ℝ, (∀ n, 0 < a n) → Tendsto a atTop (𝓝 0) → TwoPointMink (phiSpin l b) 1 a
 
 /-- **The two-point function at real Poincaré times on the half-space**, for states `σ_n`, spacings `a_n`, normalisations `q_n` and the covariance `C` of the limit: in every realisation of the theory of `C`,
-`⟨φ_n(h) Ω_n, E_n(z/a_n) φ_n(h') Ω_n⟩ → ⟨ψ h, E₁(z) ψ h'⟩` for all `Re z ≥ 0`, in particular for real times `z = i s`.  In the free theory on anti-de Sitter space `E₁(i s)` is the isometry `x₀ ↦ x₀ - s`, and `ψ h` is given by the two-point function at real
+`⟨φ_n(h) Ω_n, E_n(z/a_n) φ_n(h') Ω_n⟩ → ⟨ψ h, E₁(z) ψ h'⟩` for all `Re z ≥ 0`, in particular for real times `z = i s`.  In the free theory on anti-de Sitter space `E₁(i s)` is the isometry `x₀ ↦ x₀ - s`, and `ψ h` is determined by its inner products with the vectors of complex
+points, which are given by the two-point function at real
 points (`PoincareTime`). -/
 def AdsTwo (a q : ℕ → ℝ) (σ : ℕ → ProbabilityMeasure (Site → ℝ)) (C : HTest → HTest → ℝ) : Prop :=
   ∀ (H : ℕ → Type) [∀ n, NormedAddCommGroup (H n)] [∀ n, InnerProductSpace ℂ (H n)] [∀ n, CompleteSpace (H n)] (v : ∀ n, Fut → H n) (T : ∀ n, H n →L[ℂ] H n) (W : ∀ n, ((Fin 3 → ℤ) →₀ ℝ) → H n →L[ℂ] H n)

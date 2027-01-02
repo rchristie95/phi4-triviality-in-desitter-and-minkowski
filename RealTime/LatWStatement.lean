@@ -10,7 +10,8 @@ evolution in Poincaré time (`Theory`, `LatStatement.lean`).  This file says tha
 * `WordsSmall`: `φ⁴` at small fixed coupling and `M² = -2`, **along every sequence of spacings**, no subsequences.  The limit is the free field on anti-de Sitter space with `Δ = 2`.
 * `WordsCrit`: critical models on most scales, with any bare masses `M²_n ≥ -2`, along every subsequence along which the Euclidean fields converge; the limit has the covariance `C` of that subsequence, which is not identified here.
 
-What is not said: nothing about global time, in which the energies are discrete; nothing about rates; the operators are the bounded functions `exp(i φ(h))`, and moments are treated in a separate statement.
+What is not said: nothing about global time, in which the energies are discrete; nothing about rates, or about uniformity in the times; nothing about fields smeared in real time; the test functions have compact support inside the open half-space, so nothing is said about the field at
+the boundary; the operators are the bounded functions `exp(i φ(h))`, and moments are treated in a separate statement.
 -/
 
 open MeasureTheory Filter Topology
@@ -62,8 +63,9 @@ def WordsSmall : Prop := ∃ l₀ : ℝ, 0 < l₀ ∧ ∀ l : ℝ, 0 < l → l �
       AdsWords a (fun _ => √(1 / (r * unit))) σ Wall.two ∧ AdsObjects a (fun _ => √(1 / (r * unit))) σ Wall.two) ∧
   ∀ L μ σ, Seq (phiSpin l b) phiK (fun _ => 1) (fun _ => -2) L μ σ → AdsWords (fun n => 1 / L n) (qL L μ) σ Wall.two ∧ AdsObjects (fun n => 1 / L n) (qL L μ) σ Wall.two
 
-/-- **The critical models on the half-space on most scales.**  There is a set `E` of scales of density zero, which depends on the single-spin law only, such that for all bare masses `M²_n ≥ -2` and all scales `L_n → ∞` which avoid it: the Euclidean fields converge
-along a subsequence, and along every such subsequence the real-time correlation functions converge to those of the limit.  The limit `C` may depend on the subsequence.  The bare masses may be unbounded; then the limit may be zero. -/
+/-- **The critical models on the half-space on most scales.**  There is a set `E` of scales of density zero, which depends on the single-spin law and on the couplings `K` only, such that for all bare masses `M²_n ≥ -2` and all scales `L_n → ∞` which avoid it: the Euclidean fields converge
+along a subsequence, and along every such subsequence the real-time correlation functions converge to those of the limit.  The limit `C` may depend on the subsequence.  The bare masses may be unbounded; then the limit may be zero, its Hilbert
+space contains only the vacuum, and the statement has no content.  For bounded bare masses there are particles on most scales (`AdsParticle`). -/
 def WordsCrit (ρ : Measure ℝ) (K : ℝ → ℝ → Site → Site → ℝ) : Prop := (∃ J, Critical ρ J) ∧ ∀ J, Critical ρ J → ∃ E : Set ℕ, DensityZero E ∧
   ∀ M2 L μ σ, Seq ρ K (fun _ => J) M2 L μ σ → (∀ n, Nat.log 2 (L n) ∉ E) →
     (∃ (ns : ℕ → ℕ) (C : HTest → HTest → ℝ), StrictMono ns ∧ FieldLim (L ∘ ns) (μ ∘ ns) (σ ∘ ns) C) ∧

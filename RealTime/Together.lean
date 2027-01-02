@@ -19,7 +19,7 @@ namespace RealTime
 * this field continues to the free field of mass `M` (times `√r`) on de Sitter space in real time (`DsM.ContinuesM`).  This last clause is a statement about the field on the sphere alone.
 
 *What is not said*: nothing for `M² ≥ 5` from the lattice; nothing about Ising spins or about the mass in the couplings; the convergence is in law for smooth `h`, not of moments.  That lattice expectations converge to inner products
-and to continued correlation functions of the theory in real time is stated only for `0 < M² ≤ 2` (`DsM.LatticeInner`, `DsM.LatticeDynamics`).  There is no explicit `g₀` and no rates; `Zs(a)/log(1/a)^{1/3}` is bounded from above and below, but not shown to converge.  The lattice itself has no real-time dynamics: the limit is
+and to continued correlation functions of the theory in real time is stated in `DsMStatement.lean` for `0 < M² ≤ 2` (`DsM.LatticeInner`, `DsM.LatticeDynamics`); `HeavyStatement.lean` has this and the present theorem for all `M² > 0`.  There is no explicit `g₀` and no rates; `Zs(a)/log(1/a)^{1/3}` is bounded from above and below, but not shown here to converge (see `Soft.MassConst`).  The lattice itself has no real-time dynamics: the limit is
 taken first, on the sphere, and then continued. -/
 def LatticeMassToRealTime : Prop := ∃ g₀ C : ℝ, 0 < g₀ ∧ ∀ g, 0 < g → g < g₀ → (∃! b, Critical (phiSpin (g / 4) b) 1) ∧ ∀ b, Critical (phiSpin (g / 4) b) 1 →
   ∃ (r : ℝ) (Zs : ℝ → ℝ), 0 < r ∧ |r - 1| ≤ C * g ∧ Mass.OneThird Zs ∧ ∀ M2 : ℝ, 0 < M2 → M2 < 5 →

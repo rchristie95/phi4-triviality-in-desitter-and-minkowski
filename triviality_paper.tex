@@ -72,14 +72,23 @@ Scalar fields with a quartic self-interaction are the standard testing ground fo
 
 One would hope to obtain an interacting quantum field in this way. In four flat dimensions this hope fails. Aizenman and Duminil-Copin~\cite{ADC} proved that every scaling limit of the critical Ising and $\phi^4$ models is Gaussian, after earlier results in more than four dimensions~\cite{Aizenman82,Frohlich82} and for small coupling~\cite{GK,Park}. A Gaussian field is a free field, in which particles pass through each other without noticing, and the theory is called \emph{trivial}.
 
-The reason can be understood from a picture. Correlations of the lattice field can be written as sums over random paths, and two particles interact only if their paths meet. In two and three dimensions random walks meet easily, whereas in five dimensions they do not. Four is the borderline case, in which the chance of a meeting still goes to zero as the lattice is refined, but only like $1/\log\frac1a$, see Fig.~\ref{fig:paths}. This slow logarithm is behind much of what follows.
+In this work we ask what becomes of this statement in a curved universe, namely in de Sitter space, which describes accelerated expansion, and in anti-de Sitter space. To our knowledge the following results are new. They hold for $\phi^4$ at the critical coupling of flat space and, except where stated, at a small fixed bare coupling with the mass in a site term.
+\begin{enumerate}\setlength{\itemsep}{2pt}
+\item \textbf{One random number remembers the interaction.} For light fields in de Sitter space, in a window of bare masses, the field splits into a free massless field and a single independent random number, the average of the field, which follows the quartic law of stochastic inflation. The law itself is due to Starobinsky and Yokoyama~\cite{SY}. What we prove is that it survives the continuum limit, and that nothing else in the field keeps a trace of the interaction (Section~\ref{sec:mlight}).
+\item \textbf{A fixed bare mass is forgotten.} In de Sitter space, whatever bare mass is written into the lattice model, as long as it is kept fixed, the limit has the conformally coupled mass $M^2=2H^2$. Another mass requires an offset that grows like $(\log\frac1a)^{1/3}$. In anti-de Sitter space the same law holds, with the same constant, for bare masses at or above the conformally coupled value (Section~\ref{sec:mren}).
+\item \textbf{The interaction disappears in real time.} In flat and in anti-de Sitter space the lattice models have a unitary, interacting dynamics of their own, and we prove that at the critical coupling their correlation functions at real times become those of a free field. In flat space this also covers stronger couplings and Ising spins, on most scales. In anti-de Sitter space it holds at the conformally coupled mass, and otherwise along subsequences (Section~\ref{sec:mreal}).
+\item \textbf{Anti-de Sitter space selects its boundary behaviour.} With zero field at the boundary, and for bare masses at or above the conformally coupled value, every limit that does not vanish is the free field with the larger of the two possible exponents, $\Delta=\frac32+\sqrt{\frac94+M^2}$ (Section~\ref{sec:mads}).
+\end{enumerate}
+For more general couplings we also show that all limits are free if the field is heavy, or if its response to a uniform source stays bounded. None of these results provides an interacting continuum theory. They describe how the interaction disappears, and what it leaves behind.
+
+The reason for triviality can be understood from a picture. Correlations of the lattice field can be written as sums over random paths, and two particles interact only if their paths meet. In two and three dimensions random walks meet easily, whereas in five dimensions they do not. Four is the borderline case, in which the chance of a meeting still goes to zero as the lattice is refined, but only like $1/\log\frac1a$, see Fig.~\ref{fig:paths}. This slow logarithm is behind much of what follows.
 
 \begin{figure}[t]\centering
 \includegraphics[width=\textwidth]{figures/paths.pdf}
 \caption{Triviality as the rarity of meetings. (a,b) Two paths on a coarse and on a fine lattice; the sketch is two-dimensional, and the circle marks a meeting. (c) Simulated chance that two simple random walks of $2R^2$ steps, which start at a distance of $R$ lattice spacings, visit a common site in $d$ dimensions. For $d=2,3$ the chance stays constant as the lattice is refined, for $d=5$ it falls like a power, and for $d=4$ it decreases slowly. Error bars are statistical.}\label{fig:paths}
 \end{figure}
 
-Meetings are a matter of short distances, and at short distances every smooth space-time looks flat. One might therefore expect triviality to hold in a curved universe without further work. However, de Sitter space, which describes a universe in accelerated expansion, gives a reason to hesitate. Inflation stretches vacuum fluctuations to super-Hubble scales, where for a light field they pile up. In units of the Hubble rate, and on the sphere $S^4$, which is the Euclidean version of de Sitter space, the average of a free field of mass $M$ has the variance
+Meetings are a matter of short distances, and at short distances every smooth space-time looks flat. One might therefore expect triviality to hold in a curved universe without further work. However, de Sitter space gives a reason to hesitate. Inflation stretches vacuum fluctuations to super-Hubble scales, where for a light field they pile up. In units of the Hubble rate, and on the sphere $S^4$, which is the Euclidean version of de Sitter space, the average of a free field of mass $M$ has the variance
 \[
 \frac{3}{8\pi^2M^2},
 \]
@@ -92,7 +101,7 @@ which grows without bound as $M\to0$, see Fig.~\ref{fig:sphere}. Even a very wea
 
 This motivates the central question of this work: does the interaction of a $\phi^4$ field in de Sitter space disappear together with the lattice, or does the strong infrared growth keep a part of it alive? Simulations by Caravano~\cite{Caravano} on $S^4$ show a renormalised coupling that saturates as the bare coupling grows, which points to triviality, though at low cutoffs and without a continuum limit. We ask the same question in anti-de Sitter space, where the boundary plays the role that the infrared plays in de Sitter space.
 
-Our answer is that, wherever we can control the limit, the interaction does disappear, with one exception. For a light field in de Sitter space, in a window of bare masses, one single random number remembers it. In the following we explain how this comes about. The precise statements, with all conditions, are in the supplement, and a table of all results is on its first pages.
+Wherever we can control the limit, the interaction does disappear, with the single random number of our first result as the only exception. In the following we explain how this comes about. The precise statements, with all conditions, are in the supplement, and a table of all results is on its first pages.
 
 \section{One lattice for three space-times}
 Minkowski, de Sitter and anti-de Sitter space are the space-times of maximal symmetry. In their Euclidean versions, in which time is a fourth direction of space, they become flat space $\R^4$, the sphere $S^4$ and hyperbolic space $\HH^4$. All three can be drawn on a flat map on which lengths are only multiplied by a local scale factor $\Om(x)$, much like the scale factor of an expanding universe, see Fig.~\ref{fig:maps}.
@@ -159,7 +168,7 @@ where $b$ depends on how the bare mass is tuned, see Fig.~\ref{fig:quartic}. Thi
 
 The same splitting holds if the bare coupling tends to zero faster than $1/\log^{3/2}\frac1a$ and the bare mass is tuned (Theorem~\ref{thm:lightgap}). For the law of the average alone, faster than $1/\log\frac1a$ is enough (Theorem~\ref{thm:lightlog}). The proof at a fixed coupling is different, and follows the coupling from scale to scale with the renormalisation group (Section~\ref{sec:fixedproof}).
 
-\section{Mass renormalisation}
+\section{Mass renormalisation}\label{sec:mren}
 One writes a mass $M_b$ into the lattice model and finds a mass $M$ in the limit. For $\phi^4$ at a small fixed bare coupling $\kappa$, with the mass in a site term, the relation between the two is surprisingly simple, and it is the same on the sphere and, for $M_b^2\ge-2$, in anti-de Sitter space (Theorems~\ref{thm:masslaw} and~\ref{thm:adsmass}). Up to errors that vanish as $a\to0$,
 \begin{equation*}
 M^2-M_{\mathrm c}^2=\frac{2\,(M_b^2-M_{\mathrm c}^2)}{A\,(\log\frac1a)^{1/3}},\qquad A\approx2\Bigl(\frac{9\kappa}{2\pi^2}\Bigr)^{1/3}\ \text{ for small }\kappa .
@@ -185,7 +194,7 @@ For $\phi^4$ at the critical point and a small fixed coupling we also know which
 
 In the window between $-\frac94$ and $-2$ the comparison fails again. One would have to know how quickly critical correlations decay near the boundary. We show which decay would suffice for small shifts of the bare mass (Theorem~\ref{thm:BF}), but we cannot prove it at a fixed coupling. For $\phi^4$ with a coupling that tends to zero with the spacing we can do better: faster than $1/\log^2\frac1a$ for a small interval below $-2$, and, with tuned bare masses, faster than $a$ for the whole window, in both cases in a box that grows as $a\to0$ (Theorems~\ref{thm:wall} and~\ref{thm:weakads}).
 
-\section{From the lattice to real time}
+\section{From the lattice to real time}\label{sec:mreal}
 So far time was a fourth direction of space. To recover quantum dynamics one needs a mirror symmetry of the right kind, known as reflection positivity, from which the Hilbert space, the vacuum and the Hamiltonian can be reconstructed. As sketched in Fig.~\ref{fig:routes}, this can be done after the continuum limit or before it, and we do both.
 
 \begin{figure}[t]\centering

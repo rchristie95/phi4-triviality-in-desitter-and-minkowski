@@ -2,6 +2,8 @@
 \usepackage[a4paper,margin=2.5cm]{geometry}
 \usepackage{amsmath,amssymb,amsthm,booktabs,array}
 \usepackage{xcolor}
+\usepackage{graphicx}
+\usepackage{tikz}
 \usepackage[colorlinks,allcolors=blue!50!black]{hyperref}
 \newtheorem{theorem}{Theorem}
 \newtheorem{thmA}{Theorem}
@@ -52,57 +54,184 @@
 \setcounter{tocdepth}{0}
 \date{Preprint, 2 January 2027}
 \emergencystretch=3em
+\renewcommand{\topfraction}{.92}\renewcommand{\textfraction}{.05}\renewcommand{\floatpagefraction}{.85}\setcounter{topnumber}{3}\setcounter{totalnumber}{4}
 \begin{document}
 \maketitle
 
 \begin{abstract}\noindent
-Aizenman and Duminil-Copin proved that the critical Ising and $\phi^4$ models in four dimensions have only Gaussian scaling limits. We study the same question on the sphere $S^4$ and on hyperbolic space $\HH^4$, the Euclidean versions of de Sitter and anti-de Sitter space. A field on them can be placed on the lattice of flat space, where curvature becomes a mass that varies from point to point. We prove that all scaling limits are Gaussian when the bare mass is at or above the conformally coupled value; on $\HH^4$ the field is set to zero at the boundary. On the sphere this remains true for lighter fields as long as their response to a uniform source stays bounded in units of the critical variance. For a fixed coupling we also identify the limit in flat space and, at the conformally coupled mass, on the sphere, on most scales, and continue both to free fields in real time. For light fields the response diverges. There, for $\phi^4$ on $S^4$ with a bare coupling that vanishes faster than $1/\log^{3/2}\frac1a$, where $a$ is the lattice spacing, one mode of the field follows a quartic law and the rest is free. The same picture holds at a small fixed coupling, as long as the average of the field does not fluctuate more than in the window of the quartic law. At such a coupling we also determine which bare mass gives which mass: every $M^2>0$ is reached on the sphere, where $2-M^2$ is the bare value of this difference times $2A^{-1}(\log\frac1a)^{-1/3}$ with a constant $A$, and the limits continue to the free fields of mass $M$ on de Sitter space, where a freely falling observer finds a thermal state. In anti-de Sitter space, for $\phi^4$ at such a coupling and at the critical point, the limit at the conformally coupled mass, with zero field at the boundary, is the free field with $\Delta=2$. The lattice models on flat space and on the half-space have a unitary evolution in real time, and we prove that at the critical coupling their correlation functions in real time converge to those of free fields: on most scales, and at a small fixed coupling on all; on the half-space in general only along subsequences. The symmetry-broken phase, light fields at larger fixed couplings, and masses below the conformally coupled value in anti-de Sitter space at a fixed coupling remain open. Most of the results have been checked in Lean~4.
+We investigate whether an interacting scalar field can survive the continuum limit in an expanding universe. In four-dimensional flat space it cannot: Aizenman and Duminil-Copin proved that every scaling limit of the critical Ising and $\phi^4$ lattice models is Gaussian, so the theory is trivial. De Sitter space gives a reason to doubt that this carries over, since light fields fluctuate so strongly at long distances that even a weak coupling can matter. We place the field on a flat lattice, where the curvature becomes a mass that varies from point to point, and treat de Sitter and anti-de Sitter space together. Heavy fields turn out to be free. Lighter fields in de Sitter space are free as long as their response to a uniform source stays bounded. For light fields at weak coupling the interaction leaves exactly one trace: the average of the field follows the quartic law familiar from stochastic inflation, while everything else is free. At a small fixed coupling we also compute the mass renormalisation, and follow the limits from the lattice to real time. The symmetry-broken phase, light fields at stronger coupling, and very light fields in anti-de Sitter space remain open. Most of the results have been checked in the proof assistant Lean~4. The main text explains the results, and the supplement contains the precise statements and proofs.
 \end{abstract}
 
-\section{The question}
-Put a $\phi^4$ field on a four-dimensional lattice of spacing $a$, and let $a$ tend to zero while the parameters are tuned so that the correlations survive at a fixed distance. Does one obtain an interacting quantum field in this way? In flat space the answer is no: Aizenman and Duminil-Copin~\cite{ADC} proved that every limit of the critical Ising and $\phi^4$ models is Gaussian, after earlier results for small coupling and in more than four dimensions~\cite{Aizenman82,Frohlich82}. The theory is then called \emph{trivial}. The reason can be seen in a picture. The correlations of the lattice field can be written as sums over random paths, and two particles interact only if their paths meet. Four is the borderline dimension, in which two random walks still meet, but ever more rarely on finer lattices.
+\section{Introduction}
+Scalar fields with a quartic self-interaction are the standard testing ground for quantum field theory. The Higgs field has one, and so do many models of the early universe. To define such a theory beyond perturbation theory one usually introduces a cutoff: space-time is replaced by a lattice of spacing $a$, the model is solved there, and $a$ is then sent to zero while the parameters are tuned so that correlations survive at a fixed distance. In the $\phi^4$ model every site $x$ carries a real number $\phi_x$, neighbouring values attract each other with a strength $J$, and a term proportional to $\phi_x^4$ keeps them from growing. The Ising model, in which $\phi_x=\pm1$, is the limit of infinitely strong self-interaction. A continuum limit requires $J$ to approach its critical value $J_c$, where fluctuations appear on all scales, see Fig.~\ref{fig:snap}.
 
-Meeting is a matter of short distances, and at short distances every smooth space looks flat, so one expects triviality to survive in a curved space-time. In de Sitter space there is nevertheless a reason to hesitate. A light field fluctuates enormously there at long distances: on the sphere of radius one, which is the Euclidean version of de Sitter space, the average of a free field of mass $M$ has variance $3/(8\pi^2M^2)$, which grows without bound as $M\to0$. Even a very weak coupling can matter if it acts on a very large field, and this is what leads to the quartic law that Starobinsky and Yokoyama~\cite{SY} derived for the field at late times. Triviality in de Sitter space therefore does not simply follow from the flat theorem. There is numerical evidence for it: in simulations by Caravano~\cite{Caravano} on $S^4$ the renormalised coupling saturates as the bare coupling grows, though at low cutoffs and without a continuum limit.
+\begin{figure}[t]\centering
+\includegraphics[width=.94\textwidth]{figures/snapshots.pdf}
+\caption{Two-dimensional slices through simulations of the four-dimensional Ising model on $48^4$ sites. (a) For weak attraction the spins are correlated over a few sites only. (b) Close to the critical point there are clusters of many sizes. (c) For strong attraction one sign wins. The continuum limit is taken at, or close to, the critical point.}\label{fig:snap}
+\end{figure}
 
-\section{One lattice for three spaces}
-Minkowski, de Sitter and anti-de Sitter space are the space-times of maximal symmetry, and their Euclidean versions $\R^4$, $S^4$ and $\HH^4$ share a useful property. In suitable coordinates each of them has the metric $\Om(x)^2\dd x^2$, on all of $\R^4$ or on a half-space. If we rescale the field $\Phi$ to $\chi=\Om\Phi$, the quartic term takes the same form as in flat space, and the quadratic part becomes that of a flat field with the additional mass term
+One would hope to obtain an interacting quantum field in this way. In four flat dimensions this hope fails. Aizenman and Duminil-Copin~\cite{ADC} proved that every scaling limit of the critical Ising and $\phi^4$ models is Gaussian, after earlier results for small coupling and in more than four dimensions~\cite{Aizenman82,Frohlich82}. A Gaussian field is a free field, in which particles pass through each other without noticing, and the theory is called \emph{trivial}.
+
+The reason can be understood from a picture. Correlations of the lattice field can be written as sums over random paths, and two particles interact only if their paths meet. In two and three dimensions random walks meet easily, whereas in five dimensions they do not. Four is the borderline case, in which the chance of a meeting still goes to zero as the lattice is refined, but only like $1/\log\frac1a$, see Fig.~\ref{fig:paths}. This slow logarithm is behind much of what follows.
+
+\begin{figure}[t]\centering
+\includegraphics[width=\textwidth]{figures/paths.pdf}
+\caption{Triviality as the rarity of meetings. (a,b) Two paths on a coarse and on a fine lattice; the sketch is two-dimensional, and the circle marks a meeting. (c) Simulated chance that two simple random walks of $2R^2$ steps, which start at a distance of $R$ lattice spacings, visit a common site in $d$ dimensions. For $d=2,3$ the chance stays constant as the lattice is refined, for $d=5$ it falls like a power, and for $d=4$ it decreases slowly. Error bars are statistical.}\label{fig:paths}
+\end{figure}
+
+Meetings are a matter of short distances, and at short distances every smooth space-time looks flat. One might therefore expect triviality to hold in a curved universe without further work. However, de Sitter space, which describes a universe in accelerated expansion, gives a reason to hesitate. Inflation stretches vacuum fluctuations to super-Hubble scales, where for a light field they pile up. In units of the Hubble rate, and on the sphere $S^4$, which is the Euclidean version of de Sitter space, the average of a free field of mass $M$ has the variance
 \[
-\tfrac12\,(M^2-M_{\mathrm c}^2)\,\Om(x)^2\chi(x)^2,\qquad M_{\mathrm c}^2=0,\ 2,\ -2\ \text{ on }\ \R^4,\ S^4,\ \HH^4
+\frac{3}{8\pi^2M^2},
 \]
-(the radius of curvature is one). At the special value $M=M_{\mathrm c}$, the \emph{conformally coupled} mass, this last trace of the curvature vanishes, and the field is a massless flat field in disguise.
+which grows without bound as $M\to0$, see Fig.~\ref{fig:sphere}. Even a very weak coupling can matter if it acts on a very large field. This is the physics of stochastic inflation, pioneered by Starobinsky, in which the long-wavelength field performs a random walk in its own potential and settles into a distribution $\propto e^{-cV(\phi)}$~\cite{SY}; for a quantum derivation see~\cite{QSI}. For a massless $\phi^4$ field this law is quartic, and not Gaussian.
 
-We can therefore study all three spaces on the cubic lattice $a\Z^4$. We start from the critical Ising or $\phi^4$ model there and add the mass term, with a parameter $M_b$ in place of $M$ (for Ising spins, whose square is constant, it is put into the couplings). This \emph{bare} mass is what one writes into the lattice action. The mass $M$ of the limiting field may be different, because the interaction shifts it. On $\HH^4$ we keep only the sites in the half-space, so that the field vanishes at the boundary.
+\begin{figure}[t]\centering
+\includegraphics[width=\textwidth]{figures/sphere.pdf}
+\caption{A free field on $S^4$, seen on a two-dimensional sphere inside it, for three masses in Hubble units. The same random numbers are used in all panels, and short wavelengths are smoothed out. The fluctuations from place to place hardly change, but for a light field (c) the average over the whole sphere becomes large. Here it is drawn at $1.35$ standard deviations.}\label{fig:sphere}
+\end{figure}
 
-\section{Heavy fields}\label{sec:mheavy}
-If $M_b^2\ge M_{\mathrm c}^2$, the additional term makes the field heavier than the critical one, which amounts to weakening the couplings of a ferromagnet. Camia, Jiang and Newman~\cite{CJN,CJNerr} proved that the connected four-point function, which measures the interaction, can then only decrease in absolute value. In flat space it vanishes in the limit, and so it does here. All scaling limits are Gaussian, on $S^4$ for $M_b^2\ge2$ and in the interior of $\HH^4$ for $M_b^2\ge-2$, whatever the bare coupling (Theorem~\ref{thm:dSheavy} and Corollary~\ref{cor:ads}).
+This motivates the central question of this work: does the interaction of a $\phi^4$ field in de Sitter space disappear together with the lattice, or does the strong infrared growth keep a part of it alive? Simulations by Caravano~\cite{Caravano} on $S^4$ show a renormalised coupling that saturates as the bare coupling grows, which points to triviality, though at low cutoffs and without a continuum limit. We ask the same question in anti-de Sitter space, where the boundary plays the role that the infrared plays in de Sitter space.
 
-This does not yet say which Gaussian field appears. In flat space, and on the sphere at $M_b^2=2$, we can answer this if the coupling is kept fixed as $a\to0$. The idea is due to Qiu~\cite{Qiu}. The lattice has two families of mirrors, along the axes and along the diagonals, and the positivity that they provide together forces the limit to be invariant under all rotations. The strength of the critical field can drift slowly with the scale, and where the drift is negligible the two-point function must be a multiple of $1/\abs x^2$. We can show this for spacings between $2^{-n-1}$ and $2^{-n}$ unless $n$ belongs to a set of integers of density zero, and this is what we mean by \emph{most scales}. The limit is the massless free field on $\R^4$ and the free field with $M^2=2$ on $S^4$ (Theorems~\ref{thm:crit} and~\ref{thm:dSconf}). Continued to real time, they give free quantum fields on Minkowski and on de Sitter space (Theorems~\ref{thm:mink} and~\ref{thm:curved}). There is a similar result in anti-de Sitter space if the lattice is not cut off at the boundary.
+Our answer is that the interaction does disappear, with one exception. For a light field in de Sitter space, in a window of bare masses, one single random number remembers it. In the following we explain how this comes about. The precise statements, with all conditions, are in the supplement, and a table of all results is on its first pages.
 
-\section{Lighter fields in de Sitter space}\label{sec:mlight}
-For $M_b^2<2$ the extra term strengthens the ferromagnet, the comparison goes the wrong way, and we have to return to the reason for triviality itself. Aizenman and Duminil-Copin make the picture of rarely meeting paths precise by means of random currents. If two currents meet at all, they are likely to meet on many scales, but on average they meet only a bounded number of times. So a meeting must be improbable. Their proof uses that all points of the lattice are alike, which is not so on the sphere.
+\section{One lattice for three space-times}
+Minkowski, de Sitter and anti-de Sitter space are the space-times of maximal symmetry. In their Euclidean versions, in which time is a fourth direction of space, they become flat space $\R^4$, the sphere $S^4$ and hyperbolic space $\HH^4$. All three can be drawn on a flat map on which lengths are only multiplied by a local scale factor $\Om(x)$, much like the scale factor of an expanding universe, see Fig.~\ref{fig:maps}.
 
-Our way around this is to use only scales close to the lattice spacing. There the sphere is flat to a very good approximation, provided that the added mass term is small in lattice units. The rest of the sphere enters only through the far ends of the currents. We average over these ends, and the average varies slowly from point to point. For both steps we need to know that the field has not become too light, and we express this through its \emph{response}, the change of the mean of $\Phi(x)$ when a weak uniform source is switched on. For a free field the response equals $1/M^2$. Our condition, called~\eqref{R} below, is that the response is at most a constant times the variance that its average has at $M_b^2=2$. Under this condition all scaling limits are Gaussian, however the bare coupling and the bare mass vary with $a$, for Ising spins and for $\phi^4$ (Theorems~\ref{thm:main} and~\ref{thm:bond}). This is the main result of the paper.
+\begin{figure}[t]\centering
+\includegraphics[width=\textwidth]{figures/maps.pdf}
+\caption{Three spaces on the same square lattice. Colour shows the scale factor $\Om$, which is $1$ for $\R^4$, $2/(1+\abs x^2)$ for $S^4$ and $1/z$ for $\HH^4$, where $z$ is the height above the boundary. Within each panel all circles have approximately the same true size.}\label{fig:maps}
+\end{figure}
 
-For a given bare mass we can in general verify~\eqref{R} only close to $M_b^2=2$, but every large enough response is attained for some bare mass (Theorem~\ref{thm:tune}). For $\phi^4$ at a small fixed coupling, with the site form of the mass,~\eqref{R} holds for all bounded $M_b^2$, and the limit is always the free field with $M^2=2$. This follows from published work on the renormalisation group (Theorem~\ref{thm:bounded}), and also from our own analysis, which needs no such input and covers bare masses that tend to $-\infty$ or $+\infty$ (Theorem~\ref{thm:masslaw}). The mass of the limit is then given by $2-M^2=2(2-M_b^2)/\mathsf Z_a$ with $\mathsf Z_a=A(\log\frac1a)^{1/3}$, for every $M^2>0$.
+If the curved-space field $\Phi$ is rescaled to $\chi=\Om\Phi$, the quartic term takes exactly the same form as in flat space. The curvature survives in one place only, as a mass term that varies from point to point,
+\[
+\tfrac12\,(M^2-M_{\mathrm c}^2)\,\Om(x)^2\chi(x)^2,\qquad M_{\mathrm c}^2=0,\ 2,\ -2\ \text{ on }\ \R^4,\ S^4,\ \HH^4,
+\]
+where the radius of curvature is set to one. At the special value $M=M_{\mathrm c}$, the \emph{conformally coupled} mass, this term vanishes, and the field is a massless flat field in disguise.
 
-What~\eqref{R} excludes are the \emph{light fields}, whose response grows without bound as $a\to0$. Their average over the sphere is expected to follow the quartic law of~\cite{SY}, and one can only hope that nothing else in the field remembers the interaction. For $\phi^4$ we prove this when the bare coupling tends to zero faster than $1/\log^{3/2}\frac1a$ and the bare mass is tuned (Theorem~\ref{thm:lightgap}). The field then splits into two independent parts: a random number, with the quartic law and a size that grows as $a\to0$, times the lowest mode of the lattice, which is almost constant, and a free massless field. The law of the random number alone holds already if the coupling vanishes faster than $1/\log\frac1a$ (Theorem~\ref{thm:lightlog}). That proof gives no rate and does not reach a fixed coupling.
+We can therefore study all three spaces on the ordinary lattice $a\Z^4$. We take the critical Ising or $\phi^4$ model and add the mass term. The mass that is written into the lattice model is the \emph{bare} mass $M_b$; for Ising spins, whose square is constant, it is put into the attraction between neighbours. The mass $M$ of the field that emerges in the limit can be different, because the interaction shifts it. In anti-de Sitter space we keep only the sites above the boundary, so that the field vanishes there.
 
-At a small \emph{fixed} coupling the same picture holds, with a different proof (Theorem~\ref{thm:fixed}). As the bare mass is lowered, one finds first the free fields with $0<M^2\le2$, then a free massless field with an independent Gaussian average, and then, where the variance of the average grows like $(\log\frac1a)^{1/2}$, a free massless field with an independent average that has the quartic law. So one random number is all that is left of the interaction. This proof follows the couplings from scale to scale with the renormalisation group (Section~\ref{sec:fixedproof}).
+\section{Heavy fields are free}\label{sec:mheavy}
+If $M_b^2\ge M_{\mathrm c}^2$, the extra term makes the field heavier than the critical one, which amounts to weakening the attraction between neighbours. Camia, Jiang and Newman~\cite{CJN,CJNerr} proved that the connected four-point function, which measures the interaction, can then only decrease in absolute value. Since it vanishes in the flat limit, it vanishes here as well. All scaling limits are therefore Gaussian, in de Sitter space for $M_b^2\ge2$ and inside anti-de Sitter space for $M_b^2\ge-2$, whatever the bare coupling (Theorem~\ref{thm:dSheavy} and Corollary~\ref{cor:ads}).
 
-The free fields with $M^2>0$ that arise in this way continue to real time (Theorem~\ref{thm:allmass}). In de Sitter space a freely falling observer finds the vacuum to be in thermal equilibrium at the temperature $1/2\pi$, in units of the inverse radius, and perturbations of it decay; for $M^2<\frac94$ the more slowly the lighter the field. All this is the dynamics of the limit. On flat space, and on the half-space for anti-de Sitter space, the lattice models have a unitary evolution of their own, and at the critical coupling its correlation functions at real times converge to those of the free fields (Theorem~\ref{thm:lattime}).
+This does not yet tell us \emph{which} free field we obtain. At the conformally coupled mass and a fixed coupling we can answer this in flat space and on the sphere, using an idea of Qiu~\cite{Qiu}. The lattice has mirrors along its axes and along its diagonals, and the positivity that the two families provide together forces the limit to look the same in all directions, see Fig.~\ref{fig:mirrors}. The strength of the critical field could still drift slowly with the scale. We show that this drift is negligible on \emph{most scales}, meaning for spacings between $2^{-n-1}$ and $2^{-n}$ for all integers $n$ outside a set of density zero. The limit is then the massless free field in flat space, and the free field with $M^2=2$ on the sphere (Theorems~\ref{thm:crit} and~\ref{thm:dSconf}).
 
-\section{Below the conformal mass in anti-de Sitter space}\label{sec:mads}
-A free field in anti-de Sitter space is stable for $M^2\ge-\frac94$, the bound of Breitenlohner and Freedman~\cite{BF}, so there is a window between $-\frac94$ and $-2$ that our comparison does not reach. There one has to know how quickly the critical correlations decay near the boundary. We show what kind of decay would suffice for small shifts of the bare mass (Theorem~\ref{thm:BF}), but at a fixed coupling we cannot prove it. For $\phi^4$ we can if the coupling tends to zero with the spacing. If it vanishes faster than $1/\log^2\frac1a$, in a box that grows as $a\to0$, we obtain the free field for all masses in a small interval below $-2$; if it vanishes faster than $a$, and the bare masses are tuned, we reach the whole window, again in a growing box (Theorems~\ref{thm:wall} and~\ref{thm:weakads}).
+\begin{figure}[t]\centering
+\includegraphics[width=.96\textwidth]{figures/mirrors.pdf}
+\caption{How a square lattice forgets its axes. (a) The two families of mirrors. (b,c) Correlations of the free massless field on the four-dimensional lattice as a function of the separation, with white lines of equal strength. At a few lattice spacings the square shape is visible, and at larger distances the lines become circles. For the interacting models this is what has to be proved.}\label{fig:mirrors}
+\end{figure}
 
-\section{What remains open}
-In de Sitter space the most interesting open case is the \emph{symmetry-broken phase}, where the variance of the average grows faster than $(\log\frac1a)^{1/2}$, as the field can choose between two signs. \emph{Light fields at a fixed coupling that is not small}, and light fields for Ising spins, are open too. We expect the same picture there, but the renormalisation group needs a small coupling. At a small coupling we have no rate of convergence.
+\section{Light fields in de Sitter space}\label{sec:mlight}
+For $M_b^2<2$ the extra term strengthens the attraction instead. The comparison of the previous section fails, and we have to return to the picture of paths that rarely meet.
 
-In anti-de Sitter space the window between $-\frac94$ and $-2$ is open at fixed coupling, for lack of the decay estimate at the boundary. At $M_b^2=-2$, with zero field at the boundary, the limit is the free field one expects if the coupling is small (Theorem~\ref{thm:walltwo}). For Ising spins and larger couplings we only know bounds on the covariance, and that the limits have a theory in real time, which is free (Theorem~\ref{thm:adstime}), but not its mass (Section~\ref{sec:open}).
+\subsection{Free as long as the response is bounded}
+Aizenman and Duminil-Copin make this picture precise. If two paths meet at all, they are likely to meet on many scales, while on average they meet only a bounded number of times, so a meeting must be improbable. Their argument uses that all points of the lattice are alike, which is not the case on the sphere. We get around this by using only scales close to the lattice spacing, where the sphere is almost flat. The rest of the sphere enters only through the far ends of the paths. We average over these ends, and the average varies slowly from point to point.
 
-\section{Earlier work, and how the results were checked}
+For this to work the field must not be too light. The natural measure is its \emph{response}, i.e.\ the change of the mean field when a weak uniform source is switched on, which for a free field equals $1/M^2$. Our condition~\eqref{R} is that the response stays bounded in units of the variance that the average has at $M_b^2=2$. The main theorem of this paper states that \emph{all scaling limits on the sphere are then Gaussian, however the bare coupling and the bare mass change with $a$}, for $\phi^4$ and for Ising spins (Theorems~\ref{thm:main} and~\ref{thm:bond}). In general we can verify the condition for a given bare mass only close to $M_b^2=2$, but every large enough response is attained for some bare mass (Theorem~\ref{thm:tune}).
+
+\subsection{What survives for light fields}
+The condition excludes fields whose response grows without bound, and here something new happens. Figure~\ref{fig:line} shows the sequence of limits as the bare mass is lowered, for $\phi^4$ at a small fixed coupling (Theorem~\ref{thm:fixed}).
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[every node/.style={font=\small,align=center}]
+\fill[blue!8] (0,0) rectangle (3.6,1.8);\fill[blue!17] (3.6,0) rectangle (7.3,1.8);
+\fill[orange!28] (7.3,0) rectangle (11.3,1.8);\fill[gray!18] (11.3,0) rectangle (15,1.8);
+\node at (1.8,.9) {free field\\of mass\\$0<M^2\le2$};
+\node at (5.45,.9) {free massless field\\and one Gaussian\\random number};
+\node at (9.3,.9) {free massless field\\and one random number\\with a \emph{quartic} law};
+\node at (13.15,.9) {symmetry-broken\\phase,\\open};
+\draw[->,thick] (0,-.25)--(15,-.25) node[midway,below]{lower bare mass, larger fluctuations of the average field};
+\draw[->] (9.3,2.15)--(9.3,1.85);\node at (9.3,2.4) {variance of the average of order $(\log\frac1a)^{1/2}$};
+\end{tikzpicture}
+\caption{Continuum limits on the sphere as the bare mass is lowered, for $\phi^4$ at a small fixed coupling. Only in the orange window is something left of the interaction, and it sits in a single random number. The widths are not to scale.}\label{fig:line}
+\end{figure}
+
+In the orange window the field splits into two independent parts. One is a free massless field. The other is a single random number $s$, the average of the field over the sphere, whose size grows as $a\to0$. In suitable units its probability density is
+\begin{equation*}
+p(s)\ \propto\ e^{-s^4-bs^2},
+\end{equation*}
+where $b$ depends on how the bare mass is tuned, see Fig.~\ref{fig:quartic}. This is precisely the equilibrium law of stochastic inflation for a quartic potential. It is remarkable that it appears in the average only: nothing else in the field remembers the interaction. As $b$ becomes negative the law develops two peaks, and the field begins to choose between two vacua. A related selection of vacua, driven by an environment, is studied in~\cite{CL}.
+
+\begin{figure}[t]\centering
+\includegraphics[width=\textwidth]{figures/quartic.pdf}
+\caption{The one random number that remembers the interaction. (a) Its effective potential for $b=2$, $0$ and $-3$. (b) The corresponding probability densities, together with a Gaussian that has the same variance as the case $b=0$. (c) The density as a function of $b$, where lighter bare fields are on the right. One peak splits into two.}\label{fig:quartic}
+\end{figure}
+
+The same splitting holds if the bare coupling tends to zero faster than $1/\log^{3/2}\frac1a$ and the bare mass is tuned (Theorem~\ref{thm:lightgap}). For the law of the average alone, faster than $1/\log\frac1a$ is enough (Theorem~\ref{thm:lightlog}). The proof at a fixed coupling is different, and follows the coupling from scale to scale with the renormalisation group (Section~\ref{sec:fixedproof}).
+
+\section{Mass renormalisation}
+One writes a mass $M_b$ into the lattice model and finds a mass $M$ in the limit. At a small fixed bare coupling $\kappa$ the relation between the two is surprisingly simple (Theorem~\ref{thm:masslaw}). Up to errors that vanish as $a\to0$,
+\begin{equation*}
+2-M^2=\frac{2\,(2-M_b^2)}{A\,(\log\frac1a)^{1/3}},\qquad A\approx2\Bigl(\frac{9\kappa}{2\pi^2}\Bigr)^{1/3}\ \text{ for small }\kappa .
+\end{equation*}
+Two slow effects work together here. Going from short to long distances, the effective coupling decreases like $1/\log\frac1a$ and forgets its initial value, see Fig.~\ref{fig:ren}(a). This is triviality in the language of the renormalisation group. At the same time the distance to the conformally coupled value, $2-M^2$, shrinks with a third of the power.
+
+The consequence is striking. If the bare mass is kept fixed, the limit is always the free field with $M^2=2$, whatever $M_b$ was, as in Fig.~\ref{fig:ren}(b). To reach another mass, $2-M_b^2$ must itself grow like $(\log\frac1a)^{1/3}$, and in this way every $M^2>0$ can be reached. The coupling $\kappa$ stays fixed throughout, and still all these limits are free. The interaction shifts the mass and then disappears.
+
+\begin{figure}[t]\centering
+\includegraphics[width=\textwidth]{figures/renormalisation.pdf}
+\caption{Renormalisation on the sphere, from the one-loop formulas; the theorem concerns the limit $a\to0$, and has the same leading behaviour for small $\kappa$. (a) The effective coupling at long distances against the logarithm of the inverse spacing. All curves approach the same line (dotted). (b) The mass of the field at fixed bare mass, for $\kappa=0.1$. All curves tend to $M^2=2$, but very slowly. (c) The mass against the bare mass at three spacings. The lines turn around the conformally coupled point (orange) and become flat.}\label{fig:ren}
+\end{figure}
+
+\section{Anti-de Sitter space}\label{sec:mads}
+Anti-de Sitter space has a boundary at infinity, towards which a free field decays like $z^\Delta$. The exponent is fixed by the mass through $\Delta(\Delta-3)=M^2$, and the field is stable down to the Breitenlohner--Freedman bound $M^2=-\frac94$~\cite{BF}, see Fig.~\ref{fig:ads}(a). For bare masses $M_b^2\ge-2$ all limits are Gaussian, as we have seen in Section~\ref{sec:mheavy}.
+
+At $M_b^2=-2$ and at the critical point we also know which free field it is, provided that we have $\phi^4$ at a small fixed coupling: it is the one with $\Delta=2$ (Theorem~\ref{thm:walltwo}). The proof replaces the hard wall at the boundary by a soft one, i.e.\ by an extra mass that is switched on behind it. The soft wall can be treated with the method of the previous section, and is then made hard, see Fig.~\ref{fig:ads}(b). For Ising spins and stronger couplings we only have bounds.
+
+\begin{figure}[t]\centering
+\includegraphics[width=.97\textwidth]{figures/ads.pdf}
+\caption{Anti-de Sitter space. (a) The exponent $\Delta$ with which a free field decays at the boundary. Where two values are possible, the smaller one is dashed. For bare masses in the blue region all limits are Gaussian; for those in the yellow window the question is open at a fixed coupling. (b) The soft wall for a free field with momentum one along the wall. As the extra mass behind the wall grows, the correlation with the point $z=1$ tends to that of a hard wall (dashed).}\label{fig:ads}
+\end{figure}
+
+In the window between $-\frac94$ and $-2$ the comparison fails again. One would have to know how quickly critical correlations decay near the boundary. We show which decay would suffice for small shifts of the bare mass (Theorem~\ref{thm:BF}), but we cannot prove it at a fixed coupling. If the coupling tends to zero with the spacing we can do better: faster than $1/\log^2\frac1a$ for a small interval below $-2$, and faster than $a$ for the whole window, in both cases in a box that grows as $a\to0$ (Theorems~\ref{thm:wall} and~\ref{thm:weakads}).
+
+\section{From the lattice to real time}
+So far time was a fourth direction of space. To recover quantum dynamics one needs a mirror symmetry of the right kind, known as reflection positivity, from which the Hilbert space, the vacuum and the Hamiltonian can be reconstructed. As sketched in Fig.~\ref{fig:routes}, this can be done after the continuum limit or before it, and we do both.
+
+\begin{figure}[t]\centering
+\begin{tikzpicture}[every node/.style={font=\small,align=center},b/.style={draw,rounded corners=3pt,minimum width=4.5cm,minimum height=1.05cm}]
+\node[b,fill=blue!7] (A) at (0,2.1) {interacting lattice model\\in Euclidean space};
+\node[b,fill=blue!7] (B) at (8.6,2.1) {interacting quantum system\\with unitary evolution};
+\node[b,fill=orange!18] (C) at (0,0) {free field\\in Euclidean space};
+\node[b,fill=orange!18] (D) at (8.6,0) {free quantum field\\in real time};
+\draw[->,thick] (A)--(B) node[midway,above]{real time} node[midway,below]{flat, anti-de Sitter};
+\draw[->,thick] (A)--(C) node[midway,left]{$a\to0$};
+\draw[->,thick] (B)--(D) node[midway,right]{$a\to0$};
+\draw[->,thick] (C)--(D) node[midway,above]{real time} node[midway,below]{all three spaces};
+\end{tikzpicture}
+\caption{Two routes from the lattice to a quantum field in real time. Both end at a free field.}\label{fig:routes}
+\end{figure}
+
+\emph{First the limit, then real time.} The free fields found above continue to free quantum fields. In Minkowski space this is the massless field (Theorem~\ref{thm:mink}). In de Sitter space it is the field of mass $M$, which at a small fixed coupling can be any $M^2>0$ (Theorem~\ref{thm:allmass}). A freely falling observer sees the vacuum as a thermal state at the Gibbons--Hawking temperature $H/2\pi$, and disturbances decay, for $M^2<\frac94$ the more slowly the lighter the field, see Fig.~\ref{fig:real}(a,b). In anti-de Sitter space nothing decays. For $\Delta=2$ the energies in global time are $0,2,3,4,\dots$, as in Fig.~\ref{fig:real}(c) (Theorem~\ref{thm:walltwo}), and for all $M_b^2\ge-2$ the limits have a free theory in real time with positive energy (Theorem~\ref{thm:adstime}).
+
+\begin{figure}[t]\centering
+\includegraphics[width=\textwidth]{figures/realtime.pdf}
+\caption{Free quantum fields in real time. (a) De Sitter space as a hyperboloid, with the world line of a freely falling observer in orange. (b) Size of the correlation between two measurements by this observer, a time $t$ apart in Hubble units. Light fields remember for a long time. (c) The energies of the $\Delta=2$ field in anti-de Sitter space, in units of the inverse radius.}\label{fig:real}
+\end{figure}
+
+\emph{First real time, then the limit.} In flat space, and on the half-space that represents anti-de Sitter space, the lattice model is itself a quantum system, with a Hilbert space, a transfer matrix and a unitary evolution in which the particles do interact. We prove that at the critical coupling its correlation functions at real times converge to those of a free field. In flat space this holds on most scales, and for $\phi^4$ at a small fixed coupling on all scales. In anti-de Sitter space it holds for $\phi^4$ at a small fixed coupling and $M_b^2=-2$ on all scales, and otherwise only along subsequences (Theorem~\ref{thm:lattime}). One can therefore watch the interaction disappear in the dynamics itself. On the sphere this second route is not available, since no symmetry of the lattice is a translation in time.
+
+\section{Summary}
+We have studied the continuum limit of $\phi^4$ and Ising models in the three space-times of maximal symmetry, using one flat lattice for all of them. Table~\ref{tab:short} collects the results. Triviality survives in a curved universe, and the strong infrared fluctuations of de Sitter space leave only one trace of the interaction, the quartic law of the average field.
+
+\begin{table}[t]\centering\small\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.3cm}>{\raggedright\arraybackslash}p{6.9cm}>{\raggedright\arraybackslash}p{5.7cm}@{}}\toprule
+ & Proved & Open\\\midrule
+Flat space & Massless free field at a fixed coupling, on most scales & The remaining scales, if the coupling is not small\\
+De Sitter space & Gaussian if $M_b^2\ge2$ or the response is bounded; at weak coupling, one quartic random number for light fields & Light fields at stronger coupling; the symmetry-broken phase\\
+Anti-de Sitter space & Gaussian if $M_b^2\ge-2$; at small coupling and $M_b^2=-2$ the field with $\Delta=2$ & $M_b^2<-2$ at a fixed coupling; which free field at stronger coupling\\
+Real time & The limits are free quantum fields; in flat and anti-de Sitter space also the lattice dynamics becomes free at criticality & A lattice dynamics on the sphere; rates of convergence\\\bottomrule
+\end{tabular}
+\caption{Results in short. Conditions are given in the text, and a complete table is in the supplement.}\label{tab:short}
+\end{table}
+
+A natural next step is the symmetry-broken phase, the grey region of Fig.~\ref{fig:line}. There the average of the field fluctuates more than in the window of the quartic law and chooses between two vacua, and it is not known whether the fluctuations around each of them are free. Light fields at stronger coupling, and light fields for Ising spins, should show the same picture as at weak coupling, but the renormalisation group needs a small parameter. In anti-de Sitter space the missing ingredient below $M_b^2=-2$ is a decay estimate at the boundary. A longer list of open problems is in Section~\ref{sec:open}.
+
+\subsection*{Relation to earlier work}
 In flat space the critical limit was known at weak coupling, through work of Gaw\eogonek dzki and Kupiainen~\cite{GK} and of Slade and Tomberg~\cite{ST} on the two-point function and of Park~\cite{Park} on the torus. For Ising spins and for $\phi^4$ at arbitrary coupling we know of no earlier proof, but the mechanism is that of Qiu, who treats three dimensions~\cite{Qiu,Qiu2}. In anti-de Sitter space we use an inequality for reflections from~\cite{DCP} and, for weak coupling, a method from~\cite{DCPperc,DCPsaw}. In December 2026 we found no earlier proof of triviality for $\phi^4_4$ on the curved spaces (compare~\cite{BSS,GT,GT0}).
 
-The arguments in this paper were developed by an AI system and checked by further instances of it. Most of the theorems have also been proved in Lean~4~\cite{Repo}, Theorems~\ref{thm:main} and~\ref{thm:bond} with~\eqref{R} as the only assumption, and Theorem~\ref{thm:BF} with the decay estimate as a hypothesis. Theorem~\ref{thm:fixed} is proved there without assumptions; its written proof in Section~\ref{sec:fixedproof} leaves some parts to Lean. Theorems~\ref{thm:walltwo}, \ref{thm:allmass}, \ref{thm:adstime}, \ref{thm:lattime} and~\ref{thm:masslaw} are proved only in Lean; here we give the statements and the ideas. The written proofs use published theorems and a preprint~\cite{CJNerr} that Lean does not need (Section~\ref{app:status}).
+\subsection*{How the results were checked}
+The arguments in this paper were developed by an AI system and checked by further instances of it. No human expert has checked the proofs yet. Most of the theorems have also been proved in Lean~4~\cite{Repo}, a language in which a computer verifies every step of a proof, so that the reader has to trust only that the statements say what they should. Some points need care. Theorems~\ref{thm:main} and~\ref{thm:bond} have condition~\eqref{R} as an assumption, and Theorem~\ref{thm:BF} has the decay estimate as a hypothesis. Theorem~\ref{thm:fixed} is proved in Lean without assumptions, and its written proof in Section~\ref{sec:fixedproof} leaves some parts to Lean. Theorems~\ref{thm:walltwo}, \ref{thm:allmass}, \ref{thm:adstime}, \ref{thm:lattime} and~\ref{thm:masslaw} are proved only in Lean; here we give the statements and the ideas. The written proofs use published theorems and a preprint~\cite{CJNerr} that Lean does not need (Section~\ref{app:status}). The code, including that for the figures, is available at~\cite{Repo}.
 
 \clearpage
 \begin{center}{\Large\bfseries Supplement: statements and proofs}\end{center}
@@ -2218,5 +2347,7 @@ Several elementary statements were also tested by exact computation on small sys
 \bibitem{SY} A.~A.~Starobinsky and J.~Yokoyama, \emph{Equilibrium state of a self-interacting scalar field in the de Sitter background}, Phys.\ Rev.\ D \textbf{50} (1994) 6357.
 \bibitem{Rajaraman} A.~Rajaraman, \emph{On the proper treatment of massless fields in Euclidean de Sitter space}, Phys.\ Rev.\ D \textbf{82} (2010) 123522, \arxiv{1008.1271}.
 \bibitem{Repo} Lean files for this paper, \url{https://github.com/rchristie95/phi4-triviality-in-desitter-and-minkowski}.
+\bibitem{QSI} R.~Christie, J.~Joo, G.~Kaplanek, V.~Vennin and D.~Wands, \emph{Quantum stochastic inflation}, \arxiv{2606.12636} (2026).
+\bibitem{CL} R.~Christie, J.~Joo, G.~Kaplanek, V.~Vennin and D.~Wands, \emph{Cosmic lockdown: when decoherence saves the universe from tunneling}, \arxiv{2512.14204} (2025).
 \end{thebibliography}
 \end{document}

@@ -50,7 +50,7 @@
 \title{\vspace{-1.8cm}Triviality of four-dimensional $\phi^4$ and Ising scaling limits\\ in Minkowski, de Sitter and anti-de Sitter space}
 \author{Robson Christie\textsuperscript{1} and a few GPUs\textsuperscript{2}\\[4pt] {\small\textsuperscript{1}Pusan National University\qquad\textsuperscript{2}A data center}}
 \setcounter{tocdepth}{0}
-\date{Preprint, 1 January 2027}
+\date{Preprint, 2 January 2027}
 \emergencystretch=3em
 \begin{document}
 \maketitle
@@ -2133,7 +2133,7 @@ Not in Lean: the hypothesis \texttt{RGInput}, which is no longer needed for smal
 \end{itemize}
 
 \subsection{The newer files: real time and renormalisation}\label{app:newer}
-The folder \texttt{RealTime} was added last, with 316 files. The only theorems in it that have a condition on the models beyond those named here are those on the particles in anti-de Sitter space for arbitrary sequences; the condition is called \texttt{Spread} there. For each part there is a file with the statements, which also says what is not claimed.
+The folder \texttt{RealTime} was added last, with 427 files. The only theorems in it that have a condition on the models beyond those named here are those on the particles in anti-de Sitter space for arbitrary sequences; the condition is called \texttt{Spread} there. For each part there is a file with the statements, which also says what is not claimed.
 \begin{itemize}\setlength\itemsep{1pt}
 \item \emph{Theorem~\ref{thm:masslaw}} (\texttt{MassStatement.lean} for $M^2<5$, \texttt{HeavyStatement.lean} for all $M^2>0$, \texttt{SoftMassStatement.lean} for the constant $A$, \texttt{SoftLawStatement.lean} for (e)). Lean writes the coupling as $g=4\kappa$, so that $A\approx2(9g/8\pi^2)^{1/3}$.
 \item \emph{Theorem~\ref{thm:walltwo}} (\texttt{WallStatement.lean}, \texttt{SoftStatement.lean}, \texttt{SoftUpper.lean}), and for every law on most scales bounds from below for the decay of the half-space limits at the boundary and in time, and the criterion mentioned after the theorem.
@@ -2147,7 +2147,7 @@ The folder \texttt{RealTime} was added last, with 316 files. The only theorems i
 \end{itemize}
 
 \subsection{How the files and the text were checked}
-Instances of the AI system that had not written the files, apart from three short lemmas on Minkowski space and parts of the proof about the decay of the two propagators on $\HH^4$, rebuilt them from source; the commit above differs from the last one that was rebuilt only in comments and documentation. They found no unproved statement among the main theorems and no axioms beyond the three standard ones of Lean, and a second, independent proof checker accepted the theorems. They read the statements and definitions, but not every proof. For the folder \texttt{RealTime} other instances than the authors examined the statements, looked for vacuous or misleading ones, and checked constants numerically; they did not read every proof. The files were built from source, all of them were passed through leanchecker, and the 145 main theorems through nanoda, without errors. The ideas of proof in Sections~\ref{sec:masslaw}, \ref{sec:allmass}, \ref{sec:adstime} and~\ref{sec:lattime}, and of Theorem~\ref{thm:walltwo}, are short descriptions and not written proofs. No human has checked any of this.
+Instances of the AI system that had not written the files, apart from three short lemmas on Minkowski space and parts of the proof about the decay of the two propagators on $\HH^4$, rebuilt them from source; the commit above differs from the last one that was rebuilt only in comments and documentation. They found no unproved statement among the main theorems and no axioms beyond the three standard ones of Lean, and a second, independent proof checker accepted the theorems. They read the statements and definitions, but not every proof. For the folder \texttt{RealTime} other instances than the authors examined the statements, looked for vacuous or misleading ones, and checked constants numerically; they did not read every proof. The files were built from source, all of them were passed through leanchecker, and 207 main theorems through nanoda, without errors. The ideas of proof in Sections~\ref{sec:masslaw}, \ref{sec:allmass}, \ref{sec:adstime} and~\ref{sec:lattime}, and of Theorem~\ref{thm:walltwo}, are short descriptions and not written proofs. No human has checked any of this.
 
 Several elementary statements were also tested by exact computation on small systems, among them Lemmas~\ref{lem:N}, \ref{lem:coarse}, \ref{lem:mono}, \ref{lem:tree} and~\ref{lem:rsl}, Propositions~\ref{prop:growth} and~\ref{prop:wall}, and Theorem~\ref{thm:refl}, and by numerical integration the inequalities in Steps 2 and 4 of Section~\ref{sec:lightsketch} (Lemmas 27 and 28 of the version at commit \texttt{f4a9061a}). These tests do not concern the four-dimensional estimates.
 

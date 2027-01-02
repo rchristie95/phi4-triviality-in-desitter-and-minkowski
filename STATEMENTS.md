@@ -1141,7 +1141,7 @@ The files of this section were checked, before their conversion to the module sy
 
 ## Real time and renormalisation: the folder `RealTime`
 
-These files (316, without the module system) contain newer results. For each part `X` the file `RealTime/XStatement.lean` has the statements with comments that say what is not claimed, and `RealTime/XMain.lean` (for some theorems another file) the proofs. Nothing is assumed about the models, except the condition `Spread` in two families of theorems on anti-de Sitter space.
+These files (427, without the module system) contain newer results. For each part `X` the file `RealTime/XStatement.lean` has the statements with comments that say what is not claimed, and `RealTime/XMain.lean` (for some theorems another file) the proofs. Nothing is assumed about the models, except the condition `Spread` in two families of theorems on anti-de Sitter space.
 All limits are free fields. In most parts the limit a → 0 is taken in the Euclidean theory and then continued to real time; in the parts `Lat` and `LatW` the lattice models have a dynamics of their own, and its convergence is proved.
 
 | Theorem | Statement |
@@ -1185,7 +1185,7 @@ All limits are free fields. In most parts the limit a → 0 is taken in the Eucl
 
 **What is not proved here.** The hypothesis `RGInput` for tori. At a fixed coupling that is not small, or for Ising spins: that the limit on the exceptional scales is the free field, the mass law, and light fields. The mass law with the mass in the couplings. The values of most constants, and rates. In anti-de Sitter space: which field the limit of the half-space model is, and its symmetries beyond those listed, except for φ⁴ at a small fixed coupling with M² = −2; masses below −2 at a fixed coupling; (BD) at any fixed critical coupling; the condition `Spread` in general. In the limits with a mass gap it is not excluded that the theory contains only the vacuum. The symmetry-broken phase. On the lattice in real time: correlations of three or more unbounded fields at different times, rates, that T has no kernel, and any dynamics for the model on the sphere.
 
-**How they were checked.** `CheckAxiomsRealTime.lean` lists the axioms of the 3408 named theorems; every one of the 6903 constants in these files uses only `propext`, `Classical.choice` and `Quot.sound`. AI sessions that had not written the files compared the statements with their descriptions, looked for vacuous or misleading statements, and recomputed some constants numerically. What they found was corrected and looked at again. They did not read every proof. The files were built from source, all of them were passed through leanchecker, and the 145 main theorems through nanoda, without errors. No human has read them.
+**How they were checked.** `CheckAxiomsRealTime.lean` lists the axioms of the 4394 named theorems; every one of the 9449 constants in these files uses only `propext`, `Classical.choice` and `Quot.sound`. AI sessions that had not written the files compared the statements with their descriptions, looked for vacuous or misleading statements, and recomputed some constants numerically. What they found was corrected and looked at again. They did not read every proof. The files were built from source, all of them were passed through leanchecker, and 207 main theorems through nanoda, without errors. No human has read them.
 
 ## How (S) avoids the monotonicity of |U₄|
 
